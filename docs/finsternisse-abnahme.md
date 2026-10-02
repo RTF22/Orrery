@@ -121,8 +121,8 @@ Emulation, 7 Lesezeilen der Etappe 4).
 
 ## 5. Handprüfung (Jens)
 
-**Offen (03.10.2026).** Die Handprüfung steht aus; Jens hat den Abschluss ausdrücklich noch nicht freigegeben (§8 Nr. 2). Die
-Zeilen unten sind aus §4 die Zeilen mit „nur von Hand prüfbar“, zusammengelegt,
+**Offen.** Jens hat den Abschluss zunächst ohne Handprüfung freigegeben („ja, mach mal“) und die Freigabe danach zurückgenommen („noch nicht nach master!“, beide 03.10.2026); die Zeilen bleiben offen. Sie sind
+aus §4 die Zeilen mit „nur von Hand prüfbar“, zusammengelegt,
 dazu die Jupitermond-Zeile, die Jens in Etappe 3 verlangt hat (Entscheidung Nr. 5 dort). Alles andere hat §4 am Desktop gemessen.
 „Herkunft“ nennt Etappe und Zeile in deren §5, von oben gezählt.
 
@@ -161,10 +161,10 @@ ist kein Widerspruch vermerkt.
 1. **Etappe 5 begonnen nach Jens' Übertragung der Fragen der Etappe 4** (03.10.2026, Entscheidung Nr. 6 dort); Handprüfung, Merge, Tag und
    Push bleiben bei Jens. Falls falsch: nur Protokollarbeit, umkehrbar.
 2. **Auffälligkeiten der Vorprüfung nicht vor `v0.9.0` behoben**, sondern in §8 als kleine Nacharbeit vorgeschlagen. Keine ist ein Fehler
-   der Rechnung; der Abschluss ist noch nicht freigegeben. Falls falsch: Die Kino-Szene „Mondfinsternis“ zeigt bis zur Nacharbeit die partielle
+   der Rechnung; der Abschluss ist nicht freigegeben; ob die Nacharbeit vor oder nach `v0.9.0` kommt, entscheidet Jens. Falls falsch: Die Kino-Szene „Mondfinsternis“ zeigt bis zur Nacharbeit die partielle
    Finsternis 12.01.2028 statt einer totalen.
-3. **Handprüfung offen** (Jens, 03.10.2026: „noch nicht nach master“): Merge, Tag und Push warten auf Jens; die Zeilen
-   in §5 bleiben offen. Falls ein Befund kommt: kleine Nacharbeit vor dem Abschluss, Zahlenwerte im Shader und Konstanten sind rasch zu ändern.
+3. **Handprüfung offen, Abschluss nicht freigegeben** (Jens, 03.10.2026: „noch nicht nach master!“): Merge, Tag und Push warten auf Jens; die Zeilen
+   in §5 bleiben offen. Falls ein Befund kommt: kleine Nacharbeit auf dem Branch, Zahlenwerte im Shader und Konstanten sind rasch zu ändern.
 4. **Kino-Messung mit eingestellter Zeitrate wiederholt**: Die erste Messung ab heute startete mit der Standardrate 1 Tag/s und
    übersprang den Szenenanfang; maßgeblich ist die Wiederholung (§4).
 
@@ -206,7 +206,7 @@ Aus den Etappenprotokollen, soweit sie weitergelten (Verweis auf §7 der Etappe)
    `finsternisse` nach `master`, Tag `v0.9.0`, Push; vorher Diff `origin/master..finsternisse` auf Zugangsdaten prüfen, danach den Branch
    löschen. Push und Deploy gehören zusammen, weil die READMEs schon auf `orrery3d.de/ereignisse/` und `#event=` verweisen; den
    Deploy startet Jens selbst (`! npm run deploy`).
-3. **Kleine Nacharbeit (Vorschlag, keine Bedingung des Abschlusses):** (a) Kino-Szene „Mondfinsternis“ auf die nächste
+3. **Kleine Nacharbeit (Vorschlag, nicht Bedingung des Abschlusses; auf dem Branch noch vor dem Abschluss möglich, wenn Jens das will):** (a) Kino-Szene „Mondfinsternis“ auf die nächste
    totale Mondfinsternis ausrichten statt auf die nächste beliebige (§7 Nr. 1); (b) englisches Datum im Hinweis eindeutig (Monatsname,
    etwa „12 Aug 2026“; §7 Nr. 2); (c) Sprachlink der Ereignisseite ohne `index.html` (§7 Nr. 3). Mein Vorschlag: ja, als eigener
    kleiner Schritt mit Tests.
