@@ -8,6 +8,7 @@ import { SCHMAL_ABFRAGE } from './info/konstanten';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
+import { useEreignisKarte } from './ereignisse/zustand';
 
 /** Kompaktmodus an: nur SCHMAL_ABFRAGE trifft zu. */
 function kompakt(): void {
@@ -26,6 +27,7 @@ afterEach(() => {
   useBogen.getState().setBogen(null);
   useInfoKarte.setState({ offen: false });
   useSteuerKarte.setState({ offen: false });
+  useEreignisKarte.setState({ offen: false });
 });
 
 describe('App', () => {
@@ -85,6 +87,16 @@ describe('App', () => {
     act(() => { useInfoKarte.getState().oeffnen('app'); });
     expect(ebene()?.hasAttribute('inert')).toBe(true);
     act(() => { useInfoKarte.getState().schliessen(); });
+    expect(ebene()?.hasAttribute('inert')).toBe(false);
+  });
+
+  it('legt die UI-Ebene bei offener Ereigniskarte mit inert still', () => {
+    render(<App />);
+    const ebene = () => document.querySelector('.ui-ebene');
+    expect(ebene()?.hasAttribute('inert')).toBe(false);
+    act(() => { useEreignisKarte.getState().oeffnen(); });
+    expect(ebene()?.hasAttribute('inert')).toBe(true);
+    act(() => { useEreignisKarte.getState().schliessen(); });
     expect(ebene()?.hasAttribute('inert')).toBe(false);
   });
 

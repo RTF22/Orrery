@@ -6,17 +6,19 @@ import { vollbildUmschalten } from './shortcuts/useShortcuts';
 import { stopCinema } from './cinemaControl';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
+import { useEreignisKarte } from './ereignisse/zustand';
 
 /** Wie „DE"/„EN" in Kopfzeile.tsx: ein Domain-Name ist kein übersetzbarer Text. */
 const ZIEL = 'orrery3d.de';
 
 const KNOPF = 'pointer-events-auto rounded border border-transparent px-2 py-1 opacity-80 hover:opacity-100 hover:bg-white/10';
 
-/** Karte (Info oder Steuerung) offen: beide Elemente hier sperren dann wie die übrige Oberfläche. */
+/** Karte (Info, Steuerung oder Ereignisse) offen: beide Elemente hier sperren dann wie die übrige Oberfläche. */
 function useKarteOffen(): boolean {
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
-  return infoOffen || steuerOffen;
+  const ereignisOffen = useEreignisKarte((s) => s.offen);
+  return infoOffen || steuerOffen || ereignisOffen;
 }
 
 /**

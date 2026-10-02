@@ -9,6 +9,7 @@ import { startCinema, stopCinema, noteUserInput } from './cinemaControl';
 import { tickCinema } from '../app/cinema';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
+import { useEreignisKarte } from './ereignisse/zustand';
 
 beforeEach(() => {
   // stopCinema zuerst: löscht den von einem vorigen Test gemerkten
@@ -20,6 +21,7 @@ afterEach(() => {
   stopCinema();
   useInfoKarte.setState({ offen: false });
   useSteuerKarte.setState({ offen: false });
+  useEreignisKarte.setState({ offen: false });
 });
 
 describe('Minileiste', () => {
@@ -174,6 +176,15 @@ describe('KnopfZurueck', () => {
     state.ui.eingebettet = true;
     useStore.getState().replaceAll(state);
     useSteuerKarte.setState({ offen: true });
+    render(<KnopfZurueck ueberBogenreiter={false} />);
+    expect(screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' }).hasAttribute('inert')).toBe(true);
+  });
+
+  it('ist bei offener Ereigniskarte gesperrt wie die übrige Oberfläche (inert)', () => {
+    const state = structuredClone(DEFAULT_STATE);
+    state.ui.eingebettet = true;
+    useStore.getState().replaceAll(state);
+    useEreignisKarte.setState({ offen: true });
     render(<KnopfZurueck ueberBogenreiter={false} />);
     expect(screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' }).hasAttribute('inert')).toBe(true);
   });

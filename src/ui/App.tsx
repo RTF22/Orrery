@@ -24,6 +24,9 @@ import { useInfoKarte } from './infokarte/zustand';
 import { SteuerKarte } from './steuerkarte/SteuerKarte';
 import { useSteuerKarte } from './steuerkarte/zustand';
 import { HilfeKnopf } from './HilfeKnopf';
+import { EreignisKnopf } from './EreignisKnopf';
+import { EreignisKarte } from './ereignisse/EreignisKarte';
+import { useEreignisKarte } from './ereignisse/zustand';
 
 /**
  * Die Bedienoberfläche liegt als eigene Ebene über der Canvas. Sie lässt
@@ -41,7 +44,8 @@ export function App(): React.JSX.Element {
   const laeuftKino = useStore((s) => s.cinema.running);
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
-  const karteOffen = infoOffen || steuerOffen;
+  const ereignisOffen = useEreignisKarte((s) => s.offen);
+  const karteOffen = infoOffen || steuerOffen || ereignisOffen;
   // Solange der Film läuft, darf der Bildschirm nicht abschalten.
   useWakeLock(laeuftKino);
 
@@ -73,6 +77,7 @@ export function App(): React.JSX.Element {
           <InfoPanel />
           {schmal ? <Bogenreiter /> : null}
           {schmal ? <HilfeKnopf /> : null}
+          {schmal ? <EreignisKnopf /> : null}
         </div>
       ) : null}
       {/* Außerhalb der ausblendbaren UI-Ebene: Die Minileiste tritt bei
@@ -89,6 +94,7 @@ export function App(): React.JSX.Element {
       <KnopfZurueck ueberBogenreiter={sichtbar && schmal} />
       <InfoKarte />
       <SteuerKarte />
+      <EreignisKarte />
       {/* Unsichtbar, aber für Suchmaschinen und Screenreader die Überschrift
           der Seite; index.html führt denselben Text vor dem Start. */}
       <h1 className="sr-only">{t('app.dokumenttitel')}</h1>

@@ -8,6 +8,7 @@ import { fromShareable } from '../store/serialize';
 import { fragmentAuswerten, einbettCode } from '../store/deeplink';
 import { themaVerfallStarten } from './info/themaVerfall';
 import { cinemaAktiv, startCinema, stopCinema } from './cinemaControl';
+import { useEreignisKarte } from './ereignisse/zustand';
 import { useInfoKarte } from './infokarte/zustand';
 import { GROB_ABFRAGE } from './info/konstanten';
 
@@ -52,10 +53,22 @@ describe('Kopfzeile', () => {
     render(<Kopfzeile />);
     const info = screen.getByRole('button', { name: 'Info und Hilfe' });
     const sprachen = screen.getByRole('group', { name: 'Sprache' });
-    expect(info.parentElement).toBe(sprachen.parentElement);
+    const ereignisse = screen.getByRole('button', { name: 'Ereignisse (K)' });
+    // ⓘ und Ereignisknopf bilden die linke Gruppe, der Sprachschalter steht rechts daneben.
+    expect(info.parentElement).toBe(ereignisse.parentElement);
+    expect(info.parentElement?.parentElement).toBe(sprachen.parentElement);
     expect(info.parentElement?.firstElementChild).toBe(info);
     const en = screen.getByRole('button', { name: 'English (EN)' });
     expect(info.className).toBe(en.className);
+    expect(ereignisse.className).toBe(en.className);
+  });
+
+  it('öffnet mit dem Ereignisknopf die Ereigniskarte', () => {
+    useEreignisKarte.setState({ offen: false });
+    render(<Kopfzeile />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ereignisse (K)' }));
+    expect(useEreignisKarte.getState().offen).toBe(true);
+    useEreignisKarte.setState({ offen: false });
   });
 });
 

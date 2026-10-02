@@ -6,6 +6,7 @@ import { useBogen } from '../bogen';
 import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useEreignisKarte } from '../ereignisse/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
 import { beendeEreignis } from '../ereignisse/ablauf';
 
@@ -36,10 +37,15 @@ export async function vollbildUmschalten(): Promise<void> {
   }
 }
 
+/** Eine der drei modalen Karten (Info, Steuerung, Ereignisse) ist offen. */
+function kartenOffen(): boolean {
+  return useInfoKarte.getState().offen || useSteuerKarte.getState().offen || useEreignisKarte.getState().offen;
+}
+
 /** Die Tastenbelegung als reine Funktion — ohne sie wäre sie nicht prüfbar. */
 export function handleShortcut(taste: string): boolean {
   // Die Karten sind modal: Ihre Tasten (Escape, Tab, Pfeile) gehören ihnen.
-  if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) return false;
+  if (kartenOffen()) return false;
 
   const s = useStore.getState();
 
@@ -106,6 +112,9 @@ export function handleShortcut(taste: string): boolean {
       return true;
     case '?':
       useSteuerKarte.getState().oeffnen();
+      return true;
+    case 'k':
+      useEreignisKarte.getState().oeffnen();
       return true;
     case 'm':
       // Nur mit Musik des Betreibers belegt (Entwurf Phase 5 §6.4); sonst bleibt die Taste frei.

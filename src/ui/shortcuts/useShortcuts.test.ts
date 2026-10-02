@@ -8,6 +8,7 @@ import { useBogen } from '../bogen';
 import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useEreignisKarte } from '../ereignisse/zustand';
 import { himmelsansicht } from '../../store/himmelsansicht';
 import { starteEreignis } from '../ereignisse/ablauf';
 
@@ -90,6 +91,16 @@ describe('handleShortcut', () => {
     expect(handleShortcut('?')).toBe(true);
     expect(useSteuerKarte.getState().offen).toBe(true);
     useSteuerKarte.setState({ offen: false });
+  });
+
+  it('öffnet mit K die Ereigniskarte und sperrt dann die übrigen Tasten', () => {
+    expect(handleShortcut('k')).toBe(true);
+    expect(useEreignisKarte.getState().offen).toBe(true);
+    const hidden = useStore.getState().ui.hidden;
+    expect(handleShortcut('h')).toBe(false);
+    expect(handleShortcut('k')).toBe(false);
+    expect(useStore.getState().ui.hidden).toBe(hidden);
+    useEreignisKarte.setState({ offen: false });
   });
 
   it('startet und beendet den Kino-Modus mit C', () => {

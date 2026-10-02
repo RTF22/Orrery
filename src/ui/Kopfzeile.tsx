@@ -6,6 +6,7 @@ import { t } from './i18n';
 import { cinemaAktiv, stopCinema } from './cinemaControl';
 import { useInfoKarte, startReiter } from './infokarte/zustand';
 import { grobJetzt, laeuftAlsApp } from './infokarte/geraet';
+import { useEreignisKarte } from './ereignisse/zustand';
 import { useGrob } from './fenster';
 import type { Sprache } from './i18n';
 
@@ -142,17 +143,30 @@ export function Kopfzeile(): React.JSX.Element {
           Zeichen ⓘ selbst fiele in der kleinen Schrift winzig aus, deshalb
           ein „i“ im Kreis aus Rahmen. */}
       <div className="flex items-center justify-between gap-1">
-        <button
-          type="button"
-          className={`${SPRACHKNOPF} border-transparent opacity-70 hover:opacity-100`}
-          aria-label={t('infokarte.knopf')}
-          title={t('infokarte.knopf')}
-          onClick={() => { oeffnen(startReiter(grobJetzt(), laeuftAlsApp())); }}
-        >
-          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-current leading-none">
-            i
-          </span>
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className={`${SPRACHKNOPF} border-transparent opacity-70 hover:opacity-100`}
+            aria-label={t('infokarte.knopf')}
+            title={t('infokarte.knopf')}
+            onClick={() => { oeffnen(startReiter(grobJetzt(), laeuftAlsApp())); }}
+          >
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-current leading-none">
+              i
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`${SPRACHKNOPF} border-transparent opacity-70 hover:opacity-100`}
+            aria-label={t('ereignisse.knopf')}
+            title={t('ereignisse.knopf')}
+            onClick={() => { useEreignisKarte.getState().oeffnen(); }}
+          >
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-current leading-none">
+              ◐
+            </span>
+          </button>
+        </div>
         <div role="group" aria-label={t('language.switch')} className="flex gap-1">
           {SPRACHEN.map(([code, kurz, schluessel]) => {
             const aktiv = code === language;

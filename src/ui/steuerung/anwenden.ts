@@ -17,6 +17,7 @@ import { eingabeMelden, zeigerAusgeblendet } from '../idle';
 import { handleShortcut } from '../shortcuts/useShortcuts';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useEreignisKarte } from '../ereignisse/zustand';
 import { padAuswerten, PAD } from './gamepad';
 import type { PadAbsicht, PadBild, PadRoh, Stick } from './gamepad';
 import { tastenAbsicht } from './tastatur';
@@ -445,6 +446,7 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
   if (erstes || !bild.flanken.includes(PAD.B)) return;
   if (useInfoKarte.getState().offen) useInfoKarte.getState().schliessen();
   else if (useSteuerKarte.getState().offen) useSteuerKarte.getState().schliessen();
+  else if (useEreignisKarte.getState().offen) useEreignisKarte.getState().schliessen();
 }
 
 /**
@@ -455,14 +457,14 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
  * Bildmitte (§4.2, §5.2). Danach bewegt der rechte Stick das Fadenkreuz.
  * Zuletzt wirken die Tasten des Controllers.
  *
- * Kartensperre: Solange die Info- oder die Steuerungskarte offen ist (wie in
+ * Kartensperre: Solange die Info-, Steuerungs- oder Ereigniskarte offen ist (wie in
  * `handleShortcut`), bewegt und dreht sich nichts, es wird nicht gezoomt,
  * Pad-Aktionen (A, B, Kürzeltasten) bleiben aus und ein sichtbares
  * Fadenkreuz verschwindet — sonst erschiene es über der Karte. Einzige
  * Ausnahme ist Pad-B, das die offene Karte schließt (padTaktKarteGesperrt).
  */
 export function steuerungTakt(jd: number, dt: number, u: SteuerungUmgebung): void {
-  if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) {
+  if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen || useEreignisKarte.getState().offen) {
     padTaktKarteGesperrt(u);
     kreuzAusblenden();
     // Meldete zuletzt das Kreuz den Zeiger, bliebe dessen Körper sonst

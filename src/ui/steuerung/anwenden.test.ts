@@ -29,6 +29,7 @@ import { kreuzAusblenden, kreuzLage, kreuzSichtbar, kreuzZuruecksetzen, zeigerVo
 import { INFO_PANEL } from '../info/konstanten';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useEreignisKarte } from '../ereignisse/zustand';
 
 const jd = DEFAULT_STATE.time.jd;
 const s = DEFAULT_STATE.scale;
@@ -819,6 +820,17 @@ describe('steuerungTakt: Kartensperre', () => {
     expect(useStore.getState().camera.targetId).toBe('jupiter');
     expect(fahrtLaeuft()).toBe(false);
     steuerungTakt(jd, 0, mit(padAttrappe({ gedrueckt: [PAD.B] })));
+    expect(useStore.getState().camera.targetId).toBe('jupiter');
+    expect(fahrtLaeuft()).toBe(false);
+  });
+
+  it('schließt die offene Ereigniskarte mit Pad-B, ohne fahreZuSystem auszulösen', () => {
+    useStore.getState().setCamera({ targetId: 'jupiter' });
+    useEreignisKarte.setState({ offen: true });
+    const mit = (p: PadRoh | null): SteuerungUmgebung => ({ ...umgebung([], null), pad: () => p });
+    steuerungTakt(jd, 0, mit(padAttrappe()));
+    steuerungTakt(jd, 0, mit(padAttrappe({ gedrueckt: [PAD.B] })));
+    expect(useEreignisKarte.getState().offen).toBe(false);
     expect(useStore.getState().camera.targetId).toBe('jupiter');
     expect(fahrtLaeuft()).toBe(false);
   });
