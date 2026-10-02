@@ -2,8 +2,53 @@
 
 ## 1. Umfang
 
-Gesamtabnahme der Etappen 1 bis 4 auf dem Branch `finsternisse` (Erde und Mond genau, Sonnenfinsternis-Geometrie, Ereignisse mit
-Karte, Deep Link und Webseite, Nachführung der Texte); Umfang und Commits folgen in §1 bei der Fertigstellung des Protokolls.
+Entwurf `docs/superpowers/specs/2026-10-02-finsternisse-design.md` (02.10.2026, mit Nachträgen §13 bis §16), Plan der
+Abschlussetappe `docs/superpowers/plans/2026-10-03-finsternisse-etappe5.md`. Gesamtabnahme der Etappen 1 bis 4 auf dem Branch
+`finsternisse` (Abzweig von `master` `82a9107`, v0.8.0): Der Mond wirft einen sichtbaren Schatten auf die Erde, Sonnenfinsternisse
+sind berechenbar, und eine Ereignisliste führt 36 Finsternisse 2026 bis 2035 in die Ansicht. Jede Etappe hat ein eigenes Protokoll
+(`docs/finsternisse-etappe{1,2,3,4}-abnahme.md`); dieses hier fasst zusammen, was für den Abschluss zählt. Zusammen 78 Commits
+(`git log --oneline 82a9107..HEAD`, 15 + 14 + 27 + 20 + 2) und dazu dieses Protokoll.
+
+- **Etappe 1 „Erde und Mond genau“** (Entwurf und Plan `5d411fe`, `67a7f34`; Umsetzung `fd33d0c` bis `0b26189`; Protokoll `66991d5`
+  bis `ed2ae45`, 15 Commits): ΔT und Umrechnung zwischen UTC und TT, Erdrotation aus der Sternzeit Greenwich, Mond nach Meeus
+  Kapitel 47, Erde im Mittelpunkt statt im Erde-Mond-Schwerpunkt, Mondfinsternissuche auf fünf Minuten gegen den NASA-Kanon;
+  das Zeitpanel nennt „(UTC)“ (`3b0e573`). Die Uhr bleibt UTC, die Bahnen rechnen in TT.
+- **Etappe 2 „Sonnenfinsternis-Geometrie“** (`c341e17` bis `aa5c610`, 14 Commits): Erde nach VSOP87 (295 km gegen Horizons), Pol
+  mit Präzession in Rechnung und Darstellung, Lichtlaufzeit zwischen Schattenwerfer und Empfänger, `sim/sonnenfinsternis.ts`
+  (acht Kanonfälle: Zeit höchstens 0,23 min, Ort höchstens 5,2 km), Zentrallinie auf der Erde (flüchtiges `ui.zentrallinie`).
+- **Etappe 3 „Ereignisse“** (`9a47af6` bis `f77da73`, 27 Commits, darunter der Nachtrag „Schatten und Finsternisgebiet“ ab
+  `e29f521`): 36 Ereignisse, Karte „Ereignisse“ (Taste K, Knopf ◐), Ereignisansicht mit 60-Sekunden-Ablauf, Hinweiszeile und
+  Haltepunkt, Deep Link `#event=`, Webseite `/ereignisse/{de,en}/`; Kernschatten mit Standardeinstellungen sichtbar (Monde ohne
+  `umbra` werfen Schwarz), Finsternisgebiet auf 80 % abgedunkelt mit Randlinie.
+- **Etappe 4 „Nachführung der Texte“** (`22dc0c4` bis `b552159`, 20 Commits): fachgeprüfte Hochschul-, Gymnasial- und
+  Grundschultexte, Beleglisten und READMEs auf den neuen Rechenstand; eine Codeberichtigung (Drehung der Körper außer der Erde in
+  TT, `7580271`).
+- **Etappe 5 „Abschluss“** (`cc1dece`, `91679ee`, dieses Protokoll): automatische Vorprüfung am Desktop (§4) und
+  Gesamtprotokoll.
+
+Alle Commits von Jens Fricke. Keine neue Abhängigkeit; die einzige Änderung an `package.json` ist der Build-Schritt
+`ereignisse-bauen.ts`. Die Version in `package.json` steht noch auf 0.8.0 und wird beim Abschluss angehoben (§8 Frage 2).
+
+## 2. Zahlen
+
+| Größe | `master` (`82a9107`, v0.8.0) | Branch (`91679ee`, Stand nach Etappe 4) |
+|---|---:|---:|
+| Tests | 5845 | 6143 (165 Dateien, +298) |
+| Katalog (`literatur.ts`) | 761 | 763 (`meeus-1998`, `bretagnon-1988`, Etappe 4) |
+| Quellenkarten | 92 | 92 |
+| Hauptchunk | 1 592,53 kB | 1 631,14 kB (+38,61 kB, gzip 453,57 kB) |
+
+Frische Durchläufe auf `91679ee` (03.10.2026): `npm run lint` ohne Meldung, `npx tsc -b --noEmit` Ausgang 0, `npm test` (165 Dateien,
+6143 Tests, alle grün), `npm run build` Ausgang 0 (Hauptchunk `dist/assets/index-BPbM5FYT.js`, 1 631,14 kB). Seit dem letzten
+Commit der Etappe 4 (`4ea30bd`) hat sich unter `src/` nichts geändert; die Zahlen von Katalog und Quellenkarten stammen aus
+dem Protokoll der Etappe 4 und gelten damit unverändert (vor Etappe 4 hatten `literatur.ts` und `quellen.ts` gegenüber
+`master` keine Änderung). Die Frageschwelle für den Hauptchunk (+50 kB gegenüber 1 592,53 kB, ab 1 642,53 kB) ist nicht erreicht.
+
+## 3. Wort- und Trailerkontrolle
+
+Nach der lokalen Projektanleitung geprüft: Trailerprüfung über alle 78 Commits seit `82a9107` (Summe der Treffer 0; alle von Jens
+Fricke) und Baumkontrolle (leer), jeweils nach dem Muster der Anleitung; dieses Protokoll nennt sie nur als Verweis. Dasselbe gilt für
+den Commit dieses Protokolls.
 
 ## 4. Automatische Vorprüfung am Desktop
 
@@ -73,3 +118,113 @@ Emulation, 7 Lesezeilen der Etappe 4).
 6. Die Sprachwechsel-Verknüpfung der Ereignisseite führt auf `…/en/index.html` statt `…/en/`.
 7. Jupitermond-Schatten: 15 Pixel Versatz gegen die einfache Strahlrechnung (siehe Zeile oben), Geometrie des Schattenwurfs nicht
    weiter untersucht.
+
+## 5. Handprüfung (Jens)
+
+**Offen (03.10.2026).** Die Handprüfung steht aus; Jens hat den Abschluss ausdrücklich noch nicht freigegeben (§8 Nr. 2). Die
+Zeilen unten sind aus §4 die Zeilen mit „nur von Hand prüfbar“, zusammengelegt,
+dazu die Jupitermond-Zeile, die Jens in Etappe 3 verlangt hat (Entscheidung Nr. 5 dort). Alles andere hat §4 am Desktop gemessen.
+„Herkunft“ nennt Etappe und Zeile in deren §5, von oben gezählt.
+
+| Nr. | Was prüfen | Wie | Herkunft |
+|---|---|---|---|
+| 1 | Sonnenfinsternis 02.08.2027 am Desktop: Kernschatten als dunkler Fleck, Zentrallinie und Schatten wandern ohne Ruckeln gemeinsam nach Osten; füllt die Erde das Bild genug (64 % der Bildhöhe)? | Taste K, „Ansehen“ bei 02.08.2027, 60 s Ablauf beobachten | E2 Z3, E3 Z3, E3 Z11 |
+| 2 | Finsternisgebiet: Abdunklung auf 80 % und Randlinie rund 3 Pixel angemessen, dreht mit der Erde (bei Nein: ein Zahlenwert im Shader, eine Konstante) | Ablauf 02.08.2027 bis zum Halt, Erde mit der Maus drehen und die Zeit laufen lassen | E3 Z12, Entscheidung Nr. 4 |
+| 3 | Neuer Start einer zweiten Finsternis (14.01.2029) beginnt ohne das alte Gebiet; Zeit zurückdrehen baut das Gebiet kleiner neu auf, ohne Ruckeln | Während des Ablaufs 02.08.2027 die Zeit um rund eine Stunde zurück, dann Karte, „Ansehen“ bei 14.01.2029 | E3 Z14 |
+| 4 | Finsternis 12.08.2026 aus Karte und Webseite: Hinweiszeile, Datumsform, Sprachwechsel auf der Webseite | Karte (Taste K) und `/ereignisse/de/`, `/ereignisse/en/` im Build (`npm run build`, `npx vite preview`) | E3 Z9, Z10 |
+| 5 | Mondfinsternis 03.03.2026 „Ansehen“: Kamera auf dem Mond, dunkelt zum Maximum ab (fast schwarz, dann hell), keine gelbe Linie | Karte, „Ansehen“ bei 03.03.2026 | E3 Z5 (gemessen, Anblick offen) |
+| 6 | Kino-Szene „Mondfinsternis“ (Nr. 18) zeigt eine echte Finsternis, Dauer passt; ab heute zeigt sie die partielle vom 12.01.2028 (§7 Nr. 1) | Kino starten, Szene 18; mit Uhr vor dem 01.02.2026 wiederholen | E1 Z3, E2 Z5 |
+| 7 | Jupitermond-Schatten: Szene „Galileisches Schattenspiel“, Schatten der Monde auf Jupiter dunkel, kein Streulicht, Rand nicht ausgefranst | Szene 7 im Kino, am Ende Nahaufnahme (Europa) | Entscheidung Nr. 5 der Etappe 3 |
+| 8 | A55: Erde mit Textur und die Mondfinsternis-Szene laufen flüssig | Erde als Ziel; Kino Szene 18 | E1 Z6, E2 Z7 |
+| 9 | A55: Knopf ◐ neben dem „?“-Knopf ohne Überlapp, Tippen öffnet die Karte, Liste mit dem Finger scrollbar, „Ansehen“ startet | Handy, oben rechts | E3 Z2 |
+| 10 | A55 (Kompaktmodus): Hinweiszeile lesbar, verdeckt keine Knöpfe | „Ansehen“ bei 02.08.2027 | E3 Z8 |
+| 11 | A55: Ereignisansicht einer Sonnenfinsternis ruckelt nicht, auch nach einem Zeitrücksprung | Ablauf beobachten, Zeit zurückdrehen | E3 Z13 |
+| 12 | Lesen der nachgeführten Texte: `Erde` (Bahn, Zeit, Rotation, Finsternisse), `Mond` (Bahn, Libration, 8,25″, 28,9° bis 45,2°), `Finsternisse` (Abschnitt Sonnenfinsternis, Lichtlaufzeit), `Grenzen des Modells`, Gymnasium `Modell` und `Finsternisse` (verständlich, nicht zu lang), README DE/EN (Tabelle der Genauigkeiten), `thema-achsneigung` (Polversatz) | Info-Panel der Körper und Themen; README auf GitHub | E4 Z1 bis Z7 |
+
+Vorinformation für die A55-Zeilen (Geräteemulation am Desktop, keine Aussage über das Gerät): 60 Bilder/s, längstes Bild 16,8 bis 17,1 ms
+(§4).
+
+## 6. Rulings
+
+Die Rulings je Etappe stehen in deren §6; Jens' Entscheidungen zu den Fragen in „Entscheidungen“ der Etappe. Zu den Rulings selbst
+ist kein Widerspruch vermerkt.
+
+| Etappe | Rulings | Stand |
+|---|---:|---|
+| 1 | 13 (UTC an der Schnittstelle, TT innen u. a.) | Entscheidungen 02.10.2026: Zeitpanel „(UTC)“, genauere Erdbahn ja, Pol mit Präzession ja; Frage 3 (Abschluss) mit diesem Protokoll beantwortet (§8) |
+| 2 | 12 | keine Fragen; Entscheidungen aus Etappe 1 umgesetzt (VSOP87, Pol mit Präzession) |
+| 3 | 26 (darunter Nachtrag Schatten und Finsternisgebiet) | Entscheidungen 02.10.2026: Hauptchunk bleibt, Handprüfung bei der Gesamtabnahme, Zeitrate bleibt, 80 % und 3 Pixel bleiben (offen bis zur Handprüfung), Jupitermond-Schatten ansehen, Etappe 4 freigegeben |
+| 4 | 19 | Entscheidungen 03.10.2026: Codeberichtigung `7580271` bleibt, Weltsatz zum Polversatz bestätigt, Mondschatten und Nutation angenommen, Prüfgeschichte bleibt, Schlussprüfung genügt, Etappe 5 vorbereiten |
+
+**Neue Rulings dieser Etappe:**
+
+1. **Etappe 5 begonnen nach Jens' Übertragung der Fragen der Etappe 4** (03.10.2026, Entscheidung Nr. 6 dort); Handprüfung, Merge, Tag und
+   Push bleiben bei Jens. Falls falsch: nur Protokollarbeit, umkehrbar.
+2. **Auffälligkeiten der Vorprüfung nicht vor `v0.9.0` behoben**, sondern in §8 als kleine Nacharbeit vorgeschlagen. Keine ist ein Fehler
+   der Rechnung; der Abschluss ist noch nicht freigegeben. Falls falsch: Die Kino-Szene „Mondfinsternis“ zeigt bis zur Nacharbeit die partielle
+   Finsternis 12.01.2028 statt einer totalen.
+3. **Handprüfung offen** (Jens, 03.10.2026: „noch nicht nach master“): Merge, Tag und Push warten auf Jens; die Zeilen
+   in §5 bleiben offen. Falls ein Befund kommt: kleine Nacharbeit vor dem Abschluss, Zahlenwerte im Shader und Konstanten sind rasch zu ändern.
+4. **Kino-Messung mit eingestellter Zeitrate wiederholt**: Die erste Messung ab heute startete mit der Standardrate 1 Tag/s und
+   übersprang den Szenenanfang; maßgeblich ist die Wiederholung (§4).
+
+## 7. Unschärfen
+
+Aus der Vorprüfung (§4, „Auffälligkeiten“), nichts davon behoben:
+
+1. **Kino-Szene „Mondfinsternis“ ab heute partiell.** Sie sucht die nächste Finsternis ab der Uhr; ab 02.10.2026 ist das die partielle vom
+   12.01.2028 (Einbruch der Mondhelligkeit 31 %). Eine totale (31.12.2028) sieht man nur mit der Uhr davor (§8 Nr. 3).
+2. **Englisches Datum „12/08/2026“** im Hinweis der Ereignisansicht ohne Monatsname mehrdeutig (§8 Nr. 3).
+3. **Sprachlink der Ereignisseite** führt auf `…/en/index.html` statt `…/en/` (§8 Nr. 3).
+4. **Beschriftungen auf der Erdscheibe:** In der Ereignisansicht liegen die Namen anderer Körper über der Erde (vorbestehend, Etappe 3
+   §7 Nr. 10).
+5. **Erde füllt beim Start 64 % der Bildhöhe** (20 % der Bildfläche); „füllt das Bild“ ist eine Frage des Auges (§5 Nr. 1).
+6. **Nachtseite mit Nachtaufhellung 0,25 hell** (Sahara nachts 89 % der Tagwerte, Mitteleuropa 46 %, Atlantik 52 %): Standard, kein Fehler.
+7. **Jupitermond-Schatten 15 Pixel neben der einfachen Strahlrechnung** (7 % des Jupiterradius); keine belegte Abweichung, die Geometrie
+   des Schattenwurfs wurde nicht weiter untersucht (§5 Nr. 7).
+
+Aus den Etappenprotokollen, soweit sie weitergelten (Verweis auf §7 der Etappe):
+
+- **Rechnung (E1, E2):** ΔT 2026 rund 6 s über dem Messwert; Nutation fehlt (am Boden unter 1 km); Darstellung auf der Kugel statt dem
+  Ellipsoid (rund 20 km); Mondprofil nicht berücksichtigt (Pfadbreite und Totalitätsdauer weichen vom Kanon ab); Hybridfinsternisse
+  (14.11.2031) zeigt die Liste mit der Kanonart, das Modell liefert total; `groessteFinsternis` braucht eine Näherung innerhalb ±0,25 d.
+- **Darstellung (E3):** Die sichtbare Kernzone (rund 230 km) ist größer als der Kernschatten der Rechnung (129 km), weil die
+  Tonwertabbildung unter rund 1 % auf 0 setzt; Abdunklung 80 % wirkt als 0,90; Kamera folgt nach Zeitsprüngen 5 bis 8 s verzögert;
+  Planeten ohne `umbra`-Eintrag dämpfen das Fülllicht nicht (ein Mond im Planetenschatten bleibt sichtbar); die Ereignisliste endet
+  2035 (Fall „nächste“ danach ungetestet); `#event=` auf schon geöffneter Seite wirkt nicht ohne Neuladen (wie alle Deep Links).
+- **Texte (E4):** Meeus-Buch (`meeus-1998`) nicht geöffnet, Gleichungsnummern aus Code und Sekundärangaben; Beleg Erde Nr. 119 mit
+  Prüfeintrag des alten Stands; Prozesswortschatz („Nachprüfung“, „Bericht“) in Altbeleglisten bleibt (Entscheidung Nr. 4 der Etappe 4);
+  Wortzuwachs einiger Texte über der Grenze (Richtigkeit vor Wortzahl).
+- **Erledigt:** Die fachgeprüften Texte, die den alten Stand beschrieben (Fundlisten in §7 der Etappen 1 und 2), sind in Etappe 4
+  nachgeführt.
+
+## 8. Fragen an Jens
+
+1. **Handprüfung (§5):** offen. Mein Vorschlag: bei Gelegenheit am A55
+   (Zeilen 8 bis 11) und mit einem Blick auf Zeilen 1, 2 und 7; Befunde als kleine Nacharbeit vor dem Abschluss.
+2. **Abschluss (offen, ausdrücklich noch nicht freigegeben; Jens, 03.10.2026: „noch nicht nach master“):** Version 0.9.0 in `package.json` und `package-lock.json`, Fast-Forward von
+   `finsternisse` nach `master`, Tag `v0.9.0`, Push; vorher Diff `origin/master..finsternisse` auf Zugangsdaten prüfen, danach den Branch
+   löschen. Push und Deploy gehören zusammen, weil die READMEs schon auf `orrery3d.de/ereignisse/` und `#event=` verweisen; den
+   Deploy startet Jens selbst (`! npm run deploy`).
+3. **Kleine Nacharbeit (Vorschlag, keine Bedingung des Abschlusses):** (a) Kino-Szene „Mondfinsternis“ auf die nächste
+   totale Mondfinsternis ausrichten statt auf die nächste beliebige (§7 Nr. 1); (b) englisches Datum im Hinweis eindeutig (Monatsname,
+   etwa „12 Aug 2026“; §7 Nr. 2); (c) Sprachlink der Ereignisseite ohne `index.html` (§7 Nr. 3). Mein Vorschlag: ja, als eigener
+   kleiner Schritt mit Tests.
+4. **Hauptchunk:** 1 631,14 kB (+38,61 kB gegenüber v0.8.0), Schwelle +50 kB nicht erreicht. Mein Vorschlag: so lassen.
+5. **Weitere Auffälligkeiten (§7 Nr. 4 bis 7):** Beschriftungen auf der Erdscheibe, 64 % Bildhöhe, Nachtaufhellung, Jupitermond-Schatten.
+   Mein Vorschlag: nach der Handprüfung entscheiden, nichts davon ist ein Fehler der Rechnung.
+
+**Auswirkung auf jensfricke.com:** Die Finsternisse haben Auswirkungen, die im Domains-Projekt nachzuziehen sind (eigene Sitzung, eigene
+Tests, Deploy nur nach Jens' Ja, nicht von hier aus):
+
+- **Neue öffentliche Seite** `https://orrery3d.de/ereignisse/` (Sprachwahl) mit `/de/` und `/en/`, verlinkt aus der Fußzeile der
+  Making-of-Seiten; sie enthält Links zu Impressum und Datenschutz sowie zu NASA-Katalogseiten (Verweise zum Anklicken, keine Anfragen
+  beim Laden). Die Baseline des Domains-Deploys für orrery3d.de (`docs/befunde/baseline.json`) kennt sie noch nicht.
+- **Zwei neue Sitemap-Adressen:** `/ereignisse/de/` und `/ereignisse/en/` (Sitemap jetzt sieben Adressen).
+- **Neuer Deep-Link-Parameter `event`** (`#event=<Kennung>`); er ist flüchtig und erscheint nicht in der Sitzung.
+- **README und `orrery3d.de/ereignisse/`:** Die READMEs verweisen auf die neue Seite und den Parameter; sie sind nicht Teil des Webspace,
+  die Links gelten erst nach dem Deploy (Push und Deploy zusammen).
+- **Keine** neuen Browser-Speicherschlüssel (`orrery.sitzung.v1`, `orrery.sitzungMerken`, `orrery.ansichten.v1`,
+  `orrery.infokarte.gesehen.v1` bleiben die einzigen), **keine** Anfragen an fremde Server zur Laufzeit, **keine** neuen
+  Browserfunktionen oder Berechtigungen, keine Änderung an Einbettung, Domain, Deploy-Ziel oder `public/.htaccess`; Projektkarte,
+  `BrowserOrrery.astro`, `SpeicherOrrery.astro` und `EinbettungOrrery.astro` bleiben unberührt. Die Datenschutzerklärung bleibt richtig.
