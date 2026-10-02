@@ -473,7 +473,7 @@ fachgeprüften Texte folgt in der nächsten Etappe (Entwurf §8). Die Dateien bl
 
 ## 8. Fragen an Jens
 
-1. **Hauptchunk:** 1 630,38 kB (gzip 453,33 kB), +4,53 kB durch den Nachtrag, +37,85 kB gegenüber v0.8.0 (1 592,53 kB). Die
+1. **Hauptchunk:** 1 630,86 kB (gzip 453,54 kB), +5,01 kB durch den Nachtrag, +38,33 kB gegenüber v0.8.0 (1 592,53 kB). Die
    Frageschwelle (+50 kB) ist nicht erreicht; Ereignisdaten, Karte und Gebietsrechnung liegen im Hauptchunk. Soll das so bleiben? Mein
    Vorschlag: ja; Nachladen lohnt erst ab der Schwelle.
 2. **Handprüfung** (§5): Desktop und A55, einschließlich der Webseite in der Vorschau und der drei neuen Zeilen zu Kernschatten und
