@@ -256,7 +256,8 @@ als die bisherigen Missionen ([Widemann et al. 2023](literatur:widemann-2023)).
   gegen die feste Ekliptik J2000 ([Bahnelemente](thema:bahnelemente); zum Bezugsrahmen
   [Bezugssysteme](thema:bezugssysteme)).
 - **Rotationsvorzeichen:** `rotationPeriodH` steht bei Venus auf $-5832{,}6\,\mathrm{h}$. `rotationAt`
-  bildet die Rotationsphase als `rotationAtEpochDeg + (jd − J2000)·24/rotationPeriodH · 360°`; eine
+  bildet die Rotationsphase als `rotationAtEpochDeg + (jd − J2000)·24/rotationPeriodH · 360°`, wobei
+  `jd` wie bei den Bahnen in TT gezählt wird (aus der Uhrzeit in UTC umgerechnet); eine
   negative Periode macht den zweiten Summanden bei wachsendem `jd` negativ, die Phase läuft also mit
   der Zeit rückwärts durch den Kreis – im Code die einzige Fallunterscheidung, die retrograde
   Rotation von prograder trennt. Nachgerechnet ergibt das für Venus einen täglichen Rückgang der

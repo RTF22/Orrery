@@ -299,9 +299,10 @@ $10^{8}$ years; strong fragments will strike Mars obliquely and slowly
 
 ## In the model
 
-- **No tidal forces:** Orrery moves the bodies with orbital elements and linear rates
-  ([Orbital elements](thema:bahnelemente)); only the position of the Moon comes from the Meeus
-  series ([Moon](objekt:moon)). For all 21 moons, semi-major axis and eccentricity of the elements
+- **No tidal forces:** Orrery moves the bodies other than the Earth and the Moon with orbital elements and linear rates
+  ([Orbital elements](thema:bahnelemente)); the position of the Earth comes from the VSOP87D series,
+  that of the Moon from the Meeus series ([Reference systems](thema:bezugssysteme),
+  [Moon](objekt:moon)). For all 21 moons, semi-major axis and eccentricity of the elements
   are fixed. In the drawn ellipse the Moon stays at 384,467 km, but the distance of the series
   varies between 356,512 and 406,706 km (1990 to 2030); the measured 38.30 mm per year would amount
   to only 9.6 m over the table window 1800 to 2050. The tidal term in the Moon's longitude,

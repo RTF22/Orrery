@@ -306,7 +306,7 @@ validity; how they differ from osculating elements is explained in
   17 September 2026 lies about 0.15° from the J2000 pole (see precession). The prime meridian of
   the map lies over Greenwich, latitudes are geodetic after WGS84, and the display stays a sphere.
   Polar motion is missing, as is nutation, whose largest term is 17.2″ in longitude
-  ([Park et al. 2021](literatur:park-2021)). Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
+  ([Petit and Luzum 2010](literatur:petit-2010), table 5.3a). Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
   latitude from those of JPL Horizons. Further simplifications: [Limits of the model](thema:modell).
 
 *As of October 2026*

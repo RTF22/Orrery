@@ -243,8 +243,8 @@ unter [Entstehung des Sonnensystems](thema:entstehung).
   also von Jupiter und den drei übrigen beschattet. Bei Jupiters 3,12° Achsneigung wirft Io wegen
   seiner Nähe immer einen Schatten, Kallisto dagegen wegen seines größeren Abstands zeitweise gar
   keinen (9,5° gegen 2,1° zulässige Sonnenhöhe über der Bahnebene,
-  [Finsternisse](thema:finsternis)); wie bei Jupiters eigenem Schatten trägt auch dieser keine
-  Kernschattenfarbe.
+  [Finsternisse](thema:finsternis)); anders als Jupiters farbneutraler Schatten setzt Orrery den
+  Kernschatten der Monde schwarz an.
 - **Maßstab:** Io ist ein Satellit (`isSatellite`, `parent` ist Jupiter, nicht die Sonne); sein
   Bahnradius um Jupiter skaliert deshalb wie sein eigener und Jupiters Radius mit `sizeScale`,
   nicht mit der Abstandskompression der Planetenbahnen (`scaledPositionAt`). Weitere

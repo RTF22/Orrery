@@ -293,7 +293,7 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   central point on the WGS84 ellipsoid and the greatest eclipse; in eight cases from 1999 to 2030
   the time differs from the canon of Espenak and Meeus by at most 0.23 min and, in seven of them,
   the place by 0.7 to 5.2 km ([Espenak and Meeus 2006](literatur:espenak-2006)). The Earth remains a sphere; the
-  drawn shadow lies up to about 20 km from the computed one; the central line lies on it, and
+  drawn shadow lies up to about 20 km from the computed one; the central line lies on it (a purely partial eclipse has none), and
   the penumbral region is darkened and carries a boundary line. The umbra is tinted for lunar
   eclipses; for eclipses see [Eclipses](thema:finsternis).
 - The day–night boundary seen from close by is shown in

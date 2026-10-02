@@ -261,8 +261,8 @@ nahelegten.
   Schatten, Kallisto zeitweise gar nicht (9,5° gegen 2,1° zulässige Sonnenhöhe über der
   Bahnebene); von Jupiter aus hat die Sonne im Mittel nur $0{,}051^\circ$ Winkelradius, deutlich weniger als
   die Winkelradien der vier Monde selbst, sodass ihre Schatten als scharfe schwarze Flecken
-  erscheinen ([Finsternisse](thema:finsternis)). Wie bei Jupiters eigenem Schatten auf Saturn trägt
-  auch dieser keine Kernschattenfarbe. Die Mondbahnen sind auf Jupiters Äquatorebene bezogen
+  erscheinen ([Finsternisse](thema:finsternis)). Anders als Jupiters farbneutraler Schatten setzt Orrery
+  den Kernschatten der Monde schwarz an. Die Mondbahnen sind auf Jupiters Äquatorebene bezogen
   (`frame: 'parentEquator'`, Pol aus diesem Datensatz) statt auf die eigentliche Laplace-Ebene
   jedes einzelnen Mondes; die dabei entstehende Abweichung ist bei Io und Europa mit 0,02° klein,
   bei Ganymed mit 0,12° noch mäßig und bei Kallisto mit 0,4° am größten (siehe Kommentar in

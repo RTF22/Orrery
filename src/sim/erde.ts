@@ -17,7 +17,7 @@ const normiere = (w: number): number => ((w % VOLL) + VOLL) % VOLL;
 
 /**
  * Mittlere Sternzeit Greenwich in rad aus UT (Meeus, Astronomical Algorithms,
- * Gl. 12.4; IAU 1982, 1900–2100 unter 0,01 s vom Polynom IAU 2006 entfernt).
+ * Gl. 12.4; IAU 1982, 1900–2100 gemessen rund 0,02 s (0,019 s) vom Polynom IAU 2006 entfernt).
  */
 export function sternzeitGreenwichRad(jdUt: number): number {
   const T = centuriesSinceJ2000(jdUt);

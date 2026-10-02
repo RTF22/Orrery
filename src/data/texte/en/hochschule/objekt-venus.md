@@ -246,7 +246,8 @@ atmosphere across its entire history far more precisely than previous missions
   relative to the fixed J2000 ecliptic ([orbital elements](thema:bahnelemente); on the reference
   frame, see [Reference systems](thema:bezugssysteme)).
 - **Sign of the rotation:** `rotationPeriodH` for Venus is set to $-5832.6\,\mathrm{h}$. `rotationAt`
-  computes the rotation phase as `rotationAtEpochDeg + (jd − J2000)·24/rotationPeriodH · 360°`; a
+  computes the rotation phase as `rotationAtEpochDeg + (jd − J2000)·24/rotationPeriodH · 360°`, where
+  `jd` is counted in TT like the orbits (converted from the clock time in UTC); a
   negative period makes the second term negative as `jd` grows, so the phase runs backward around the
   circle with time – the only branch in the code that distinguishes retrograde from prograde
   rotation. Computed independently, this gives Venus a daily phase decrease of $1.48133^\circ$,

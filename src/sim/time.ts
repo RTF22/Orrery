@@ -47,8 +47,9 @@ export function centuriesSinceJ2000(jd: number): number {
 /**
  * ΔT = TT − UT in Sekunden nach den Polynomen von Espenak und Meeus (NASA,
  * „Polynomial Expressions for Delta T“,
- * https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html, gültig −1999 bis
- * +3000), außerhalb davon die Parabel −20 + 32·u² mit u = (Jahr − 1820)/100.
+ * https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html), hier angewandt
+ * von −500 bis 2150 (von 2050 bis 2150 die Parabel mit Zusatzglied), außerhalb
+ * davon die Parabel −20 + 32·u² mit u = (Jahr − 1820)/100.
  * Die Bahnen rechnen in TT (TDB ≈ TT, Unterschied unter 2 ms), die Uhr der
  * Anwendung zeigt UTC; UT1 und UTC gelten als gleich (unter 0,9 s).
  * Das Polynom 2005–2050 ist eine Vorhersage aus dem Jahr 2004 und liegt 2026

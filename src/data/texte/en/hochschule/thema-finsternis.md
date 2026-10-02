@@ -344,7 +344,8 @@ around the planet's equinoxes.
   visibly dark zone on 2 August 2027 had, in a measurement with a uniformly grey Earth, a radius of
   about 230 km instead of the computed 129 km, because the tone mapping sets very dark values (of the
   order of 1 % direct light) to zero. The central line
-  draws the track of the axis over the last four hours onto the Earth; the penumbral region, that
+  draws the track of the axis over the last four hours onto the Earth as far as the axis meets it
+  (a purely partial eclipse has none); the penumbral region, that
   is what lay in the penumbra in daylight up to the clock time, is dimmed to 80 % and carries a
   boundary line.
 - **Events:** the "Events" card (key K, button ◐) lists the 22 solar eclipses and the 14 total and

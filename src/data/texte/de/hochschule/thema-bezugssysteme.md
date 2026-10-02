@@ -305,7 +305,7 @@ Gültigkeit; wie sie sich von oskulierenden Elementen unterscheiden, erklärt
   [Petit und Luzum 2010](literatur:petit-2010), Gl. 5.32) um den Pol des Datums, der am
   17. September 2026 rund 0,15° neben dem Pol J2000 steht (siehe Präzession). Der Nullmeridian der
   Karte steht über Greenwich, Breiten sind geodätisch nach WGS84, die Darstellung bleibt eine Kugel. Die Polbewegung fehlt, ebenso
-  die Nutation, deren größtes Glied in der Länge 17,2″ beträgt ([Park et al. 2021](literatur:park-2021)).
+  die Nutation, deren größtes Glied in der Länge 17,2″ beträgt ([Petit und Luzum 2010](literatur:petit-2010), Tab. 5.3a).
   Zwölf Subsolarpunkte von 2000 bis 2034 liegen höchstens 0,0023° in der Länge und 0,0025° in der
   Breite neben denen von JPL Horizons. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 

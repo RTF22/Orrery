@@ -215,7 +215,7 @@ in the Saturn system.
   masses (`umlaufzeitTage`), $1.374613$ days, about 3207 ppm longer.
 - **Rotation ratio:** `rotationPeriodH` ($32.88523\,\mathrm{h}$) matches the sidereal period
   computed from $\dot L$ to $-0.061 \cdot 10^{-6}$ relative; the angle between the map centre and
-  the direction to Saturn is $136.2^\circ$ at the epoch and $135.8^\circ$ after a hundred years
+  the direction to Saturn is $136.2^\circ$ at the epoch and $135.9^\circ$ after a hundred years
   (figures as in [Bound rotation](thema:gebundene-rotation)).
 - **Axial tilt:** Recomputing with `achsneigungDeg` gives $0.019^\circ$ – Enceladus's orbit thus
   lies almost exactly in Saturn's equatorial plane.

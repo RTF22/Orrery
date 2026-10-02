@@ -255,8 +255,8 @@ im Vorbeiflug charakterisieren, bevor sie zuletzt in eine Umlaufbahn um Ganymed 
   [Finsternisse](thema:finsternis). Weil Jupiters Achsneigung mit 3,1200° (nachgerechnet) beziehungsweise
   3,13° (Faktenblatt) darüberliegt, wirft Kallisto — anders als die drei inneren Monde — nur zeitweise
   einen Schatten auf Jupiter: immer dann, wenn die Sonne näher als 2,1° an Jupiters Äquatorebene steht,
-  also nahe den Tagundnachtgleichen seiner knapp zwölfjährigen Bahn um die Sonne. Wie bei Jupiters
-  eigenem Schatten trägt auch dieser keine Kernschattenfarbe.
+  also nahe den Tagundnachtgleichen seiner knapp zwölfjährigen Bahn um die Sonne. Anders als Jupiters
+  farbneutraler Schatten setzt Orrery den Kernschatten der Monde schwarz an.
 - **Albedo und Textur:** Die Albedo 0,19 ist die geometrische Albedo des Faktenblatts, exakt getroffen.
   Die Textur ist ein USGS-Globalmosaik (`ASSETS.md`) und wird wie bei jedem Körper auf die
   Katalogalbedo normiert ([Albedo und Helligkeit](thema:photometrie)); beim Einpassen auf die

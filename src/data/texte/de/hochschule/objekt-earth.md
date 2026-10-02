@@ -297,7 +297,7 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
   Zentralpunkt auf dem Ellipsoid WGS84 und größte Finsternis; an acht Fällen von 1999 bis 2030
   weicht die Zeit gegen den Kanon von Espenak und Meeus höchstens 0,23 min ab, an sieben davon
   der Ort um 0,7 bis 5,2 km ([Espenak und Meeus 2006](literatur:espenak-2006)). Die Erde bleibt eine Kugel, der
-  gezeichnete Schatten liegt bis rund 20 km neben dem gerechneten; die Zentrallinie liegt auf ihr,
+  gezeichnete Schatten liegt bis rund 20 km neben dem gerechneten; die Zentrallinie liegt auf ihr (eine rein partielle Finsternis hat keine),
   das Halbschattengebiet ist abgedunkelt und trägt eine Randlinie. Der Kernschatten ist für
   Mondfinsternisse gefärbt; zu den Finsternissen siehe [Finsternisse](thema:finsternis).
 - Die Tag-Nacht-Grenze aus der Nähe zeigt [Sonnenaufgang über dem Erdrand](szene:erdaufgang);

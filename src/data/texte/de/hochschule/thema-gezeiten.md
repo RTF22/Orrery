@@ -302,9 +302,9 @@ und langsam auf Mars ([Black und Mittal 2015](literatur:black-2015)).
 
 ## Im Modell
 
-- **Keine Gezeitenkräfte:** Orrery bewegt die Körper über Bahnelemente mit linearen Raten
-  ([Bahnelemente](thema:bahnelemente)); nur die Position des Erdmondes kommt aus der Reihe von
-  Meeus ([Mond](objekt:moon)). Bei allen 21 Monden sind große Halbachse und Exzentrizität der
+- **Keine Gezeitenkräfte:** Orrery bewegt die Körper außer Erde und Erdmond über Bahnelemente mit linearen Raten
+  ([Bahnelemente](thema:bahnelemente)); die Position der Erde kommt aus der Reihe VSOP87D, die des
+  Erdmondes aus der Reihe von Meeus ([Bezugssysteme](thema:bezugssysteme), [Mond](objekt:moon)). Bei allen 21 Monden sind große Halbachse und Exzentrizität der
   Elemente fest. Der Erdmond bleibt in der gezeichneten Ellipse bei 384 467 km, doch der Abstand
   der Reihe schwankt zwischen 356 512 und 406 706 km (1990 bis 2030); die gemessenen 38,30 mm je
   Jahr ergäben über das Tafelfenster 1800 bis 2050 nur 9,6 m. Das Gezeitenglied der Mondlänge,

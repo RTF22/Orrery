@@ -15,7 +15,7 @@ Wiley/AGU-Titeln), ScienceDirect/Elsevier sperrte `moore-2004` ebenfalls. Für a
 stützen sich die Aussagen auf live bestätigte Crossref-Metadaten (Titel/Autoren/Jahr/
 Zeitschrift/Band/DOI, je einzeln geprüft) sowie auf mehrere unabhängige
 WebSearch-Zusammenfassungen mit wörtlichen Zitaten aus den Originalarbeiten; Einzelheiten
-je Zeile. Übernahmen aus fachgeprüften Texten derselben Etappe sind als „Gleich <Datei>"
+je Zeile. Übernahmen aus fachgeprüften Texten derselben Textreihe sind als „Gleich <Datei>"
 mit der jeweiligen Fundstelle ausgewiesen. Zahlen zum Saturn-E-Ring stammen aus der bereits
 fachgeprüften Tabelle in `thema-ringe.md`. Die Wort- und Trailerprüfung nach jedem Commit
 steht in der lokalen Projektanleitung, ohne Suchmuster hier.

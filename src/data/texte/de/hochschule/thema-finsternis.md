@@ -354,7 +354,8 @@ Tagundnachtgleichen häufen.
   unterscheiden sich um 21,4 km). Die sichtbar dunkle Zone hatte am 2. August 2027 in einer Messung
   mit einfarbig grauer Erde rund 230 km Radius statt der 129 km der Rechnung, weil die
   Tonwertabbildung sehr dunkle Werte (der Größenordnung 1 % Direktlicht) auf null setzt. Die
-  Zentrallinie zeichnet die Spur der Achse aus den letzten vier Stunden auf die Erde; das
+  Zentrallinie zeichnet die Spur der Achse aus den letzten vier Stunden auf die Erde, soweit die
+  Achse sie trifft (eine rein partielle Finsternis hat keine); das
   Halbschattengebiet, also was bis zur Uhrzeit bei Tag im Halbschatten lag, ist auf 80 %
   abgedunkelt und trägt eine Randlinie.
 - **Ereignisse:** Die Karte „Ereignisse" (Taste K, Knopf ◐) führt die 22 Sonnenfinsternisse und die
