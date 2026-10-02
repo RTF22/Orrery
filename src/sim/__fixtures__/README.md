@@ -210,7 +210,7 @@ Abgerufen am 2026-09-12.
 
 ### Stichtage
 
-Die fünf Kalenderdaten stammen aus dem Implementierungsplan der Marsmonde:
+Die fünf Kalenderdaten sind frei gewählte Stichtage:
 1976-01-01, 2000-01-01, 2026-01-01, 2050-01-01, 2076-01-01, jeweils 00:00
 TDB. Das Julianische Datum wird auch hier von Horizons selbst übernommen:
 
