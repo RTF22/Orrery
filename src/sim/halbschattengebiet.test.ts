@@ -7,13 +7,16 @@ import { positionAt } from './orbit';
 import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik } from './erde';
 import type { Vec3 } from './types';
 import {
-  GEBIET_BREITE, GEBIET_HOEHE, zelleBreiteDeg, zelleLaengeDeg, zellenIndex, markiereHalbschatten,
+  GEBIET_BREITE, GEBIET_HOEHE, GEBIET_RANDBREITE_KM, zelleBreiteDeg, zelleLaengeDeg, zellenIndex, markiereHalbschatten,
 } from './halbschattengebiet';
 
 const maximumJd = (kennung: string): number => {
   const e = EREIGNISSE.find((x) => x.kennung === kennung)!;
   return groessteFinsternis(bodyIndex, dateToJd(new Date(maximumUtcMs(e)))).jd;
 };
+
+/** Zahl der Zellen im Gebiet (Wert ≥ 128). */
+const imGebiet = (maske: Uint8Array): number => maske.reduce((s, v) => s + (v >= 128 ? 1 : 0), 0);
 
 const gebietUeberFenster = (kennung: string): Uint8Array => {
   const g = maximumJd(kennung);
@@ -46,8 +49,8 @@ describe('Halbschattengebiet 02.08.2027', () => {
   it('zum Maximum: Luxor im Halbschatten, Tokio (Nacht) nicht', () => {
     const maske = new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE);
     markiereHalbschatten(bodyIndex, maximumJd('sofi-2027-08-02'), maske);
-    expect(maske[zelle('luxor')]).toBe(1);
-    expect(maske[zelle('tokio')]).toBe(0);
+    expect(maske[zelle('luxor')]).toBeGreaterThanOrEqual(128);
+    expect(maske[zelle('tokio')]).toBeLessThan(128);
   });
 
   /*
@@ -65,8 +68,8 @@ describe('Halbschattengebiet 02.08.2027', () => {
    */
   it('ganzes Fenster: innen gesetzt, außen nicht (NASA-Karte)', () => {
     const maske = gebietUeberFenster('sofi-2027-08-02');
-    for (const o of ['luxor', 'madrid', 'nairobi'] as const) expect(maske[zelle(o)], o).toBe(1);
-    for (const o of ['longyearbyen', 'johannesburg'] as const) expect(maske[zelle(o)], o).toBe(0);
+    for (const o of ['luxor', 'madrid', 'nairobi'] as const) expect(maske[zelle(o)], o).toBeGreaterThanOrEqual(128);
+    for (const o of ['longyearbyen', 'johannesburg'] as const) expect(maske[zelle(o)], o).toBeLessThan(128);
   });
 
   it('Gegenrechnung aus Winkelabständen der Scheiben, 300 verteilte Zellen', () => {
@@ -113,7 +116,7 @@ describe('Halbschattengebiet 02.08.2027', () => {
       if (Math.abs(abstand - radien) < 1e-4 || Math.abs(hoehe) < 1e-4) continue; // Zellen am Rand ausnehmen
       geprueft++;
       const erwartet = abstand < radien && hoehe > 0;
-      expect(maske[z] === 1, `Zelle ${z} (${zelleBreiteDeg(j).toFixed(2)}, ${zelleLaengeDeg(i).toFixed(2)})`).toBe(erwartet);
+      expect(maske[z]! >= 128, `Zelle ${z} (${zelleBreiteDeg(j).toFixed(2)}, ${zelleLaengeDeg(i).toFixed(2)})`).toBe(erwartet);
       if (erwartet) innen++;
       else aussen++;
     }
@@ -127,13 +130,13 @@ describe('weitere Fälle', () => {
   it('rein partielle Finsternis: mindestens 1 000 Zellen über das Fenster', () => {
     const e = EREIGNISSE.find((x) => x.art === 'sonne-partiell')!;
     const maske = gebietUeberFenster(e.kennung);
-    expect(maske.reduce((s, v) => s + v, 0)).toBeGreaterThanOrEqual(1000);
+    expect(imGebiet(maske)).toBeGreaterThanOrEqual(1000);
   });
 
   it('kein Neumond: keine Zelle gesetzt, Rückgabe 0', () => {
     const maske = new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE);
     expect(markiereHalbschatten(bodyIndex, 2461619.92121 + 14, maske)).toBe(0);
-    expect(maske.some((v) => v)).toBe(false);
+    expect(maske.some((v) => v > 0)).toBe(false);
   });
 
   it('Rückgabewert zählt nur neu gesetzte Zellen', () => {
@@ -141,7 +144,7 @@ describe('weitere Fälle', () => {
     const maske = new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE);
     const erster = markiereHalbschatten(bodyIndex, jd, maske);
     expect(erster).toBeGreaterThan(1000);
-    expect(maske.reduce((s, v) => s + v, 0)).toBe(erster);
+    expect(imGebiet(maske)).toBe(erster);
     expect(markiereHalbschatten(bodyIndex, jd, maske)).toBe(0);
   });
 
@@ -152,6 +155,42 @@ describe('weitere Fälle', () => {
     for (let n = 0; n < 20; n++) markiereHalbschatten(bodyIndex, jd, new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE));
     const ms = (performance.now() - t0) / 20;
     expect(ms).toBeLessThan(100);
+  });
+
+  it('Abstandsfeld: steigt zum Inneren, Maximum 255 am Zentralpunkt, 0 weit außen', () => {
+    const jd = maximumJd('sofi-2027-08-02');
+    const maske = new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE);
+    markiereHalbschatten(bodyIndex, jd, maske);
+    // Zentralpunkt der größten Finsternis (NASA): 25,49 N, 33,22 O.
+    const mitte = maske[zellenIndex(25.49, 33.22)]!;
+    expect(mitte).toBe(255);
+    // Entlang des Meridians nach Norden: Werte fallen monoton, erst ≥ 128, dann < 128, am Ende 0.
+    const j0 = Math.floor(((25.49 + 90) / 180) * GEBIET_HOEHE);
+    const i0 = zellenIndex(25.49, 33.22) % GEBIET_BREITE;
+    let letzter = 255;
+    let randGefunden = false;
+    for (let j = j0; j < GEBIET_HOEHE; j++) {
+      const v = maske[j * GEBIET_BREITE + i0]!;
+      expect(v, `Zeile ${j}`).toBeLessThanOrEqual(letzter);
+      if (v < 128) randGefunden = true;
+      letzter = v;
+    }
+    expect(randGefunden).toBe(true);
+    expect(letzter).toBe(0);
+    // Rand weit nördlich (Longyearbyen) liegt außerhalb des Bandes: 0.
+    expect(maske[zellenIndex(78.22, 15.63)]).toBe(0);
+    expect(GEBIET_RANDBREITE_KM).toBeGreaterThan(0);
+  });
+
+  it('Vereinigung über die Zeit: Höchstwert je Zelle, nichts sinkt', () => {
+    const jd = maximumJd('sofi-2027-08-02');
+    const a = new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE);
+    const b = new Uint8Array(GEBIET_BREITE * GEBIET_HOEHE);
+    markiereHalbschatten(bodyIndex, jd - 1 / 24, a);
+    markiereHalbschatten(bodyIndex, jd + 1 / 24, b);
+    const beide = Uint8Array.from(a);
+    markiereHalbschatten(bodyIndex, jd + 1 / 24, beide);
+    for (let z = 0; z < beide.length; z++) expect(beide[z]).toBe(Math.max(a[z]!, b[z]!));
   });
 
   it('wirft bei falscher Maskenlänge mit klarer Meldung', () => {

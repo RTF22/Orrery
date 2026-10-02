@@ -293,8 +293,12 @@ describe('Finsternisgebiet im Erd-Shader', () => {
     const m = schattenEinbau(mars);
     expect(e.fragmentShader).toContain('tFinsternisGebiet');
     expect(e.fragmentShader).toContain('uRandFarbe');
+    expect(e.fragmentShader).toContain('gebietKante');
+    expect(e.fragmentShader).toContain('outgoingLight = mix(');
     expect(m.fragmentShader).not.toContain('tFinsternisGebiet');
     expect(m.fragmentShader).not.toContain('uRandFarbe');
+    expect(m.fragmentShader).not.toContain('gebietKante');
+    expect(m.fragmentShader).not.toContain('outgoingLight = mix(');
     expect(e.uniforms['tFinsternisGebiet']).toBe(gebiet.uniforms.tFinsternisGebiet);
     expect(e.uniforms['uGebietAktiv']).toBe(gebiet.uniforms.uGebietAktiv);
     expect(e.uniforms['uRandFarbe']).toBe(gebiet.uniforms.uRandFarbe);

@@ -22,7 +22,8 @@ const direkt = (kennung: string, jd: number): Uint8Array => {
 };
 
 const gleich = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((v, i) => v === b[i]);
-const summe = (m: Uint8Array): number => m.reduce((s, v) => s + v, 0);
+const summe = (m: Uint8Array): number => m.reduce((s, v) => s + (v >= 128 ? 1 : 0), 0);
+const leer = (m: Uint8Array): boolean => m.every((v) => v === 0);
 /** Uhr ohne Zeitverbrauch: jeder Aufruf rechnet alle offenen Minuten. */
 const schnell = (): number => 0;
 
@@ -31,7 +32,7 @@ describe('Finsternisgebiet', () => {
     const g = erzeugeFinsternisgebiet(bodyIndex, schnell);
     g.update(maximumJd('sofi-2027-08-02'), false);
     expect(g.uniforms.uGebietAktiv.value).toBe(0);
-    expect(summe(g.maske)).toBe(0);
+    expect(leer(g.maske)).toBe(true);
     g.dispose();
   });
 
@@ -47,9 +48,8 @@ describe('Finsternisgebiet', () => {
     expect(gleich(g.maske, direkt(kennung, max))).toBe(true);
     expect(summe(g.maske)).toBeGreaterThan(1000);
     expect(g.uniforms.tFinsternisGebiet.value.version).toBeGreaterThan(v0);
-    // Die Texturdaten halten 255 genau dort, wo die Maske 1 hält.
-    const daten = g.uniforms.tFinsternisGebiet.value.image.data as Uint8Array;
-    expect(daten.every((v, i) => v === (g.maske[i] ? 255 : 0))).toBe(true);
+    // Die Texturdaten sind die Maske selbst.
+    expect(g.uniforms.tFinsternisGebiet.value.image.data).toBe(g.maske);
     g.dispose();
   });
 
@@ -62,8 +62,7 @@ describe('Finsternisgebiet', () => {
     g.update(max - 1 / 24, true);
     expect(gleich(g.maske, direkt(kennung, max - 1 / 24))).toBe(true);
     expect(summe(g.maske)).toBeLessThan(vorher);
-    const daten = g.uniforms.tFinsternisGebiet.value.image.data as Uint8Array;
-    expect(daten.every((v, i) => v === (g.maske[i] ? 255 : 0))).toBe(true);
+    expect(g.uniforms.tFinsternisGebiet.value.image.data).toBe(g.maske);
     g.dispose();
   });
 
@@ -101,7 +100,39 @@ describe('Finsternisgebiet', () => {
     g.update(max, true);
     g.update(max + 14, true);
     expect(g.uniforms.uGebietAktiv.value).toBe(0);
-    expect(summe(g.maske)).toBe(0);
+    expect(leer(g.maske)).toBe(true);
+    g.dispose();
+  });
+
+  it('sichtbar → unsichtbar: Maske leer, nicht aktiv, Textur einmal neu hochgeladen', () => {
+    const g = erzeugeFinsternisgebiet(bodyIndex, schnell);
+    g.update(maximumJd('sofi-2027-08-02'), true);
+    expect(summe(g.maske)).toBeGreaterThan(1000);
+    const v = g.uniforms.tFinsternisGebiet.value.version;
+    g.update(maximumJd('sofi-2027-08-02'), false);
+    expect(leer(g.maske)).toBe(true);
+    expect(g.uniforms.uGebietAktiv.value).toBe(0);
+    expect(g.uniforms.tFinsternisGebiet.value.version).toBe(v + 1);
+    g.update(maximumJd('sofi-2027-08-02'), false);
+    expect(g.uniforms.tFinsternisGebiet.value.version).toBe(v + 1);
+    g.dispose();
+  });
+
+  it('nach dem Fensterende bis +0,3 d: Gebiet bleibt, keine neue Rechnung', () => {
+    const kennung = 'sofi-2027-08-02';
+    const f = halbschattenFenster(bodyIndex, maximumJd(kennung))!;
+    let aufrufe = 0;
+    const g = erzeugeFinsternisgebiet(bodyIndex, () => { aufrufe++; return 0; });
+    g.update(f.ende, true);
+    const ziel = Uint8Array.from(g.maske);
+    const v = g.uniforms.tFinsternisGebiet.value.version;
+    aufrufe = 0;
+    g.update(f.ende + 0.2, true);
+    expect(g.uniforms.uGebietAktiv.value).toBe(1);
+    expect(gleich(g.maske, ziel)).toBe(true);
+    expect(gleich(g.maske, direkt(kennung, f.ende))).toBe(true);
+    expect(g.uniforms.tFinsternisGebiet.value.version).toBe(v);
+    expect(aufrufe).toBe(1); // nur die Startablesung, keine Minute gerechnet
     g.dispose();
   });
 });

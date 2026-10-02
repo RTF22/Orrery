@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { BodyIndex } from '../sim/types';
-import { GEBIET_BREITE, GEBIET_HOEHE, markiereHalbschatten } from '../sim/halbschattengebiet';
+import {
+  GEBIET_BREITE, GEBIET_HOEHE, markiereHalbschatten, type MarkierStatistik,
+} from '../sim/halbschattengebiet';
 import { groessteFinsternis, halbschattenFenster, sonnenfinsternisMoeglich } from '../sim/sonnenfinsternis';
 import { ZENTRALLINIE_FARBE } from './zentrallinie';
 
@@ -31,7 +33,7 @@ export interface GebietUniforms {
 
 export interface FinsternisgebietAnsicht {
   uniforms: GebietUniforms;
-  /** Nur für Tests und Messungen: die gesammelte Maske (0 oder 1). */
+  /** Das gesammelte Abstandsfeld 0 … 255 (128 = Rand, ≥ 128 im Gebiet); dieselben Bytes wie die Textur. */
   readonly maske: Uint8Array;
   update(jd: number, sichtbar: boolean): void;
   dispose(): void;
@@ -42,8 +44,9 @@ export interface FinsternisgebietAnsicht {
  * Textur für den Erd-Shader. Gesammelt wird im Minutenraster vom Beginn des
  * Halbschattenfensters bis zur Uhrzeit (`markiereHalbschatten`); je Aufruf
  * höchstens 4 ms. Springt die Uhr zurück, baut sich das Gebiet neu auf.
- * Die Textur hält 0 oder 255 und liegt in geodätischer Breite und Länge wie
- * die Zentrallinie; Zeile 0 ist der Süden.
+ * Die Textur ist das Abstandsfeld selbst (siehe `sim/halbschattengebiet.ts`,
+ * 128 auf dem Rand): bilinear gefiltert ist ihre 0,5-Kontur glatt. Sie liegt in
+ * geodätischer Breite und Länge wie die Zentrallinie; Zeile 0 ist der Süden.
  *
  * @param jetzt Uhr in Millisekunden für das Zeitbudget (Tests setzen einen Zähler).
  */
@@ -51,9 +54,9 @@ export function erzeugeFinsternisgebiet(
   index: BodyIndex, jetzt: () => number = () => performance.now(),
 ): FinsternisgebietAnsicht {
   const zellen = GEBIET_BREITE * GEBIET_HOEHE;
+  // Maske und Texturdaten sind dieselben Bytes: kein Kopieren je Minute.
   const maske = new Uint8Array(zellen);
-  const texturDaten = new Uint8Array(zellen);
-  const textur = new THREE.DataTexture(texturDaten, GEBIET_BREITE, GEBIET_HOEHE, THREE.RedFormat, THREE.UnsignedByteType);
+  const textur = new THREE.DataTexture(maske, GEBIET_BREITE, GEBIET_HOEHE, THREE.RedFormat, THREE.UnsignedByteType);
   textur.magFilter = THREE.LinearFilter;
   textur.minFilter = THREE.LinearFilter;
   textur.generateMipmaps = false;
@@ -74,12 +77,11 @@ export function erzeugeFinsternisgebiet(
   let pruefJd: number | null = null;
   /** Enthält die Maske gesetzte Zellen? Spart das Leeren im Leerlauf. */
   let belegt = false;
-  const arbeit = new Uint8Array(zellen);
+  const statistik: MarkierStatistik = { geaendert: 0 };
 
   const leeren = (): void => {
     if (!belegt) return;
     maske.fill(0);
-    texturDaten.fill(0);
     textur.needsUpdate = true;
     belegt = false;
   };
@@ -123,21 +125,14 @@ export function erzeugeFinsternisgebiet(
         naechsteMin = beginnMin;
       }
       const start = jetzt();
-      let neuGesamt = 0;
+      let geaendert = 0;
       for (let m = naechsteMin; m <= zielMin; m++) {
-        arbeit.set(maske);
-        const neu = markiereHalbschatten(index, m / 1440, maske);
+        markiereHalbschatten(index, m / 1440, maske, statistik);
+        geaendert += statistik.geaendert;
         naechsteMin = m + 1;
-        if (neu > 0) {
-          neuGesamt += neu;
-          // Nur die neu gesetzten Zellen in die Texturdaten übernehmen.
-          for (let z = 0; z < zellen; z++) {
-            if (maske[z] !== arbeit[z]) texturDaten[z] = 255;
-          }
-        }
         if (jetzt() - start >= BUDGET_MS) break;
       }
-      if (neuGesamt > 0) {
+      if (geaendert > 0) {
         belegt = true;
         textur.needsUpdate = true;
       }
