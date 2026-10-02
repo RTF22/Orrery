@@ -316,12 +316,11 @@ Jupitermonde entfallenden Einzelprüfungen aus `monde.fixture.test.ts`
 (4 Monde × [5 Radius + 5 Neigung + 5 Position + 1 volle Ebene bei J2000]).
 Eine einzelne Prüfung bleibt rot und wird bewusst NICHT durch eine
 aufgeweichte Schranke
-grün gerechnet (siehe Anleitung im Plan der Jupitermonde): Europas Bahnradius zur
+grün gerechnet: Europas Bahnradius zur
 Epoche 2050-01-01 (JD 2469807,5) weicht 1,42 % vom Horizons-Sollwert ab
 (Schranke 1 %; Soll 666 619,10 km, Ist 676 055,38 km). Die anderen vier
 Europa-Epochen sowie alle Positions- und Ebenentests (auch zu derselben
-Epoche) liegen dagegen deutlich innerhalb ihrer Schranken. Diagnose siehe
-`../../data/bodies/jupiter-monde.ts`. Kurzfassung: Europa steht
+Epoche) liegen dagegen deutlich innerhalb ihrer Schranken. Kurzfassung der Diagnose: Europa steht
 in der Mitte der stärksten Drei-Körper-Bahnresonanz des Sonnensystems
 (Laplace-Resonanz mit Io und Ganymed); ihre Bahn trägt echte periodische
 (nicht-säkulare) Störungen, die ein rein linear fortgeschriebenes
@@ -358,9 +357,8 @@ Horizons-Position ab — mondspezifisch unterschiedlich groß, was einen
 einzelnen Vorzeichen- oder Referenzrichtungsfehler ausschließt. JPL warnt
 auf derselben Seite selbst: „These mean orbital parameters are not intended
 for ephemeris computation ... primarily useful in describing the general
-shape and orientation." Volle Herleitung, Diagnose und die fünf
-Gegenproben (Rohdaten-Verifikation, Formelbeweis für i=0, Vergleich gegen
-Horizons' eigene EPHEM_TYPE=ELEMENTS-Ausgabe u. a.) stehen in den
+shape and orientation." Die Wahl der osculating Elemente zur
+Epoche J2000 und die zugehörige Abfrage (EPHEM_TYPE=ELEMENTS) stehen in den
 Quellkommentaren von `../../data/bodies/saturn-monde.ts`.
 
 ### Entscheidung: Hybrid aus osculating elements (Phase/Form/Ebene) und Mean-Elements-Präzessionsraten
@@ -455,8 +453,7 @@ Laplace-Resonanz von Io/Europa/Ganymed selbst als Modellgrenze benennt.
 Mimas trägt deshalb, nach demselben Muster wie die Neigungsausnahmen von
 Deimos und Iapetus, eine körperspezifische Positionsschranke von 20 % statt
 5 % (Herleitung: 18,38 % erforderlich plus rund 9 % Reserve) — die übrigen
-sechs Saturnmonde behalten die 5 % unverändert. Die Zahlen stehen in
-`../../data/bodies/saturn-monde.ts`.
+sechs Saturnmonde behalten die 5 % unverändert.
 
 Iapetus bekommt eine eigene, gegenüber der reinen Mean-Elements-Fassung
 deutlich engere Neigungsschranke (1,2° statt zuvor 23,5°, siehe
