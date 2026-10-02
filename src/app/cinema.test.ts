@@ -240,7 +240,6 @@ describe('sprungZiel', () => {
     const t0 = performance.now();
     const ziel = sprungZiel(szene, jd)!;
     const dauerMs = performance.now() - t0;
-    console.log(`Laufzeit sprungZiel ab 03.10.2026: ${dauerMs.toFixed(1)} ms`);
     const f = naechsteMondfinsternis(bodyIndex, ziel)!;
     expect(f.art).toBe('total');
     expect(jdToDate(f.maximumJd).toISOString().slice(0, 10)).toBe('2028-12-31');

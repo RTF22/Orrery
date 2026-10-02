@@ -85,7 +85,7 @@ describe('Weiterleitungen', () => {
   it('Doku-Wurzel leitet auf making-of/', () => {
     expect(dokuWurzelSeite()).toContain('url=making-of/');
   });
-});
+});
 
 describe('sprachwahlLinks', () => {
   it('verlinkt die Startseite auf das Verzeichnis, ohne index.html', () => {
