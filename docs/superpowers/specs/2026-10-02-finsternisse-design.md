@@ -371,3 +371,28 @@ rund 38 km. Entscheidungen (Jens, 02.10.2026; Pol: Entscheidung übertragen):
    oder Link). Die Linie entsteht aus der Rechnung von bis zu 4 h vor der aktuellen Zeit bis jetzt, nur
    aus Punkten, an denen die Achse die Erde trifft; einen Beginn der Zentralphase braucht sie dadurch
    nicht. Etappe 3 schaltet das Feld in der Ereignisansicht.
+
+## 15. Nachtrag aus der Planung von Etappe 3 (02.10.2026)
+
+Festgelegt im Plan `docs/superpowers/plans/2026-10-02-finsternisse-etappe3.md` (ergänzt §7):
+
+1. **Zustand:** `ui.ereignis: { kennung: string; stopJd: number | null } | null`, flüchtig wie
+   `ui.zentrallinie` (`FLUECHTIGE_PFADE`). Der Haltepunkt sitzt dort, `app/loop.ts` liest ihn.
+2. **Eingriffe in die Zeit:** `setTime` (die einzige Schreibstelle der Bedienung) löscht `stopJd`;
+   Start der Ereignisansicht, Bildschleife und Kino schreiben die Zeit direkt und lassen ihn stehen.
+3. **Verlassen:** `setCamera` mit anderem Modus oder anderem Ziel beendet die Ansicht (deckt Körperwahl,
+   Kameramodus, Kino und Himmelsansicht), `ansichtAnwenden` beendet sie (schaltet auch `ui.zentrallinie`
+   aus), Esc beendet sie (Vorrang: Kino, dann Ereignis, dann Himmelsansicht). Beim Beenden über Esc oder
+   den Knopf der Hinweiszeile setzt die Kamera ihren Abstand auf den Fokusabstand im eigenen Maßstab, damit
+   sie nicht in einer vergrößerten Erde steht.
+4. **Hinweiszeile mit Beenden-Knopf** (×), weil Touchgeräte kein Esc haben.
+5. **Zeiten der Liste:** Die Daten tragen die Kanonzeit (TD) und das ΔT des Kanons; angezeigt wird
+   TD − ΔT (UTC). So kommt die Webseite ohne die Simulation aus. Die Ansicht verfeinert den Zeitpunkt mit
+   dem eigenen Modell.
+6. **Art aus dem Kanon** (auch „hybrid“); das Modell liefert nur Zeit, Ort und Fenster.
+7. **Sitemap:** zwei neue Adressen (`/ereignisse/de/`, `/ereignisse/en/`), wie bei den Doku-Seiten ohne
+   die Sprachwahlseite.
+8. **Kamera:** Sonnenfinsternis — `attached` auf die Erde, Abstand 3,5 Erdradien im Maßstab „Realistisch“,
+   Richtung vom Erdmittelpunkt zum Ort der größten Finsternis (ekliptikaler Weltrahmen, die Erde dreht
+   darunter). Mondfinsternis — `attached` auf den Mond, 4 Mondradien, aus Richtung der Erde zur Zeit des
+   Maximums.
