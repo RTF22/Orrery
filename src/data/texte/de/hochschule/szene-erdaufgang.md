@@ -86,13 +86,13 @@ zu den Tagundnachtgleichen geht er durch die Pole.
   $1-F$ (Fresnel-Faktor) plus dem Fülllicht der Nachtseite – standardmäßig ein Viertel des
   Tagniveaus, über die ganze sichtbare Scheibe und damit auch auf der Tagseite; die
   abgeplattete Sonnenscheibe aus dem Hintergrund-Abschnitt fehlt ebenso.
-- **Feste Rotationslage:** Orrery dreht die Erde gleichförmig mit der siderischen Periode
-  23,9345 h ab einem festen Nullpunkt bei Rektaszension 0°
-  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)), ohne Präzession, Nutation oder Polbewegung;
-  der Kartennullmeridian ist deshalb gegenüber dem [Erdrotationswinkel](thema:bezugssysteme)
-  verdreht – um 75,4° am 17. September 2026, wie im Abschnitt „Im Modell" von `objekt-earth`
-  hergeleitet, und am 20. September 2026 unverändert bei 75,4° (Drift rund 0,0004° je Tag).
-  Tag und Nacht liegen so über falschen Längen.
+- **Rotationslage:** Orrery dreht die Erde nach der mittleren Sternzeit Greenwich um den Pol des
+  Datums (Präzession eingeschlossen); der Kartennullmeridian steht über Greenwich, und der
+  Drehwinkel stimmt am 17. September 2026 auf 0,05″ mit dem
+  [Erdrotationswinkel](thema:bezugssysteme) überein. Zwölf Subsolarpunkte von 2000 bis 2034
+  liegen höchstens 0,0023° in der Länge und 0,0025° in der Breite neben denen von JPL Horizons;
+  die Herleitung steht im Abschnitt „Im Modell" der [Erde](objekt:earth). Es fehlen Nutation und
+  Polbewegung.
 - **Sonnenscheibe:** Wie groß die Sonne erscheint, hängt vom Maßstab ab, nicht nur vom
   Abstand (Radiusfaktor und Ursache siehe `objekt-sun`): Vom Kamerastandort aus schwankt ihr
   Winkeldurchmesser in „Schaubild" mit Datum und Azimut zwischen rund 9,2° und 9,5° statt der
@@ -114,4 +114,4 @@ zu den Tagundnachtgleichen geht er durch die Pole.
   Tagen, und der Globus dreht sich entsprechend zwischen 0,80- und 3,50-mal um die eigene
   Achse. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

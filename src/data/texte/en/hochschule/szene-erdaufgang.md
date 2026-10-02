@@ -87,13 +87,12 @@ course of a year; only at the equinoxes does it run through the poles.
   night-side fill light — by default a quarter of the day level, applied over the whole
   visible disc and hence on the day side too; the flattened solar disc from the Background
   section is likewise absent.
-- **Fixed rotation:** Orrery rotates the Earth uniformly with the sidereal period 23.9345 h
-  from a fixed zero point at right ascension 0°
-  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)), without precession, nutation or polar
-  motion; the map's prime meridian is therefore offset from the
-  [Earth rotation angle](thema:bezugssysteme) — by 75.4° on 17 September 2026, as derived in
-  the "In the model" section of `objekt-earth`, and unchanged at 75.4° on 20 September 2026
-  (drift about 0.0004° per day). Day and night therefore lie over the wrong longitudes.
+- **Rotation:** Orrery rotates the Earth by the mean sidereal time at Greenwich about the pole
+  of date (precession included); the map's prime meridian lies over Greenwich, and the rotation
+  angle agrees with the [Earth rotation angle](thema:bezugssysteme) to 0.05″ on 17 September
+  2026. Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
+  latitude from those of JPL Horizons; the derivation is in the "In the model" section of
+  [Earth](objekt:earth). Nutation and polar motion are missing.
 - **Solar disc:** how large the Sun appears depends on the display scale, not only on
   distance (for the radius factor and its cause see `objekt-sun`): seen from the camera's
   actual position, its angular diameter in "Diagram" varies with date and azimuth between
@@ -117,4 +116,4 @@ course of a year; only at the equinoxes does it run through the poles.
   correspondingly between 0.80 and 3.50 times on its own axis. Further simplifications:
   [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*
