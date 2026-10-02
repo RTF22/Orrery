@@ -13,7 +13,7 @@ import { bodies } from '../../data/index';
 const GLEICH_ERLAUBT = new Set<string>([
   'app.title', 'infokarte.titel', 'infokarte.reiter.app', 'infokarte.ueber.version', 'panel.info', 'language.de', 'language.en',
   'steuerkarte.reiter.controller',
-  'key.arrows', 'time.pause',
+  'key.arrows', 'time.pause', 'time.zone',
   'literatur.doi', 'literatur.ads', 'literatur.preprint',
   'body.venus.name', 'body.mars.name', 'body.jupiter.name', 'body.saturn.name',
   'body.uranus.name', 'body.phobos.name', 'body.deimos.name', 'body.io.name',

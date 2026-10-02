@@ -20,6 +20,7 @@ export const en: Record<Key, string> = {
   'time.jumpTo': 'Jump to date',
   'time.rate': 'Speed',
   'time.date': 'Date',
+  'time.zone': '(UTC)',
   'time.rate.paused': 'Paused',
   'time.rate.second': 'second/s',
   'time.rate.seconds': 'seconds/s',

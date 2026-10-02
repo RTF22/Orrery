@@ -19,6 +19,7 @@ export const de = {
   'time.jumpTo': 'Zu Datum springen',
   'time.rate': 'Geschwindigkeit',
   'time.date': 'Datum',
+  'time.zone': '(UTC)',
   'time.rate.paused': 'Pause',
   'time.rate.second': 'Sekunde/s',
   'time.rate.seconds': 'Sekunden/s',

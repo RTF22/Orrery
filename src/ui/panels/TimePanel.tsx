@@ -31,7 +31,11 @@ export function TimePanel(): React.JSX.Element {
   return (
     <Panel id="time" title={t('panel.time')}>
       <div className="flex flex-col gap-2">
-        <output className="font-mono text-base tabular-nums">{formatJd(zeit.jd)}</output>
+        <output className="font-mono text-base tabular-nums">
+          {formatJd(zeit.jd)}
+          {' '}
+          <span className="text-xs text-white/70">{t('time.zone')}</span>
+        </output>
 
         <div className="flex flex-wrap gap-2">
           <button

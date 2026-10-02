@@ -4,8 +4,12 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { TimePanel } from './TimePanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { dateToJd } from '../../sim/time';
+import { setSprache } from '../i18n';
 
-beforeEach(() => { useStore.getState().replaceAll(structuredClone(DEFAULT_STATE)); });
+beforeEach(() => {
+  setSprache('de');
+  useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+});
 
 describe('TimePanel', () => {
   it('schaltet die Pause um', () => {
@@ -64,5 +68,14 @@ describe('TimePanel', () => {
       return d;
     })());
     expect(Math.abs(useStore.getState().time.jd - erwartet)).toBeLessThan(0.5);
+  });
+
+  it('nennt hinter der Zeit die Zeitzone UTC (Deutsch und Englisch)', () => {
+    const { container, unmount } = render(<TimePanel />);
+    expect(container.querySelector('output')?.textContent).toContain('(UTC)');
+    unmount();
+    setSprache('en');
+    const zweite = render(<TimePanel />);
+    expect(zweite.container.querySelector('output')?.textContent).toContain('(UTC)');
   });
 });
