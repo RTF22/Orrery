@@ -683,3 +683,26 @@ des Katalogs. Auswahlregel: alle totalen und partiellen Finsternisse der Jahre
 entfallen), dazu 13.03.1960 und 30.01.1972, die schon vorher in Tests standen.
 `art` ist `total` für T-Typen und `partiell` für P-Typen. Geprüft wird in
 `../finsternis.test.ts` auf ±5 min und in der Art.
+
+## Sonnenfinsternisse
+
+`sonnenfinsternisse-kanon.json` enthält acht Sonnenfinsternisse aus dem NASA
+„Five Millennium Catalog of Solar Eclipses“ (Espenak und Meeus), abgerufen am
+02.10.2026 von
+<https://eclipse.gsfc.nasa.gov/SEcat5/SE1901-2000.html> und
+<https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html>. Die Katalogtabelle
+gibt Breite und Länge nur in ganzen Grad an; Ort auf eine Dezimalstelle und
+Gamma stehen auf der zugehörigen Seite der Besselschen Elemente
+(`https://eclipse.gsfc.nasa.gov/SEsearch/SEdata.php?Ecl=JJJJMMTT`, Abschnitt
+„Circumstances at Greatest Eclipse“), von der sie übernommen sind.
+
+Felder: `datum` Kalenderdatum, `maximumTd` Zeitpunkt der größten Finsternis
+(„Greatest Eclipse“) in TD, `typ` T total, A ringförmig, H hybrid, P partiell,
+`gamma` kleinster Abstand der Schattenachse vom Erdmittelpunkt in
+Äquatorradien (positiv nördlich), `breiteDeg` geodätische Breite (Süden
+negativ) und `laengeDeg` Länge (Osten positiv) des Punkts der größten
+Finsternis. Bei der partiellen Finsternis ist der Ort der Punkt, an dem die
+Achse die Erde am nächsten verfehlt. Ausgewählt sind total, ringförmig, hybrid
+und partiell, dazu je eine Finsternis mit kleinem und großem Gamma. Geprüft
+wird in `../sonnenfinsternis.test.ts` auf ±2 min, Gamma ±0,005, die Art und
+±50 km im Ort.

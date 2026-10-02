@@ -1,0 +1,14 @@
+{
+  "quelle": "NASA Five Millennium Catalog of Solar Eclipses (Espenak und Meeus), SE1901-2000 und SE2001-2100, Ort und Gamma aus den zugehörigen Seiten der Besselschen Elemente",
+  "abgerufenAm": "2026-10-02",
+  "finsternisse": [
+    { "datum": "1999-08-11", "maximumTd": "1999-08-11T11:04:09", "typ": "T", "gamma": 0.5062, "breiteDeg": 45.1, "laengeDeg": 24.3 },
+    { "datum": "2023-04-20", "maximumTd": "2023-04-20T04:17:56", "typ": "H", "gamma": -0.3952, "breiteDeg": -9.6, "laengeDeg": 125.8 },
+    { "datum": "2023-10-14", "maximumTd": "2023-10-14T18:00:41", "typ": "A", "gamma": 0.3753, "breiteDeg": 11.4, "laengeDeg": -83.1 },
+    { "datum": "2024-04-08", "maximumTd": "2024-04-08T18:18:29", "typ": "T", "gamma": 0.3431, "breiteDeg": 25.3, "laengeDeg": -104.1 },
+    { "datum": "2025-03-29", "maximumTd": "2025-03-29T10:48:36", "typ": "P", "gamma": 1.0405, "breiteDeg": 61.1, "laengeDeg": -77.1 },
+    { "datum": "2026-08-12", "maximumTd": "2026-08-12T17:47:06", "typ": "T", "gamma": 0.8977, "breiteDeg": 65.2, "laengeDeg": -25.2 },
+    { "datum": "2027-08-02", "maximumTd": "2027-08-02T10:07:50", "typ": "T", "gamma": 0.1421, "breiteDeg": 25.5, "laengeDeg": 33.2 },
+    { "datum": "2030-06-01", "maximumTd": "2030-06-01T06:29:13", "typ": "A", "gamma": 0.5626, "breiteDeg": 56.5, "laengeDeg": 80.1 }
+  ]
+}
