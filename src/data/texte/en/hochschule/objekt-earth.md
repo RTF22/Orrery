@@ -271,10 +271,9 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   date; the prime meridian of the map lies over Greenwich. Twelve subsolar points from 2000 to
   2034 lie at most 0.0023° in longitude and 0.0025° in latitude from those of JPL Horizons
   (geodetic latitude, WGS84). Pole and prime meridian differ from the IAU 2006 precession and
-  Earth Rotation Angle by at most 0.16″ from 1900 to 2100 (Eqs. 5.15 and 5.16, without
+  Earth Rotation Angle by at most 0.16″ from 1900 to 2100 (Eqs. 5.14 and 5.16, without
   nutation). Nutation and polar motion are missing.
-- **Pole and axial tilt:** the pole follows the precession of the equator (Meeus, Eqs. 21.3 and
-  21.4) and on 17 September 2026 stands 0.149° from the J2000 pole at right ascension 0° and
+- **Pole and axial tilt:** the pole follows the precession of the equator (Meeus, Ch. 21) and on 17 September 2026 stands 0.149° from the J2000 pole at right ascension 0° and
   declination 90°; according to $\delta_0 = 90.00^\circ - 0.557^\circ\,T$
   ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)) it is likewise 0.149°. Converting pole
   directions to the ecliptic uses the obliquity 84,381.448″ of IAU 2000 instead of 84,381.406″
@@ -292,8 +291,8 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   $t - d/c$ (light time); the body positions themselves remain geometric, without light time to
   the observer and without aberration. For solar eclipses Orrery determines the shadow axis, the
   central point on the WGS84 ellipsoid and the greatest eclipse; in eight cases from 1999 to 2030
-  the time differs from the canon of Espenak and Meeus by at most 0.23 min and the place by 0.7
-  to 5.2 km ([Espenak and Meeus 2006](literatur:espenak-2006)). The Earth remains a sphere; the
+  the time differs from the canon of Espenak and Meeus by at most 0.23 min and, in seven of them,
+  the place by 0.7 to 5.2 km ([Espenak and Meeus 2006](literatur:espenak-2006)). The Earth remains a sphere; the
   drawn shadow lies up to about 20 km from the computed one; the central line lies on it, and
   the penumbral region is darkened and carries a boundary line. The umbra is tinted for lunar
   eclipses; for eclipses see [Eclipses](thema:finsternis).

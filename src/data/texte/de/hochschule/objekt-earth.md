@@ -274,9 +274,9 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
   des Datums; der Nullmeridian der Karte steht über Greenwich. Zwölf Subsolarpunkte von 2000 bis
   2034 liegen höchstens 0,0023° in der Länge und 0,0025° in der Breite neben denen von JPL
   Horizons (geodätische Breite nach WGS84). Pol und Nullmeridian weichen 1900 bis 2100 um
-  höchstens 0,16″ von der Präzession und dem Erdrotationswinkel der IAU 2006 ab (Gl. 5.15 und
+  höchstens 0,16″ von der Präzession und dem Erdrotationswinkel der IAU 2006 ab (Gl. 5.14 und
   5.16, ohne Nutation). Nutation und Polbewegung fehlen.
-- **Pol und Achsneigung:** Der Pol folgt der Präzession des Äquators (Meeus, Gl. 21.3 und 21.4)
+- **Pol und Achsneigung:** Der Pol folgt der Präzession des Äquators (Meeus, Kap. 21)
   und steht am 17. September 2026 0,149° neben dem Pol J2000 bei Rektaszension 0° und
   Deklination 90°; nach $\delta_0 = 90{,}00^\circ - 0{,}557^\circ\,T$
   ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)) sind es ebenfalls 0,149°. Die Umrechnung von
@@ -295,8 +295,8 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
   $t - d/c$ (Lichtlaufzeit); die Körperpositionen selbst bleiben geometrisch, ohne Lichtlaufzeit
   zum Betrachter und ohne Aberration. Für Sonnenfinsternisse bestimmt Orrery Schattenachse,
   Zentralpunkt auf dem Ellipsoid WGS84 und größte Finsternis; an acht Fällen von 1999 bis 2030
-  weicht die Zeit gegen den Kanon von Espenak und Meeus höchstens 0,23 min ab, der Ort 0,7 bis
-  5,2 km ([Espenak und Meeus 2006](literatur:espenak-2006)). Die Erde bleibt eine Kugel, der
+  weicht die Zeit gegen den Kanon von Espenak und Meeus höchstens 0,23 min ab, an sieben davon
+  der Ort um 0,7 bis 5,2 km ([Espenak und Meeus 2006](literatur:espenak-2006)). Die Erde bleibt eine Kugel, der
   gezeichnete Schatten liegt bis rund 20 km neben dem gerechneten; die Zentrallinie liegt auf ihr,
   das Halbschattengebiet ist abgedunkelt und trägt eine Randlinie. Der Kernschatten ist für
   Mondfinsternisse gefärbt; zu den Finsternissen siehe [Finsternisse](thema:finsternis).
