@@ -209,13 +209,14 @@ Schattens zur Linie ist über die Uniforms bestimmt (§4.1, rund 20 km). Screens
 ## 5. Handprüfung (Jens)
 
 Alle Zeilen offen. Die Zentrallinie hat noch keinen Schalter in der Oberfläche; zum Einschalten in der Entwicklerkonsole
-(Entwicklungsserver) `window.store.setState(s => ({ ui: { ...s.ui, zentrallinie: true } }))` eingeben.
+(Entwicklungsserver) `window.store.setState(s => ({ ui: { ...s.ui, zentrallinie: true } }))` eingeben. Seit der Ereignisansicht
+schaltet sich die Linie beim Start einer Sonnenfinsternis über die Karte „Ereignisse“ (Taste K) von selbst ein.
 
 | Prüfpunkt | Ergebnis |
 |---|---|
 | Desktop: `#date=2027-08-02T10:06Z&body=earth`, Maßstab „Realistisch“ (Maßstabspanel, Voreinstellung), Schatten an: Auf der Erde liegt ein kleiner dunkler Fleck über Ägypten und dem Roten Meer; der Kernschatten hat einen Radius von rund 130 km und seine Mitte liegt rund 20 km vom Zentralpunkt | |
-| Desktop: Dieselbe Ansicht mit eingeschalteter Zentrallinie (Konsolenbefehl oben), Uhr auf Maximum + 1 h: eine gelbe Linie zieht vom Atlantik über Nordafrika nach Arabien und endet am Schatten | |
-| Desktop: Uhr mit Zeitraffer laufen lassen, Zentrallinie an: Linie und Schatten wandern gemeinsam nach Osten, die Linie ruckelt nicht und das Bild bleibt flüssig | |
+| Desktop: Dieselbe Ansicht mit eingeschalteter Zentrallinie (Konsolenbefehl oben), Uhr auf Maximum + 1 h: eine gelbe Linie zieht vom Atlantik über Nordafrika nach Arabien und endet am Schatten | wird mit der Ereignisansicht geprüft (`docs/finsternisse-etappe3-abnahme.md`, §5) |
+| Desktop: Uhr mit Zeitraffer laufen lassen, Zentrallinie an: Linie und Schatten wandern gemeinsam nach Osten, die Linie ruckelt nicht und das Bild bleibt flüssig | wird mit der Ereignisansicht geprüft (`docs/finsternisse-etappe3-abnahme.md`, §5) |
 | Desktop: Tag und Nacht auf der Erde (Uhr auf die aktuelle Zeit, Ziel Erde): Mitteleuropa liegt zur Tageszeit im Licht, nachts im Dunkeln; die Erdtextur liegt richtig (Afrika, Europa und Amerika an der erwarteten Stelle), auch zu entfernten Zeiten (etwa 1850 und 2200) | |
 | Desktop: Kino, Szene „Mondfinsternis“ zeigt eine echte Finsternis (nach dem Zeitsprung dunkelt der Mond ab, die Dauer passt zur Szene) | |
 | Desktop: Erde, Maßstab „Realistisch“: Der Mond wirft keinen sichtbar versetzten Schatten (Lichtlaufzeit nur 30 bis 45 km, im Bild nicht zu sehen) | |
