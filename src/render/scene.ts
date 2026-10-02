@@ -19,6 +19,7 @@ import { createExposureMeter } from './exposure';
 import type { LightingSettings } from './lighting';
 import { scaledPositionAt } from '../sim/scale';
 import { bodies, bodyIndex } from '../data/index';
+import { erzeugeZentrallinie } from './zentrallinie';
 import { AU_KM } from '../sim/orbit';
 import { kmToUnits, worldToRender } from './units';
 import { findeTreffer, projiziereZug, FANG_PX } from './treffer';
@@ -106,6 +107,7 @@ export function buildScene(
   const himmelsLinien = createHimmelsLinien(ctx.scene);
   const lichtpunkte = createLichtpunkte(ctx.scene);
   const sonnenschein = createSonnenschein(ctx.scene);
+  const zentrallinie = erzeugeZentrallinie(bodyIndex);
 
   // Beschriftungen und Ersatzglyphen liegen als HTML über der Canvas.
   const labels = createLabelOverlay(overlay, name);
@@ -180,6 +182,7 @@ export function buildScene(
 
       koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
+      zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));
 
       const obergrenze = obergrenzeFuer(state.quality.tier, ctx.renderer.capabilities.maxTextureSize);
       texturen.pruefe(performance.now(), texturBedarf, state.camera.targetId, obergrenze);
@@ -280,6 +283,7 @@ export function buildScene(
       labels.dispose();
       ringe.dispose();
       guertel.dispose();
+      zentrallinie.dispose();
       // Körper, Bahnlinien, Sternfeld und Licht haben kein eigenes dispose:
       // Ohne diesen Schritt bliebe bei jedem Hot Reload und unter StrictMode
       // eine Kopie samt Texturen bis 8192 px im Grafikspeicher.

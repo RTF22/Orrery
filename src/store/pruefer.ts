@@ -26,10 +26,12 @@ export const GEFAEHRLICHE_SCHLUESSEL: ReadonlySet<string> = new Set(['__proto__'
  * Ladevorgangs (`window.self !== window.top`, app/einbettung.ts), keine
  * Einstellung. `pruefeFeld` verwirft einen Pfad aus dieser Liste unabhängig
  * vom Wert — so kann weder ein Link (`p`) noch eine gemerkte Sitzung noch
- * eine importierte Ansicht ihn setzen. `serialize.ts` (`diff`) hält dieselbe
+ * eine importierte Ansicht ihn setzen. `ui.zentrallinie` (Schalter der
+ * Zentrallinie einer Sonnenfinsternis) ist ebenso flüchtig: nur ein Schalter
+ * der laufenden Sitzung, nie Teil von Sitzung, Ansicht oder Link. `serialize.ts` (`diff`) hält dieselbe
  * Liste ein, damit der Pfad erst gar nicht in einen Patch gelangt.
  */
-export const FLUECHTIGE_PFADE: ReadonlySet<string> = new Set(['ui.eingebettet']);
+export const FLUECHTIGE_PFADE: ReadonlySet<string> = new Set(['ui.eingebettet', 'ui.zentrallinie']);
 
 export function istPlain(x: unknown): x is Plain {
   return x !== null && typeof x === 'object' && !Array.isArray(x);

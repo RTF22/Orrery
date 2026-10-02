@@ -63,6 +63,14 @@ describe('toShareable: ui.eingebettet ist nie Teil eines Patches (Feature Einbet
   });
 });
 
+describe('toShareable: ui.zentrallinie ist nie Teil eines Patches', () => {
+  it('lässt ui.zentrallinie auch bei „true" weg', () => {
+    const state = structuredClone(DEFAULT_STATE);
+    state.ui.zentrallinie = true;
+    expect(toShareable(state)).toEqual({});
+  });
+});
+
 describe('Round-Trip', () => {
   it('stellt den Zustand über toShareable und fromShareable exakt wieder her', () => {
     const original = abgewandelt();

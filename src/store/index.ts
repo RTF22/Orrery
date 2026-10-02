@@ -53,6 +53,7 @@ export const DEFAULT_STATE: AppState = {
   ui: {
     hidden: false,
     eingebettet: false,
+    zentrallinie: false,
     panels: { time: true, scale: true, camera: true, tree: true },
     language: 'de',
     info: { niveau: 'gymnasium', breiteRem: 24, teilung: 0.65, thema: null },

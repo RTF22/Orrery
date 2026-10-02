@@ -188,3 +188,10 @@ describe('pruefeZustand — ton', () => {
     expect(pruefeZustand({ display: { spuren: 'ja' } })).toEqual({});
   });
 });
+
+describe('pruefeZustand: ui.zentrallinie ist nie extern setzbar', () => {
+  it('verwirft ui.zentrallinie unabhängig vom Wert', () => {
+    expect(pruefeZustand({ ui: { zentrallinie: true } })).toEqual({});
+    expect(pruefeZustand({ ui: { zentrallinie: true, language: 'en' } })).toEqual({ ui: { language: 'en' } });
+  });
+});

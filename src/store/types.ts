@@ -126,6 +126,12 @@ export interface AppState {
      * Sitzung noch ein Link noch eine Ansicht kann sie darum setzen.
      */
     eingebettet: boolean;
+    /**
+     * Zentrallinie der Sonnenfinsternis auf der Erde (Entwurf Finsternisse
+     * §14 Nr. 6). Flüchtig wie `eingebettet`: steht in `FLUECHTIGE_PFADE`
+     * und gelangt nie in Sitzung, Ansicht oder Link.
+     */
+    zentrallinie: boolean;
     panels: Record<string, boolean>;
     /** Muss mit `Sprache` in ui/i18n/index.ts übereinstimmen; i18n.test.ts prüft die Tabellen. */
     language: 'de' | 'en';

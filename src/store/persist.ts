@@ -266,6 +266,8 @@ export function ansichtAnwenden(aktuell: AppState, ansicht: Ansicht): AppState {
   // Wie zurueckgesetzt: die Einbettung ist eine Laufzeittatsache und bleibt
   // beim Anwenden einer Ansicht bestehen (Feature Einbettung, Schritt 1).
   neu.ui.eingebettet = aktuell.ui.eingebettet;
+  // Der flüchtige Schalter der Zentrallinie bleibt ebenfalls, wie er ist.
+  neu.ui.zentrallinie = aktuell.ui.zentrallinie;
   return neu;
 }
 
