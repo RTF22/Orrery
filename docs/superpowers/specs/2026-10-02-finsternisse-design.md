@@ -396,3 +396,33 @@ Festgelegt im Plan `docs/superpowers/plans/2026-10-02-finsternisse-etappe3.md` (
    Richtung vom Erdmittelpunkt zum Ort der größten Finsternis (ekliptikaler Weltrahmen, die Erde dreht
    darunter). Mondfinsternis — `attached` auf den Mond, 4 Mondradien, aus Richtung der Erde zur Zeit des
    Maximums.
+
+## 16. Nachtrag nach der Vorlage von Etappe 3 (02.10.2026)
+
+Anlass: Jens sah in der Ereignisansicht nur die Zentrallinie, keinen Schatten. Messung am Maximum der
+Finsternis vom 02.08.2027 mit Standardeinstellungen: am Linienende kein dunkler Fleck; mit dem Regler
+„Nachtseite“ auf 0 ein deutlicher Kernschatten samt Halbschatten. Die Sichtprüfung hatte mit grauer Erde
+und ohne Fülllicht gemessen und das übersehen. Entschieden mit Jens (02.10.2026):
+
+1. **Schatten sichtbar.** Erst die Ursache eingrenzen (warum 25 % Fülllicht den Schatten nicht nur
+   aufhellen, sondern verschwinden lassen). Dann dämpft der Schatten des Mondes auf der Erde auch das
+   Fülllicht der Nachtseite: im Kernschatten auf null, im Halbschatten anteilig (Faktor wie beim direkten
+   Licht). Die Nachtseite außerhalb des Mondschattens und der rote Erdschatten auf dem Mond bleiben
+   unverändert. Prüfung mit normaler Erdtextur und Standardeinstellungen.
+2. **Finsternisgebiet.** Das Gebiet, in dem die Sonne seit Beginn des Halbschattenfensters der laufenden
+   Finsternis bis zur Uhrzeit irgendwann teilweise vom Mond bedeckt war (Sonne über dem Horizont, Mondscheibe
+   schneidet die Sonnenscheibe), bleibt auf der Erde sichtbar:
+   - Raster nach geodätischer Breite und Länge, 512 × 256 Zellen, dieselbe Abbildung wie die Erdtextur
+     (Länge 0° in der Bildmitte). Gerechnet in `sim/` auf festem Minutenraster; jede Minute erweitert das
+     Gebiet (logisches Oder). Läuft die Uhr zurück oder springt sie in eine andere Finsternis, wird das
+     Gebiet neu aufgebaut, verteilt über mehrere Bilder.
+   - Darstellung im Erd-Shader als zweite Textur: im Gebiet Abdunklung auf 80 % (direktes Licht und
+     Fülllicht), am Rand eine dünne Linie im Farbton der Zentrallinie mit fester Breite in Bildschirmpixeln.
+     Das Gebiet hängt an der Erde und dreht mit ihr.
+   - Sichtbar, solange `ui.zentrallinie` an ist (also in der Ereignisansicht einer Sonnenfinsternis); beim
+     Verlassen verschwindet es. Auch bei den rein partiellen Sonnenfinsternissen.
+   - Rechenlast: höchstens rund 5 ms je simulierter Minute; die Bildrate im 60-s-Ablauf bleibt bei 60 Bildern/s.
+3. **Prüfwerte:** Jede Zelle im Gebiet hatte zu einer Rasterminute Bedeckung, Zellen außerhalb zu keiner;
+   Stichproben gegen die NASA-Karte der Finsternis (nur geöffnete Quellen zitieren). Pixelmessung im Browser
+   mit Standardeinstellungen: Kernschatten am Maximum dunkler als die Umgebung, Rand und Abdunklung des Gebiets
+   nach dem Ablauf, Kontrollbild 0, Bildrate.
