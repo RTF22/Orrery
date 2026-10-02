@@ -25,5 +25,5 @@ belongs to the Science Museum in London today
 is also called a tellurium ([Wikipedia](quelle:wikipedia-en-orrery)). Hardly any orrery
 is to scale, or the planets would be tiny dots. This program, too, enlarges the bodies
 and compresses the distances in its default setting "Diagram"; unlike a gear train,
-however, it calculates the positions from [orbital elements](thema:bahnelemente)
-([Limits of the model](thema:modell)).
+however, it calculates the positions from [orbital elements](thema:bahnelemente), only the Earth
+and the Moon from more accurate series ([Limits of the model](thema:modell)).

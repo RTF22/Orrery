@@ -14,7 +14,7 @@ orbits are mean ellipses.
   and the planets orbit their common centre of mass, which Jupiter above all shifts to
   just outside the solar surface. The planetary orbits are computed heliocentrically.
 - **Accuracy window 1800 to 2050:** Only within this period are the elements
-  and series reliable. Outside it the error grows and the data block shows a warning.
+  reliable; Earth and Moon are checked against JPL there. Outside it the error grows and the data block shows a warning.
 - **Axes:** The rotation axes are fixed in space, only the Earth's axis follows
   precession (once around the ecliptic pole in about 26,000 years). Nutation and polar
   motion are missing.
@@ -34,7 +34,7 @@ orbits are mean ellipses.
   about 900 km above Pluto's surface; Pluto should therefore trace a circle with a radius
   of about 2,100 km every 6.4 days, which the simulation leaves out.
 - **Time and eclipses:** The clock shows UTC; it computes the orbits in the
-  uniform time scale TT (difference in 2026 about 69 s, the model uses 75.5 s). Eclipses
+  uniform time scale TT (Terrestrial Time; difference in 2026 about 69 s, the model uses 75.5 s). Eclipses
   match the NASA catalogue to about a quarter of a minute.
 
 Sources: [JPL Approximate Positions](quelle:jpl-approx-pos) for the orbital

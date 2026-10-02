@@ -26,7 +26,7 @@ Helligkeiten überhöhen, damit kleine und ferne Körper sichtbar bleiben. Wie s
 | Zwergplaneten und Pluto-System | Oskulierende Elemente, JPL Small-Body Database | Pluto weicht von DE441 um bis zu 1,4° ab (1800) |
 | Rotation und Pole | Feste Rektaszension/Deklination, überwiegend der seit 2015 amtliche Pol (Archinal et al. 2018); Mars behält den Pol von 2009, Uranus/Neptun die Voyager-2-Perioden (1986/1989); Erdrotation aus der Sternzeit (Meeus) um den Pol des Datums | Pole fest bei J2000 (außer der Erde: Präzession nach Meeus, ohne Nutation und Polbewegung), keine periodischen Glieder; Subsolarpunkt auf 0,0025° an JPL Horizons (2000 bis 2034) |
 | Zeitskalen | Uhr zeigt UTC an; die Bahnen rechnen in TT über ΔT (Espenak und Meeus) | Gültig Jahr 1 bis 9999; ΔT für 2026 rund 6 s über dem Messwert; TDB ≈ TT (unter 2 ms); Erdrotation in UT1 ≈ UTC (unter 0,9 s) |
-| Mond- und Sonnenfinsternisse | Werden gerechnet, nicht aus Tabellen entnommen, mit Lichtlaufzeit zwischen Schattenwerfer und Empfänger; geprüft gegen den NASA-Katalog (Espenak) | Mond: alle 143 Kernschattenfinsternisse 1951 bis 2050 gefunden, im Mittel +0,02 min, höchstens 0,24 min; Sonne: 8 Fälle 1999 bis 2030, Zeit auf 0,23 min, Ort auf 0,7 bis 5,2 km; der gezeichnete Schatten weicht bis rund 20 km ab |
+| Mond- und Sonnenfinsternisse | Werden gerechnet, nicht aus Tabellen entnommen, mit Lichtlaufzeit zwischen Schattenwerfer und Empfänger; geprüft gegen den NASA-Katalog (Espenak) | Mond: im Abgleich 1951 bis 2050 alle 143 Kernschattenfinsternisse gefunden (im Mittel +0,02 min, höchstens 0,24 min), im Test 48 Fälle 1960 bis 2030; Sonne: 8 Fälle 1999 bis 2030, Zeit auf 0,23 min, Ort auf 0,7 bis 5,2 km; der gezeichnete Schatten weicht bis rund 20 km ab |
 | Sternkatalog | HYG-Datenbank (Astronexus), Version 4.1, CC BY-SA 4.0 | 5070 Sterne bis Helligkeit 6,0 |
 | Milchstraße | NASA SVS „Deep Star Maps 2020“, aus Gaia DR2 | SVS gemeinfrei; Gaia-Anteil CC BY-NC 3.0 IGO |
 | Texturen | Solar System Scope (CC BY 4.0) und NASA/USGS Astrogeology (gemeinfrei) | 14 CC-BY-Karten, 15 gemeinfreie Karten |
@@ -75,7 +75,7 @@ der Planeten.
   ihrer wahren Lage.
 - Schatten: Mondschatten auf Planeten, Ringschatten, Blutmond; die Kinoszene *Mondfinsternis*
   springt zur nächsten echten Finsternis.
-- Finsternisse: alle Sonnenfinsternisse (Zentrallinie und Halbschattengebiet auf der Erde) und die
+- Finsternisse: alle Sonnenfinsternisse (Halbschattengebiet auf der Erde, bei zentralen auch die Zentrallinie) und die
   totalen und partiellen Mondfinsternisse 2026–2035 in der Karte *Ereignisse* (Taste K) mit
   Zeitraffer-Ablauf und einer Webseite unter <https://orrery3d.de/ereignisse/>; Links wie
   `https://orrery3d.de/#event=sofi-2027-08-02`.

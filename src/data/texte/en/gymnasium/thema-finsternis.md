@@ -21,7 +21,8 @@ side.
 
 Orrery computes both kinds; times agree with the NASA catalogue to a quarter of a
 minute. The “Events” card (key K) lists all solar and all total or partial lunar eclipses
-2026–2035; for solar eclipses the Earth shows the central line.
+2026–2035; for central solar eclipses (total, annular, hybrid) the Earth shows the central
+line, for all of them the area in the penumbra.
 
 Eclipses happen elsewhere too: in 1676 Ole Rømer used the eclipses of Jupiter's moon
 [Io](objekt:io) to show for the first time that light travels at a finite speed. Scene:

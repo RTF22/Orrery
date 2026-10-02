@@ -16,7 +16,7 @@ werden ihre Bahnen als mittlere Ellipsen.
   Jupiter bis knapp außerhalb der Sonnenoberfläche verschiebt. Die Planetenbahnen sind
   heliozentrisch gerechnet.
 - **Genauigkeitsfenster 1800 bis 2050:** Nur in diesem Zeitraum sind die verwendeten
-  Elemente und Reihen belastbar. Außerhalb wächst der Fehler, der Datenblock warnt dann.
+  Elemente belastbar; Erde und Mond sind dort gegen JPL geprüft. Außerhalb wächst der Fehler, der Datenblock warnt dann.
 - **Achsen:** Die Rotationsachsen stehen fest im Raum, nur die Erdachse folgt der
   Präzession (einmal um den Ekliptikpol in rund 26 000 Jahren). Nutation und
   Polbewegung fehlen.
@@ -37,7 +37,7 @@ werden ihre Bahnen als mittlere Ellipsen.
   deshalb alle 6,4 Tage einen Kreis von rund 2 100 km Radius ziehen, den die Simulation
   weglässt.
 - **Zeit und Finsternisse:** Die Uhr zeigt UTC; die Bahnen rechnet die Simulation in der
-  gleichmäßigen Zeitskala TT (Unterschied 2026 rund 69 s, das Modell nimmt 75,5 s).
+  gleichmäßigen Zeitskala TT (Terrestrische Zeit; Unterschied 2026 rund 69 s, das Modell nimmt 75,5 s).
   Finsternisse treffen den NASA-Katalog auf eine Viertelminute.
 
 Quellen: [JPL Approximate Positions](quelle:jpl-approx-pos) für die Bahnelemente,

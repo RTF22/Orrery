@@ -26,7 +26,7 @@ built-in compromise.
 | Dwarf planets and the Pluto system | Osculating elements, JPL Small-Body Database | Pluto deviates from DE441 by up to 1.4° (1800) |
 | Rotation and poles | Fixed right ascension/declination, mostly the pole official since 2015 (Archinal et al. 2018); Mars keeps the 2009 pole, Uranus/Neptune the Voyager 2 periods (1986/1989); Earth's rotation from sidereal time (Meeus) about the pole of date | Poles fixed at J2000 (except the Earth: precession after Meeus, without nutation and polar motion), no periodic terms; sub-solar point within 0.0025° of JPL Horizons (2000–2034) |
 | Time scales | Clock shows UTC; orbits are computed in TT via ΔT (Espenak and Meeus) | Valid year 1–9999; ΔT for 2026 about 6 s above the measured value; TDB ≈ TT (under 2 ms); Earth's rotation in UT1 ≈ UTC (under 0.9 s) |
-| Lunar and solar eclipses | Computed, not read from tables, with light travel time between shadow caster and receiver; checked against the NASA eclipse catalog (Espenak) | Lunar: all 143 umbral eclipses 1951–2050 found, mean +0.02 min, at most 0.24 min; solar: 8 cases 1999–2030, time within 0.23 min, place within 0.7–5.2 km; the drawn shadow is up to about 20 km off |
+| Lunar and solar eclipses | Computed, not read from tables, with light travel time between shadow caster and receiver; checked against the NASA eclipse catalog (Espenak) | Lunar: in a comparison 1951–2050 all 143 umbral eclipses found (mean +0.02 min, at most 0.24 min), 48 cases 1960–2030 in the test; solar: 8 cases 1999–2030, time within 0.23 min, place within 0.7–5.2 km; the drawn shadow is up to about 20 km off |
 | Star catalogue | HYG database (Astronexus), version 4.1, CC BY-SA 4.0 | 5070 stars to magnitude 6.0 |
 | Milky Way | NASA SVS "Deep Star Maps 2020", from Gaia DR2 | SVS public domain; Gaia share CC BY-NC 3.0 IGO |
 | Textures | Solar System Scope (CC BY 4.0) and NASA/USGS Astrogeology (public domain) | 14 CC BY maps, 15 public-domain maps |
@@ -73,7 +73,7 @@ planets.
   with Kirkwood gaps, the Kuiper belt, a star catalogue and the Milky Way at its true position.
 - Shadows: moon shadows on planets, ring shadows, the blood moon; the cinema scene *Lunar eclipse*
   jumps to the next real eclipse.
-- Eclipses: all solar eclipses (central line and penumbra region on the Earth) and the total and
+- Eclipses: all solar eclipses (penumbra region on the Earth, for central ones also the central line) and the total and
   partial lunar eclipses of 2026–2035 in the *Events* card (key K) with a timed playback and a
   page at <https://orrery3d.de/ereignisse/>; links such as `https://orrery3d.de/#event=sofi-2027-08-02`.
 - View from Earth: the sky as seen from the centre of the Earth (key G), with the planets' tracks over one year,
