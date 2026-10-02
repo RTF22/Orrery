@@ -24,12 +24,12 @@ describe('EREIGNISSE: Form', () => {
       expect(e.deltaTSek).toBeLessThan(120);
     }
   });
-  it('deckt 2026 bis 2035 ab (rund 20 Sonnen- und rund 15 Mondfinsternisse)', () => {
+  it('deckt 2026 bis 2035 ab (22 Sonnen- und 14 Mondfinsternisse)', () => {
     expect(EREIGNISSE[0]!.maximumTd.startsWith('2026')).toBe(true);
     expect(EREIGNISSE.at(-1)!.maximumTd.startsWith('2035')).toBe(true);
     const sonne = EREIGNISSE.filter(istSonnenfinsternis).length;
-    expect(sonne).toBeGreaterThanOrEqual(18);
-    expect(EREIGNISSE.length - sonne).toBeGreaterThanOrEqual(12);
+    expect(sonne).toBe(22);
+    expect(EREIGNISSE.length - sonne).toBe(14);
   });
   it('findet Einträge per Kennung und baut Fragment und UTC-Zeit', () => {
     const e = ereignisZuKennung('sofi-2027-08-02')!;
