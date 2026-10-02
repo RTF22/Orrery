@@ -24,8 +24,8 @@ Sonnenabstand $D$ näherungsweise die Radien
 
 $$r_\mathrm{u} = R_\oplus - d\,\frac{R_\odot - R_\oplus}{D}, \quad r_\mathrm{p} = R_\oplus + d\,\frac{R_\odot + R_\oplus}{D}$$
 
-mit der mittleren Mondbahn des Modells und 1 AE also 4599 km und 8175 km; der Kernschatten ist
-2,65-mal so breit wie der Mond.
+im mittleren Mondabstand des Datensatzes, 384 467 km, und bei 1 AE also 4599 km und 8175 km; der
+Kernschatten ist 2,65-mal so breit wie der Mond.
 
 Beobachtet ist er größer. Chauvenet vergrößerte die Winkelradien beider Schatten um 1/50, Danjon
 setzte eine undurchsichtige Schicht von 75 km auf den Erdradius (rund 1/85). Der NASA-Kanon folgt
@@ -53,7 +53,9 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
 - **Schatten:** Jeder Oberflächenpunkt erhält direktes Licht nach dem sichtbaren Teil der
   gleichmäßig hellen Sonnenscheibe hinter der Erdkugel, ohne Abplattung, Atmosphäre und
   Vergrößerung. Diese Verschattung wirkt nur bei eingeschaltetem Schalter „Schatten" und
-  eingeblendeter Erde. Nur die Suche vergrößert den Kernschatten um 2 %.
+  eingeblendeter Erde. Nur die Suche vergrößert den Kernschatten um 2 %. Der Erdschatten auf dem
+  Mond ist um die Lichtlaufzeit von der Erde zum Mond (rund 1,3 s) verzögert gerechnet; die
+  Körperpositionen selbst bleiben geometrisch.
 - **Farbe:** Im Kernschatten bleibt nur das Fülllicht der Nachtseite (Standard: ein Viertel des
   Tagniveaus), getönt mit dem festen Farbwert #ff9a5c, im Halbschatten anteilig zum verdeckten
   Teil der Sonnenscheibe. Die lineare Leuchtdichte der Scheibenmitte sinkt so je nach
@@ -61,15 +63,15 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
   Am 30. Dezember 1963 erreichte der total verfinsterte Mond nur +4,1 mag
   ([Herald und Sinnott 2014](literatur:herald-2014)), knapp 17 Größenklassen unter dem
   [mittleren Vollmond](quelle:nssdc-moon).
-- **Zeitpunkt:** Die Mondbahn ist eine Kepler-Ellipse ohne periodische Störungen. Knoten- und
-  Perigäumsrate nach Meeus sind um die [Präzession](thema:bezugssysteme) von 1,4° je Jahrhundert
-  vermindert und zählen so wie mittlere Länge und Erdbahn gegen die feste Ekliptik J2000. Gegen den
-  [NASA-Katalog](quelle:nasa-eclipse) findet das Modell 1951 bis 2050 135 der 143
-  Kernschattenfinsternisse, das Maximum bis 3,0 h daneben (quadratisches Mittel 1,8 h); acht kleine
-  partielle fehlen, und bei drei totalen meldet die Suche eine partielle. Keine
-  Halbschattenfinsternis gilt als Kernschattenfinsternis.
+- **Zeitpunkt:** Der Mond rechnet nach Meeus Kap. 47, die Erde nach VSOP87, die Bahnen laufen in
+  Terrestrischer Zeit, und die Uhr zeigt UTC ([Finsternisse](thema:finsternis), Abschnitt „Im
+  Modell"). Gegen den [NASA-Katalog](quelle:nasa-eclipse) findet die Suche 1951 bis 2050 alle 143
+  Kernschattenfinsternisse (87 total, 56 partiell) mit der richtigen Art; die Maxima liegen im
+  Mittel +0,02 min neben den Kanonzeiten und höchstens 0,24 min. Zwei Halbschattenfinsternisse,
+  deren Kernschattengröße im Kanon knapp unter null liegt (3. März 1988, 29. September 2042),
+  meldet die Suche als partiell, weil sie den Kernschatten um 2 % vergrößert.
 - **Zeitraffer:** Nach dem Sprung gleitet er vom bisherigen Wert auf den Sollwert; nach 0,9 Tagen
   je Sekunde vergehen so in der ersten Sekunde rund 2 h (60 Bilder/s), und die Finsternis läuft
   ganz oder teilweise ungesehen ab.
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

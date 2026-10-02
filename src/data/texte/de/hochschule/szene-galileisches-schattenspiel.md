@@ -97,8 +97,13 @@ Kallisto und Europa ausgelegt ([Juice bei ESA](quelle:esa-juice)) – Io gehört
   dessen drei Geschwister als Schattenwerfer an; bei `MAX_OKKLUDER` 4 reicht das ohne Kürzung –
   anders als bei Saturns sieben großen Monden –, echte gegenseitige Mondverfinsterungen sind also
   im Modell angelegt. Die Rechnung ist stufenlos (echter Halbschatten aus den vollen
-  Winkelgrößen von Sonne und Okkluder) und farbneutral, da keiner der fünf Körper eine eigene
-  Kernschattenfarbe trägt.
+  Winkelgrößen von Sonne und Okkluder). Keiner der fünf Körper trägt eine eigene
+  Kernschattenfarbe: Jupiter als Werfer gibt einen farbneutralen Schatten, ein Mond als Werfer einen
+  schwarzen, der auch das Fülllicht auf der Tagseite dämpft
+  ([Finsternisse](thema:finsternis)). Der Schatten, der zur Zeit $t$ fällt, stammt vom Werfer zur
+  Zeit $t - d/c$; bei Laufzeiten von 1,4 s (Io) bis 6,3 s (Kallisto) liegt der Werfer dadurch im
+  Mittel 28 km (Io), 38 km (Europa), 55 km (Ganymed) und 90 km (Kallisto) anders, höchstens 44, 62,
+  88 und 137 km, unter 0,2 % des Jupiterradius und im Bild nicht zu erkennen.
 - **Belichtung:** Ohne `lookAtId` belichtet die Kamera auf Jupiter selbst (`exposureTargetId`,
   `render/exposure.ts`) – wie beim Vorbeiflug an Jupiter.
 - **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,5 Tage/s
@@ -106,4 +111,4 @@ Kallisto und Europa ausgelegt ([Juice bei ESA](quelle:esa-juice)) – Io gehört
   statt der nominellen 22,5 – entsprechend zwischen 52,5 und 87,4 Jupiterumdrehungen. Weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

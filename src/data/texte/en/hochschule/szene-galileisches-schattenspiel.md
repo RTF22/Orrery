@@ -96,7 +96,12 @@ targets the three icy moons Ganymede, Callisto and Europa
   Jupiter itself, as possible shadow casters; at `MAX_OKKLUDER` 4 that fits without any cut –
   unlike Saturn's seven large moons – so genuine mutual moon eclipses are built into the model.
   The calculation is continuous (a genuine penumbra from the full angular sizes of the Sun and
-  the occluder) and colour-neutral, since none of the five bodies carries its own umbra colour.
+  the occluder). None of the five bodies carries its own umbra colour: Jupiter as a caster gives a
+  colour-neutral shadow, a moon as a caster a black one that also dims the fill light on the day
+  side ([Eclipses](thema:finsternis)). The shadow that falls at time $t$ comes from the caster at
+  time $t - d/c$; with light times of 1.4 s (Io) to 6.3 s (Callisto) the caster is thereby
+  displaced on average by 28 km (Io), 38 km (Europa), 55 km (Ganymede) and 90 km (Callisto), at
+  most 44, 62, 88 and 137 km, under 0.2 % of Jupiter's radius and not visible in the picture.
 - **Exposure:** without a `lookAtId`, the camera exposes on Jupiter itself (`exposureTargetId`,
   `render/exposure.ts`) – as in the Flyby of Jupiter.
 - **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.5 days/s
@@ -104,4 +109,4 @@ targets the three icy moons Ganymede, Callisto and Europa
   simulated days instead of the nominal 22.5 – correspondingly between 52.5 and 87.4 Jupiter
   rotations. Further simplifications: [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

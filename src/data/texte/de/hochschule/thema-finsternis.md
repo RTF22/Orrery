@@ -5,8 +5,8 @@ der Schatten des [Mondes](objekt:moon) die [Erde](objekt:earth) treffen, bei Vol
 in den Erdschatten. Dieser Text behandelt die Schattengeometrie, die Bedingungen und Kenngrößen
 beider Arten, die Finsternisgrenzen, die Perioden Saros und Inex, das Rechenverfahren der
 Besselschen Elemente, die Rolle von ΔT bei alten Finsternissen, Finsternisse als Forschungsmittel und
-Finsternisse bei anderen Planeten. Die Vergrößerung des Erdschattens und der Ablauf der Szene stehen
-in [Szene: Mondfinsternis](szene:mondfinsternis).
+Finsternisse bei anderen Planeten; am Ende steht das Rechenverfahren in Orrery. Die Vergrößerung des
+Erdschattens und der Ablauf der Szene stehen in [Szene: Mondfinsternis](szene:mondfinsternis).
 
 ## Kern-, Halb- und Gegenschatten
 
@@ -291,44 +291,84 @@ Tagundnachtgleichen häufen.
 
 ## Im Modell
 
-- **Suche:** Orrery sucht ausschließlich Mondfinsternisse, rein geozentrisch aus den Bahnen. Die
-  Suche tastet in Schritten von 0,25 Tagen, beginnend einen Schritt vor dem Startzeitpunkt, den
+- **Suche:** Die Mondfinsternissuche arbeitet rein geozentrisch aus den Bahnen: Der
+  [Mond](objekt:moon) rechnet nach Meeus Kap. 47, die [Erde](objekt:earth) nach VSOP87, beide in
+  Terrestrischer Zeit. Die Suche tastet in Schritten von 0,25 Tagen, beginnend einen Schritt vor dem Startzeitpunkt, den
   Winkel zwischen Mondrichtung und Schattenachse ab, verfeinert jedes lokale Minimum — das ist
   jeweils ein Vollmond — mit dem goldenen Schnitt in einem festen Fenster von ±0,5 Tagen auf 10⁻⁴
   Tage, also rund 9 s, und sucht Ein- und Austritt durch Bisektion. Der Kernschattenradius trägt
-  dabei den Faktor 1,02 nach Chauvenet; der Halbschatten kommt nicht vor. Eine Finsternis zählt,
+  dabei den Faktor 1,02 nach Chauvenet; der Halbschatten kommt nicht vor. Die Erde mit der
+  Schattenachse steht zur Zeit $t - d/c$, der Mond zur Zeit $t$: Das Licht, das zur Zeit $t$ am Mond
+  ankommt, passierte die Erde rund 1,3 s früher, und das rückt das Maximum um 34 bis 46 s nach
+  vorn. Eine Finsternis zählt,
   solange ihr Austritt nicht vor dem Startzeitpunkt liegt; eine gerade laufende wird also
   mitgefunden. Nach drei Jahren ohne Treffer bricht die Suche ab. Sie kennt nur „partiell" und
   „total" und liefert weder Größe noch Gamma noch eine Saros-Nummer; eine reine
-  Halbschattenfinsternis meldet sie nie.
-- **Genauigkeit:** Gegen den NASA-Katalog findet das Modell 1951 bis 2050 135 der 143
-  Kernschattenfinsternisse, das Maximum bis 3,0 h daneben (quadratisches Mittel 1,8 h); acht kleine
-  partielle fehlen, und bei drei totalen meldet die Suche eine partielle
-  ([Szene: Mondfinsternis](szene:mondfinsternis)). Ursache ist die Kepler-Ellipse ohne periodische
-  Störungen: Der Datensatz des [Mondes](objekt:moon) trifft die mittleren Perigäums- und
-  Apogäumsabstände (363 359 km und 405 574 km gegen 363 396 km und 405 504 km im Kanon), nicht die
-  Extremwerte einzelner Monate.
+  Halbschattenfinsternis meldet sie nie. Sonnenfinsternisse rechnet ein eigenes Verfahren (siehe
+  unten).
+- **Genauigkeit:** Gegen den NASA-Katalog findet die Suche 1951 bis 2050 alle 143
+  Kernschattenfinsternisse (87 total, 56 partiell) mit der richtigen Art; die Maxima liegen im
+  Mittel +0,02 min neben den Kanonzeiten (Kanon in Dynamischer Zeit, verglichen in Terrestrischer
+  Zeit) und höchstens 0,24 min, im quadratischen Mittel 0,11 min
+  ([Szene: Mondfinsternis](szene:mondfinsternis)). Gegen 48 Finsternisse von 1960 bis 2030 sind es
+  +0,01 min und höchstens 0,23 min; ΔT geht in diese Zeiten nicht ein. Zwei
+  Halbschattenfinsternisse, deren Kernschattengröße im Kanon knapp unter null liegt (3. März 1988:
+  −0,0017, 29. September 2042: −0,0031), meldet die Suche als partiell, weil sie den Kernschatten um
+  2 % (90 bis 95 km) vergrößert, der Kanon nach Danjon dagegen um 75 km. Außerhalb von 1951 bis 2050
+  ist die Suche nicht gegen den Kanon geprüft; die Mondreihe weicht 1800 und 2200 von JPL Horizons
+  höchstens 8,8″ in der Länge ab, rund 17 s im Zeitpunkt, die Erdreihe ist nur für 1900 bis 2044
+  gegen Horizons geprüft.
 - **Gezeichnete Schatten:** Die Darstellung wählt für jeden Körper bis zu vier Kugelschatten, für
   einen Planeten seine eigenen Monde, für einen Mond den Mutterkörper und die Geschwister. Die Sonne
   bekommt nie Schattenwerfer, Merkur- und Venustransite erscheinen deshalb nicht. Wo es mehr als vier
   Bewerber gibt, greift die Grenze: Saturn behält Titan, Tethys, Dione und Rhea, so dass Mimas,
-  Enceladus und Iapetus dort nie einen Schatten werfen; bei Uranus fällt Oberon weg.
-- **Sonnenfinsternisse:** Sie werden nicht gesucht und haben keine Szene, entstehen im Bild aber von
-  selbst, weil der Mond Schattenwerfer der Erde ist. Zum Modellmaximum der Finsternis vom 2. August
-  2027 sinkt der sichtbare Sonnenanteil auf der Erdoberfläche auf null; der Kernschatten hat dort
-  101 km Radius, der Halbschatten 3381 km. Der Kernschatten ist damit gut 200 km breit und bleibt
-  rund ein Fünftel unter der Pfadbreite von 258 km im Katalog. Der Zeitpunkt lag in vier geprüften
-  Fällen 0,0 bis 2,1 h
-  neben dem NASA-Katalog.
+  Enceladus und Iapetus dort nie einen Schatten werfen; bei Uranus fällt Oberon weg. Der Schatten,
+  der zur Zeit $t$ auf einen Körper fällt, stammt vom Werfer zur Zeit $t - d/c$ mit dem Abstand $d$
+  von Werfer und Empfänger; die Körperpositionen selbst bleiben geometrisch, ohne Lichtlaufzeit zum
+  Betrachter und ohne Aberration. Bei den Galileischen Monden auf Jupiter liegt der Werfer dadurch im
+  Mittel 28 km (Io), 38 km (Europa), 55 km (Ganymed) und 90 km (Kallisto) anders, höchstens 44, 62,
+  88 und 137 km; das sind unter 0,2 % des Jupiterradius und im Bild nicht zu erkennen.
+- **Sonnenfinsternisse:** Orrery rechnet sie eigens. Die Schattenachse läuft von der Sonnenmitte durch
+  die Mondmitte zur Zeit $t - d/c$. Aus ihr folgen Gamma für die Erde als Kugel mit dem
+  Äquatorradius, der Zentralpunkt, an dem die Achse das Ellipsoid WGS84 trifft, die Zeit der
+  größten Finsternis als Minimum des Betrags von $\gamma$, die Art aus der Länge des
+  Kernschattenkegels und das Zeitfenster, in dem der Halbschatten die Erde berührt. Der Mond ist ein
+  Kegel um die Mitte ohne Randprofil mit dem Radius 1737,4 km ($k = 0{,}2724$ in Äquatorradien der Erde); der
+  Kanon nimmt $k = 0{,}272281$ für den Kernschatten und $0{,}2724880$ für den Halbschatten
+  ([Espenak und Meeus 2006](literatur:espenak-2006)). Gegen die Besselschen Elemente dieses Kanons
+  (acht Finsternisse von 1999 bis 2030, Orte auf 0,1° gerundet) liegt die größte Finsternis höchstens
+  0,23 min, Gamma höchstens 0,0008 und der Zentralpunkt in den sieben zentralen Fällen 0,7 bis 5,2 km
+  daneben; die Hybride vom 20. April 2023 meldet das Modell als total. Pfadbreite und Dauer der
+  Totalität sind nicht gegen den Kanon geprüft. Am 2. August 2027 hat der Kernschatten der Rechnung
+  an der Erdoberfläche 129 km Radius und der Halbschatten 3354 km; der Kernschattendurchmesser von
+  258 km gleicht der Pfadbreite von 258 km im Katalog.
+- **Darstellung der Sonnenfinsternis:** Die Erde bleibt eine Kugel; der gezeichnete Kernschatten
+  liegt deshalb bis rund 20 km neben dem gerechneten Zentralpunkt (Äquator- und Polradius
+  unterscheiden sich um 21,4 km). Die sichtbar dunkle Zone hat am 2. August 2027 rund 230 km Radius
+  statt der 129 km der Rechnung, weil die Tonwertabbildung alles unter etwa 1 % Direktlicht auf null
+  setzt. Die Zentrallinie zeichnet die Spur der Achse aus den letzten vier Stunden auf die Erde; das
+  Halbschattengebiet, also was bis zur Uhrzeit bei Tag im Halbschatten lag, ist auf 80 %
+  abgedunkelt und trägt eine Randlinie.
+- **Ereignisse:** Die Karte „Ereignisse" (Taste K, Knopf ◐) führt die 22 Sonnenfinsternisse und die
+  14 totalen und partiellen Mondfinsternisse von 2026 bis 2035 nach dem Kanon auf, Halbschattenfinsternisse
+  fehlen. „Ansehen" lässt eine Finsternis in rund 60 s ablaufen und hält am Ende an; Esc beendet die
+  Ansicht, und dieselbe Liste steht als Webseite unter orrery3d.de/ereignisse/.
+- **Zeit:** Die Uhr zeigt UTC, die Bahnen rechnen in TT $= \mathrm{UTC} + \Delta T$, mit ΔT nach den
+  Polynomen von Espenak und Meeus von −500 bis 2150, außerhalb davon nach der Parabel
+  $-20 + 32\,u^2$ ([Espenak und Meeus 2006](literatur:espenak-2006)); die Zeitskalen ordnet
+  [Bezugssysteme](thema:bezugssysteme). Für 2026 liefert das Polynom rund 75,5 s statt gemessener
+  rund 69 s, die Bahnen laufen also rund 6 s vor, beim Mond rund 6 km.
 - **Helligkeit im Schatten:** Der Schattenfaktor ist der unverdeckte Flächenanteil zweier gleichmäßig
   hell gerechneter Scheiben; der Gegenschatten ist als eigener Fall enthalten. Eine Randverdunklung
   fehlt: Nach Eddington hielte ein kleiner Körper vor der Scheibenmitte 25 % mehr Licht zurück als
   seine Fläche, am Rand nur die Hälfte. Bei zentraler ringförmiger Bedeckung im mittleren Apogäum
   lässt das Modell 15,1 % des Lichts übrig, mit Eddington-Randverdunklung wären es 10,5 %.
-- **Farbe:** Nur die Erde trägt eine Kernschattenfarbe. Der Schatten von Jupiter oder Saturn auf
-  einem Mond bleibt deshalb farbneutral und dunkelt nur ab. Der Schattenfaktor wirkt auf das direkte
-  Licht, nicht auf das Fülllicht der Nachtseite. All das gilt nur bei eingeschaltetem Schalter
-  „Schatten" und eingeblendetem Schattenwerfer. Weitere Vereinfachungen:
+- **Farbe:** Nur die Erde trägt eine Kernschattenfarbe. Monde als Schattenwerfer geben einen
+  schwarzen Kernschatten, weil sie kein Streulicht haben; ihr Schatten dämpft deshalb auch das
+  Fülllicht der Nachtseite, auf der sonnenzugewandten Seite des beschatteten Körpers. Der Schatten
+  von Jupiter oder Saturn auf einem Mond bleibt dagegen farbneutral und dunkelt nur ab. Der
+  Schattenfaktor selbst wirkt auf das direkte Licht, nicht auf das Fülllicht. All das gilt nur bei
+  eingeschaltetem Schalter „Schatten" und eingeblendetem Schattenwerfer. Weitere Vereinfachungen:
   [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

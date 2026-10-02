@@ -24,8 +24,8 @@ solar distance $D$ have approximately the radii
 
 $$r_\mathrm{u} = R_\oplus - d\,\frac{R_\odot - R_\oplus}{D}, \quad r_\mathrm{p} = R_\oplus + d\,\frac{R_\odot + R_\oplus}{D}$$
 
-which for the model's mean lunar orbit and 1 au gives 4599 km and 8175 km; the umbra is 2.65
-times as wide as the Moon.
+which for the mean lunar distance of the data set, 384,467 km, and 1 au gives 4599 km and 8175 km;
+the umbra is 2.65 times as wide as the Moon.
 
 The observed umbra is larger. Chauvenet enlarged the angular radii of both shadows by 1/50,
 Danjon added an opaque layer of 75 km to the Earth's radius (about 1/85). The NASA canon follows
@@ -53,7 +53,9 @@ et al., L = 0 occurred only when the stratospheric aerosol optical depth exceede
 - **Shadow:** each surface point receives direct light according to the visible part of the
   uniformly bright solar disc behind the spherical Earth, without oblateness, atmosphere or
   enlargement. This shadowing applies only with the "Shadows" switch on and the Earth visible.
-  Only the search enlarges the umbra by 2%.
+  Only the search enlarges the umbra by 2%. The Earth's shadow on the Moon is computed delayed by
+  the light time from the Earth to the Moon (about 1.3 s); the body positions themselves stay
+  geometric.
 - **Colour:** inside the umbra only the night-side fill light remains (by default a quarter of
   the day level), tinted with the fixed colour value #ff9a5c, and in the penumbra in proportion
   to the covered part of the solar disc. The linear luminance at the centre of the disc thus
@@ -61,15 +63,15 @@ et al., L = 0 occurred only when the stratospheric aerosol optical depth exceede
   and lunar distance. On 30 December 1963 the totally eclipsed Moon reached only +4.1 mag
   ([Herald and Sinnott 2014](literatur:herald-2014)), almost 17 magnitudes below the
   [mean full Moon](quelle:nssdc-moon).
-- **Timing:** the lunar orbit is a Kepler ellipse without periodic perturbations. The node and
-  perigee rates after Meeus are reduced by the [precession](thema:bezugssysteme) of 1.4° per
-  century and thus, like the mean longitude and the Earth's orbit, count against the fixed J2000
-  ecliptic. Against the [NASA catalogue](quelle:nasa-eclipse), the model finds 135 of the 143
-  umbral eclipses from 1951 to 2050, with the maximum off by up to 3.0 h (root mean square 1.8 h);
-  eight small partial eclipses are missing, and for three total eclipses the search reports a
-  partial one. No penumbral eclipse counts as an umbral one.
+- **Timing:** the Moon is computed after Meeus chapter 47, the Earth after VSOP87, the orbits run in
+  Terrestrial Time, and the clock shows UTC ([Eclipses](thema:finsternis), section "In the
+  model"). Against the [NASA catalogue](quelle:nasa-eclipse) the search finds all 143 umbral
+  eclipses from 1951 to 2050 (87 total, 56 partial) with the correct type; the maxima lie on
+  average +0.02 min from the canon times and at most 0.24 min. Two penumbral eclipses whose umbral
+  magnitude in the canon lies just below zero (3 March 1988, 29 September 2042) are reported by the
+  search as partial, because it enlarges the umbra by 2 %.
 - **Time-lapse:** after the jump, the rate glides from its previous value to the nominal one;
   coming from 0.9 days per second, about 2 h pass in the first second (60 frames/s), and all or
   part of the eclipse goes by unseen.
 
-*As of September 2026*
+*As of October 2026*
