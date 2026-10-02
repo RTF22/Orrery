@@ -57,6 +57,8 @@ describe('planeEreignis', () => {
     for (const e of EREIGNISSE) {
       const p = planeEreignis(e);
       expect(p.stopJd).toBeGreaterThan(p.startJd);
+      expect(Number.isFinite(p.azimuth)).toBe(true);
+      expect(Number.isFinite(p.elevation)).toBe(true);
       expect(Math.abs(p.elevation)).toBeLessThan(Math.PI / 2);
     }
   });

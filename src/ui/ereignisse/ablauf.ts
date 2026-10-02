@@ -45,7 +45,8 @@ function winkel(d: Vec3): { azimuth: number; elevation: number } {
 /**
  * Zeitfenster, Kamera und Zentrallinie einer Finsternis. Sonnenfinsternis:
  * Halbschattenfenster der Erde ± Rand, Kamera auf der Erde in Richtung des
- * Achsenpunkts, der der Erdmitte am nächsten liegt. Mondfinsternis: Fenster
+ * Eintrittspunkts der Schattenachse in die Erdkugel (Ort der größten
+ * Finsternis bei zentralen Finsternissen). Mondfinsternis: Fenster
  * des Kernschattens ± Rand, Kamera auf dem Mond mit Blick von der Erdseite.
  * Die Dauer des Ablaufs ist immer ABLAUF_SEKUNDEN.
  */
