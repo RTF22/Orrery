@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import kanon from './__fixtures__/sonnenfinsternisse-kanon.json';
 import {
   schattenachse, zentralpunkt, groessteFinsternis, halbschattenFenster, zentrallinie,
+  sonnenfinsternisMoeglich,
 } from './sonnenfinsternis';
 import { bodyIndex } from '../data/index';
 import { dateToJd, ttAusUtc, utcAusTt } from './time';
@@ -24,12 +25,12 @@ const tdAlsJd = (e: Eintrag) => dateToJd(new Date(`${e.maximumTd}Z`));
 describe('groessteFinsternis gegen den NASA-Kanon', () => {
   it('enthält acht Finsternisse', () => expect(liste).toHaveLength(8));
 
-  it.each(liste.map((e) => [e.datum, e] as const))('%s: Zeitpunkt ±2 min, gamma ±0,005, Art, Ort ±50 km', (_d, e) => {
+  it.each(liste.map((e) => [e.datum, e] as const))('%s: Zeitpunkt ±0,5 min, gamma ±0,002, Art, Ort ±10 km', (_d, e) => {
     const td = tdAlsJd(e);
     const g = groessteFinsternis(bodyIndex, utcAusTt(td));
     const minuten = (ttAusUtc(g.jd) - td) * 1440;
-    expect(Math.abs(minuten), `${e.datum}: ${minuten.toFixed(2)} min`).toBeLessThan(2);
-    expect(Math.abs(g.gamma - e.gamma), `${e.datum}: gamma ${g.gamma.toFixed(4)}`).toBeLessThan(0.005);
+    expect(Math.abs(minuten), `${e.datum}: ${minuten.toFixed(2)} min`).toBeLessThan(0.5);
+    expect(Math.abs(g.gamma - e.gamma), `${e.datum}: gamma ${g.gamma.toFixed(4)}`).toBeLessThan(0.002);
     if (e.typ.startsWith('P')) {
       expect(g.art).toBe('partiell');
       expect(g.ort).toBeNull();
@@ -39,7 +40,16 @@ describe('groessteFinsternis gegen den NASA-Kanon', () => {
     else expect(g.art).toBe(e.typ.startsWith('T') ? 'total' : 'ringfoermig');
     expect(g.ort).not.toBeNull();
     const km = abstandKm(g.ort!.breiteDeg, g.ort!.laengeDeg, e.breiteDeg, e.laengeDeg);
-    expect(km, `${e.datum}: ${km.toFixed(1)} km`).toBeLessThan(50);
+    expect(km, `${e.datum}: ${km.toFixed(1)} km`).toBeLessThan(10);
+  });
+});
+
+describe('groessteFinsternis fern jeder Finsternis', () => {
+  it('liefert „keine“ und keinen Ort (2027-08-02 plus 15 Tage)', () => {
+    const e = liste.find((x) => x.datum === '2027-08-02')!;
+    const g = groessteFinsternis(bodyIndex, utcAusTt(tdAlsJd(e)) + 15);
+    expect(g.art).toBe('keine');
+    expect(g.ort).toBeNull();
   });
 });
 
@@ -93,5 +103,27 @@ describe('halbschattenFenster', () => {
 
   it('ist null, wenn kein Halbschatten die Erde berührt (Neumond ohne Finsternis, 2027-07-04)', () => {
     expect(halbschattenFenster(bodyIndex, dateToJd(new Date('2027-07-04T03:00:00Z')))).toBeNull();
+  });
+});
+
+describe('sonnenfinsternisMoeglich', () => {
+  const e = liste.find((x) => x.datum === '2027-08-02')!;
+  const jdMax = utcAusTt(tdAlsJd(e));
+
+  it('lässt das Fenster um eine Finsternis zu und weist Vollmond und Halbmond ab', () => {
+    expect(sonnenfinsternisMoeglich(bodyIndex, jdMax - 4 / 24, jdMax)).toBe(true);
+    expect(sonnenfinsternisMoeglich(bodyIndex, jdMax + 7 - 4 / 24, jdMax + 7)).toBe(false);
+    expect(sonnenfinsternisMoeglich(bodyIndex, jdMax + 15 - 4 / 24, jdMax + 15)).toBe(false);
+  });
+
+  it('weist kein Fenster ab, in dem die Zentrallinie nicht leer ist (Kanon-Finsternisse)', () => {
+    for (const k of liste) {
+      const jd = utcAusTt(tdAlsJd(k));
+      for (let h = -3; h <= 3; h += 1) {
+        const bis = jd + h / 24;
+        const linie = zentrallinie(bodyIndex, bis - 4 / 24, bis, 5);
+        if (linie.length > 0) expect(sonnenfinsternisMoeglich(bodyIndex, bis - 4 / 24, bis), `${k.datum} ${h} h`).toBe(true);
+      }
+    }
   });
 });

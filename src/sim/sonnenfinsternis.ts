@@ -1,7 +1,7 @@
 import type { BodyIndex, Vec3 } from './types';
 import { positionAt } from './orbit';
 import { lichtlaufzeitTage } from './time';
-import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik, inErdfest } from './erde';
+import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik, inErdfestMit, type ErdAchsen } from './erde';
 
 /**
  * Geometrie der Sonnenfinsternis: Schattenachse, Zentralpunkt auf der Erde,
@@ -94,6 +94,8 @@ interface Lage {
   lot: Vec3;
   /** Abstand des Lotfußpunkts hinter der Mondmitte (Achsenrichtung), km. */
   hinterMond: number;
+  /** Erdfester Rahmen zur Uhrzeit, einmal je Lage gerechnet. */
+  achsen: ErdAchsen;
 }
 
 function lageAt(index: BodyIndex, jd: number): Lage {
@@ -106,13 +108,15 @@ function lageAt(index: BodyIndex, jd: number): Lage {
   const s = punkt(p, richtung);
   const lotfuss: Vec3 = { x: mond.x + s * richtung.x, y: mond.y + s * richtung.y, z: mond.z + s * richtung.z };
   const lot = sub(lotfuss, erde);
-  const nordpol = erdAchsenEkliptik(jd).nordpol;
+  const achsen = erdAchsenEkliptik(jd);
+  const nordpol = achsen.nordpol;
   const vorzeichen = punkt(lot, nordpol) < 0 ? -1 : 1;
   return {
     achse: { mond, richtung, gamma: (vorzeichen * betrag(lot)) / ERDE_AEQUATORRADIUS_KM },
     erde,
     lot,
     hinterMond: s,
+    achsen,
   };
 }
 
@@ -122,10 +126,10 @@ export function schattenachse(index: BodyIndex, jd: number): Schattenachse {
 }
 
 /** Zentralpunkt aus einer bereits berechneten Lage, oder null. */
-function zentralpunktAus(index: BodyIndex, jd: number, lage: Lage): Zentralpunkt | null {
+function zentralpunktAus(index: BodyIndex, lage: Lage): Zentralpunkt | null {
   const { mond, richtung } = lage.achse;
-  const o = inErdfest(sub(mond, lage.erde), jd);
-  const d = inErdfest(richtung, jd);
+  const o = inErdfestMit(sub(mond, lage.erde), lage.achsen);
+  const d = inErdfestMit(richtung, lage.achsen);
   const a = ERDE_AEQUATORRADIUS_KM;
   const k = 1 - ERDE_ABPLATTUNG;
   // Ellipsoid auf eine Kugel strecken: z-Achse durch (1 − f) teilen.
@@ -150,7 +154,7 @@ function zentralpunktAus(index: BodyIndex, jd: number, lage: Lage): Zentralpunkt
 
 /** Punkt, an dem die Schattenachse die Erde (Ellipsoid) trifft, oder null. */
 export function zentralpunkt(index: BodyIndex, jd: number): Zentralpunkt | null {
-  return zentralpunktAus(index, jd, lageAt(index, jd));
+  return zentralpunktAus(index, lageAt(index, jd));
 }
 
 /** Überschuss des Achsenabstands über die Berührung des Halbschattens, km; negativ heißt „berührt“. */
@@ -190,13 +194,14 @@ function minimumGamma(index: BodyIndex, jd0: number): number {
 
 /**
  * Größte Finsternis nahe jdNaeherung: Minimum von |gamma| im Fenster
- * ± 0,25 d. Die Art folgt dem Zentralpunkt; trifft die Achse die Erde nicht,
+ * ± 0,25 d; die Näherung muss also innerhalb von ± 0,25 d des Maximums
+ * liegen, sonst liefert die Suche ein Randminimum. Die Art folgt dem Zentralpunkt; trifft die Achse die Erde nicht,
  * ist sie partiell, wenn der Halbschatten die Erde berührt, sonst „keine“.
  */
 export function groessteFinsternis(index: BodyIndex, jdNaeherung: number): GroessteFinsternis {
   const jd = minimumGamma(index, jdNaeherung);
   const lage = lageAt(index, jd);
-  const ort = zentralpunktAus(index, jd, lage);
+  const ort = zentralpunktAus(index, lage);
   let art: Sonnenfinsternisart;
   if (ort) art = ort.art;
   else art = halbschattenUeberschuss(index, jd) < 0 ? 'partiell' : 'keine';
@@ -206,7 +211,9 @@ export function groessteFinsternis(index: BodyIndex, jdNaeherung: number): Groes
 /**
  * Zeitfenster, in dem der Halbschatten die Erde (Kugel mit Äquatorradius)
  * berührt: Beginn und Ende der partiellen Phase irgendwo auf der Erde.
- * Berührt er sie zum Zeitpunkt jdMaximum nicht, null.
+ * Berührt er sie zum Zeitpunkt jdMaximum nicht, null. Das Suchfenster
+ * ± 0,3 d um das Maximum liegt für Erde und Mond stets außerhalb der
+ * Berührung (die partielle Phase dauert höchstens rund 6 h).
  */
 export function halbschattenFenster(index: BodyIndex, jdMaximum: number): { beginn: number; ende: number } | null {
   if (halbschattenUeberschuss(index, jdMaximum) >= 0) return null;
@@ -246,4 +253,26 @@ export function zentrallinie(
     if (z) ergebnis.push({ jd, breiteDeg: z.breiteDeg, laengeDeg: z.laengeDeg });
   }
   return ergebnis;
+}
+
+/** Größter Winkel zwischen Mond und Sonne (geozentrisch), bei dem eine Sonnenfinsternis möglich bleibt, Grad. */
+const NEUMOND_WINKEL_MAX_DEG = 2;
+
+/**
+ * Schnellabweisung für `zentrallinie`: false, wenn der Mond am Anfang und am
+ * Ende des Fensters geozentrisch mehr als 2° von der Sonne entfernt steht.
+ * Eine Sonnenfinsternis braucht Neumond; Halbschatten und Erdparallaxe
+ * bleiben unter rund 1,6°. Der Mond bewegt sich relativ zur Sonne rund
+ * 0,55° je Stunde, in vier Stunden also höchstens rund 2,2°; ein Fenster mit
+ * beiden Rändern über 2° kann daher keinen Neumond enthalten.
+ */
+export function sonnenfinsternisMoeglich(index: BodyIndex, jdVon: number, jdBis: number): boolean {
+  const winkelDeg = (jd: number): number => {
+    const erde = positionAt('earth', index, jd);
+    const mond = sub(positionAt('moon', index, jd), erde);
+    const sonne: Vec3 = { x: -erde.x, y: -erde.y, z: -erde.z };
+    const c = punkt(mond, sonne) / (betrag(mond) * betrag(sonne));
+    return Math.acos(Math.max(-1, Math.min(1, c))) / GRAD;
+  };
+  return winkelDeg(jdVon) <= NEUMOND_WINKEL_MAX_DEG || winkelDeg(jdBis) <= NEUMOND_WINKEL_MAX_DEG;
 }

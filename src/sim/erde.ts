@@ -70,8 +70,10 @@ export function aequatorDatumNachJ2000(v: Vec3, jdTt: number): Vec3 {
  * Rektaszension des Nullmeridians (Greenwich) im Äquator J2000, rad, aus der
  * Uhrzeit der Anwendung (UTC ≈ UT1). Die Sternzeit zählt vom Äquinoktium des
  * Datums; die Präzession dreht diese Richtung in den festen Rahmen zurück.
- * render/bodies.ts dreht die Erde um genau diesen Winkel (Bildmitte der
- * Textur = Greenwich, Test render/erdausrichtung.test.ts).
+ * Der Winkel gilt für den festen Pol J2000 und dient `rotationAt`
+ * (sim/orbit.ts). Für Geografie und Darstellung gilt `erdAchsenEkliptik`
+ * (Pol des Datums); render/bodies.ts richtet die Erde über `erdQuaternion`
+ * danach aus (Bildmitte der Textur = Greenwich, Test render/erdausrichtung.test.ts).
  */
 export function greenwichWinkelRad(jdUtc: number): number {
   const s = sternzeitGreenwichRad(jdUtc);
@@ -120,11 +122,18 @@ export function erdAchsenEkliptik(jdUtc: number): { nordpol: Vec3; nullmeridian:
   };
 }
 
-/** Komponenten von v (Ekliptik J2000) im erdfesten Rahmen: x Nullmeridian, y 90° Ost, z Nordpol. */
-export function inErdfest(v: Vec3, jdUtc: number): Vec3 {
-  const a = erdAchsenEkliptik(jdUtc);
+/** Erdfester Rahmen, wie `erdAchsenEkliptik` ihn liefert. */
+export type ErdAchsen = ReturnType<typeof erdAchsenEkliptik>;
+
+/** Komponenten von v (Ekliptik J2000) im bereits berechneten erdfesten Rahmen a. */
+export function inErdfestMit(v: Vec3, a: ErdAchsen): Vec3 {
   const dot = (u: Vec3) => v.x * u.x + v.y * u.y + v.z * u.z;
   return { x: dot(a.nullmeridian), y: dot(a.osten), z: dot(a.nordpol) };
+}
+
+/** Komponenten von v (Ekliptik J2000) im erdfesten Rahmen: x Nullmeridian, y 90° Ost, z Nordpol. */
+export function inErdfest(v: Vec3, jdUtc: number): Vec3 {
+  return inErdfestMit(v, erdAchsenEkliptik(jdUtc));
 }
 
 /** Geodätische Breite (WGS84) eines Oberflächenpunkts aus seiner geozentrischen Breite. */
