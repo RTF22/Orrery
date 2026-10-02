@@ -30,13 +30,13 @@ Commits sind von Jens Fricke; die Wort- und Trailerkontrolle der lokalen Projekt
 
 | Größe | Vorher (Etappe 2, `aa5c610`) | Nachher (`f497482`) |
 |---|---:|---:|
-| Tests | 5993 (157 Dateien) | 6106 (163 Dateien, +113) |
-| Hauptchunk | 1 607,19 kB | 1 625,64 kB (+18,45 kB, gzip 451,57 kB) |
+| Tests | 5993 (157 Dateien) | 6113 (163 Dateien, +120) |
+| Hauptchunk | 1 607,19 kB | 1 625,85 kB (+18,66 kB, gzip 451,67 kB) |
 
-Gegenüber `master` (`82a9107`, v0.8.0, 5845 Tests, 1 592,53 kB) sind es +261 Tests und +33,11 kB. Frische Durchläufe
+Gegenüber `master` (`82a9107`, v0.8.0, 5845 Tests, 1 592,53 kB) sind es +268 Tests und +33,32 kB. Frische Durchläufe
 am Ende dieser Sichtprüfung (02.10.2026): `npx tsc -b --noEmit` ohne Meldung (Ausgang 0), `npm run lint` ohne Meldung
-(Ausgang 0), `npm test` (163 Dateien, 6106 Tests, alle grün, 39,4 s), `npm run build` (Ausgang 0, Hauptchunk
-`index-CPkRNBM6.js` 1 625,64 kB). Die Frageschwelle für den Hauptchunk (+50 kB gegenüber 1 592,53 kB) ist nicht
+(Ausgang 0), `npm test` (163 Dateien, 6113 Tests, alle grün, mit der Behebung von §7 Nr. 1 und 2), `npm run build` (Ausgang 0,
+Hauptchunk `index-Cng4Z2QI.js` 1 625,85 kB). Die Frageschwelle für den Hauptchunk (+50 kB gegenüber 1 592,53 kB) ist nicht
 erreicht, §8 nennt den Stand trotzdem.
 
 **Neue Testdateien:** `src/data/ereignisse.test.ts` (Datenumfang, Abdeckung, Kanonabgleich), `src/store/ereignis.test.ts`
@@ -102,11 +102,11 @@ ein bis zwei Pixel überein; die Abweichung ist in §7 vermerkt.
 | ×-Knopf („Beenden“) | `null` | `false` | eigener | wie Esc |
 | Taste G | `null` | `false` | Himmelsmaßstab (Modus `geozentrisch`, Kamera auf der Erde, Lupe 1) | erwartungsgemäß im Himmelsmodus; Taste G erneut: Abstand 2 548 400 km, eigener Maßstab |
 | anderer Körper (Mars im Baum) | `null` | `false` | eigener | angehängt an Mars, Abstand 1 355 800 km nach der Kamerafahrt (Radius 169 475 km), außerhalb |
-| Kinostart (Taste C) | `null` | `false` | eigener | Modus `cinema`; **nach Kinoende Abstand 22 299 km, innerhalb der dargestellten Erdkugel (Radius 318 550 km)**, siehe §7 |
+| Kinostart (Taste C) | `null` | `false` | eigener | Modus `cinema`; zuerst gemessen: nach Kinoende Abstand 22 299 km innerhalb der dargestellten Erdkugel (Radius 318 550 km), siehe §7 Nr. 1; **nach der Behebung (Wiederholung, Kinostart und -ende per `startCinema`/`stopCinema`, Zustand 300 ms danach): Modus `attached`, Abstand 2 548 400 km, außerhalb** |
 | Ansicht laden | `null` | `false` | eigener | Ansicht ohne Ereignisabstand: Abstand 2 548 400 km, außerhalb |
 
 Die Kontrolle ohne Ereignis (Kinostart und -ende) lässt den Abstand bei 2 548 400 km; der Abstand 22 299 km nach dem
-Kinoende stammt also aus der Ereignisansicht. Einzig dieser Weg verfehlt die Erwartung „Kamera außerhalb der Erdkugel“.
+Kinoende stammte also aus der Ereignisansicht. Einzig dieser Weg verfehlte die Erwartung „Kamera außerhalb der Erdkugel“.
 
 **Mondfinsternis 03.03.2026** (erster Mondfinsternis-Eintrag, Karte → „Ansehen“; Kernschatten des Modells: Eintritt
 JD 2461102,90950, Maximum 2461102,98173, Austritt 2461103,05391; Fenster 3,6 h mit Rand von 5 min):
@@ -124,6 +124,13 @@ Ereignisansicht (`ui.ereignis` `sofi-2026-08-12`, Zentrallinie an, Sprache `en`,
 12/08/2026, 17:45 (UTC)“ mit „Exit (Esc)“, Zeit läuft, keine Karte offen, Adressfragment nach dem Lesen geleert).
 `#event=gibtsnicht` ergibt den normalen Start: `ui.ereignis` `null`, Zentrallinie aus, Info-Karte beim ersten Besuch
 offen wie sonst.
+
+**Hinweiszeile im Kompaktmodus** (Kontext 412×915, Skalierung 3, `isMobile`, `hasTouch`, Seite im Vordergrund, Start
+`sofi-2027-08-02`): Die Zeile hat `w-max` mit Obergrenze Fensterbreite minus 1,5 rem und steht im Kompaktmodus unter den
+runden Knöpfen. Gemessen: Hinweis x 20,6 bis 391,4, y 68 bis 98 (Text „Totale Sonnenfinsternis · 02.08.2027, 10:06 (UTC)“ und
+Knopf „Beenden (Esc)“ in einer Zeile); Knopf ◐ x 304 bis 348, y 12 bis 56; Hilfeknopf x 356 bis 400, y 12 bis 56; Überlappung
+mit beiden Knöpfen 0 (12 px Abstand unter den Knöpfen). Vorher war die Zeile auf rund 206 px Breite begrenzt, brach um
+und berührte den Knopf ◐.
 
 **Karte:** Taste K öffnet den Dialog „Ereignisse“ (nach Schließen der Info-Karte, die beim ersten Besuch den Fokus
 hält und Tastenkürzel sperrt). 36 Einträge in einem scrollbaren Bereich (Sichtbereich y 188 bis 668); der nächste Eintrag
@@ -188,7 +195,8 @@ mit `npx vite preview` unter `http://localhost:4173/Orrery/ereignisse/de/`.
 | Desktop: Zentrallinie aus der Etappe 2 (Prüfpunkt „Zentrallinie an“ in deren Protokoll): Linie endet am Schatten, Linie und Schatten wandern gemeinsam, kein Ruckeln | |
 | Desktop: „Ansehen“ bei der Mondfinsternis 03.03.2026: Kamera auf dem Mond, der Mond dunkelt zum Maximum ab (fast schwarz, dann wieder hell), keine gelbe Linie | |
 | Desktop: Ereignisansicht verlassen per Esc und per Knopf „Beenden“: Die Hinweiszeile verschwindet, die Zentrallinie erlischt, die Kamera steht wieder vor der Erde im eigenen Maßstab; ebenso beim Klick auf einen anderen Körper im Baum und beim Laden einer gespeicherten Ansicht | |
-| Desktop: Während der Finsternis auf Kino (Taste C) und zurück: Beim Rückweg liegt die Kamera heute noch innerhalb der Erde (§7 Nr. 1, §8 Frage 3); Befund bestätigen | |
+| Desktop: Während der Finsternis auf Kino (Taste C) und zurück: Beim Rückweg steht die Kamera wieder vor der Erde im eigenen Maßstab, nicht in der Erdkugel (§7 Nr. 1) | |
+| A55 (Kompaktmodus): Hinweiszeile lesbar, verdeckt keine Knöpfe | |
 | Desktop: Webseite `/ereignisse/de/` und `/en/` (Vorschau nach dem Build): Liste, Quellenangabe, Sprachwechsel; ein Klick auf „In Orrery ansehen“ startet die Finsternis in der App | |
 | Desktop: Deep Link `#event=sofi-2026-08-12&lang=en` in einem neuen Tab startet die Finsternis auf Englisch ohne die Info-Karte | |
 
@@ -224,25 +232,33 @@ Aus der Umsetzung:
 12. **Messhilfen in der Sichtprüfung:** Uhr über `setTime` (löscht nur den Haltepunkt, die Ansicht bleibt), graue Erde nur
     im Browser zum Messen des Kernzonen-Schwerpunkts, kein Eingriff in den Quelltext. Falls falsch: keine Wirkung auf den
     Code.
-13. **Befunde der Sichtprüfung nicht im Code behoben** (keine Codeänderung in diesem Schritt): Abstand nach Kino (§7 Nr. 1)
-    und gespeicherte Sitzung (§7 Nr. 2) gehen als Frage an Jens (§8 Nr. 3). Falls falsch: Beide sind in einem kleinen
-    Nachführungsschritt zu beheben.
+13. **Befunde der Sichtprüfung zunächst nicht im Code behoben:** Abstand nach Kino (§7 Nr. 1) und gespeicherte Sitzung
+    (§7 Nr. 2) gingen als Frage an Jens. Nach der Schlussprüfung sind beide behoben (siehe §7 Nr. 1 und 2); die frühere
+    Frage entfällt.
+14. **Zeitrate bleibt nach dem Verlassen stehen:** Die Ereignisansicht hinterlässt ihre Zeitraffer-Rate (rund
+    0,002 bis 0,01 Tage/s); der Entwurf §7.3 sagt „Zeit bleibt, wo sie ist“. Falls falsch: Der Nutzer sieht den Zeitraffer
+    mit dieser Rate weiterlaufen; als Frage in §8.
+15. **Ausnahme „=“ in der Verweisprüfung bleibt** (siehe Nr. 11): App-Deep-Links mit „=“ prüft sie nur im Pfadteil.
 
 ## 7. Unschärfen
 
 **Befunde der Sichtprüfung**
 
-1. **Kinoende nach der Ereignisansicht:** Die Ereignisansicht legt `camera.distance` auf 22 298,5 km (3,5 Erdradien im echten
-   Maßstab). Verlässt man sie per Esc oder Knopf, setzt `beendeEreignis` den Abstand auf den Fokusabstand des eigenen Maßstabs
-   zurück; bei Kinostart greift stattdessen die Regel in `setCamera`, die nur `ui.ereignis` und `ui.zentrallinie` löscht.
-   Nach dem Kinoende (Modus `attached`, Ziel Erde) steht der Abstand bei 22 299 km, die Erdkugel hat im Schaubild einen
-   Radius von 318 550 km: Die Kamera liegt in der Erde. Gemessen (§3, „Verlassen“); die Kontrolle ohne Ereignis zeigt
-   2 548 400 km vor und nach dem Kino. Taste G und Körperwechsel sind nicht betroffen (G stellt den Abstand beim Rückweg
-   selbst wieder her, `fahreZu` setzt ihn neu).
-2. **Gespeicherte Sitzung nach geschlossenem Tab:** `ui.ereignis` ist flüchtig, `camera.distance` nicht. Schließt man den
-   Tab während einer Finsternis, stellt die nächste Sitzung die Kamera mit 22 298,5 km um die Erde wieder her
-   (Modus `attached`, Ziel `earth`), während `ui.ereignis` `null` ist; im Schaubild ist die Kamera damit in der Erde. Bei den
-   Messläufen aufgefallen, weil frische Ladungen den Wert aus der vorigen Ladung zeigten; nicht gesondert nachgestellt.
+1. **Kinoende nach der Ereignisansicht (behoben):** Die Ereignisansicht legt `camera.distance` auf 22 298,5 km (3,5 Erdradien
+   im echten Maßstab). Ursache war die Sicherung der Kamera in `startCinema` (`src/ui/cinemaControl.ts`): Sie nahm den
+   Echtabstand mit, bevor `setCamera({ mode: 'cinema' })` die Ansicht beendete, und `stopCinema` stellte diese Kamera im
+   eigenen Maßstab wieder her (22 299 km gegen 318 550 km Erdradius im Schaubild, die Kamera in der Erde). Dasselbe galt für
+   die Modus-Knöpfe im Kamerapanel (`setCamera` beendete die Ansicht und ließ den Abstand stehen). Behoben mit dem Helfer
+   `kameraOhneEreignis` in `src/store/index.ts` (Fokusabstand des eigenen Maßstabs, solange die Ansicht läuft): `startCinema`
+   sichert damit die Kamera, `setCamera` setzt beim Beenden ohne eigenen Abstand den Fokusabstand, `beendeEreignis` und die
+   Kamerafahrt (`fahreZu`) nutzen ihn ebenfalls. Taste G (`himmelStarten` über `setCamera`) und Körperwechsel laufen über
+   dieselben Wege; Flugstart und Ansicht laden sind nicht betroffen (der Flug schiebt die Lage per `mindesthoehe` aus den
+   Körpern, die geladene Ansicht bringt ihre eigene Kamera mit). Messung nach der Behebung: §3, „Verlassen“.
+2. **Gespeicherte Sitzung, Ansicht und Link (behoben):** `ui.ereignis` ist flüchtig, `camera.distance` war es nicht. Sitzung,
+   „Ansicht speichern“ und Teilen-Link laufen über `toShareable` und trugen den Echtabstand mit (Kamera in der Erde bei der
+   nächsten Ladung, in der geladenen Ansicht und beim Link-Empfänger). `toShareable` normalisiert die Kamera jetzt mit
+   `kameraOhneEreignis` (`src/store/serialize.ts`); Tests je Weg in `src/ui/ereignisse/ablauf.test.ts`, `src/store/serialize.test.ts`
+   und `src/ui/panels/CameraPanel.test.tsx`.
 3. **Kernzonen-Schwerpunkt 36 km statt rund 20 km** vom Zentralpunkt (§3): Pixelgröße 24,9 km, Richtung wie die
    Kugel-gegen-Ellipsoid-Verschiebung; mit der Messung der Etappe 2 nur im Rahmen von rund 1 px vergleichbar.
 4. **Kamera folgt nach einem Zeitsprung verzögert:** Wer in der Ereignisansicht das Datum von Hand weit verstellt, sieht das
@@ -250,8 +266,8 @@ Aus der Umsetzung:
    der Ereignisansicht nicht eigens behandelt.
 5. **Hinweiszeile bei ausgeblendeter Oberfläche:** Sie bleibt stehen (Esc und Beenden-Knopf sind so erreichbar);
    Beschriftungen und Bahnen bleiben, wenn man sie nicht selbst abschaltet.
-6. **Kompaktmodus:** Am Handy (412×915) wurden Knopf und Karte gemessen; Hinweiszeile und Ablauf am A55 gehören zur
-   Handprüfung (§5).
+6. **Kompaktmodus:** Am Handy (412×915) wurden Knopf, Karte und Hinweiszeile gemessen; Hinweiszeile und Ablauf am A55 gehören
+   zur Handprüfung (§5).
 
 **Rechnung und Daten**
 
@@ -280,15 +296,14 @@ fachgeprüften Texte folgt in der nächsten Etappe (Entwurf §8). Die Dateien bl
 
 ## 8. Fragen an Jens
 
-1. **Hauptchunk:** 1 625,64 kB (gzip 451,57 kB), +18,45 kB in dieser Etappe, +33,11 kB gegenüber v0.8.0 (1 592,53 kB). Die
+1. **Hauptchunk:** 1 625,85 kB (gzip 451,67 kB), +18,66 kB in dieser Etappe, +33,32 kB gegenüber v0.8.0 (1 592,53 kB). Die
    Frageschwelle (+50 kB) ist nicht erreicht; Ereignisdaten und Karte liegen im Hauptchunk. Soll das so bleiben? Mein
    Vorschlag: ja; Nachladen lohnt erst ab der Schwelle.
 2. **Handprüfung** (§5): Desktop und A55, einschließlich der Webseite in der Vorschau. Die Zentrallinie aus Etappe 2 lässt
    sich jetzt ohne Konsole prüfen.
-3. **Befund Kinoende und gespeicherte Sitzung** (§7 Nr. 1 und 2): Der Abstand der Ereignisansicht überlebt Kinostart und
-   Sitzung und liegt im Schaubild in der Erde. Soll ein kleiner Nachführungsschritt beides beheben (Abstand beim Verlassen
-   über `setCamera` auf den Fokusabstand des eigenen Maßstabs setzen; beim Wiederherstellen ohne Ereignis den Abstand
-   zurücksetzen)? Mein Vorschlag: ja, vor dem Merge.
+3. **Zeitrate nach dem Verlassen:** Die Ereignisansicht hinterlässt ihre Zeitraffer-Rate (rund 0,002 bis 0,01 Tage/s); der
+   Entwurf §7.3 sagt „Zeit bleibt, wo sie ist“, deshalb bleibt sie. Soll sie stattdessen auf die Rate vor dem Ereignis
+   zurück? Mein Vorschlag: so lassen.
 4. **Weiteres Vorgehen:** Etappe 4 (Nachführung der fachgeprüften Texte) nur nach Freigabe; Merge, Push und Deploy
    ebenfalls erst nach deinem Ja. Der Webspace trägt den Stand von `8a9e0ec`, also ohne v0.8.0 und ohne `/ereignisse/`.
 
