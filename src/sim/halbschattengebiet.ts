@@ -89,6 +89,11 @@ function zellenTafel(): { pos: Float64Array; normale: Float64Array } {
  * der dabei neu gesetzten Zellen.
  */
 export function markiereHalbschatten(index: BodyIndex, jd: number, maske: Uint8Array): number {
+  if (maske.length !== GEBIET_BREITE * GEBIET_HOEHE) {
+    throw new Error(
+      `Maske muss ${GEBIET_BREITE * GEBIET_HOEHE} Zellen haben (${GEBIET_BREITE} × ${GEBIET_HOEHE}), übergeben wurden ${maske.length}`,
+    );
+  }
   const sonneKoerper = index['sun'];
   const mondKoerper = index['moon'];
   if (!sonneKoerper) throw new Error("Sonnenradius nicht verfügbar: 'sun' fehlt im BodyIndex");
