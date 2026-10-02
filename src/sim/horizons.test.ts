@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fixture from './__fixtures__/horizons.json';
-import { positionAt } from './orbit';
+import { positionAtTt } from './orbit';
 import { bodyIndex } from '../data/index';
 
 interface Punkt { id: string; jd: number; x: number; y: number; z: number }
@@ -22,7 +22,7 @@ describe('Bahnberechnung gegen JPL Horizons', () => {
     const schlimmste: Record<string, number> = {};
 
     for (const p of punkte) {
-      const berechnet = positionAt(p.id, bodyIndex, p.jd);
+      const berechnet = positionAtTt(p.id, bodyIndex, p.jd);
       const abweichung = Math.sqrt(
         (berechnet.x - p.x) ** 2 + (berechnet.y - p.y) ** 2 + (berechnet.z - p.z) ** 2,
       );

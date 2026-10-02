@@ -592,7 +592,7 @@ Task-10-Bericht im SDD-Ordner.
 
 ## Subsolarpunkte (`sonnenpunkt-horizons.json`)
 
-Zwölf Zeitpunkte (UT) von 2000 bis 2035, gegen die `geografischAusEkliptik`
+Zwölf Zeitpunkte (UT) von 2000 bis 2034, gegen die `geografischAusEkliptik`
 und `greenwichWinkelRad` aus `../erde.ts` in `../erde.test.ts` geprüft werden.
 Abgerufen am 02.10.2026 von der JPL-Horizons-API; Beobachter ist der
 Sonnenmittelpunkt, deshalb ist der Unterbeobachterpunkt auf der Erde der

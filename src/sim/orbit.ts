@@ -1,5 +1,5 @@
 import type { Body, BodyIndex, OrbitElements, Vec3 } from './types';
-import { J2000, centuriesSinceJ2000 } from './time';
+import { J2000, centuriesSinceJ2000, ttAusUtc } from './time';
 import { solveKepler, normalizeAngle } from './kepler';
 import { greenwichWinkelRad } from './erde';
 import { equatorToEcliptic, poleVector, icrfKnotenVersatzDeg, axialTiltDeg } from './frames';
@@ -80,18 +80,28 @@ function bahnBasis(el: ResolvedElements): { p: Vec3; q: Vec3 } {
   };
 }
 
-/** Heliozentrische Position in Kilometern, Ekliptik J2000. */
+/**
+ * Heliozentrische Position in Kilometern, Ekliptik J2000, zur Uhrzeit der
+ * Anwendung (UTC). Die Bahn rechnet in TT (Entwurf
+ * docs/superpowers/specs/2026-10-02-finsternisse-design.md, §5.3): Die
+ * Umrechnung geschieht hier und nur hier, kein Aufrufer muss sie kennen.
+ */
 export function positionAt(id: string, index: BodyIndex, jd: number): Vec3 {
+  return positionAtTt(id, index, ttAusUtc(jd));
+}
+
+/** Wie positionAt, aber zu einer Zeit in TT (Kanon- und Horizons-Zeiten, sim-interne Suchen). */
+export function positionAtTt(id: string, index: BodyIndex, jdTt: number): Vec3 {
   const body: Body | undefined = index[id];
   if (!body) throw new Error(`Unbekannter Körper: ${id}`);
   if (body.orbit === null) return { x: 0, y: 0, z: 0 };
 
   const { orbit, pol } = bezugsrahmen(body, body.orbit, index);
-  const relativ = positionInParentFrame(orbit, jd);
+  const relativ = positionInParentFrame(orbit, jdTt);
   const inEkliptik = pol ? equatorToEcliptic(relativ, pol) : relativ;
   if (body.parent === null) return inEkliptik;
 
-  const eltern = positionAt(body.parent, index, jd);
+  const eltern = positionAtTt(body.parent, index, jdTt);
   return {
     x: eltern.x + inEkliptik.x,
     y: eltern.y + inEkliptik.y,
@@ -169,8 +179,8 @@ export function ellipsenStuetzen(n: number): EllipsenStuetzen {
 }
 
 /**
- * Schreibt die momentane Bahnellipse zum Zeitpunkt jd als x,y,z-Folge in
- * ziel: relativ zum Mutterkörper, Ekliptik J2000, Kilometer. Liefert false
+ * Schreibt die momentane Bahnellipse zur Uhrzeit jd (UTC; Elemente zu TT
+ * wie in positionAt) als x,y,z-Folge in ziel: relativ zum Mutterkörper, Ekliptik J2000, Kilometer. Liefert false
  * für Körper ohne Bahn.
  *
  * Abgetastet wird die exzentrische Anomalie, nicht die Zeit. Die Ellipse
@@ -188,7 +198,8 @@ export function bahnellipseRelativKm(
   if (body.orbit === null) return false;
 
   const { orbit, pol } = bezugsrahmen(body, body.orbit, index);
-  const el = elementsAt(orbit, jd);
+  // Dieselbe Zeitskala wie positionAt: Uhrzeit (UTC) rein, Elemente zu TT.
+  const el = elementsAt(orbit, ttAusUtc(jd));
   const basis = bahnBasis(el);
   // Die Drehung in die Ekliptik ist linear: Es genügt, die beiden
   // Basisrichtungen zu drehen statt jeden Punkt.

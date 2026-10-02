@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
-  positionAt, AU_KM, umlaufzeitTage, achsneigungDeg, ellipsenStuetzen, bahnellipseRelativKm,
+  positionAt, positionAtTt, AU_KM, umlaufzeitTage, achsneigungDeg, ellipsenStuetzen, bahnellipseRelativKm,
   elementsAt,
 } from './orbit';
 import { bodies, bodyIndex, getBody } from '../data/index';
-import { J2000, JD_MIN, JD_MAX } from './time';
+import { J2000, JD_MIN, JD_MAX, ttAusUtc } from './time';
 
 const betrag = (v: { x: number; y: number; z: number }) =>
   Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -203,6 +203,35 @@ describe('Zeitbereich', () => {
       for (const jd of [JD_MIN, JD_MAX]) {
         expect(() => positionAt(body.id, bodyIndex, jd), `${body.id} bei jd ${jd}`).not.toThrow();
       }
+    }
+  });
+});
+
+describe('Zeitskala der Bahnen (Uhr UTC, Bahn TT)', () => {
+  const jd = 2461315.5; // 2026-10-02 0h UTC
+
+  it('rechnet positionAt zur Uhrzeit als positionAtTt zu TT', () => {
+    for (const id of ['earth', 'moon', 'mars', 'io']) {
+      const a = positionAt(id, bodyIndex, jd);
+      const b = positionAtTt(id, bodyIndex, ttAusUtc(jd));
+      expect(a.x).toBe(b.x);
+      expect(a.y).toBe(b.y);
+      expect(a.z).toBe(b.z);
+    }
+  });
+
+  it('verschiebt die Erde 2026 um ΔT mal Bahngeschwindigkeit (rund 2 250 km)', () => {
+    const a = positionAt('earth', bodyIndex, jd);
+    const b = positionAtTt('earth', bodyIndex, jd);
+    const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    expect(d).toBeGreaterThan(1800);
+    expect(d).toBeLessThan(2700);
+  });
+
+  it.each([JD_MIN, JD_MAX])('liefert bei JD %d endliche Positionen für Sonne, Erde, Mond und Mars', (rand) => {
+    for (const id of ['sun', 'earth', 'moon', 'mars']) {
+      const p = positionAt(id, bodyIndex, rand);
+      expect(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z), id).toBe(true);
     }
   });
 });
