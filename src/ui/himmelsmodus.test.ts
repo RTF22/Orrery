@@ -86,6 +86,17 @@ describe('himmelAusrichten und himmelSchwenken', () => {
     expect(s.camera.geo.yaw).toBeCloseTo(richtungZuWinkeln(geozentrischeRichtung('jupiter', bodyIndex, jd)).yaw, 12);
   });
 
+  it('beendet die Ereignisansicht bei neuem Ziel, nicht bei gleichem', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch', targetId: 'mars' });
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null }, zentrallinie: true });
+    himmelAusrichten('mars');
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    expect(useStore.getState().ui.zentrallinie).toBe(true);
+    himmelAusrichten('jupiter');
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().ui.zentrallinie).toBe(false);
+  });
+
   it('richtet unter der Lupe auf die dargestellte Lage eines Mondes', () => {
     useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 25 } });
     himmelAusrichten('io');

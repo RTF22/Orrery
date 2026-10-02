@@ -221,6 +221,25 @@ describe('Fahrt aus dem Flug', () => {
   });
 });
 
+describe('fahreZu und die Ereignisansicht', () => {
+  it('beendet sie bei neuem Ziel samt Zentrallinie', () => {
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null }, zentrallinie: true });
+    fahreZu('mars', planer().optionen);
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().ui.zentrallinie).toBe(false);
+    fahrtAbbrechen();
+  });
+
+  it('lässt sie bei gleichem Ziel und Modus stehen', () => {
+    useStore.getState().setCamera({ mode: 'attached', targetId: 'mars' });
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null }, zentrallinie: true });
+    fahreZu('mars', planer().optionen);
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    expect(useStore.getState().ui.zentrallinie).toBe(true);
+    fahrtAbbrechen();
+  });
+});
+
 describe('fahreZu im Himmelsmodus', () => {
   it('richtet den Blick aus, statt zu fahren', () => {
     useStore.getState().setCamera({ mode: 'geozentrisch' });

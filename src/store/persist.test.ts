@@ -108,6 +108,12 @@ describe('zurueckgesetzt', () => {
     a.ui.zentrallinie = true;
     expect(zurueckgesetzt(a).ui.zentrallinie).toBe(false);
   });
+
+  it('beendet die Ereignisansicht', () => {
+    const a = abgewandelt();
+    a.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 5 };
+    expect(zurueckgesetzt(a).ui.ereignis).toBeNull();
+  });
 });
 
 describe('Sitzung in der Ablage', () => {

@@ -80,6 +80,21 @@ interface Actions {
  * seiner Animationsschleife (das hält render/ von React entkoppelt); UI-Panels
  * lesen und schreiben ihn über Hooks.
  */
+/**
+ * Endet die Ereignisansicht samt Zentrallinie, wenn der Kamerapatch `p` Modus
+ * oder Ziel gegenüber `s` ändert (sonst `{}`). Gemeinsame Regel für `setCamera`
+ * und die Stellen, die Ziel und Thema in einem `setState` setzen (fahreZu,
+ * himmelAusrichten); Blickwinkel und Abstand lassen die Ansicht stehen.
+ */
+export function ereignisNachKamera(
+  s: Pick<AppState, 'camera' | 'ui'>, p: Partial<Pick<AppState['camera'], 'mode' | 'targetId'>>,
+): { ereignis?: null; zentrallinie?: false } {
+  const verlaesst = s.ui.ereignis !== null
+    && ((p.mode !== undefined && p.mode !== s.camera.mode)
+      || (p.targetId !== undefined && p.targetId !== s.camera.targetId));
+  return verlaesst ? { ereignis: null, zentrallinie: false } : {};
+}
+
 export const useStore = create<AppState & Actions>((set) => ({
   ...structuredClone(DEFAULT_STATE),
   // Jede Zeit, die über die Oberfläche hereinkommt (Datumsfeld, „Jetzt"),
@@ -96,12 +111,10 @@ export const useStore = create<AppState & Actions>((set) => ({
   setCamera: (p) => set((s) => {
     // Ein anderes Ziel oder ein anderer Modus beendet die Ereignisansicht samt
     // Zentrallinie; Blickwinkel und Abstand lassen sie stehen.
-    const verlaesst = s.ui.ereignis !== null
-      && ((p.mode !== undefined && p.mode !== s.camera.mode)
-        || (p.targetId !== undefined && p.targetId !== s.camera.targetId));
+    const ende = ereignisNachKamera(s, p);
     return {
       camera: { ...s.camera, ...p },
-      ...(verlaesst ? { ui: { ...s.ui, ereignis: null, zentrallinie: false } } : {}),
+      ...(ende.ereignis === null ? { ui: { ...s.ui, ...ende } } : {}),
     };
   }),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
