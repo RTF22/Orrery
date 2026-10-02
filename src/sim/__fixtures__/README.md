@@ -92,7 +92,7 @@ die größte der fünf Abweichungen pro Körper (euklidischer Abstand zwischen
 |---|---|---|---|---|
 | mercury | 5693 | 2010-06-15 | 12000 | 47 % |
 | venus | 10431 | 2010-06-15 | 20000 | 52 % |
-| earth (früherer Stand, JPL-Elemente) | 12381 | 1850-07-04 | 25000 | 50 % |
+| earth (früherer Stand, JPL-Elemente; heute 214 km, Toleranz 500 km) | 12381 | 1850-07-04 | 25000 | 50 % |
 | mars | 37608 | 2026-09-11 | 80000 | 47 % |
 | jupiter | 1150177 | 2000-01-01 | 2500000 | 46 % |
 | saturn | 4271544 | 1850-07-04 | 9000000 | 47 % |
@@ -141,8 +141,7 @@ enthält (die sogenannte „große Ungleichheit", Periode rund 900 Jahre, weit
 über das 190-Jahre-Fenster hinaus) — **JPL benennt diese Einschränkung also
 bereits selbst in den eigenen Zahlen**, und unsere Messung bestätigt sie nur.
 
-**Neptun ist die Ausnahme und wurde deswegen gesondert untersucht** (siehe
-dem nicht versionierten Arbeitsbericht zur Neptun-Untersuchung für die volle Herleitung): Die gemessene
+**Neptun ist die Ausnahme und wurde deswegen gesondert untersucht**: Die gemessene
 Abweichung übertrifft den aus JPLs eigenen λ/φ/ρ-Werten abgeleiteten
 Nominalfehler um das 4,1-fache — und das bereits bei JD 2451544.5 (praktisch
 T=0, wo eine reine lineare Fortschreibung der Elemente noch nichts beiträgt).
@@ -239,7 +238,7 @@ ekliptikale Knotenlänge eingesetzt werden — die Umrechnung um den Versatz
 zwischen beiden Nullpunkten (`icrfKnotenVersatzDeg` in `../frames.ts`,
 angewendet in `../orbit.ts`) ist zwingend, sonst ergibt sich ein fester,
 knotengroßer Richtungsfehler in der Bahnposition (siehe nächster Abschnitt
-und Arbeitsbericht zu den Marsmonden (nicht versioniert)).
+und `../../data/bodies/mars-monde.ts`).
 
 ### Befund und Korrektur
 
@@ -261,9 +260,9 @@ erwarten lässt.
 Die Korrektur (`icrfKnotenVersatzDeg` in `../frames.ts`, angewandt auf
 `node`, `lp` und `L` im `parentEquator`-Zweig von `positionAt` in
 `../orbit.ts`) senkt die Positionsabweichung auf höchstens 1,96 % des
-Bahnumfangs (Schranke 5 %). Einzelheiten, die volle Abweichungstabelle vor
-und nach der Korrektur sowie die verbleibende, bewusst auf die Epoche
-J2000 beschränkte Ebenenprüfung stehen im Arbeitsbericht zu den Marsmonden (nicht versioniert).
+Bahnumfangs (Schranke 5 %). Die verbleibende, bewusst auf die Epoche J2000
+beschränkte Ebenenprüfung steht in `monde.fixture.test.ts`; die Herleitung
+steht in den Quellkommentaren von `../../data/bodies/mars-monde.ts`.
 
 ## Jupitermonde (Io, Europa, Ganymed, Kallisto)
 
@@ -321,8 +320,8 @@ grün gerechnet (siehe Anleitung im Plan der Jupitermonde): Europas Bahnradius z
 Epoche 2050-01-01 (JD 2469807,5) weicht 1,42 % vom Horizons-Sollwert ab
 (Schranke 1 %; Soll 666 619,10 km, Ist 676 055,38 km). Die anderen vier
 Europa-Epochen sowie alle Positions- und Ebenentests (auch zu derselben
-Epoche) liegen dagegen deutlich innerhalb ihrer Schranken. Diagnose und
-Zahlen im Detail: Arbeitsbericht zu den Jupitermonden (nicht versioniert). Kurzfassung: Europa steht
+Epoche) liegen dagegen deutlich innerhalb ihrer Schranken. Diagnose siehe
+`../../data/bodies/jupiter-monde.ts`. Kurzfassung: Europa steht
 in der Mitte der stärksten Drei-Körper-Bahnresonanz des Sonnensystems
 (Laplace-Resonanz mit Io und Ganymed); ihre Bahn trägt echte periodische
 (nicht-säkulare) Störungen, die ein rein linear fortgeschriebenes
@@ -361,8 +360,8 @@ auf derselben Seite selbst: „These mean orbital parameters are not intended
 for ephemeris computation ... primarily useful in describing the general
 shape and orientation." Volle Herleitung, Diagnose und die fünf
 Gegenproben (Rohdaten-Verifikation, Formelbeweis für i=0, Vergleich gegen
-Horizons' eigene EPHEM_TYPE=ELEMENTS-Ausgabe u. a.): Arbeitsbericht zu den Saturnmonden (nicht versioniert) im
-SDD-Ordner.
+Horizons' eigene EPHEM_TYPE=ELEMENTS-Ausgabe u. a.) stehen in den
+Quellkommentaren von `../../data/bodies/saturn-monde.ts`.
 
 ### Entscheidung: Hybrid aus osculating elements (Phase/Form/Ebene) und Mean-Elements-Präzessionsraten
 
@@ -436,7 +435,7 @@ nur die zur Architektur passende, sondern die physikalisch korrekte Wahl.
 Mit dem osculating-Hybrid bestehen alle 210 auf die sieben Saturnmonde
 entfallenden Einzelprüfungen aus `monde.fixture.test.ts` — eine drastische
 Verbesserung gegenüber der reinen Mean-Elements-Fassung (dort schlugen 33
-der 39 ursprünglichen Prüfungen fehl, siehe Arbeitsbericht zu den Saturnmonden (nicht versioniert)). Eine Prüfung
+der 39 ursprünglichen Prüfungen fehl). Eine Prüfung
 bestand dafür zunächst nur mit einer eigenen, begründeten Ausnahme: **Mimas
 bei JD 2461041,5 (2026-01-01)**, Position 213 354 km gegen die allgemeine
 Schranke von 58 054 km (5 % Bahnumfang), während alle anderen vier
@@ -456,8 +455,8 @@ Laplace-Resonanz von Io/Europa/Ganymed selbst als Modellgrenze benennt.
 Mimas trägt deshalb, nach demselben Muster wie die Neigungsausnahmen von
 Deimos und Iapetus, eine körperspezifische Positionsschranke von 20 % statt
 5 % (Herleitung: 18,38 % erforderlich plus rund 9 % Reserve) — die übrigen
-sechs Saturnmonde behalten die 5 % unverändert. Zahlen im Detail:
-Arbeitsbericht zur Nachbesserung der Saturnmonde (nicht versioniert).
+sechs Saturnmonde behalten die 5 % unverändert. Die Zahlen stehen in
+`../../data/bodies/saturn-monde.ts`.
 
 Iapetus bekommt eine eigene, gegenüber der reinen Mean-Elements-Fassung
 deutlich engere Neigungsschranke (1,2° statt zuvor 23,5°, siehe
@@ -507,7 +506,7 @@ gestützte Wahl, mit einem sichtbar höheren Restfehler (15 359 km, 1,88 %)
 als bei den anderen vier. Gegenprobe für alle fünf gemeinsam:
 `nodeDot = 0` (Knoten eingefroren) schlägt jede getestete Variante der
 Tabellenformel deutlich. Volle Herleitung, Zahlen und die 40-Jahres-
-Zeitreihe, die die Entartung zeigt: `uranus-monde.ts` und Arbeitsbericht zu Uranus- und Neptunmonden samt Nachbesserung (nicht versioniert).
+Zeitreihe, die die Entartung zeigt: `../../data/bodies/uranus-monde.ts`.
 
 ### Befund: Triton — gekoppelte Präzession von Neptuns Pol und Tritons Bahn
 
@@ -541,8 +540,7 @@ Neptuns eigene Achse weiterhin richtig) — der Winkel zwischen beiden Polen
 beträgt 0,5100°. Gegen den rohen Pol gemessen fällt Tritons
 Neigungsabweichung auf 0,0003°–0,0122° (Rauschniveau). Die 0,6°-Schranke
 deckt damit eine Frame-Inkonsistenz ab, keinen physikalischen Effekt. Volle
-Herleitung: `neptun-monde.ts`, `monde.fixture.test.ts` und
-Arbeitsbericht zu Uranus- und Neptunmonden samt Nachbesserung (nicht versioniert).
+Herleitung: `../../data/bodies/neptun-monde.ts` und `monde.fixture.test.ts`.
 
 ### Triton läuft retrograd
 
@@ -596,13 +594,13 @@ https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='901'&OBJ_DATA='NO
 
 Volle Herleitung der Bahnelemente, der Rückverschiebung heliozentrischer
 SBDB-Elemente auf J2000 und der Pluto/Charon-Dreifachkontrolle:
-`../../data/bodies/pluto-system.ts` und `../../data/bodies/zwergplaneten.ts`,
-Arbeitsbericht zu Pluto-System und Zwergplaneten (nicht versioniert).
+`../../data/bodies/pluto-system.ts` und `../../data/bodies/zwergplaneten.ts`.
 
 ## Subsolarpunkte (`sonnenpunkt-horizons.json`)
 
-Zwölf Zeitpunkte (UT) von 2000 bis 2034, gegen die `geografischAusEkliptik`
-und `greenwichWinkelRad` aus `../erde.ts` in `../erde.test.ts` geprüft werden.
+Zwölf Zeitpunkte (UT) von 2000 bis 2034, gegen die `geografischAusEkliptik` und
+`geodaetischeBreiteGrad` aus `../erde.ts` (Pol des Datums) in `../erde.test.ts`
+geprüft werden.
 Abgerufen am 02.10.2026 von der JPL-Horizons-API; Beobachter ist der
 Sonnenmittelpunkt, deshalb ist der Unterbeobachterpunkt auf der Erde der
 Subsolarpunkt:
