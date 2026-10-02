@@ -183,3 +183,22 @@ Alle Zeilen offen; Lesen einzelner Texte genügt.
 Oberflächenschlüssel; keine Speicherschlüssel, keine Anfragen, keine Browserfunktionen, keine Änderung an Einbettung, Domain oder
 `.htaccess`. Die READMEs sind nicht Teil des Webspace. Die Auswirkungen der Etappe 3 (neue Seite `/ereignisse/`, zwei Sitemap-Adressen)
 bleiben davon unberührt.
+
+## Entscheidungen (03.10.2026)
+
+Jens hat die Entscheidung über alle Fragen aus §8 übertragen („im Sinne des späteren Nutzers“).
+
+1. **Codeberichtigung `7580271` (Frage 1):** bleibt. Wer einen Mond ansieht, erwartet die Seite, die er in Wirklichkeit der Mutter
+   zuwendet; mit der Drehung in UTC war Phobos um rund 1° verdreht, und die fachgeprüften Winkeltabellen stimmen erst mit TT wieder.
+2. **Weltsatz zum Polversatz (Frage 2):** bestätigt. Ein Leser, der „der Pol hat sich um 0,37° verschoben“ liest, rechnet mit dem
+   Bogenabstand am Himmel; der beträgt 0,149°, die 0,3733° sind der Drehwinkel um den Ekliptikpol. Der Text nennt jetzt beide Größen.
+3. **Mondschatten und Nutation (Frage 3):** angenommen. Beide Aussagen beschreiben jetzt, was der Leser im Bild sieht bzw. was die
+   zitierte Quelle trägt.
+4. **Prüfgeschichte in Altbeleglisten (Frage 4):** bleibt. Einträge wie „ok (Nachprüfung: Volltext selbst geöffnet …)“ zeigen dem Leser
+   einer Belegliste, wie eine Aussage geprüft wurde; das ist Transparenz, kein interner Verweis. Eine Massenbearbeitung von rund
+   25 fachgeprüften Listen brächte dem Leser wenig und das Risiko, Prüfurteile zu verfälschen.
+5. **Rest-Commits (Frage 5):** Die Schlussprüfung genügt; sie hat jede Änderung der beiden Commits am Code bzw. an der Quelle nachgeprüft.
+6. **Weiteres Vorgehen (Frage 6):** Etappe 5 (Gesamtabnahme, `v0.9.0`) wird geplant und vorbereitet: automatische Vorprüfungen und
+   Gesamtprotokoll, damit die Handprüfung kurz bleibt. Die Handprüfung am Desktop und am A55 macht Jens; Merge, Tag und Push folgen
+   erst nach seinem ausdrücklichen Ja, den Deploy startet Jens. Push und Deploy zusammen, weil die READMEs schon auf
+   `orrery3d.de/ereignisse/` verweisen.
