@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AppState } from './types';
-import { SCALE_PRESETS } from '../sim/scale';
+import { bodyIndex } from '../data';
+import { SCALE_PRESETS, fokusAbstand } from '../sim/scale';
 import { J2000, imZeitbereich } from '../sim/time';
 
 export const DEFAULT_STATE: AppState = {
@@ -91,6 +92,22 @@ export function ereignisNachKamera(
 }
 
 /**
+ * Die Kamera so, wie sie außerhalb der Ereignisansicht gälte: Während sie
+ * läuft, steht `distance` im echten Maßstab (z. B. 22 299 km um die Erde);
+ * im eigenen Maßstab läge die Kamera damit in der Erdkugel. Dann ist der
+ * Abstand der Fokusabstand des eigenen Maßstabs, sonst bleibt die Kamera
+ * unverändert. Alle Wege, die die Kamera aus der Ansicht heraus sichern,
+ * speichern oder teilen, nehmen sie von hier.
+ */
+export function kameraOhneEreignis(
+  s: Pick<AppState, 'camera' | 'ui' | 'scale'>,
+): AppState['camera'] {
+  if (s.ui.ereignis === null) return s.camera;
+  const body = bodyIndex[s.camera.targetId];
+  return body ? { ...s.camera, distance: fokusAbstand(body, s.scale) } : s.camera;
+}
+
+/**
  * Der Zustand-Store liest der Renderer über getState() ohne Subscription in
  * seiner Animationsschleife (das hält render/ von React entkoppelt); UI-Panels
  * lesen und schreiben ihn über Hooks.
@@ -112,8 +129,11 @@ export const useStore = create<AppState & Actions>((set) => ({
     // Ein anderes Ziel oder ein anderer Modus beendet die Ereignisansicht samt
     // Zentrallinie; Blickwinkel und Abstand lassen sie stehen.
     const ende = ereignisNachKamera(s, p);
+    // Endet die Ansicht hier und der Patch nennt keinen Abstand, gilt der des
+    // eigenen Maßstabs (kameraOhneEreignis); sonst bliebe der echte stehen.
+    const basis = ende.ereignis === null && p.distance === undefined ? kameraOhneEreignis(s) : s.camera;
     return {
-      camera: { ...s.camera, ...p },
+      camera: { ...basis, ...p },
       ...(ende.ereignis === null ? { ui: { ...s.ui, ...ende } } : {}),
     };
   }),

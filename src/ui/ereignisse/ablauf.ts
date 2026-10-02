@@ -1,4 +1,4 @@
-import { useStore } from '../../store';
+import { useStore, kameraOhneEreignis } from '../../store';
 import { bodyIndex } from '../../data/index';
 import { istSonnenfinsternis, maximumUtcMs, ereignisZuKennung } from '../../data/ereignisse';
 import type { Ereignis } from '../../data/ereignisse';
@@ -6,7 +6,7 @@ import { ELEVATION_GRENZE } from '../../render/camera/flug';
 import { groessteFinsternis, halbschattenFenster, schattenachse } from '../../sim/sonnenfinsternis';
 import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { positionAt } from '../../sim/orbit';
-import { SCALE_PRESETS, fokusAbstand, scaledRadius } from '../../sim/scale';
+import { SCALE_PRESETS, scaledRadius } from '../../sim/scale';
 import { dateToJd } from '../../sim/time';
 import type { BodyIndex, Vec3 } from '../../sim/types';
 import { cinemaAktiv, stopCinema } from '../cinemaControl';
@@ -121,11 +121,8 @@ export function starteEreignis(kennung: string): boolean {
  */
 export function beendeEreignis(): void {
   if (useStore.getState().ui.ereignis === null) return;
-  useStore.setState((s) => {
-    const body = bodyIndex[s.camera.targetId];
-    return {
-      camera: body ? { ...s.camera, distance: fokusAbstand(body, s.scale) } : s.camera,
-      ui: { ...s.ui, ereignis: null, zentrallinie: false },
-    };
-  });
+  useStore.setState((s) => ({
+    camera: kameraOhneEreignis(s),
+    ui: { ...s.ui, ereignis: null, zentrallinie: false },
+  }));
 }

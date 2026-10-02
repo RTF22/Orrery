@@ -1,5 +1,5 @@
 import type { AppState } from './types';
-import { DEFAULT_STATE } from './index';
+import { DEFAULT_STATE, kameraOhneEreignis } from './index';
 import { FLUECHTIGE_PFADE, GEFAEHRLICHE_SCHLUESSEL, pruefeZustand } from './pruefer';
 import type { Plain } from './pruefer';
 
@@ -73,7 +73,10 @@ export function mergePatch(basis: Plain, patch: Plain): Plain {
  * sondern dreimal derselbe Aufruf von toShareable/fromShareable.
  */
 export function toShareable(state: AppState): Plain {
-  return diff(state as unknown as Plain, DEFAULT_STATE as unknown as Plain);
+  // Die Ereignisansicht ist flüchtig, ihr echter Kameraabstand darf nicht in
+  // Sitzung, Ansicht oder Link geraten (kameraOhneEreignis).
+  const normal: AppState = { ...state, camera: kameraOhneEreignis(state) };
+  return diff(normal as unknown as Plain, DEFAULT_STATE as unknown as Plain);
 }
 
 export function fromShareable(patch: Plain): AppState {

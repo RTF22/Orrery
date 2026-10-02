@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { DEFAULT_STATE, useStore } from './index';
 import { toShareable, fromShareable, encodeState, decodeState, encodePatch, decodePatch } from './serialize';
 import type { AppState } from './types';
+import { bodyIndex } from '../data';
+import { fokusAbstand } from '../sim/scale';
 
 const abgewandelt = (): AppState => {
   const s = structuredClone(DEFAULT_STATE);
@@ -75,7 +77,10 @@ describe('toShareable: ui.ereignis ist nie Teil eines Patches', () => {
   it('lässt ui.ereignis samt Haltepunkt weg', () => {
     const state = structuredClone(DEFAULT_STATE);
     state.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5 };
-    expect(toShareable(state)).toEqual({});
+    // Der Abstand zählt als eigener Fokusabstand (kameraOhneEreignis); hier
+    // steht er schon darauf, damit nur das Ereignisfeld geprüft wird.
+    state.camera.distance = fokusAbstand(bodyIndex[state.camera.targetId]!, state.scale);
+    expect(toShareable(state)).toEqual({ camera: { distance: state.camera.distance } });
   });
 });
 

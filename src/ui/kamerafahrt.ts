@@ -1,4 +1,4 @@
-import { useStore, ereignisNachKamera } from '../store';
+import { useStore, ereignisNachKamera, kameraOhneEreignis } from '../store';
 import { bodyIndex } from '../data';
 import { scaledPositionAt, FOKUS_FAKTOR, FOKUS_MIN_KM, fokusAbstand } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
@@ -117,7 +117,10 @@ function fahre(
   // Auch ein nur angehaltenes Kino: Der Klick hat es mit seinem pointerdown
   // schon angehalten, bevor er hier ankommt.
   if (cinemaAktiv()) stopCinema();
-  const { camera, scale, time } = useStore.getState();
+  const zustand = useStore.getState();
+  const { camera, scale, time } = zustand;
+  // Aus der Ereignisansicht beginnt die Fahrt im Abstand des eigenen Maßstabs.
+  const kameraVor = kameraOhneEreignis(zustand);
   // Aus dem Flug gelten Abstand und Winkel der gezeigten Lage relativ zum
   // neuen Ziel; camera.distance stammt dort von vor dem Flug (Entwurf Flug und
   // Controller §4.5). Sonst beginnt die Fahrt wie bisher bei den Kugelwerten.
@@ -126,7 +129,7 @@ function fahre(
   const vonPose = camera.mode === 'fly' || (camera.mode === 'geozentrisch' && id !== 'earth');
   const pose = vonPose ? (optionen.pose ?? letztePose)() : null;
   const start = pose === null
-    ? { distance: camera.distance, azimuth: camera.azimuth, elevation: camera.elevation }
+    ? { distance: kameraVor.distance, azimuth: camera.azimuth, elevation: camera.elevation }
     : kugelUm(pose.positionKm, scaledPositionAt(id, bodyIndex, pose.jd, scale));
   const von = start.distance;
   const nach = zielAbstand(time.jd, scale);

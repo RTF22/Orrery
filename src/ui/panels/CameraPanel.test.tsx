@@ -8,6 +8,9 @@ import { createCameraController, letztePose } from '../../render/camera/controll
 import { laenge } from '../../render/camera/flug';
 import { formatZahl } from '../format';
 import { t } from '../i18n';
+import { starteEreignis } from '../ereignisse/ablauf';
+import { fokusAbstand } from '../../sim/scale';
+import { bodyIndex } from '../../data';
 
 /** Ein gerechnetes Bild, damit letztePose() eine gezeigte Lage kennt. */
 function einBild(): void {
@@ -30,6 +33,16 @@ describe('CameraPanel', () => {
     render(<CameraPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Verfolgung' }));
     expect(useStore.getState().camera.mode).toBe('follow');
+  });
+
+  it('Moduswechsel aus der Ereignisansicht setzt den Abstand des eigenen Maßstabs', () => {
+    starteEreignis('sofi-2027-08-02');
+    render(<CameraPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Verfolgung' }));
+    const s = useStore.getState();
+    expect(s.ui.ereignis).toBeNull();
+    expect(s.camera.mode).toBe('follow');
+    expect(s.camera.distance).toBe(fokusAbstand(bodyIndex['earth']!, s.scale));
   });
 
   it('setzt die Draufsicht auf die Ekliptik', () => {

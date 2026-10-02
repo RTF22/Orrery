@@ -5,6 +5,7 @@ import { t } from './i18n';
 import type { Key } from './i18n';
 import { formatJd } from './format';
 import { beendeEreignis } from './ereignisse/ablauf';
+import { useSchmal } from './fenster';
 
 /**
  * Hinweiszeile der Ereignisansicht: Art und Zeit des Maximums (UTC) mit
@@ -13,11 +14,14 @@ import { beendeEreignis } from './ereignisse/ablauf';
  */
 export function EreignisHinweis(): React.JSX.Element | null {
   const kennung = useStore((s) => s.ui.ereignis?.kennung ?? null);
+  // Im Kompaktmodus sitzen oben rechts die runden Knöpfe (top-3, 44 px hoch):
+  // Die Zeile rückt darunter (4,25 rem) und nimmt die volle Textbreite.
+  const schmal = useSchmal();
   const e = kennung === null ? undefined : ereignisZuKennung(kennung);
   if (!e) return null;
   const datum = formatJd(dateToJd(new Date(maximumUtcMs(e))));
   return (
-    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded bg-black/60 px-2 py-1 text-xs text-white/85">
+    <div role="status" className={`pointer-events-none fixed left-1/2 z-20 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2 rounded ${schmal ? 'top-[4.25rem]' : 'top-3'} bg-black/60 px-2 py-1 text-xs text-white/85`}>
       <span>{t(`ereignis.art.${e.art}` as Key)} · {datum} {t('time.zone')}</span>
       <button
         type="button"

@@ -8,7 +8,11 @@ import { halbschattenFenster, groessteFinsternis, zentralpunkt } from '../../sim
 import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { erdAchsenEkliptik } from '../../sim/erde';
 import { fokusAbstand } from '../../sim/scale';
-import { startCinema, cinemaAktiv } from '../cinemaControl';
+import { startCinema, stopCinema, cinemaAktiv } from '../cinemaControl';
+import { toShareable, encodeState } from '../../store/serialize';
+import { lesbarerLink } from '../../store/deeplink';
+import { kameraOhneEreignis } from '../../store';
+import { scaledRadius } from '../../sim/scale';
 
 beforeEach(() => useStore.getState().replaceAll(structuredClone(DEFAULT_STATE)));
 
@@ -118,5 +122,61 @@ describe('beendeEreignis', () => {
     const vorher = structuredClone(useStore.getState().camera);
     beendeEreignis();
     expect(useStore.getState().camera).toEqual(vorher);
+  });
+});
+
+describe('Abstand beim Verlassen der Ereignisansicht auf anderen Wegen', () => {
+  const eigen = (): number => fokusAbstand(bodyIndex['earth']!, useStore.getState().scale);
+  const radiusImSchaubild = (): number => scaledRadius(bodyIndex['earth']!, useStore.getState().scale);
+
+  it('Ausgangslage: der Echtabstand läge im Schaubild in der Erdkugel', () => {
+    starteEreignis('sofi-2027-08-02');
+    expect(useStore.getState().camera.distance).toBeLessThan(radiusImSchaubild());
+  });
+  it('Kinostart und Kinoende stellen den Abstand des eigenen Maßstabs her', () => {
+    starteEreignis('sofi-2027-08-02');
+    startCinema();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    stopCinema();
+    const s = useStore.getState();
+    expect(s.camera.mode).toBe('attached');
+    expect(s.camera.targetId).toBe('earth');
+    expect(s.camera.distance).toBe(eigen());
+    expect(s.camera.distance).toBeGreaterThan(radiusImSchaubild());
+  });
+  it('setCamera mit Moduswechsel und ohne Abstand setzt den Abstand des eigenen Maßstabs', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.getState().setCamera({ mode: 'free', freezeJd: 0 });
+    const s = useStore.getState();
+    expect(s.ui.ereignis).toBeNull();
+    expect(s.camera.distance).toBe(eigen());
+  });
+  it('setCamera mit eigenem Abstand behält diesen', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.getState().setCamera({ mode: 'follow', distance: 12345 });
+    expect(useStore.getState().camera.distance).toBe(12345);
+  });
+  it('setCamera, das die Ansicht nicht beendet (Winkel), lässt den Echtabstand stehen', () => {
+    starteEreignis('sofi-2027-08-02');
+    const d = useStore.getState().camera.distance;
+    useStore.getState().setCamera({ azimuth: 1 });
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    expect(useStore.getState().camera.distance).toBe(d);
+  });
+  it('toShareable und lesbarer Link tragen den Abstand des eigenen Maßstabs', () => {
+    starteEreignis('sofi-2027-08-02');
+    const s = useStore.getState();
+    const distanz = (toShareable(s).camera as { distance?: number } | undefined)?.distance;
+    // Der Abstand des Fokus weicht vom Standard (8e8) ab, steht also im Patch.
+    expect(distanz).toBe(eigen());
+    expect(kameraOhneEreignis(s).distance).toBe(eigen());
+    expect(encodeState(s)).toBe(encodeState({ ...s, ui: { ...s.ui, ereignis: null }, camera: { ...s.camera, distance: eigen() } }));
+    const link = lesbarerLink(s, { origin: 'https://orrery3d.de', pathname: '/' });
+    const p = link.split('p=')[1]!;
+    const json = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (p.length % 4)) % 4))) as { camera?: { distance?: number } };
+    expect(json.camera?.distance).toBe(eigen());
+    // Zustand selbst bleibt unverändert (Ansicht läuft weiter).
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    expect(useStore.getState().camera.distance).toBeLessThan(radiusImSchaubild());
   });
 });
