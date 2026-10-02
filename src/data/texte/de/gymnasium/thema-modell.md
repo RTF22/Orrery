@@ -3,7 +3,10 @@
 Die Simulation rechnet die Bahnen nach den Keplerschen Gesetzen: Jeder Körper bewegt
 sich auf einer Ellipse um seinen Mutterkörper, beschrieben durch sechs
 [Bahnelemente](thema:bahnelemente), die sich langsam mit der Zeit ändern. Diese
-Näherung ist bewusst gewählt und hat bekannte Grenzen.
+Näherung ist bewusst gewählt und hat bekannte Grenzen. Nur für die Erde (Erdmittelpunkt,
+gegen JPL Horizons höchstens rund 300 km daneben) und den Mond nutzt sie genauere
+Reihenentwicklungen, die auch Störungen enthalten (VSOP87, Meeus, Kapitel 47); gezeichnet
+werden ihre Bahnen als mittlere Ellipsen.
 
 - **Keine Bahnstörungen:** In Wirklichkeit ziehen die Planeten aneinander; hier zieht
   nur die Sonne. Die Elemente enthalten die mittlere Wirkung der Störungen als
@@ -13,9 +16,10 @@ Näherung ist bewusst gewählt und hat bekannte Grenzen.
   Jupiter bis knapp außerhalb der Sonnenoberfläche verschiebt. Die Planetenbahnen sind
   heliozentrisch gerechnet.
 - **Genauigkeitsfenster 1800 bis 2050:** Nur in diesem Zeitraum sind die verwendeten
-  Elemente belastbar. Außerhalb wächst der Fehler, der Datenblock warnt dann.
-- **Keine Präzession, keine Nutation:** Die Rotationsachsen stehen fest im Raum. Die
-  Erdachse wandert in Wirklichkeit in rund 26 000 Jahren einmal um den Ekliptikpol.
+  Elemente und Reihen belastbar. Außerhalb wächst der Fehler, der Datenblock warnt dann.
+- **Achsen:** Die Rotationsachsen stehen fest im Raum, nur die Erdachse folgt der
+  Präzession (einmal um den Ekliptikpol in rund 26 000 Jahren). Nutation und
+  Polbewegung fehlen.
 - **Nicht gemessene Achsen:** Für [Eris](objekt:eris) und [Makemake](objekt:makemake)
   ist die Richtung der Drehachse unbekannt; die Simulation stellt sie senkrecht auf die
   Bahn, der Datenblock zeigt dann 0° Achsneigung. Die Pole von [Triton](objekt:triton)
@@ -32,8 +36,9 @@ Näherung ist bewusst gewählt und hat bekannte Grenzen.
   [Charon](objekt:charon) liegt er rund 900 km über Plutos Oberfläche; Pluto müsste
   deshalb alle 6,4 Tage einen Kreis von rund 2 100 km Radius ziehen, den die Simulation
   weglässt.
-- **Erde als Schwerpunkt:** Die Tabelle liefert den Erde-Mond-Schwerpunkt; der
-  Erdmittelpunkt liegt je nach Mondabstand rund 4 400 bis 4 900 km daneben.
+- **Zeit und Finsternisse:** Die Uhr zeigt UTC; die Bahnen rechnet die Simulation in der
+  gleichmäßigen Zeitskala TT (Unterschied 2026 rund 69 s, das Modell nimmt 75,5 s).
+  Finsternisse treffen den NASA-Katalog auf eine Viertelminute.
 
 Quellen: [JPL Approximate Positions](quelle:jpl-approx-pos) für die Bahnelemente,
 [NSSDC Fact Sheets](quelle:nssdc-factsheets) für die Kennzahlen,

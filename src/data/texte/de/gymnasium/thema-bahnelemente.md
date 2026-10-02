@@ -17,11 +17,13 @@ der Zentralkörper steht. Sechs Zahlen legen sie fest:
 Bezugsebene der Planeten ist die Ekliptik zur Epoche J2000, also die Ebene der Erdbahn
 im Jahr 2000; die [Erde](objekt:earth) hat deshalb eine Inklination von praktisch 0°.
 Viele Monde beziehen ihre Elemente auf die Äquatorebene ihres Planeten. Für die
-Planeten verwendet die Simulation Elemente des JPL, die zur Epoche J2000 gelten und sich
+Planeten außer der Erde verwendet die Simulation Elemente des JPL, die zur Epoche J2000 gelten und sich
 mit linearen Raten je Jahrhundert ändern; zwischen 1800 und 2050 sind sie genau genug
-für diese Darstellung ([Grenzen des Modells](thema:modell)).
+für diese Darstellung ([Grenzen des Modells](thema:modell)). Nur für die Erde und den
+Mond nimmt sie genauere Reihenentwicklungen; die gezeichneten Bahnlinien sind auch dort
+die mittleren Ellipsen.
 
-Für einen Zeitpunkt rechnet die Simulation zuerst die mittlere Anomalie M = L − ϖ aus
+Für einen Zeitpunkt rechnet die Simulation bei Körpern mit Elementen zuerst die mittlere Anomalie M = L − ϖ aus
 und löst dann die Keplergleichung M = E − e · sin E mit dem Newton-Verfahren nach der
 exzentrischen Anomalie E auf. Daraus folgt die Lage in der Bahnebene, die anschließend
 um Perihelargument, Inklination und Knotenlänge in die Ekliptik gedreht wird. Auffällige

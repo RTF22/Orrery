@@ -11,7 +11,7 @@ texts on three educational levels and a documented scientific basis.
 
 An orrery is a mechanical model of planetary motion, named after the Earl of Orrery, for whom
 one of the first was built in 1704. This one is digital: it computes positions from published
-orbital elements, and its positions are tested against JPL Horizons. The simulation always
+orbital elements and series expansions, and its positions are tested against JPL Horizons. The simulation always
 calculates physically correctly; only the display may exaggerate sizes and brightness so that
 small and distant bodies stay visible. How much it exaggerates is a slider setting, not a
 built-in compromise.
@@ -20,16 +20,17 @@ built-in compromise.
 
 | Dataset | Source | Validity / accuracy |
 |---|---|---|
-| Planetary orbits | JPL Approximate Positions, extrapolated linearly | Checked 1800–2050; nominal longitude error 15″–600″ |
-| Moons | Earth's Moon after Meeus, chapter 47 (truncated ELP-2000/82); other moons: Planetary Satellite Mean Elements (JPL SSD) | Moon within about 10″ of JPL Horizons; no separately maintained Laplace plane for the other moons |
+| Planetary orbits | JPL Approximate Positions, extrapolated linearly (all planets except the Earth) | Checked 1800–2050; nominal longitude error 15″–600″ |
+| Earth | Truncated VSOP87D after Meeus, Appendix III (Earth's centre) | Within 295 km (about 0.4″) of JPL Horizons, 1900–2044 |
+| Moons | Earth's Moon after Meeus, chapter 47 (truncated ELP-2000/82); other moons: Planetary Satellite Mean Elements (JPL SSD) | Moon within 8.25″ of JPL Horizons (2000–2050); no separately maintained Laplace plane for the other moons |
 | Dwarf planets and the Pluto system | Osculating elements, JPL Small-Body Database | Pluto deviates from DE441 by up to 1.4° (1800) |
-| Rotation and poles | Fixed right ascension/declination, mostly the pole official since 2015 (Archinal et al. 2018); Mars keeps the 2009 pole, Uranus/Neptune the Voyager 2 periods (1986/1989); Earth's rotation from sidereal time (Meeus) | Poles fixed at J2000: no precession, no periodic terms |
-| Time scales | Clock shows UTC; orbits are computed in TT via ΔT (Espenak and Meeus) | Valid year 1–9999; ΔT for 2026 about 6 s above the measured value |
-| Lunar eclipses | Computed, not read from tables; checked against the NASA eclipse catalog | All 48 checked eclipses (2000–2030, 1960, 1972) within 5 minutes of the catalog |
+| Rotation and poles | Fixed right ascension/declination, mostly the pole official since 2015 (Archinal et al. 2018); Mars keeps the 2009 pole, Uranus/Neptune the Voyager 2 periods (1986/1989); Earth's rotation from sidereal time (Meeus) about the pole of date | Poles fixed at J2000 (except the Earth: precession after Meeus, without nutation and polar motion), no periodic terms; sub-solar point within 0.0025° of JPL Horizons (2000–2034) |
+| Time scales | Clock shows UTC; orbits are computed in TT via ΔT (Espenak and Meeus) | Valid year 1–9999; ΔT for 2026 about 6 s above the measured value; TDB ≈ TT (under 2 ms); Earth's rotation in UT1 ≈ UTC (under 0.9 s) |
+| Lunar and solar eclipses | Computed, not read from tables, with light travel time between shadow caster and receiver; checked against the NASA eclipse catalog (Espenak) | Lunar: all 143 umbral eclipses 1951–2050 found, mean +0.02 min, at most 0.24 min; solar: 8 cases 1999–2030, time within 0.23 min, place within 0.7–5.2 km; the drawn shadow is up to about 20 km off |
 | Star catalogue | HYG database (Astronexus), version 4.1, CC BY-SA 4.0 | 5070 stars to magnitude 6.0 |
 | Milky Way | NASA SVS "Deep Star Maps 2020", from Gaia DR2 | SVS public domain; Gaia share CC BY-NC 3.0 IGO |
 | Textures | Solar System Scope (CC BY 4.0) and NASA/USGS Astrogeology (public domain) | 14 CC BY maps, 15 public-domain maps |
-| Check against JPL Horizons | JPL Horizons vector table; compares 8 planets and 5 dwarf planets, 5 dates 1850–2040 (65 points) | Planet tolerance 12,000–9,000,000 km |
+| Check against JPL Horizons | JPL Horizons vector table; compares 8 planets and 5 dwarf planets, 5 dates 1850–2040 (65 points); the Earth's centre also on 25 dates 1900–2044 | Planet tolerance 500–9,000,000 km |
 
 The topic *Limits of the model* in the app describes the model's simplifications and
 quantifies them where possible; further detail in [`ASSETS.md`](ASSETS.md) and
@@ -70,8 +71,11 @@ planets.
 
 - Sun, planets, dwarf planets and moons with Saturn's and Uranus's rings, the asteroid belt
   with Kirkwood gaps, the Kuiper belt, a star catalogue and the Milky Way at its true position.
-- Shadows and eclipses: moon shadows on planets, ring shadows, the blood moon; the cinema
-  scene *Lunar eclipse* jumps to the next real one.
+- Shadows: moon shadows on planets, ring shadows, the blood moon; the cinema scene *Lunar eclipse*
+  jumps to the next real eclipse.
+- Eclipses: all solar eclipses (central line and penumbra region on the Earth) and the total and
+  partial lunar eclipses of 2026–2035 in the *Events* card (key K) with a timed playback and a
+  page at <https://orrery3d.de/ereignisse/>; links such as `https://orrery3d.de/#event=sofi-2027-08-02`.
 - View from Earth: the sky as seen from the centre of the Earth (key G), with the planets' tracks over one year,
   the ecliptic and the celestial equator; the field of view acts as zoom, and the cinema scene *Mars loop* shows
   the retrograde loop.

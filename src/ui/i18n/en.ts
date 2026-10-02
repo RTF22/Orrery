@@ -172,9 +172,6 @@ export const en: Record<Key, string> = {
   'scene.ceresGuertel': 'Ceres in the asteroid belt',
   'scene.mondfinsternis': 'Lunar eclipse',
   'scene.marsschleife': 'Mars retrograde loop',
-  'model.limits': 'Model limits',
-  'model.limits.text':
-    'Keplerian orbits without mutual perturbations. Full accuracy from 1800 to 2050.',
   'model.outOfRange': 'Outside the valid time window — positions are inaccurate.',
   'language.de': 'Deutsch',
   'language.en': 'English',

@@ -17,7 +17,8 @@ Die Neigung ist nicht fest. Die Erdachse schwankt in rund 41 000 Jahren zwischen
 hält diese Schwankung klein. Beim [Mars](objekt:mars) ohne großen Mond zeigen
 Modellrechnungen chaotische Änderungen über viele Jahrmillionen. Zusätzlich beschreibt
 die Erdachse in rund 26 000 Jahren einen Kegel, die Präzession. Die Simulation hält
-alle Achsen fest ([Grenzen des Modells](thema:modell)); der Datenblock rechnet die
-Neigung aus Polrichtung und Bahn zur Epoche J2000. Szene:
+alle Achsen fest, nur die Erdachse folgt der Präzession ([Grenzen des
+Modells](thema:modell)); der Datenblock rechnet die Neigung aus Polrichtung und Bahn zur
+Epoche J2000, auch bei der Erde. Szene:
 [Der liegende Uranus](szene:uranus-gekippt); Pole:
 [IAU-Bericht über Rotationselemente](quelle:iau-rotation).

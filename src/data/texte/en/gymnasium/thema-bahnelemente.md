@@ -16,11 +16,13 @@ focus. Six numbers define it:
 The reference plane for the planets is the ecliptic at epoch J2000, the plane of the
 Earth's orbit in the year 2000; the [Earth](objekt:earth) therefore has an inclination
 of practically 0°. Many moons refer their elements to the equatorial plane of their
-planet. For the planets, the simulation uses JPL elements that are valid at epoch J2000
+planet. For the planets except the Earth, the simulation uses JPL elements that are valid at epoch J2000
 and change at linear rates per century; between 1800 and 2050 they are accurate enough
-for this display ([limits of the model](thema:modell)).
+for this display ([limits of the model](thema:modell)). Only for the Earth and the Moon
+it takes more accurate series expansions; the drawn orbit lines are mean ellipses there
+too.
 
-For a given time, the simulation first calculates the mean anomaly M = L − ϖ and then
+For a given time, for bodies with elements the simulation first calculates the mean anomaly M = L − ϖ and then
 solves Kepler's equation M = E − e · sin E for the eccentric anomaly E using Newton's
 method. This gives the position in the orbital plane, which is then rotated into the
 ecliptic by the argument of perihelion, the inclination and the longitude of the node.

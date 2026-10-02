@@ -174,9 +174,6 @@ export const de = {
   // Richtung Szene → Sprachschlüssel prüft, nicht umgekehrt.
   'scene.mondfinsternis': 'Mondfinsternis',
   'scene.marsschleife': 'Marsschleife',
-  'model.limits': 'Modellgrenzen',
-  'model.limits.text':
-    'Keplerbahnen ohne gegenseitige Störungen. Volle Genauigkeit 1800 bis 2050.',
   'model.outOfRange': 'Außerhalb des Gültigkeitsfensters — Positionen ungenau.',
   'language.de': 'Deutsch',
   'language.en': 'English',

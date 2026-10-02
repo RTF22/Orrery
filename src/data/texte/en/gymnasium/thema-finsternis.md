@@ -19,6 +19,10 @@ is not quite big enough, and an annular eclipse results. The Moon's umbra sweeps
 narrow strip of the Earth, whereas a lunar eclipse can be seen from the entire night
 side.
 
+Orrery computes both kinds; times agree with the NASA catalogue to a quarter of a
+minute. The “Events” card (key K) lists all solar and all total or partial lunar eclipses
+2026–2035; for solar eclipses the Earth shows the central line.
+
 Eclipses happen elsewhere too: in 1676 Ole Rømer used the eclipses of Jupiter's moon
 [Io](objekt:io) to show for the first time that light travels at a finite speed. Scene:
 [Lunar eclipse](szene:mondfinsternis); times and maps:

@@ -20,6 +20,11 @@ seiner Bahn, reicht er nicht ganz aus, und es entsteht eine ringförmige Finster
 Kernschatten des Mondes streicht nur über einen schmalen Streifen der Erde; eine
 Mondfinsternis ist dagegen von der ganzen Nachtseite aus zu sehen.
 
+Orrery berechnet beide Arten; die Zeiten stimmen mit dem NASA-Katalog auf rund eine
+Viertelminute überein. Die Karte „Ereignisse“ (Taste K) listet alle Sonnen- sowie totalen
+und partiellen Mondfinsternisse 2026–2035; bei Sonnenfinsternissen zeichnet die Erde die
+Zentrallinie.
+
 Finsternisse gibt es auch anderswo: 1676 schloss Ole Rømer aus den Verfinsterungen des
 Jupitermondes [Io](objekt:io) erstmals, dass sich Licht mit endlicher Geschwindigkeit
 ausbreitet. Szene: [Mondfinsternis](szene:mondfinsternis); Zeiten und Karten:
