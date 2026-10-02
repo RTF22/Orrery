@@ -204,11 +204,11 @@ rotbraun abgedunkelt, der obere hell mit Maria. Erfüllt. Screenshots und Messsk
 
 ## 5. Handprüfung (Jens)
 
-Offen.
+Teilweise bestanden; die übrigen Zeilen sind offen.
 
 | Prüfpunkt | Ergebnis |
 |---|---|
-| Desktop: Tag und Nacht auf der Erde stimmen mit der eigenen Uhrzeit überein (Uhr auf die aktuelle Zeit, Ziel Erde: Mitteleuropa liegt zur Tageszeit im Licht, nachts im Dunkeln; Tag-Nacht-Grenze passt zu einer Weltzeituhr) | |
+| Desktop: Tag und Nacht auf der Erde stimmen mit der eigenen Uhrzeit überein (Uhr auf die aktuelle Zeit, Ziel Erde: Mitteleuropa liegt zur Tageszeit im Licht, nachts im Dunkeln; Tag-Nacht-Grenze passt zu einer Weltzeituhr) | bestanden (Jens, 02.10.2026) |
 | Desktop: Die Erdtextur liegt richtig (Afrika, Europa und Amerika an der erwarteten Stelle zu mehreren Zeiten, auch weit von 2026, etwa 1850 und 2200) | |
 | Desktop: Kino, Szene „Mondfinsternis“ zeigt eine echte Finsternis (nach dem Zeitsprung dunkelt der Mond ab, die Dauer passt zur Szene) | |
 | Desktop: Der Mond weicht sichtbar von seiner Bahnlinie ab (ist so gewollt: die Linie zeigt die mittlere Bahn) | |
@@ -355,3 +355,13 @@ Stelle gegen den neuen Stand zu lesen.
 **Auswirkung auf jensfricke.com:** keine. Es entstehen keine neuen Speicherschlüssel, keine Anfragen an fremde Server,
 keine neuen Browserfunktionen oder Berechtigungen, keine Änderung an Einbettung, Domain oder `.htaccess`. Die
 Datenschutzerklärung bleibt richtig.
+
+## Entscheidungen (02.10.2026)
+
+1. **Zeitpanel:** Das Zeitpanel zeigt „(UTC)“ hinter der Zeit, in beiden Sprachen gleich. Umgesetzt mit Commit 3b0e573.
+2. **Genauere Erdbahn (Frage 2):** ja. Sie gehört zur Geometrie der Sonnenfinsternis und kommt in der nächsten Etappe.
+3. **Pol mit Präzession (Frage 1):** ja (Entscheidung übertragen). Der Erdpol wird in der Geometrie der Sonnenfinsternis
+   (nächste Etappe) mit Präzession geführt; Darstellung (Ausrichtung des Erdkörpers) und geografische Koordinaten nutzen
+   dieselbe Drehung, damit sie deckungsgleich bleiben. Grund: physikalische Korrektheit und Fehlerbudget (bis 2035 rund
+   21 km in der Breite, für Jahre fern von 2000 sonst ein sichtbar gekippter Globus).
+4. **Abschluss (Frage 3):** offen.
