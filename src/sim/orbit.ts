@@ -3,6 +3,7 @@ import { J2000, centuriesSinceJ2000, ttAusUtc } from './time';
 import { solveKepler, normalizeAngle } from './kepler';
 import { greenwichWinkelRad } from './erde';
 import { mondGeozentrischKm } from './mond';
+import { erdeHeliozentrischKm } from './erde-vsop';
 import { equatorToEcliptic, poleVector, icrfKnotenVersatzDeg, axialTiltDeg } from './frames';
 
 export const AU_KM = 149_597_870.7;
@@ -35,10 +36,12 @@ export function elementsAt(orbit: OrbitElements, jd: number): ResolvedElements {
  * Position relativ zum Mutterkörper, in der Bezugsebene des Elementsatzes,
  * in Kilometern. Der Zeitparameter ist TT (nur positionAtTt und die
  * Bahnellipse rufen die Funktion auf); beim Modell 'meeus47' rechnet sie die
- * Mondreihe aus sim/mond.ts statt der Kepler-Bahn.
+ * Mondreihe aus sim/mond.ts, beim Modell 'vsop87-erde' die Erdreihe aus
+ * sim/erde-vsop.ts statt der Kepler-Bahn.
  */
 export function positionInParentFrame(orbit: OrbitElements, jd: number): Vec3 {
   if (orbit.modell === 'meeus47') return mondGeozentrischKm(jd);
+  if (orbit.modell === 'vsop87-erde') return erdeHeliozentrischKm(jd);
   const el = elementsAt(orbit, jd);
 
   // Mittlere Anomalie

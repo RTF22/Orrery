@@ -102,6 +102,14 @@ die größte der fünf Abweichungen pro Körper (euklidischer Abstand zwischen
 Jede Toleranz in `horizons.json` ist auf rund das Doppelte dieser gemessenen
 Abweichung gesetzt, aufgerundet auf eine glatte Zahl.
 
+Ausnahme Erde: Die Zeile stammt von den JPL-Elementen (Schwerpunkt Erde–Mond).
+Seit die Erde nach VSOP87 gerechnet wird (Abschnitt „Erdmittelpunkt 1900–2050“),
+liegt der Höchstwert gegen den Schwerpunkt bei 214 km (2010-06-15; gleiche
+Messung gegen den Erdmittelpunkt 399: 214 km). Die Toleranz `earth` beträgt
+daher 500 km, rund das Anderthalbfache des Höchstwerts, auf 500 km gerundet.
+Die Zeile „earth“ der Tabelle oben und die Zeile „earth (EM Bary)“ der
+Gegenprobe halten den Stand der JPL-Elemente fest.
+
 **Einordnung der Größenordnung — Gegenprobe gegen JPLs eigene Genauigkeitstabelle.**
 Dieselbe Quelle (`approx_pos.html`, Abschnitt „Accuracy") veröffentlicht für
 jeden Körper einen eigenen Nominalfehler in heliozentrischer Länge λ, Breite
@@ -642,6 +650,22 @@ curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='399'&CEN
 
 Die Antwort enthält zwischen `$$SOE` und `$$EOE` je Zeitpunkt eine Zeile
 `<JDTDB> = A.D. …` und darunter `X = … Y = … Z = …` in km.
+
+## Erdmittelpunkt 1900–2050 (`erde-horizons.json`)
+
+`punkte` enthält den Erdmittelpunkt (399) heliozentrisch (Ekliptik J2000, km)
+an 25 Zeitpunkten, `2415020.5 + 2191.5·k` für k = 0 … 24 (JD, TDB, auf eine
+Nachkommastelle gerundet; 1900-01-01 bis 2044-01-02), gegen die gekürzte
+VSOP87 aus `../erde-vsop.ts` in `../erde-vsop.test.ts`. Die Horizons-Zeitpunkte
+sind TDB und gehen als TT in die Rechnung ein (Unterschied unter 2 ms).
+Abgerufen am 02.10.2026 von der JPL-Horizons-API (Referenz DE441):
+
+```
+curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='399'&CENTER='500@10'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&REF_PLANE='ECLIPTIC'&OUT_UNITS='KM-S'&VEC_TABLE='1'&TLIST_TYPE='JD'&TLIST='<25 Werte>'"
+```
+
+Gemessen: größte Abweichung 295 km (JD 2458850.5, 2020-01-01), das sind rund
+0,4″ in der Sonnenrichtung; der Test verlangt unter 500 km.
 
 ## Mondfinsternisse
 

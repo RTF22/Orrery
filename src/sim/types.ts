@@ -14,8 +14,10 @@ export interface OrbitElements {
    * Rechenverfahren der Position. Fehlt es, gilt die Kepler-Bahn aus den
    * Elementen. 'meeus47': geozentrischer Mond nach Meeus Kap. 47 (sim/mond.ts);
    * die Elemente bleiben dann die mittlere Bahn für die gezeichnete Bahnlinie.
+   * 'vsop87-erde': heliozentrische Erde nach VSOP87 (sim/erde-vsop.ts); die
+   * Elemente bleiben die mittlere Bahn für die Bahnlinie.
    */
-  modell?: 'meeus47';
+  modell?: 'meeus47' | 'vsop87-erde';
 }
 
 export interface PhysicalData {
@@ -97,7 +99,8 @@ export interface Body {
   orbit: OrbitElements | null;
   /**
    * Die Bahnelemente beschreiben den gemeinsamen Schwerpunkt mit diesem
-   * Trabanten (die JPL-Tafel führt für „Earth“ das Erde-Mond-Baryzentrum).
+   * Trabanten (die JPL-Tafel führt für „Earth“ das Erde-Mond-Baryzentrum; die
+   * Erde selbst rechnet seit VSOP87 den Mittelpunkt direkt und nutzt das nicht).
    * positionAt zieht dann den Massenanteil des Trabanten ab und liefert den
    * Körpermittelpunkt.
    */

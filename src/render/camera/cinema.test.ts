@@ -177,10 +177,12 @@ describe('cinemaTargetFor — Bahntyp sichtlinie', () => {
   const winkelZwischen = (
     a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number },
   ): number => {
-    const la = Math.hypot(a.x, a.y, a.z);
-    const lb = Math.hypot(b.x, b.y, b.z);
-    const cos = (a.x * b.x + a.y * b.y + a.z * b.z) / (la * lb);
-    return Math.acos(Math.min(Math.max(cos, -1), 1));
+    // atan2 aus Kreuz- und Skalarprodukt: Der Arkuskosinus löst Winkel unter
+    // rund 1,5·10⁻⁸ rad nicht mehr auf (Rundung von cos nahe 1).
+    const kreuz = Math.hypot(
+      a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x,
+    );
+    return Math.atan2(kreuz, a.x * b.x + a.y * b.y + a.z * b.z);
   };
 
   it('blickt auf den Standortkörper, nicht auf das Linienziel', () => {

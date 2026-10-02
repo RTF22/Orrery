@@ -4,13 +4,13 @@ export const earth: Body = {
   id: 'earth',
   parent: 'sun',
   kind: 'planet',
-  schwerpunktMit: 'moon',
   orbit: {
     // JPL SSD, Approximate Positions of the Major Planets, Tabelle 1 (1800-2050)
     // https://ssd.jpl.nasa.gov/planets/approx_pos.html
-    // Achtung: Die Tabelle liefert für „Earth" den Erde-Mond-Schwerpunkt
-    // (EM Bary), nicht den Erdmittelpunkt. schwerpunktMit: 'moon' zieht den
-    // Mondanteil ab (rund 4 670 km), positionAt liefert den Erdmittelpunkt.
+    // Die Tabelle liefert für „Earth" den Erde-Mond-Schwerpunkt (EM Bary);
+    // diese Elemente beschreiben nur noch die gezeichnete mittlere Bahn. Die
+    // Position rechnet VSOP87 nach Meeus, Anhang III (sim/erde-vsop.ts,
+    // modell: 'vsop87-erde') und liefert den Erdmittelpunkt.
     a: 1.00000261,     aDot: 0.00000562,
     e: 0.01671123,     eDot: -0.00004392,
     i: -0.00001531,    iDot: -0.01294668,
@@ -18,6 +18,7 @@ export const earth: Body = {
     lp: 102.93768193,  lpDot: 0.32327364,
     node: 0.0,         nodeDot: 0.0,
     frame: 'ecliptic',
+    modell: 'vsop87-erde',
   },
   physical: {
     // NASA/JPL NSSDC, Earth Fact Sheet, Stand 2023 (über Webarchiv abgerufen,

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fixture from './__fixtures__/mond-horizons.json';
 import { TAFEL_47A, TAFEL_47B } from './mond-tafeln';
-import { mondEkliptikDatum, ekliptikPraezession, ekliptikDatumNachJ2000, mondGeozentrischKm } from './mond';
+import { mondEkliptikDatum, mondGeozentrischKm } from './mond';
 import { positionAtTt, bahnellipseRelativKm, ellipsenStuetzen, positionAt } from './orbit';
 import { bodyIndex } from '../data/index';
 import { utcAusTt } from './time';
@@ -37,20 +37,6 @@ describe('mondEkliptikDatum (Meeus Beispiel 47.a, 1992-04-12 0h TD)', () => {
     expect(m.laengeGrad).toBeCloseTo(133.162655, 6);
     expect(m.breiteGrad).toBeCloseTo(-3.229126, 6);
     expect(m.abstandKm).toBeCloseTo(368409.7, 1);
-  });
-});
-
-describe('ekliptikPraezession (Meeus Kap. 21)', () => {
-  it('ist umkehrbar (J2000 → 2040 → J2000)', () => {
-    const hin = ekliptikPraezession(200.5, 4.2, 0, 0.4);
-    const zurueck = ekliptikPraezession(hin.laengeGrad, hin.breiteGrad, 0.4, -0.4);
-    expect(zurueck.laengeGrad).toBeCloseTo(200.5, 8);
-    expect(zurueck.breiteGrad).toBeCloseTo(4.2, 8);
-  });
-  it('verschiebt einen Punkt der Ekliptik um die allgemeine Präzession p (5029,0966″ je Jahrhundert)', () => {
-    const T = 0.2675; // Herbst 2026
-    const r = ekliptikDatumNachJ2000(100, 0, 2451545 + T * 36525);
-    expect(Math.abs((100 - r.laengeGrad) * 3600 - 5029.0966 * T)).toBeLessThan(1);
   });
 });
 

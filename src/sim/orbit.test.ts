@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
-  positionAt, positionAtTt, positionInParentFrame, AU_KM, umlaufzeitTage, achsneigungDeg, ellipsenStuetzen, bahnellipseRelativKm,
+  positionAt, positionAtTt, AU_KM, umlaufzeitTage, achsneigungDeg, ellipsenStuetzen, bahnellipseRelativKm,
   elementsAt,
 } from './orbit';
 import { bodies, bodyIndex, getBody } from '../data/index';
 import { J2000, JD_MIN, JD_MAX, ttAusUtc } from './time';
+import type { BodyIndex } from './types';
 
 const betrag = (v: { x: number; y: number; z: number }) =>
   Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -241,26 +242,34 @@ describe('Zeitskala der Bahnen (Uhr UTC, Bahn TT)', () => {
   });
 });
 
-describe('Erde aus dem Erde-Mond-Schwerpunkt', () => {
-  const jdTt = 2461315.5;
-  const erde = bodyIndex['earth']!;
-  const mond = bodyIndex['moon']!;
-  const mu = mond.physical.massKg / (erde.physical.massKg + mond.physical.massKg);
-
-  it('hält den Schwerpunkt auf der Bahn aus den JPL-Elementen', () => {
-    const e = positionAtTt('earth', bodyIndex, jdTt);
-    const m = positionAtTt('moon', bodyIndex, jdTt);
-    const emb = positionInParentFrame(erde.orbit!, jdTt);
-    expect(e.x + mu * (m.x - e.x)).toBeCloseTo(emb.x, 3);
-    expect(e.y + mu * (m.y - e.y)).toBeCloseTo(emb.y, 3);
-    expect(e.z + mu * (m.z - e.z)).toBeCloseTo(emb.z, 3);
+describe('schwerpunktMit (Körpermittelpunkt aus dem Schwerpunkt)', () => {
+  // Testkörper: Planet „primus" auf Kreisbahn um die Sonne, Trabant „secundus"
+  // auf Kreisbahn um primus, Massenverhältnis 1 : 9 (μ = 0,1).
+  const kreis = (a: number, L: number) => ({
+    a, aDot: 0, e: 0, eDot: 0, i: 0, iDot: 0, L, LDot: 0, lp: 0, lpDot: 0,
+    node: 0, nodeDot: 0, frame: 'ecliptic' as const,
   });
+  const physik = (massKg: number) => ({
+    radiusKm: 1000, massKg, rotationPeriodH: 10, pole: { raDeg: 0, decDeg: 90 }, rotationAtEpochDeg: 0,
+  });
+  const index = {
+    sun: { ...bodyIndex['sun']! },
+    primus: {
+      id: 'primus', parent: 'sun', kind: 'planet' as const, orbit: kreis(1, 0), physical: physik(9e24),
+      appearance: { color: '#fff' }, info: { nameKey: 'x' }, schwerpunktMit: 'secundus',
+    },
+    secundus: {
+      id: 'secundus', parent: 'primus', kind: 'moon' as const, orbit: kreis(0.001, 90), physical: physik(1e24),
+      appearance: { color: '#fff' }, info: { nameKey: 'x' },
+    },
+  } as unknown as BodyIndex;
 
-  it('setzt den Erdmittelpunkt 4 300 bis 5 000 km neben den Schwerpunkt', () => {
-    const e = positionAtTt('earth', bodyIndex, jdTt);
-    const emb = positionInParentFrame(erde.orbit!, jdTt);
-    const d = Math.hypot(e.x - emb.x, e.y - emb.y, e.z - emb.z);
-    expect(d).toBeGreaterThan(4300);
-    expect(d).toBeLessThan(5000);
+  it('zieht den Massenanteil des Trabanten ab und hält den Schwerpunkt auf der Bahn', () => {
+    const p = positionAtTt('primus', index, J2000);
+    const s = positionAtTt('secundus', index, J2000);
+    const schwerpunkt = { x: p.x + 0.1 * (s.x - p.x), y: p.y + 0.1 * (s.y - p.y), z: p.z + 0.1 * (s.z - p.z) };
+    expect(schwerpunkt.x).toBeCloseTo(AU_KM, 3);
+    expect(schwerpunkt.y).toBeCloseTo(0, 3);
+    expect(Math.hypot(p.x - AU_KM, p.y, p.z)).toBeCloseTo(0.1 * 0.001 * AU_KM, 3);
   });
 });
