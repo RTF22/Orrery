@@ -152,6 +152,13 @@ describe('waehleOkkluder — Okkluderauswahl aus dargestellten Positionen/Radien
     return Math.asin(Math.min(r / d, 1));
   }
 
+  it('Der Mond als Okkluder der Erde trägt die Farbe Schwarz', () => {
+    const a = waehleOkkluder(getBody('earth'), bodyIndex, position, radius);
+    const mond = a.kugeln.find((k) => k.id === 'moon');
+    expect(mond).toBeDefined();
+    expect(mond!.farbe).toEqual([0, 0, 0]);
+  });
+
   it('moon: Mutterplanet zuerst, keine Sonne, kein moon selbst, kein Ring', () => {
     const a = waehleOkkluder(getBody('moon'), bodyIndex, position, radius);
     expect(a.kugeln.length).toBeGreaterThan(0);
@@ -247,6 +254,20 @@ describe('kernschattenFarbeLinear — Blutmond-Farbe', () => {
 
   it('Mars ohne Umbra-Feld → neutral [1, 1, 1]', () => {
     expect(kernschattenFarbeLinear(bodyIndex['mars']!)).toEqual([1, 1, 1]);
+  });
+});
+
+describe('Kernschattenfarbe der Monde', () => {
+  it('Mond ohne umbra-Eintrag wirft schwarzen Kernschatten (kein Streulicht)', () => {
+    expect(kernschattenFarbeLinear(bodyIndex['moon']!)).toEqual([0, 0, 0]);
+  });
+  it('Erde behält die Blutmondfarbe aus appearance.umbra', () => {
+    const f = kernschattenFarbeLinear(bodyIndex['earth']!);
+    expect(f[0]).toBeGreaterThan(f[2]);
+    expect(f).not.toEqual([0, 0, 0]);
+  });
+  it('Planet ohne umbra-Eintrag bleibt neutral', () => {
+    expect(kernschattenFarbeLinear(bodyIndex['jupiter']!)).toEqual([1, 1, 1]);
   });
 });
 

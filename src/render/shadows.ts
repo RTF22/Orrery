@@ -143,12 +143,14 @@ function srgbKanalZuLinear(kanal: number): number {
 }
 
 /**
- * Lineares RGB aus appearance.umbra.color (Blutmond-Färbung, Entwurf §2),
- * ohne Eintrag neutral [1, 1, 1].
+ * Lineares RGB aus appearance.umbra.color (Blutmond-Färbung, Entwurf §2).
+ * Die Farbe skaliert das Fülllicht der Nachtseite im Kernschatten; Schwarz
+ * heißt: dunkel wie das direkte Licht. Ohne Eintrag neutral [1, 1, 1], nur
+ * Monde (keine Atmosphäre, kein Streulicht) werfen einen schwarzen Kernschatten.
  */
 export function kernschattenFarbeLinear(body: Body): readonly [number, number, number] {
   const hex = body.appearance.umbra?.color;
-  if (!hex) return [1, 1, 1];
+  if (!hex) return body.kind === 'moon' ? [0, 0, 0] : [1, 1, 1];
 
   const n = parseInt(hex.replace('#', ''), 16);
   return [
@@ -294,6 +296,7 @@ ${SCHATTEN_GLSL_FUNKTIONEN}`;
 
 export const SCHATTEN_GLSL_KOERPER_ANWENDUNG = `
 float schattenFaktor = 1.0;
+// Die Okkluderfarbe skaliert das Fuelllicht im Kernschatten; Schwarz = dunkel wie das direkte Licht.
 vec3 fuellFarbe = vec3(1.0);
 for (int i = 0; i < 4; i++) {
   if (i >= uOkkluderAnzahl) break;
