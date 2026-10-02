@@ -400,3 +400,25 @@ im Ordner `musik/` der ausgelieferten Seite hinterlegen (Anleitung in
 Lizenz, Namensnennung und Nutzungsrechte dieser Stücke ist allein der Betreiber
 verantwortlich. Die Anwendung zeigt beim laufenden Stück Titel, Urheber und Link
 aus seiner Liste `musik/stuecke.json` an.
+
+## Finsternisdaten
+
+`src/data/ereignisse.ts` führt die Sonnen- und Mondfinsternisse der Jahre 2026
+bis 2035 auf (Sonnenfinsternisse aller Arten, Mondfinsternisse nur total und
+partiell, keine Halbschattenfinsternisse). Datum, Terrestrische Zeit der
+größten Finsternis und Art stammen aus den Dekadentabellen von Fred Espenak
+(NASA GSFC, Eclipse Web Site)
+<https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html>,
+<https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2031.html>,
+<https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html> und
+<https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2031.html>; der Wert für ΔT
+je Finsternis stammt aus den Katalogen
+<https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html> und
+<https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html>.
+
+Urheber: Fred Espenak, NASA Goddard Space Flight Center. Die Seiten verlangen:
+„Permission is freely granted to reproduce this data when accompanied by an
+acknowledgment: "Eclipse Predictions by Fred Espenak, NASA's GSFC"“.
+
+Die kurzen Sätze dazu, wo die jeweilige Finsternis zu sehen ist, sind eine
+eigene Zusammenfassung der Regionenangaben dieser Tabellen.

@@ -397,3 +397,24 @@ files in the `musik/` folder of the deployed site (instructions in
 Licensing, attribution and usage rights for these tracks are the operator's
 sole responsibility. The application shows title, author and link for the
 currently playing track from its list `musik/stuecke.json`.
+
+## Eclipse data
+
+`src/data/ereignisse.ts` lists the solar and lunar eclipses of 2026 to 2035
+(solar eclipses of every kind; lunar eclipses only total and partial, no
+penumbral ones). Date, Terrestrial Time of greatest eclipse and type come from
+the decade tables of Fred Espenak (NASA GSFC, Eclipse Web Site)
+<https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html>,
+<https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2031.html>,
+<https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html> and
+<https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2031.html>; the value of ΔT
+for each eclipse comes from the catalogues
+<https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html> and
+<https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html>.
+
+Author: Fred Espenak, NASA's Goddard Space Flight Center. The pages state:
+"Permission is freely granted to reproduce this data when accompanied by an
+acknowledgment: "Eclipse Predictions by Fred Espenak, NASA's GSFC"".
+
+The short sentences on where each eclipse is visible are our own summary of
+the regions given in these tables.
