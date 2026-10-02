@@ -60,7 +60,8 @@ Mittelpunktsgleichung der Kepler-Ellipse (erstes Glied 22 639,55″, Periode des
 Monats) folgen Evektion (4586,43″ = 1,274°, Argument $2D - l$, 31,81 d), Variation
 (2369,91″ = 0,658°, $2D$, 14,77 d) und jährliche Gleichung (−666,44″ = −0,185°, $l_\odot$,
 365,26 d); das größte solare Glied der Breite ist 623,66″ = 0,173° mit $2D - F$, das des Abstands
-−3699 km mit $2D - l$ ([Chapront-Touzé und Chapront 1988](literatur:chapront-touze-1988)).
+−3699 km mit $2D - l$ ([Chapront-Touzé und Chapront 1988](literatur:chapront-touze-1988)). Orrerys
+Mondreihe nach Meeus enthält diese Glieder (siehe Modellgrenzen).
 
 Die momentane Exzentrizität pendelte dadurch 2008 bis 2010 zwischen 0,0266 und 0,0762, am größten
 alle 205,9 Tage, wenn die Apsidenlinie zur Sonne zeigt. Über die fünf Jahrtausende des NASA-Kanons
@@ -77,29 +78,34 @@ Erdmittelpunkt deshalb im Monatstakt um bis zu 6,9″.
 
 ## Modellgrenzen
 
-- **Kepler-Ellipse:** feste große Halbachse 384 467 km, Exzentrizität 0,0549 und Neigung 5,145°
-  gegen die Ekliptik ([Bahnelemente](thema:bahnelemente)); mittlere Länge, Perigäum und Knoten
-  laufen linear, die Raten nach Meeus um die allgemeine Präzession vermindert auf +4067,6168° und
-  −1935,5333° je Jahrhundert. Kein periodisches Glied ist enthalten: Gegen DE441 weicht die Länge
-  1990 bis 2030 um bis zu 2,39° ab (quadratisches Mittel 1,03°), die Breite um 0,34°, der Abstand um
-  rund 7010 km. Der Abstand pendelt starr zwischen 363 359 und 405 574 km; die Schwankung von
-  Perigäum, Apogäum und Monatslänge fehlt ganz. Der Datenblock zeigt statt der siderischen
-  Umlaufzeit die nach Kepler gerechneten 27,2916 Tage, 0,11 % weniger.
-- **Bahnlinie:** die momentane Ellipse zur Uhrzeit, über die exzentrische Anomalie abgetastet — der
-  Mond sitzt deshalb immer genau auf ihr. Während der Szene dreht sich die Apsidenlinie um 4,5° bis
-  4,9°, die Knotenlinie um −2,1° bis −2,4°.
-- **Ruhende Erde:** Der Erdmittelpunkt sitzt im Erde-Mond-Schwerpunkt der JPL-Tafel, der Mond hängt
-  starr an ihm; das Bild zeigt deshalb keinen Umlauf beider Körper um einen gemeinsamen Punkt. Der
-  wahre Erdmittelpunkt läge 4415 bis 4928 km daneben.
+- **Mondposition:** Der Mond folgt der Reihe von Meeus, Kap. 47 ([Meeus 1998](literatur:meeus-1998)),
+  mit Evektion, Variation und jährlicher Gleichung. Gegen JPL Horizons weicht sie von 2000 bis 2050
+  um höchstens 8,25″ in der Länge, 2,32″ in der Breite und 7,0 km im Abstand ab, bei 1800 und 2200
+  (je acht Zeitpunkte) in der Länge um höchstens 4,8″ und 8,8″. Die Schwankung von Perigäum,
+  Apogäum und Monatslänge ist enthalten: Stündlich ausgewertet liegen die Perigäen von 1990 bis
+  2030 bei 356 512 bis 370 326 km und die Apogäen bei 404 079 bis 406 706 km, auf wenige
+  Kilometer wie in der DE441-Auswertung oben. Der Datenblock zeigt statt der siderischen Umlaufzeit die nach Kepler
+  gerechneten 27,2916 Tage, 0,11 % weniger als die der mittleren Länge der Bahnlinie.
+- **Bahnlinie:** die mittlere Kepler-Ellipse mit fester großer Halbachse 384 467 km, Exzentrizität
+  0,0549 und Neigung 5,145° gegen die Ekliptik ([Bahnelemente](thema:bahnelemente)); mittlere
+  Länge, Perigäum und Knoten laufen linear, die Raten nach Meeus um die allgemeine Präzession
+  vermindert auf +4067,6168° und −1935,5333° je Jahrhundert. Sie wird zur Uhrzeit über die
+  exzentrische Anomalie abgetastet, doch der Mond sitzt nicht auf ihr: Er weicht im Mittel um rund
+  2900 km und höchstens um rund 7000 km von ihr ab. Während der Szene dreht
+  sich die Apsidenlinie um 4,5° bis 4,9°, die Knotenlinie um −2,1° bis −2,4°.
+- **Erdmittelpunkt:** Er folgt der Reihe VSOP87D ([Erde](objekt:earth)); der Mond steht relativ zu
+  ihm, und die Kamera hängt an ihm. Das Taumeln der Erde um den gemeinsamen Schwerpunkt steckt
+  damit in ihrer heliozentrischen Bahn, bleibt in dieser Szene aber unsichtbar.
 - **Maßstab und Licht:** Der Mondabstand wächst mit dem Größenfaktor wie die Radien, der
   Sonnenabstand wird dagegen komprimiert; weil das Punktlicht in der dargestellten Sonne sitzt,
-  weicht die Lichtrichtung am Mond innerhalb eines Monats um bis zu 7,6° („Schaubild") oder 32,7°
+  weicht die Lichtrichtung am Mond innerhalb eines Monats um bis zu 7,6° („Schaubild") oder 32,6°
   („Kompakt") von der wahren ab, die Phasen entsprechend.
 - **Zeitraffer:** Beim Szenenbeginn gleitet er geometrisch über 2 s vom Wert der vorigen Szene auf
   0,9 Tage je Sekunde; je nach Vorgänger — der Katalog reicht von 0,0035 bis 30 Tagen je Sekunde —
   vergehen in den 45 s 40,2 bis 44,4 statt 40,5 Tage.
-- **Keine Gezeiten:** Die große Halbachse bleibt fest, während die [Gezeitenreibung](thema:gezeiten)
-  den Mond um 3,8 cm je Jahr nach außen schiebt. Weitere Vereinfachungen:
-  [Grenzen des Modells](thema:modell).
+- **Keine Gezeiten:** Die große Halbachse der Bahnlinie bleibt fest, und die Reihe kennt keine
+  Zunahme des Abstands, während die [Gezeitenreibung](thema:gezeiten) den Mond um 3,8 cm je Jahr
+  nach außen schiebt; die Gezeitenbeschleunigung der Länge steckt dagegen in der Reihe. Weitere
+  Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

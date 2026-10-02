@@ -367,10 +367,12 @@ steht zusammenhängend bei [Murray und Dermott 2000](literatur:murray-2000), Kap
 
 ## Im Modell
 
-Orrery dreht jeden Körper gleichförmig: Die Rotationsphase ist bei allen 35 Körpern zur Epoche
-null und wächst mit der festen Rotationsperiode des Datensatzes um einen festen Pol; eine negative
-Periode dreht rückläufig. Es gibt kein IAU-Modell $W(t)$, keine periodischen Glieder, keine
-physikalische Libration und keine Cassini-Zustände. Die Phase zählt auch nicht vom Knoten $Q$,
+Orrery dreht jeden Körper außer der Erde gleichförmig: Die Rotationsphase ist bei allen 34 Körpern
+zur Epoche null und wächst mit der festen Rotationsperiode des Datensatzes um einen festen Pol;
+eine negative Periode dreht rückläufig. Die Erde dreht nach der mittleren Sternzeit Greenwich um
+den Pol des Datums ([Erde](objekt:earth)). Es gibt kein IAU-Modell $W(t)$, keine periodischen
+Glieder, keine physikalische Libration und keine Cassini-Zustände. Die Phase zählt auch nicht vom
+Knoten $Q$,
 sondern von der Richtung, in die die kürzeste Drehung der Kugel auf den Körperpol die Kartenmitte
 bringt. Die Tabelle unten gibt den Winkel zwischen dieser Kartenmitte — bei einer Plattkarte mit
 dem Nullmeridian in der Bildmitte also dem Nullmeridian — und der Richtung zum Mutterkörper.
@@ -384,12 +386,16 @@ dem Nullmeridian in der Bildmitte also dem Nullmeridian — und der Richtung zum
   von $360^\circ/\dot{L}$ bei Mimas um 0,54 %, bei Enceladus um 0,32 %, beim Mond um −0,11 % und
   bei den übrigen Monden um weniger als 0,21 % ab. Die angezeigte Umlaufzeit ist also nicht genau
   die, an die die Rotation gekoppelt ist.
-- **Libration.** Sie entsteht im Modell nur aus der Exzentrizität — die Länge pendelt mit der
-  Amplitude $2e$, beim Mond also über eine Spanne von 12,6°, bei Titan über 6,6° — und aus der
-  Neigung der Bahn gegen den festen Pol, die die Breite pendeln lässt. Der Ausschlag in Breite ist
-  genau der Winkel zwischen Pol und
-  Bahnnormale: beim Mond zur Epoche ±6,7°, bei Miranda ±4,3°, bei Triton ±21,4°. Bei den beiden
-  letzteren wandert der Bahnknoten im Datensatz nicht, der Ausschlag bleibt also fest. Bei Triton
+- **Libration.** Sie entsteht im Modell bei den Monden außer dem Erdmond nur aus der
+  Exzentrizität — die Länge pendelt mit der Amplitude $2e$, bei Titan also über eine Spanne von
+  6,6° — und aus der Neigung der Bahn gegen den festen Pol, die die Breite pendeln lässt. Der
+  Erdmond folgt dagegen der wahren Position nach der Reihe von Meeus ([Mond](objekt:moon)); seine
+  Erdrichtung enthält Evektion und Variation und pendelt in der Länge über 16,3° (28,9° bis 45,2°,
+  1800 bis 2050) statt über die 12,6°, die $2e$ allein ergäbe, in der Breite je Monat um ±3,5° bis
+  ±6,9°. Bei den Monden mit fester Bahn ist der Ausschlag in Breite genau der Winkel zwischen Pol
+  und Bahnnormale: bei Miranda ±4,3°, bei Triton ±21,4°, beim Erdmond für die mittlere Bahn zur
+  Epoche ±6,7°. Bei Miranda und Triton wandert der Bahnknoten im Datensatz nicht, der Ausschlag
+  bleibt also fest. Bei Triton
   und Miranda kommt dadurch auch in Länge
   ein Ausschlag hinzu, bei Triton ±2,1°, obwohl $2e$ dort nur 0,02° beträgt: Es ist die Reduktion
   auf den Äquator, nicht die Bahnexzentrizität.
@@ -406,12 +412,14 @@ dem Nullmeridian in der Bildmitte also dem Nullmeridian — und der Richtung zum
   läuft deshalb rückwärts, und die Libration in Länge hat zwar die richtige Amplitude, aber eine
   Periode von 57,8 statt 1,89 Tagen.
 - **Mond.** Rotationsperiode 655,71984 h $= 360^\circ/\dot{L} = 27{,}32166$ Tage, also ohne
-  Abweichung; die Kepler-Umlaufzeit des Datenblocks ist 0,11 % kürzer. Der Winkel zwischen
-  Kartenmitte und Erdrichtung beträgt zur Epoche 41,7°, am 19. September 2026 37,5°, 1900 31,2°
-  und 2100 34,1°; im Mittel steht die Erde über 37,0° östlicher Länge der Karte, im Monatslauf
-  zwischen 30,5° und 43,5°. Der Pol steht fest, während der Bahnknoten wandert: Pol und
-  Bahnnormale liegen zur Epoche 6,72° auseinander, im Minimum 3,57° und am 19. September 2026
-  3,76°. Ein Cassini-Zustand ist das nicht, auch wenn die Lage zur Epoche ihm nahekommt.
+  Abweichung gegen die mittlere Länge des Datensatzes; gegen die Reihe von Meeus driften die
+  Jahresmittel der Erdrichtung auf der Karte um −0,015° je Jahrhundert (1800 bis 2126). Die
+  Kepler-Umlaufzeit des Datenblocks ist 0,11 % kürzer. Der Winkel zwischen Kartenmitte und
+  Erdrichtung beträgt zur Epoche 42,5°, am 19. September 2026 37,6°, 1900 31,9° und 2100 35,2°;
+  im Mittel steht die Erde über 37,0° östlicher Länge der Karte, von 1800 bis 2050 zwischen 28,9°
+  und 45,2°. Der Pol steht fest, während der Bahnknoten wandert: Pol und Bahnnormale der mittleren
+  Bahn liegen zur Epoche 6,72° auseinander, im Minimum 3,57° und am 19. September 2026 3,76°. Ein
+  Cassini-Zustand ist das nicht, auch wenn die Lage zur Epoche ihm nahekommt.
 - **Merkur.** Die Rotationsperiode 1407,6 h $= 58{,}65$ Tage ist das gerundete Faktenblattmittel.
   Zwei Drittel der siderischen Umlaufzeit des Datensatzes wären 58,6461709 Tage; die Drehung bleibt
   deshalb je Jahrhundert um 14,6° hinter der 3:2-Kopplung zurück, und gegen die gemessenen
@@ -438,39 +446,42 @@ Die folgende Tabelle ist am Code nachgerechnet. Der Winkel misst den Abstand zwi
 Kartenmitte und der Richtung zum Mutterkörper, bei Pluto zu Charon; für Pluto ist auch die
 Umlaufzeit der ersten Spalte die Charons, nicht seine eigene um die Sonne. „+100 a" ist der
 1. Januar 2100. Beide Winkelspalten sind Momentaufnahmen: Ihr Unterschied ist meist nicht die
-Drift, sondern die Librationsphase zum jeweiligen Zeitpunkt — beim Mond ist die Drift null und der
-Winkel trotzdem um 7,6° verschieden, bei Triton um 7,4° bei 0,06° Drift je Jahrhundert. Bei Merkur
-wandert der Unterpunkt der Sonne in der 3:2-Kopplung ohnehin ständig um den ganzen Körper.
+Drift, sondern die Librationsphase zum jeweiligen Zeitpunkt — beim Mond ist die Periodendrift null
+und der Winkel trotzdem um 7,2° verschieden, bei Triton um 7,3° bei 0,06° Drift je Jahrhundert.
+Hinzu kommt die Zeitskala: Die Rotationsphase zählt in UTC, die Bahn in TT, und ΔT wächst von
+63,9 s zur Epoche auf 202,7 s im Jahr 2100. Das verschiebt jeden Winkel um die Umlaufrate mal ΔT,
+bei Phobos mit 1128,8° je Tag um 0,8° zur Epoche und 2,7° im Jahr 2100. Bei Merkur wandert der
+Unterpunkt der Sonne in der 3:2-Kopplung ohnehin ständig um den ganzen Körper.
 
 | Körper | $P_\mathrm{rot}/P_\mathrm{sid} - 1$ in $10^{-6}$ | Winkel J2000 | Winkel +100 a |
 |---|---|---|---|
 | Merkur | −333 290 | 79,4° | 143,4° |
-| Mond | 0,000 | 41,7° | 34,1° |
-| Phobos | 0,000 | 103,7° | 102,5° |
-| Deimos | 0,660 | 149,6° | 156,4° |
-| Io | −0,047 | 162,8° | 163,1° |
-| Europa | 0,070 | 31,5° | 31,2° |
-| Ganymed | −0,012 | 39,0° | 39,1° |
+| Mond | 0,000 | 42,5° | 35,2° |
+| Phobos | 0,000 | 104,5° | 105,2° |
+| Deimos | 0,660 | 149,8° | 157,1° |
+| Io | −0,047 | 162,7° | 162,6° |
+| Europa | 0,070 | 31,6° | 31,4° |
+| Ganymed | −0,012 | 39,0° | 39,3° |
 | Kallisto | 0,055 | 101,2° | 102,5° |
-| Mimas | 0,088 | 143,6° | 145,7° |
-| Enceladus | −0,061 | 136,2° | 135,8° |
-| Tethys | 0,044 | 140,8° | 141,0° |
-| Dione | −0,061 | 130,5° | 130,0° |
-| Rhea | −0,018 | 5,9° | 5,8° |
-| Titan | −0,005 | 37,7° | 40,0° |
+| Mimas | 0,088 | 143,9° | 146,6° |
+| Enceladus | −0,061 | 136,4° | 136,5° |
+| Tethys | 0,044 | 140,9° | 141,5° |
+| Dione | −0,061 | 130,6° | 130,4° |
+| Rhea | −0,018 | 5,9° | 6,0° |
+| Titan | −0,005 | 37,7° | 39,9° |
 | Iapetus | 0,001 | 46,0° | 47,2° |
-| Miranda | 0,118 | 77,6° | 78,6° |
-| Ariel | 0,066 | 46,7° | 46,6° |
-| Umbriel | 0,020 | 0,8° | 1,2° |
-| Titania | 0,019 | 31,9° | 31,6° |
-| Oberon | 0,006 | 102,6° | 102,6° |
-| Triton | 0,028 | 19,4° | 12,0° |
-| Pluto | 0,144 | 131,1° | 131,4° |
-| Charon | 0,144 | 48,9° | 48,6° |
+| Miranda | 0,118 | 77,7° | 79,2° |
+| Ariel | 0,066 | 46,6° | 46,2° |
+| Umbriel | 0,020 | 0,9° | 1,4° |
+| Titania | 0,019 | 31,9° | 31,7° |
+| Oberon | 0,006 | 102,7° | 102,7° |
+| Triton | 0,028 | 19,4° | 12,1° |
+| Pluto | 0,144 | 131,2° | 131,5° |
+| Charon | 0,144 | 48,8° | 48,5° |
 
 Miranda, Ariel, Umbriel, Titania, Oberon und Triton haben eine negative Rotationsperiode. Ihre
 Bahnneigung gegen den Äquator des Mutterkörpers liegt im Datensatz über 90°, sodass sie diesen Pol
 ebenfalls rückläufig umlaufen: Drehung und Umlauf bleiben gleichsinnig. Die Tabelle vergleicht
 deshalb die Beträge.
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

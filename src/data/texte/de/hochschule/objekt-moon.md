@@ -261,7 +261,7 @@ Zeitverzögerungen der Gezeiten ergibt für die Exzentrizität eine Zunahme um
 $(1{,}50 \pm 0{,}10) \cdot 10^{-11}$ je Jahr. Die Dissipation in der Erde bewirkt den größten Teil
 der Änderung von $n$ und $a$, die im Mond verringert die Zunahme der Exzentrizität
 ([Williams und Boggs 2016](literatur:williams-2016)). Die Szene
-[Der Tanz des Mondes](szene:mondtanz) zeigt die elliptische Bahn um die Erde.
+[Der Tanz des Mondes](szene:mondtanz) zeigt die gezeichnete mittlere Ellipse um die Erde, von der der Mond bis zu rund 7000 km abweicht.
 
 ## Entstehung und Entwicklung
 
@@ -341,24 +341,29 @@ erklärt auch, warum es weniger große Becken gibt als erwartet
 
 ## Im Modell
 
-- **Bahn:** Orrery rechnet den Mond als Kepler-Ellipse mit festen $a = 0{,}00257$ AE (384 467 km,
-  das gerundete Faktenblattmittel 384 400 km), $e = 0{,}0549$ und $I = 5{,}145^\circ$ gegen die
-  Ekliptik J2000 ([Bahnelemente](thema:bahnelemente)); mittlere Länge, Perigäum und Knoten laufen
-  linear. Die Raten von Knoten und Perigäum nach Meeus sind um die allgemeine Präzession von
-  1,3969713° je Jahrhundert vermindert, auf −1935,5333° und +4067,6168° je Jahrhundert
-  ([Bezugssysteme](thema:bezugssysteme)); der Knoten läuft so in 18,600 Jahren, das Perigäum in
-  8,850 Jahren um. Der Abstand, den der Datenblock zeigt, bleibt so zwischen
-  $a\,(1 - e) = 363359\,\mathrm{km}$ und $a\,(1 + e) = 405574\,\mathrm{km}$. Periodische
-  Störungen fehlen: Gegen DE441 weicht die Länge 1990 bis 2030 um bis zu 2,39° ab, im quadratischen
-  Mittel um 1,03°, die Breite um bis zu 0,34° und der Abstand um bis zu 7010 km. In der Länge sind
-  das fast ganz Evektion, Variation und jährliche Gleichung, im Abstand Evektion und Variation
-  (siehe Bahn); in der Breite ist es vor allem die Schwankung von Neigung und Knoten, Hauptglied
-  $0{,}173^\circ \sin(2D - F)$ mit dem mittleren Argument der Breite $F$, und Evektion und Variation
-  tragen über die geneigte Bahn Glieder von 0,03° bis 0,06° bei
-  ([Chapront-Touzé und Chapront 1988](literatur:chapront-touze-1988)). Die mittlere Länge driftet von
-  1800 bis 2100 nicht. Die [Mondfinsternis](szene:mondfinsternis) trifft
-  so bis zu 3 h daneben. Der Erdmittelpunkt sitzt im Erde-Mond-Schwerpunkt
-  ([Erde](objekt:earth)); der Vektor von der Erde zum Mond ist davon nicht betroffen.
+- **Bahn:** Die Position des Mondes rechnet Orrery nach der Reihe aus Meeus, Kap. 47, mit den
+  Tafeln 47.A und 47.B zu je 60 Gliedern und neun Zusatzgliedern
+  ([Meeus 1998](literatur:meeus-1998)); ihre Hauptglieder stimmen mit denen der Lösung
+  ELP 2000-82B überein ([Chapront-Touzé und Chapront 1988](literatur:chapront-touze-1988)). Die
+  Reihe enthält Evektion, Variation und jährliche Gleichung (siehe Bahn) und liefert Länge, Breite
+  und Entfernung relativ zum Erdmittelpunkt ([Erde](objekt:earth)) im mittleren Äquinoktium des
+  Datums, ohne Nutation; die ekliptikale Präzession dreht das Ergebnis in die feste Ekliptik J2000
+  ([Bezugssysteme](thema:bezugssysteme)). Gegen JPL Horizons weicht der Mond von 2000 bis 2050
+  (26 Zeitpunkte) um höchstens 8,25″ in der Länge, 2,32″ in der Breite und 7,0 km in der
+  Entfernung ab; bei 1800 und bei 2200 (je acht Zeitpunkte) sind es höchstens 4,8″ und 8,8″ in der
+  Länge, 1,5″ und 1,3″ in der Breite sowie 4,6 km und 3,3 km in der Entfernung. Wie genau daraus
+  [Mondfinsternisse](thema:finsternis) folgen, steht dort.
+  Die gezeichnete Bahnlinie ist dagegen die mittlere Kepler-Ellipse mit $a = 0{,}00257$ AE
+  (384 467 km, das gerundete Faktenblattmittel 384 400 km), $e = 0{,}0549$ und
+  $I = 5{,}145^\circ$ gegen die Ekliptik J2000 ([Bahnelemente](thema:bahnelemente)); mittlere
+  Länge, Perigäum und Knoten laufen linear. Die Raten von Knoten und Perigäum nach Meeus sind um die
+  allgemeine Präzession von 1,3969713° je Jahrhundert vermindert, auf −1935,5333° und
+  +4067,6168° je Jahrhundert ([Bezugssysteme](thema:bezugssysteme)); der Knoten läuft so in
+  18,600 Jahren, das Perigäum in 8,850 Jahren um. Die mittlere Länge dieser Ellipse driftet von
+  1800 bis 2100 nicht. Der Mond liegt nicht auf der Linie: Sein Abstand zu ihr beträgt im Mittel
+  rund 2900 km und höchstens rund 7000 km (1800 bis 2050, täglich geprüft). Der Abstand zur Erde,
+  den der Datenblock zeigt, ist der der Reihe: Stündlich ausgewertet liegen von 1990 bis 2030 die
+  Perigäen bei 356 512 bis 370 326 km und die Apogäen bei 404 079 bis 406 706 km.
 - **Rotation:** Die Rotationsperiode 655,71984 h ist genau die siderische Umlaufzeit $360^\circ/\dot{L}$
   des Datensatzes, 27,32166 Tage; die Karte driftet deshalb nicht gegen die Erdrichtung. Die Phase
   ist zur Epoche null. Der Pol ist der Ausdruck des IAU-Berichts von 2009 zur Epoche samt
@@ -367,21 +372,28 @@ erklärt auch, warum es weniger große Becken gibt als erwartet
   steht zur Epoche 4,18° östlich des Knotens $Q$, der IAU-Nullmeridian nach demselben Ausdruck bei
   41,20°. Die Erde steht deshalb im Mittel über 37,0° östlicher Länge der Karte statt über 0°, und
   das Jahresmittel ändert sich von 1800 bis 2126 nur zwischen 36,8° und 37,2°. Der Winkel zwischen
-  Kartenmitte und Erdrichtung beträgt zur Epoche 41,7° (Erde über 41,3° Ost, 6,7° Süd), am
-  19. September 2026 37,5° (37,4° Ost, 3,5° Nord), 1900 31,2° (31,2° Ost, 1,5° Süd) und 2100 34,1°
-  (34,1° Ost, 1,6° Süd). Im Monatslauf pendelt die Länge zwischen 30,5° und 43,5°; die Beiträge der
-  Evektion und Variation fehlen in dieser Libration.
+  Kartenmitte und Erdrichtung beträgt zur Epoche 42,5° (Erde über 42,0° Ost, 6,7° Süd), am
+  19. September 2026 37,6° (37,5° Ost, 3,7° Nord), 1900 31,9° (31,9° Ost, 1,4° Süd) und 2100 35,2°
+  (35,2° Ost, 1,5° Süd). Die Richtung zur Erde folgt der wahren Mondposition, enthält also Evektion
+  und Variation: Die Länge pendelt zwischen 28,9° und 45,2° (Extreme von 1800 bis 2050), also um
+  ±8,1° um das Mittel, und in einem einzelnen Monat über 9,9° bis 15,7°. Die Libration, die
+  Horizons für 2000 bis 2037 ausgibt, reicht von −8,04° bis +8,08°; nach Abzug der 37,0° bleibt
+  die Länge der Erdrichtung im Modell innerhalb von 0,24° bei ihr (quadratisches Mittel 0,09°).
 - **Pol und Cassini-Zustand:** Der Pol steht fest, während der Bahnknoten wandert. Zur Epoche liegen
-  Pol und Bahnnormale 6,72° auseinander, fast in Cassini-Lage; nach einem halben Knotenumlauf
-  (2. Mai 2009, wieder am 8. Dezember 2027) sind es nur 3,57°, am 19. September 2026 3,76°; 6,72°
-  werden im Takt des Knotenumlaufs wieder erreicht, am 20. August 2018 und am 27. März 2037. Die
-  Libration in Breite schwankt so zwischen etwa ±3,6° und ±6,7°.
-  Die Achsneigung des Datenblocks, 6,7°, ist der Wert zur Epoche.
-- **Maßstab:** Der Mondabstand wächst mit dem Größenfaktor wie die Radien: in „Schaubild" 50-fach
-  auf 19,2 Millionen km, in „Kompakt" 200-fach auf 76,9 Millionen km; das Verhältnis von Abstand und
-  Erdradius bleibt 60,3. Das Punktlicht sitzt in der dargestellten Sonne. Vom 19. September 2026 an
+  Pol und Bahnnormale der mittleren Bahn 6,72° auseinander, fast in Cassini-Lage; nach einem halben
+  Knotenumlauf (2. Mai 2009, wieder am 8. Dezember 2027) sind es nur 3,57°, am 19. September 2026
+  3,76°; 6,72° werden im Takt des Knotenumlaufs wieder erreicht, am 20. August 2018 und am
+  27. März 2037. Die Libration in Breite folgt dem: In den Monaten von 2000 bis 2037 pendelt die
+  Breite der Erde auf der Karte um ±3,5° bis ±6,9°, am 19. September 2026 um ±3,9°. Die echte
+  Achse läuft mit dem Knoten um, die Breite schwankt bei Horizons stets um ±6,86°; gegen sie
+  weicht die Breite im Modell wegen des festen Pols um bis zu 3,1° ab (quadratisches Mittel
+  1,5°). Die Achsneigung des Datenblocks, 6,7°, ist der Wert zur Epoche.
+- **Maßstab:** Der Mondabstand wächst mit dem Größenfaktor wie die Radien: in „Schaubild" 50-fach,
+  beim mittleren Abstand der Ellipse auf 19,2 Millionen km, in „Kompakt" 200-fach auf
+  76,9 Millionen km; das Verhältnis von Abstand und Erdradius bleibt dabei gleich, im Mittel der
+  Ellipse 60,3. Das Punktlicht sitzt in der dargestellten Sonne. Vom 19. September 2026 an
   weicht die Lichtrichtung am dargestellten Mond innerhalb eines Monats um bis zu 7,6° in
-  „Schaubild" und 32,7° in „Kompakt" von der wahren ab, die Phase entsprechend; die Schatten für
+  „Schaubild" und 32,6° in „Kompakt" von der wahren ab, die Phase entsprechend; die Schatten für
   Finsternisse rechnen mit der wahren Richtung.
 - **Albedo:** Der Datensatz führt die geometrische Albedo 0,12 des Faktenblatts; die Mondkarte wird
   mit 0,384 skaliert. Das Material ergibt eine geometrische Albedo von $0{,}640\,p = 0{,}077$ und eine
@@ -395,8 +407,9 @@ erklärt auch, warum es weniger große Becken gibt als erwartet
   Laserhöhenmessung wären es 3474,3 km. Die Masse, 7,35 · 10²² kg (im Datensatz
   $7{,}346 \cdot 10^{22}\,\mathrm{kg}$), ergibt mal $G$ nach CODATA 2018 ein $GM$ 29 ppm über dem Wert
   der Ephemeride. Die Umlaufzeit 27,3 Tage rechnet der Datenblock nach Kepler aus $a$ und
-  $G\,(M_\oplus + M)$: 27,2916 Tage, 0,11 % unter der siderischen Umlaufzeit, mit der sich der Mond im
-  Modell bewegt. Rotationsperiode 27,3 Tage und Exzentrizität 0,055 stehen fest, Knoten und Perigäum
-  mit den verminderten Raten. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+  $G\,(M_\oplus + M)$: 27,2916 Tage, 0,11 % unter der siderischen Umlaufzeit, mit der die mittlere
+  Länge der gezeichneten Bahn läuft. Rotationsperiode 27,3 Tage und Exzentrizität 0,055 stehen fest,
+  Knoten und Perigäum der gezeichneten Bahn laufen mit den verminderten Raten. Weitere
+  Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

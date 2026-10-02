@@ -299,11 +299,15 @@ $10^{8}$ years; strong fragments will strike Mars obliquely and slowly
 
 ## In the model
 
-- **No tidal forces:** Orrery moves all bodies with orbital elements and linear rates
-  ([Orbital elements](thema:bahnelemente)). For all 21 moons, semi-major axis and eccentricity are
-  fixed. The Moon stays at 384,467 km; the measured 38.30 mm per year would amount to only 9.6 m
-  over the table window 1800 to 2050. The tidal term in the Moon's longitude, about 13″ after one
-  century, is missing as well.
+- **No tidal forces:** Orrery moves the bodies with orbital elements and linear rates
+  ([Orbital elements](thema:bahnelemente)); only the position of the Moon comes from the Meeus
+  series ([Moon](objekt:moon)). For all 21 moons, semi-major axis and eccentricity of the elements
+  are fixed. In the drawn ellipse the Moon stays at 384,467 km, but the distance of the series
+  varies between 356,512 and 406,706 km (1990 to 2030); the measured 38.30 mm per year would amount
+  to only 9.6 m over the table window 1800 to 2050. The tidal term in the Moon's longitude,
+  $(\dot{n}/2)\,T^2$ with $T$ in centuries, amounts to about 13″ after one century and to about 52″
+  at 1800 and 2200; the series contains it in its coefficients, since it lies at most 4.8″ and 8.8″
+  from Horizons there.
 - **Phobos:** The orbit stays at 9375 km; orbital decay is missing. The quadratic term in longitude,
   $(\dot{n}/2)\,t^2$ with $t$ in years since J2000, would already amount to 0.9° relative to the
   linear propagation on 17 September 2026 and to 12.6° after a hundred years. The measured physical
@@ -311,14 +315,17 @@ $10^{8}$ years; strong fragments will strike Mars obliquely and slowly
 - **Tidal locking:** It resides solely in the rotation periods of the data sets. For all 21 moons
   the rotation period equals the orbital period $360^\circ/\dot{L}$ to within 0.0001 % at most
   (Deimos); the direction to the planet therefore drifts on the map by at most 6.9° per century,
-  for all other moons by less than 1.3°. [Pluto](objekt:pluto) and [Charon](objekt:charon) both
+  for all other moons by less than 1.3°. In addition there is an offset of the orbital rate times
+  ΔT, because the rotation counts in UTC and the orbit in TT, for Phobos 0.8° at epoch and 2.7° in
+  2100 ([Tidal locking](thema:gebundene-rotation)). [Pluto](objekt:pluto) and
+  [Charon](objekt:charon) both
   rotate in 153.29335 hours, Charon's orbital period, and permanently show each other the same
   side. Because the rotation is uniform and the orbit eccentric, the direction to the planet swings
-  in longitude by about $\pm 2e$, as in optical libration: over 12.6° for the Moon, over 6.6° for
-  Titan.
-- **Which side faces the planet:** The rotation phase at epoch is zero for all bodies rather than
-  set from the IAU model. On the lunar map the direction to the Earth therefore lies between 30.5°
-  and 43.5° east longitude from 1800 to 2050, 37° on average (see
+  in longitude by about $\pm 2e$, as in optical libration: over 6.6° for Titan; the Moon follows the
+  Meeus series and swings over 16.3° (28.9° to 45.2°, 1800 to 2050).
+- **Which side faces the planet:** The rotation phase at epoch is zero for all bodies except the
+  Earth rather than set from the IAU model. On the lunar map the direction to the Earth therefore
+  lies between 28.9° and 45.2° east longitude from 1800 to 2050, 37° on average (see
   [Reference systems](thema:bezugssysteme)).
 - **Mercury:** The rotation period of 58.65 days is not exactly two thirds of the orbital period
   (58.646 days); the rotation falls behind the 3:2 coupling by 14.6° per century.
@@ -327,4 +334,4 @@ $10^{8}$ years; strong fragments will strike Mars obliquely and slowly
   Enceladus are missing. Saturn's rings are a flat disc from 74,658 to 136,780 km without individual
   particles. Further simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*
