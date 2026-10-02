@@ -266,8 +266,10 @@ export function ansichtAnwenden(aktuell: AppState, ansicht: Ansicht): AppState {
   // Wie zurueckgesetzt: die Einbettung ist eine Laufzeittatsache und bleibt
   // beim Anwenden einer Ansicht bestehen (Feature Einbettung, Schritt 1).
   neu.ui.eingebettet = aktuell.ui.eingebettet;
-  // Der flüchtige Schalter der Zentrallinie bleibt ebenfalls, wie er ist.
-  neu.ui.zentrallinie = aktuell.ui.zentrallinie;
+  // Eine Ansicht zu laden beendet die Ereignisansicht und schaltet die
+  // Zentrallinie aus (Entwurf finsternisse §7.3).
+  neu.ui.ereignis = null;
+  neu.ui.zentrallinie = false;
   return neu;
 }
 

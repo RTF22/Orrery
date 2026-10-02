@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { startLoop } from './loop';
+import { startLoop, zeitSchritt } from './loop';
 import { useStore, DEFAULT_STATE } from '../store';
 import { JD_MIN, JD_MAX } from '../sim/time';
 
@@ -84,5 +84,61 @@ describe('startLoop', () => {
     bild(16); // wirft erneut, dieselbe Meldung
     expect(fehler).toHaveBeenCalledTimes(2);
     stop();
+  });
+});
+
+describe('zeitSchritt', () => {
+  const basis = (jd: number, rate: number, stopJd: number | null | undefined) => {
+    const s = structuredClone(DEFAULT_STATE);
+    s.time = { ...s.time, jd, rateDaysPerSec: rate, paused: false };
+    if (stopJd !== undefined) s.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd };
+    return s;
+  };
+
+  it('läuft ohne Haltepunkt normal', () => {
+    const r = zeitSchritt(basis(2461300.5, 10, undefined), 0.1);
+    expect(r.time.jd).toBeCloseTo(2461301.5, 9);
+    expect(r.time.paused).toBe(false);
+    expect(r.ereignis).toBeUndefined();
+    expect(zeitSchritt(basis(2461300.5, 10, null), 0.1).ereignis).toBeUndefined();
+  });
+
+  it('läuft vor dem Haltepunkt normal', () => {
+    const r = zeitSchritt(basis(2461300.5, 10, 2461305), 0.1);
+    expect(r.time.jd).toBeCloseTo(2461301.5, 9);
+    expect(r.time.paused).toBe(false);
+    expect(r.ereignis).toBeUndefined();
+  });
+
+  it('hält vorwärts über den Haltepunkt genau dort an und löscht ihn', () => {
+    const r = zeitSchritt(basis(2461300.5, 10, 2461301), 0.1);
+    expect(r.time.jd).toBe(2461301);
+    expect(r.time.paused).toBe(true);
+    expect(r.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null });
+  });
+
+  it('hält auch beim exakten Erreichen an', () => {
+    const r = zeitSchritt(basis(2461300.5, 10, 2461301.5), 0.1);
+    expect(r.time.jd).toBe(2461301.5);
+    expect(r.time.paused).toBe(true);
+  });
+
+  it('hält rückwärts nicht an', () => {
+    const r = zeitSchritt(basis(2461300.5, -10, 2461300), 0.1);
+    expect(r.time.jd).toBeCloseTo(2461299.5, 9);
+    expect(r.time.paused).toBe(false);
+    expect(r.ereignis).toBeUndefined();
+  });
+
+  it('hält nicht, wenn die Zeit schon hinter dem Haltepunkt liegt', () => {
+    const r = zeitSchritt(basis(2461310, 10, 2461301), 0.1);
+    expect(r.time.paused).toBe(false);
+    expect(r.ereignis).toBeUndefined();
+  });
+
+  it('klemmt am Rand des Zeitbereichs wie bisher', () => {
+    const r = zeitSchritt(basis(JD_MAX - 1, 365, undefined), 0.1);
+    expect(r.time.jd).toBe(JD_MAX);
+    expect(r.time.paused).toBe(true);
   });
 });

@@ -219,11 +219,13 @@ describe('Ansichten: erstellen und anwenden', () => {
     expect(s.ui).toEqual(aktuell.ui);
   });
 
-  it('ansichtAnwenden behält ui.zentrallinie', () => {
+  it('ansichtAnwenden beendet die Ereignisansicht und schaltet ui.zentrallinie aus', () => {
     const aktuell = abgewandelt();
     aktuell.ui.zentrallinie = true;
+    aktuell.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5 };
     const s = ansichtAnwenden(aktuell, { name: 'Erde', state: { display: { labels: false } } });
-    expect(s.ui.zentrallinie).toBe(true);
+    expect(s.ui.ereignis).toBeNull();
+    expect(s.ui.zentrallinie).toBe(false);
   });
 
   it('übernimmt den Kameramodus „Kino" aus einer Ansicht als „frei", andere Modi bleiben (Entscheidung Jens 3, 25.09.2026)', () => {

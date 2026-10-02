@@ -1,7 +1,27 @@
 import { useStore } from '../store';
+import type { AppState } from '../store/types';
 import { detectTier, deckeStufe, MESSFENSTER } from './quality';
 import { imZeitbereich } from '../sim/time';
 import { istGrob, istSchmal } from '../ui/info/konstanten';
+
+/**
+ * Ein Zeitschritt der Uhr (reine Funktion der Schleife). Am Rand des
+ * Zeitbereichs (sim/time.ts) hält die Uhr an, statt in Zeiten zu laufen, in
+ * denen die Bahnelemente ungültig werden. Läuft die Zeit vorwärts über den
+ * Haltepunkt der Ereignisansicht (`ui.ereignis.stopJd`), hält sie genau dort
+ * an und löscht ihn; `ereignis` ist nur dann gesetzt.
+ */
+export function zeitSchritt(
+  s: Pick<AppState, 'time' | 'ui'>, dtSek: number,
+): { time: AppState['time']; ereignis?: NonNullable<AppState['ui']['ereignis']> } {
+  const roh = s.time.jd + s.time.rateDaysPerSec * dtSek;
+  const halt = s.ui.ereignis?.stopJd ?? null;
+  if (s.ui.ereignis !== null && halt !== null && s.time.jd < halt && roh >= halt) {
+    return { time: { ...s.time, jd: halt, paused: true }, ereignis: { ...s.ui.ereignis, stopJd: null } };
+  }
+  const jd = imZeitbereich(roh);
+  return { time: { ...s.time, jd, paused: jd !== roh } };
+}
 
 /**
  * Die Renderschleife. Sie liest den Store direkt (ohne Abonnement), damit
@@ -38,11 +58,10 @@ export function startLoop(onFrame: (jd: number, dtSek: number) => void): () => v
 
     const s = useStore.getState();
     if (!s.time.paused) {
-      const roh = s.time.jd + s.time.rateDaysPerSec * dtSek;
-      const jd = imZeitbereich(roh);
-      // Am Rand des Zeitbereichs (sim/time.ts) hält die Uhr an, statt in
-      // Zeiten zu laufen, in denen die Bahnelemente ungültig werden.
-      useStore.setState({ time: { ...s.time, jd, paused: jd !== roh } });
+      const schritt = zeitSchritt(s, dtSek);
+      useStore.setState(schritt.ereignis === undefined
+        ? { time: schritt.time }
+        : { time: schritt.time, ui: { ...s.ui, ereignis: schritt.ereignis } });
     }
     // Eine Ausnahme in einem Bild darf die Schleife nicht beenden: Das nächste
     // Bild wird trotzdem angefordert, gleiche Meldungen erscheinen nur einmal.

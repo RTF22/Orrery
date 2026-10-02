@@ -54,6 +54,7 @@ export const DEFAULT_STATE: AppState = {
     hidden: false,
     eingebettet: false,
     zentrallinie: false,
+    ereignis: null,
     panels: { time: true, scale: true, camera: true, tree: true },
     language: 'de',
     info: { niveau: 'gymnasium', breiteRem: 24, teilung: 0.65, thema: null },
@@ -86,10 +87,23 @@ export const useStore = create<AppState & Actions>((set) => ({
   // jeweils selbst.
   setTime: (p) => set((s) => ({
     time: { ...s.time, ...p, ...(p.jd === undefined ? {} : { jd: imZeitbereich(p.jd) }) },
+    // Jeder Eingriff in die Zeit löscht den Haltepunkt der Ereignisansicht;
+    // die Ansicht selbst bleibt (Entwurf finsternisse §15 Nr. 2).
+    ...(s.ui.ereignis?.stopJd != null ? { ui: { ...s.ui, ereignis: { ...s.ui.ereignis, stopJd: null } } } : {}),
   })),
   setScale: (p) => set((s) => ({ scale: { ...s.scale, ...p } })),
   setDisplay: (p) => set((s) => ({ display: { ...s.display, ...p } })),
-  setCamera: (p) => set((s) => ({ camera: { ...s.camera, ...p } })),
+  setCamera: (p) => set((s) => {
+    // Ein anderes Ziel oder ein anderer Modus beendet die Ereignisansicht samt
+    // Zentrallinie; Blickwinkel und Abstand lassen sie stehen.
+    const verlaesst = s.ui.ereignis !== null
+      && ((p.mode !== undefined && p.mode !== s.camera.mode)
+        || (p.targetId !== undefined && p.targetId !== s.camera.targetId));
+    return {
+      camera: { ...s.camera, ...p },
+      ...(verlaesst ? { ui: { ...s.ui, ereignis: null, zentrallinie: false } } : {}),
+    };
+  }),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
   setInfo: (p) => set((s) => ({ ui: { ...s.ui, info: { ...s.ui.info, ...p } } })),
   setCinema: (p) => set((s) => ({ cinema: { ...s.cinema, ...p } })),

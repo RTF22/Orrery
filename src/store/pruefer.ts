@@ -28,10 +28,12 @@ export const GEFAEHRLICHE_SCHLUESSEL: ReadonlySet<string> = new Set(['__proto__'
  * vom Wert — so kann weder ein Link (`p`) noch eine gemerkte Sitzung noch
  * eine importierte Ansicht ihn setzen. `ui.zentrallinie` (Schalter der
  * Zentrallinie einer Sonnenfinsternis) ist ebenso flüchtig: nur ein Schalter
- * der laufenden Sitzung, nie Teil von Sitzung, Ansicht oder Link. `serialize.ts` (`diff`) hält dieselbe
+ * der laufenden Sitzung, nie Teil von Sitzung, Ansicht oder Link. Ebenso
+ * `ui.ereignis` (Ereignisansicht samt Haltepunkt): ein Objektwert fällt hier
+ * als Ganzes weg, Unterpfade erreichen die Prüfung nie. `serialize.ts` (`diff`) hält dieselbe
  * Liste ein, damit der Pfad erst gar nicht in einen Patch gelangt.
  */
-export const FLUECHTIGE_PFADE: ReadonlySet<string> = new Set(['ui.eingebettet', 'ui.zentrallinie']);
+export const FLUECHTIGE_PFADE: ReadonlySet<string> = new Set(['ui.eingebettet', 'ui.zentrallinie', 'ui.ereignis']);
 
 export function istPlain(x: unknown): x is Plain {
   return x !== null && typeof x === 'object' && !Array.isArray(x);

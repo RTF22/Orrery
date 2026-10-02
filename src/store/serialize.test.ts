@@ -71,6 +71,14 @@ describe('toShareable: ui.zentrallinie ist nie Teil eines Patches', () => {
   });
 });
 
+describe('toShareable: ui.ereignis ist nie Teil eines Patches', () => {
+  it('lässt ui.ereignis samt Haltepunkt weg', () => {
+    const state = structuredClone(DEFAULT_STATE);
+    state.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5 };
+    expect(toShareable(state)).toEqual({});
+  });
+});
+
 describe('Round-Trip', () => {
   it('stellt den Zustand über toShareable und fromShareable exakt wieder her', () => {
     const original = abgewandelt();

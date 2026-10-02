@@ -132,6 +132,12 @@ export interface AppState {
      * und gelangt nie in Sitzung, Ansicht oder Link.
      */
     zentrallinie: boolean;
+    /**
+     * Ereignisansicht (Entwurf finsternisse §7.3, §15): Kennung aus
+     * data/ereignisse.ts und Haltepunkt des Zeitraffers. Flüchtig wie
+     * `zentrallinie`: nie in Sitzung, Ansicht oder Link (FLUECHTIGE_PFADE).
+     */
+    ereignis: { kennung: string; stopJd: number | null } | null;
     panels: Record<string, boolean>;
     /** Muss mit `Sprache` in ui/i18n/index.ts übereinstimmen; i18n.test.ts prüft die Tabellen. */
     language: 'de' | 'en';
