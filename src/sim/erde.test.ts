@@ -82,7 +82,8 @@ describe('Subsolarpunkt gegen JPL Horizons', () => {
   // Herleitung der Toleranz: Der Pol bleibt fest bei J2000 (Entwurf §5.4); gegen den
   // Pol des Datums ist er um den Präzessionswinkel θ verkippt. Für einen Punkt bei
   // Deklination δ und Rektaszension α ergibt das einen Längenfehler von rund
-  // θ·tan δ·sin α, höchstens rund 0,43·θ zu den Sonnenwenden (rund 0,063° im Juni
+  // θ·tan δ·sin α, höchstens rund 0,43·θ zu den Sonnenwenden (θ rund 0,145° im Jahr
+  // 2026 und rund 0,195° im Jahr 2035; das sind rund 0,063° im Juni
   // 2026, 0,085° 2035). Die zwölf Stichproben liegen nicht an Sonnenwenden nach
   // 2020, der größte gemessene Wert ist 0,0475° (JD 2459000.55).
   it.each(punkte.map((p) => [p.jdUt, p] as const))('trifft JD %d auf 0,05° in der Länge', (_jd, p) => {

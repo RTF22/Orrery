@@ -1,6 +1,7 @@
 import type { Body, BodyIndex, Vec3 } from '../../sim/types';
 import type { Niveau } from '../../data/themen';
 import { achsneigungDeg, elementsAt, positionAt, umlaufzeitTage, velocityAt } from '../../sim/orbit';
+import { ttAusUtc } from '../../sim/time';
 import { t } from '../i18n';
 import { formatAbstand, formatMasse, formatZahl } from '../format';
 
@@ -49,7 +50,8 @@ export function datenzeilen(body: Body, niveau: Niveau, jd: number, index: BodyI
   zeilen.push({ schluessel: 'info.daten.achsneigung', wert: `${formatZahl(achsneigungDeg(body, index), 1)}°` });
 
   if (body.orbit !== null) {
-    zeilen.push({ schluessel: 'info.daten.exzentrizitaet', wert: formatZahl(elementsAt(body.orbit, jd).e, 3) });
+    // Bahnelemente in TT, wie positionAt (gleiche Zeitskala wie die Position).
+    zeilen.push({ schluessel: 'info.daten.exzentrizitaet', wert: formatZahl(elementsAt(body.orbit, ttAusUtc(jd)).e, 3) });
     if (body.id !== 'earth' && Object.hasOwn(index, 'earth')) {
       const hier = positionAt(body.id, index, jd);
       const erde = positionAt('earth', index, jd);

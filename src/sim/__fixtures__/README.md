@@ -21,7 +21,9 @@ https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='<n>'&OBJ_DATA='NO
 `COMMAND`: 1 Merkur-, 2 Venus-, 3 Erde-Mond-, 4 Mars-, 5 Jupiter-, 6 Saturn-,
 7 Uranus-, 8 Neptun-Baryzentrum (`3` ist bewusst das Erde-Mond-Baryzentrum,
 nicht `399` — das entspricht dem `earth`-Datensatz in `src/data/bodies/earth.ts`,
-dessen Bahnelemente ebenfalls auf das Baryzentrum bezogen sind).
+dessen Bahnelemente ebenfalls auf das Baryzentrum bezogen sind; `horizons.test.ts`
+bildet für diese Zeile den Schwerpunkt aus Erde und Mond, `earth` selbst ist der
+Erdmittelpunkt).
 
 Die Antwort enthält zwischen `$$SOE` und `$$EOE` je Epoche eine Zeile
 `<JDTDB> = A.D. …` und darunter `X = … Y = … Z = …` in km.

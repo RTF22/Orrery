@@ -95,6 +95,13 @@ export interface Body {
   kind: 'star' | 'planet' | 'moon' | 'dwarf';
   /** null genau dann, wenn der Körper im Ursprung ruht (die Sonne). */
   orbit: OrbitElements | null;
+  /**
+   * Die Bahnelemente beschreiben den gemeinsamen Schwerpunkt mit diesem
+   * Trabanten (die JPL-Tafel führt für „Earth“ das Erde-Mond-Baryzentrum).
+   * positionAt zieht dann den Massenanteil des Trabanten ab und liefert den
+   * Körpermittelpunkt.
+   */
+  schwerpunktMit?: string;
   physical: PhysicalData;
   appearance: Appearance;
   info: { nameKey: string };

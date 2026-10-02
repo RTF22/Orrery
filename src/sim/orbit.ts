@@ -102,7 +102,10 @@ export function positionAtTt(id: string, index: BodyIndex, jdTt: number): Vec3 {
 
   const { orbit, pol } = bezugsrahmen(body, body.orbit, index);
   const relativ = positionInParentFrame(orbit, jdTt);
-  const inEkliptik = pol ? equatorToEcliptic(relativ, pol) : relativ;
+  const bahn = pol ? equatorToEcliptic(relativ, pol) : relativ;
+  const inEkliptik = body.schwerpunktMit === undefined
+    ? bahn
+    : ohneTrabantenanteil(body, body.schwerpunktMit, bahn, index, jdTt);
   if (body.parent === null) return inEkliptik;
 
   const eltern = positionAtTt(body.parent, index, jdTt);
@@ -111,6 +114,23 @@ export function positionAtTt(id: string, index: BodyIndex, jdTt: number): Vec3 {
     y: eltern.y + inEkliptik.y,
     z: eltern.z + inEkliptik.z,
   };
+}
+
+/**
+ * Körpermittelpunkt aus dem Schwerpunkt mit einem Trabanten:
+ * Mittelpunkt = Schwerpunkt − m_T/(m_K + m_T) · r_T, mit r_T dem Vektor vom
+ * Körper zum Trabanten (Entwurf finsternisse §5.2; bei der Erde rund 4 670 km).
+ */
+function ohneTrabantenanteil(
+  body: Body, trabantId: string, schwerpunkt: Vec3, index: BodyIndex, jdTt: number,
+): Vec3 {
+  const trabant = index[trabantId];
+  if (!trabant || trabant.orbit === null) throw new Error(`Unbekannter Trabant: ${trabantId}`);
+  const { orbit, pol } = bezugsrahmen(trabant, trabant.orbit, index);
+  const roh = positionInParentFrame(orbit, jdTt);
+  const r = pol ? equatorToEcliptic(roh, pol) : roh;
+  const mu = trabant.physical.massKg / (body.physical.massKg + trabant.physical.massKg);
+  return { x: schwerpunkt.x - mu * r.x, y: schwerpunkt.y - mu * r.y, z: schwerpunkt.z - mu * r.z };
 }
 
 /**

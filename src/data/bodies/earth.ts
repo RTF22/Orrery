@@ -4,12 +4,13 @@ export const earth: Body = {
   id: 'earth',
   parent: 'sun',
   kind: 'planet',
+  schwerpunktMit: 'moon',
   orbit: {
     // JPL SSD, Approximate Positions of the Major Planets, Tabelle 1 (1800-2050)
     // https://ssd.jpl.nasa.gov/planets/approx_pos.html
     // Achtung: Die Tabelle liefert für „Earth" den Erde-Mond-Schwerpunkt
-    // (EM Bary), nicht den Erdmittelpunkt. Die Abweichung liegt unter
-    // 4700 km und ist für Phase 1 vernachlässigbar.
+    // (EM Bary), nicht den Erdmittelpunkt. schwerpunktMit: 'moon' zieht den
+    // Mondanteil ab (rund 4 670 km), positionAt liefert den Erdmittelpunkt.
     a: 1.00000261,     aDot: 0.00000562,
     e: 0.01671123,     eDot: -0.00004392,
     i: -0.00001531,    iDot: -0.01294668,

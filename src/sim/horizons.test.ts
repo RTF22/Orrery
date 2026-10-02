@@ -1,12 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import fixture from './__fixtures__/horizons.json';
 import { positionAtTt } from './orbit';
+import mondFixture from './__fixtures__/mond-horizons.json';
 import { bodyIndex } from '../data/index';
 
 interface Punkt { id: string; jd: number; x: number; y: number; z: number }
 
 const punkte = fixture.punkte as Punkt[];
 const toleranz = fixture.toleranzKm as Record<string, number>;
+
+const mu = bodyIndex['moon']!.physical.massKg
+  / (bodyIndex['earth']!.physical.massKg + bodyIndex['moon']!.physical.massKg);
+function vergleichsPosition(id: string, jdTt: number) {
+  const p = positionAtTt(id, bodyIndex, jdTt);
+  if (id !== 'earth') return p;
+  // Fixture-Zeile „earth“ ist das Erde-Mond-Baryzentrum (siehe README).
+  const m = positionAtTt('moon', bodyIndex, jdTt);
+  return { x: p.x + mu * (m.x - p.x), y: p.y + mu * (m.y - p.y), z: p.z + mu * (m.z - p.z) };
+}
 
 describe('Bahnberechnung gegen JPL Horizons', () => {
   it('enthält Referenzpunkte für alle acht Planeten', () => {
@@ -22,7 +33,7 @@ describe('Bahnberechnung gegen JPL Horizons', () => {
     const schlimmste: Record<string, number> = {};
 
     for (const p of punkte) {
-      const berechnet = positionAtTt(p.id, bodyIndex, p.jd);
+      const berechnet = vergleichsPosition(p.id, p.jd);
       const abweichung = Math.sqrt(
         (berechnet.x - p.x) ** 2 + (berechnet.y - p.y) ** 2 + (berechnet.z - p.z) ** 2,
       );
@@ -42,6 +53,14 @@ describe('Bahnberechnung gegen JPL Horizons', () => {
 
     for (const [id, km] of Object.entries(schlimmste)) {
       expect(km, `${id} weicht ${Math.round(km)} km ab`).toBeLessThan(toleranz[id]!);
+    }
+  });
+
+  it('trifft den Erdmittelpunkt (399) so genau wie den Schwerpunkt', () => {
+    for (const p of mondFixture.erde as { jdTdb: number; x: number; y: number; z: number }[]) {
+      const e = positionAtTt('earth', bodyIndex, p.jdTdb);
+      const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
+      expect(d, `JD ${p.jdTdb}`).toBeLessThan(toleranz['earth']!);
     }
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  positionAt, positionAtTt, AU_KM, umlaufzeitTage, achsneigungDeg, ellipsenStuetzen, bahnellipseRelativKm,
+  positionAt, positionAtTt, positionInParentFrame, AU_KM, umlaufzeitTage, achsneigungDeg, ellipsenStuetzen, bahnellipseRelativKm,
   elementsAt,
 } from './orbit';
 import { bodies, bodyIndex, getBody } from '../data/index';
@@ -238,5 +238,29 @@ describe('Zeitskala der Bahnen (Uhr UTC, Bahn TT)', () => {
       const p = positionAt(id, bodyIndex, rand);
       expect(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z), id).toBe(true);
     }
+  });
+});
+
+describe('Erde aus dem Erde-Mond-Schwerpunkt', () => {
+  const jdTt = 2461315.5;
+  const erde = bodyIndex['earth']!;
+  const mond = bodyIndex['moon']!;
+  const mu = mond.physical.massKg / (erde.physical.massKg + mond.physical.massKg);
+
+  it('hält den Schwerpunkt auf der Bahn aus den JPL-Elementen', () => {
+    const e = positionAtTt('earth', bodyIndex, jdTt);
+    const m = positionAtTt('moon', bodyIndex, jdTt);
+    const emb = positionInParentFrame(erde.orbit!, jdTt);
+    expect(e.x + mu * (m.x - e.x)).toBeCloseTo(emb.x, 3);
+    expect(e.y + mu * (m.y - e.y)).toBeCloseTo(emb.y, 3);
+    expect(e.z + mu * (m.z - e.z)).toBeCloseTo(emb.z, 3);
+  });
+
+  it('setzt den Erdmittelpunkt 4 300 bis 5 000 km neben den Schwerpunkt', () => {
+    const e = positionAtTt('earth', bodyIndex, jdTt);
+    const emb = positionInParentFrame(erde.orbit!, jdTt);
+    const d = Math.hypot(e.x - emb.x, e.y - emb.y, e.z - emb.z);
+    expect(d).toBeGreaterThan(4300);
+    expect(d).toBeLessThan(5000);
   });
 });
