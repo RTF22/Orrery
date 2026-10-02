@@ -320,3 +320,22 @@ Art aus `groessteFinsternis` (hybrid: total oder ringförmig), bei Mondfinsterni
 Jede Etappe bekommt ihren eigenen Plan unter `docs/superpowers/plans/`, geschnitten in Tasks, die je in
 einer Session fertig werden. Vorlage ist der jeweils letzte Plan samt Abnahme. Grobe Größen: Etappe 1
 rund 7 Tasks, Etappe 2 rund 5, Etappe 3 rund 8, Etappe 4 nach Fundliste, Etappe 5 rund 2.
+
+## 13. Nachtrag aus der Planung (02.10.2026)
+
+Festgelegt im Plan `docs/superpowers/plans/2026-10-02-finsternisse-etappe1.md`:
+
+1. **Stelle der Zeitumrechnung (zu §5.3):** Die öffentlichen Funktionen in `sim/` (`positionAt`,
+   `velocityAt`, `bahnellipseRelativKm`, `rotationAt` und alles darauf Aufbauende) nehmen weiter die
+   Uhrzeit der Anwendung (UTC) und rechnen intern um: Bahnen in TT, die Erdrotation in UT. Für Werte, die
+   schon in TT vorliegen, gibt es `positionAtTt`. Ein Wächtertest entfällt, weil kein Aufrufer außerhalb von
+   `sim/` die Umrechnung kennen muss. Folge für §6.1: `sim/sonnenfinsternis.ts` nimmt und liefert ebenfalls
+   UTC; Tests rechnen Kanonzeiten (TD) mit `utcAusTt` um.
+2. **Ort der Meeus-Tafeln (zu §5.1):** `sim/mond-tafeln.ts` statt `data/bodies/moon.ts`, weil `sim/` nichts
+   aus `data/` importiert und die Tafeln zum Rechenverfahren gehören. `moon.ts` wählt das Verfahren über
+   `orbit.modell: 'meeus47'`.
+3. **Sternzeit (zu §5.4):** Meeus Gl. 12.4 (IAU 1982) statt des Polynoms IAU 2006; 1900–2100 unter 0,01 s
+   Unterschied.
+4. **ΔT 2026 (zu §5.3):** Das Polynom 2005–2050 liefert rund 75,5 s statt der gemessenen rund 69 s; die
+   Bahnpositionen verschieben sich dadurch um 6 s (Mond relativ zur Erde rund 6 km), die Erdrotation ist
+   davon frei.
