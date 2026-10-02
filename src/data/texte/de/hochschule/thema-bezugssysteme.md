@@ -259,8 +259,8 @@ Gültigkeit; wie sie sich von oskulierenden Elementen unterscheiden, erklärt
   1. Januar 2000, 12 Uhr UTC; J2000,0 ist aber 12 Uhr TT
   ([Petit und Luzum 2010](literatur:petit-2010), Abschnitt 5.3.1), die Bahnen werten deshalb
   63,9 s nach J2000,0 aus. Das Polynom für 2005 bis 2050 liefert für 2026 rund 75,5 s statt
-  gemessener rund 69 s; die Bahnen laufen damit rund 6 s vor, die Erde um 0,25″ (rund 180 km),
-  der Mond um 3″ bis 4″ (rund 6 km) in der Länge.
+  gemessener rund 69 s; die Bahnen laufen damit rund 6 s vor, die Erde um 0,25″ (rund 180 km) in
+  heliozentrischer, der Mond um 3″ bis 4″ (rund 6 km) in geozentrischer Länge.
 - **Rahmen:** Bahnen und Pole rechnen in der festen Ekliptik J2000 von JPL, dem um
   84 381,448″ gedrehten ICRF ohne Rahmenversatz. Aus JPL-Quellen stammen die Elemente der Planeten
   (die der Erde nur für die gezeichnete Bahn), der Zwergplaneten und aller Monde außer dem Erdmond
@@ -273,8 +273,8 @@ Gültigkeit; wie sie sich von oskulierenden Elementen unterscheiden, erklärt
   [Meeus 1998](literatur:meeus-1998), Anhang III), den Mond relativ dazu nach Meeus, Kap. 47
   (Tafeln 47.A und 47.B mit je 60 Gliedern); beide Reihen gelten im mittleren Äquinoktium des
   Datums und werden mit der ekliptikalen Präzession (Gl. 21.5 bis 21.7) in die feste Ekliptik J2000
-  gedreht. Gegen JPL Horizons weicht die Erde von 1900 bis 2044 höchstens 295 km ab (25 Zeitpunkte,
-  rund 0,4″), der Mond von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und
+  gedreht. Bei richtiger TT weicht die Erde gegen JPL Horizons von 1900 bis 2044 höchstens 295 km ab
+  (25 Zeitpunkte, rund 0,4″), der Mond von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und
   7,0 km in der Entfernung (26 Zeitpunkte). Ein Schatten, der zur Zeit $t$ auf einen Körper fällt,
   stammt vom Werfer zur Zeit $t - d/c$; die Positionen selbst bleiben geometrisch, ohne
   Lichtlaufzeit zum Betrachter und ohne Aberration. Alle übrigen Körper laufen nach Bahnelementen.
@@ -299,12 +299,13 @@ Gültigkeit; wie sie sich von oskulierenden Elementen unterscheiden, erklärt
   die die kürzeste Drehung der Kugel auf den Körperpol die Kartenmitte bringt; diese liegt je nach
   Pol zwischen 2° (Kallisto) und 173° (Pluto und Charon) neben $Q$. $W_0$ aus dem IAU-Modell geht
   nicht ein: Die Kartenmitte des Mondes zeigt von 2026 bis 2036 zwischen 29,0° und 45,4° neben die
-  Richtung zur Erde.
+  Richtung zur Erde (Länge 29,0° bis 45,1°).
 - **Erde:** Orrery dreht die Erde nach der mittleren Sternzeit Greenwich aus UT (Meeus, Gl. 12.4,
   IAU 1982; 1900 bis 2100 höchstens 0,02 s vom Polynom IAU 2006 entfernt,
   [Petit und Luzum 2010](literatur:petit-2010), Gl. 5.32) um den Pol des Datums, der am
   17. September 2026 rund 0,15° neben dem Pol J2000 steht (siehe Präzession). Der Nullmeridian der
-  Karte steht über Greenwich, Breiten sind geodätisch nach WGS84; Nutation und Polbewegung fehlen.
+  Karte steht über Greenwich, Breiten sind geodätisch nach WGS84, die Darstellung bleibt eine Kugel. Die Polbewegung fehlt, ebenso
+  die Nutation, deren größtes Glied in der Länge 17,2″ beträgt ([Park et al. 2021](literatur:park-2021)).
   Zwölf Subsolarpunkte von 2000 bis 2034 liegen höchstens 0,0023° in der Länge und 0,0025° in der
   Breite neben denen von JPL Horizons. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 

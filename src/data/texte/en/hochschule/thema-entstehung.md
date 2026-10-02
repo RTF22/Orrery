@@ -333,9 +333,9 @@ Times after the formation of the CAIs:
   in the Gregorian calendar, also before its introduction in 1582; 1 January 1 corresponds to
   3 January 1 in the Julian calendar. Within this range the planets' eccentricities stay between 0
   and 1; the smallest is Venus's, 0.0035 in the year 9999. The series of the Earth and the Moon have
-  been checked against JPL Horizons only for the Earth from 1900 to 2044 (at most 295 km) and for the
+  been checked against JPL Horizons, with correct TT, only for the Earth from 1900 to 2044 (at most 295 km) and for the
   Moon from 2000 to 2050 and in samples at 1800 and 2200 (at most 4.8″ and 8.8″ in longitude); the
-  untruncated VSOP87 is designed for 1″ over 4000 years around J2000 for Mercury, Venus, Mars and the
+  untruncated VSOP87 is designed for 1″ over 4000 years before and after J2000 for Mercury, Venus, Mars and the
   Earth–Moon barycentre ([Bretagnon and Francou 1988](literatur:bretagnon-1988)); the truncated version
   in Orrery has not been checked there.
   Propagated back over 4.5 billion years, the rates would give semi-major axes of 5228

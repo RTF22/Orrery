@@ -158,7 +158,7 @@ Planetarium, Planetenmaschine oder, wenn sie nur Sonne, Erde und Mond zeigen, Te
 ([Wikipedia](quelle:wikipedia-de-orrery)). Kein bekanntes Orrery ist maßstabsgetreu — bei echten
 Größenverhältnissen blieben die Planetenkugeln unsichtbar klein —, und auch dieses Programm
 vergrößert Körper und staucht Abstände; anders als ein Räderwerk berechnet es die Stellungen aber
-laufend aus Bahnelementen statt sie über feste Zahnradverhältnisse anzunähern.
+laufend aus Bahnelementen (Erde und Erdmond aus Reihen) statt sie über feste Zahnradverhältnisse anzunähern.
 
 ## Offene Fragen
 

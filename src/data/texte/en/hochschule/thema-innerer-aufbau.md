@@ -331,8 +331,9 @@ non-hydrostatic contributions ([Gomez Casajus et al. 2022](literatur:gomez-casaj
 - **No gravity field:** Orrery moves all bodies except the Earth and the Moon by orbital elements
   with linear rates ([Orbital elements](thema:bahnelemente)), the Earth and the Moon by series
   (VSOP87D, Meeus, ch. 47); neither $GM$ nor $J_2$ enters the orbits. A body's mass
-  serves only the "Mass" line of the data panel and the Kepler orbital period, which the data panel
-  computes from $G\,(M + m)$. What the equatorial bulge does to the orbits of the moons (the
+  serves only the "Mass" line of the data panel, the Kepler orbital period, which the data panel
+  computes from $G\,(M + m)$, and the sphere of influence of the flight camera (Hill radius of the
+  planets with respect to the Sun), not the orbits. What the equatorial bulge does to the orbits of the moons (the
   Earth's Moon excepted) is contained only in the fixed node and apsis rates of the data sets,
   where they have any.
 - **Shape:** All bodies are spheres with the mean radius. For Jupiter the sphere of 69,911 km lies

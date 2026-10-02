@@ -219,8 +219,8 @@ $I = 5.16^\circ$, node period 18.6 years
 - **Planets:** Table 1 of JPL's approximate elements (1800 to 2050) relative to the J2000
   ecliptic with linear rates, for seven planets. The Earth is computed from the truncated series
   VSOP87D at the centre of the Earth (tables after [Meeus 1998](literatur:meeus-1998),
-  appendix III) and deviates from JPL Horizons by at most 295 km from 1900 to 2044 (25 epochs); the
-  elements of the table for the Earth–Moon barycentre now only draw its mean orbit line. Outside
+  appendix III) and, with correct TT, deviates from JPL Horizons by at most 295 km from 1900 to 2044 (25 epochs);
+  the elements of the table for the Earth–Moon barycentre only draw its mean orbit line. Outside
   the window the data block shows a warning.
 - **Dwarf planets:** osculating heliocentric elements from the JPL Small-Body Database at their
   own epoch, all rates except $\dot{L}$ zero. For [Pluto](objekt:pluto) (JD 2457588.5,
@@ -230,7 +230,7 @@ $I = 5.16^\circ$, node period 18.6 years
   0.44 % below the barycentric one, because $a$ is 0.10 au larger and only the Sun's mass counts
   as central mass; by 1800 this adds up to 1.39°.
 - **Earth's Moon:** The position follows the series of Meeus (ch. 47, tables 47.A and 47.B with 60
-  terms each, including evection, variation and the annual equation); against JPL Horizons it
+  terms each, including evection, variation and the annual equation); against JPL Horizons, with correct TT, it
   deviates by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from 2000 to
   2050 (26 epochs), without nutation. The elements describe only the drawn mean orbit and the
   axial tilt: mean elements relative to the ecliptic, $a$, $e$ and $I = 5.145^\circ$ from the
@@ -239,7 +239,7 @@ $I = 5.16^\circ$, node period 18.6 years
   after Meeus, the rates reduced by the general precession of 1.4° per century because Meeus
   counts from the equinox of date; without periodic terms. Hence $I$ of this line differs from
   the 5.16° in JPL's table, and the Moon lies on average about 2900 km, at most about 7000 km,
-  away from it.
+  away from it (1800 to 2050).
 - **Other satellites:** elements relative to the parent body's equator, using its IAU pole at
   epoch J2000; as at JPL, the longitude of the node is counted from the node of this plane on
   the ICRF equator, and the data block shows it that way. The moons of Mars and Jupiter use
@@ -269,7 +269,7 @@ $I = 5.16^\circ$, node period 18.6 years
   parabola $-20 + 32\,u^2$ outside that range ([Espenak and Meeus 2006](literatur:espenak-2006));
   TDB is taken as TT. The rotation of the Earth is computed in UT (UT1 ≈ UTC, difference below
   0.9 s). For 2026 the polynomial for 2005 to 2050 gives about 75.5 s instead of the measured about
-  69 s; the orbits therefore run about 6 s ahead, the Earth by 0.25″ and the Moon by 3″ to 4″ in
-  longitude. Further simplifications: [limits of the model](thema:modell).
+  69 s; the orbits therefore run about 6 s ahead, the Earth by 0.25″ in heliocentric and the Moon by 3″ to 4″ in
+  geocentric longitude. Further simplifications: [limits of the model](thema:modell).
 
 *As of October 2026*

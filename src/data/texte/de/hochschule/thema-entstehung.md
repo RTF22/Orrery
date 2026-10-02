@@ -347,10 +347,10 @@ Zeiten nach der Bildung der CAI:
   im gregorianischen Kalender, auch vor dessen Einführung 1582; der 1. Januar 1 entspricht dem
   3. Januar 1 im julianischen Kalender. Darin bleiben die Exzentrizitäten der Planeten zwischen 0
   und 1; am kleinsten wird die der Venus mit 0,0035 im Jahr 9999. Die Reihen von Erde und Erdmond
-  sind gegen JPL Horizons nur für die Erde von 1900 bis 2044 (höchstens 295 km) und für den Mond
+  sind gegen JPL Horizons bei richtiger TT nur für die Erde von 1900 bis 2044 (höchstens 295 km) und für den Mond
   von 2000 bis 2050 sowie in Stichproben bei 1800 und 2200 (höchstens 4,8″ und 8,8″ in der Länge)
   geprüft; die ungekürzte VSOP87 ist für Merkur, Venus, Mars und den Erde-Mond-Schwerpunkt auf 1″
-  über 4000 Jahre um J2000 angelegt ([Bretagnon und Francou 1988](literatur:bretagnon-1988)), die
+  über 4000 Jahre vor und nach J2000 angelegt ([Bretagnon und Francou 1988](literatur:bretagnon-1988)), die
   gekürzte Fassung in Orrery dort nicht geprüft.
   Über 4,5 Milliarden Jahre zurückgeschrieben ergäben die Raten große Halbachsen von 5228 AE
   für Jupiter und −16 AE für Merkur.

@@ -260,7 +260,7 @@ validity; how they differ from osculating elements is explained in
   ([Petit and Luzum 2010](literatur:petit-2010), section 5.3.1), so the orbits are evaluated
   63.9 s after J2000.0. For 2026 the polynomial for 2005 to 2050 gives about 75.5 s instead of the
   measured about 69 s; the orbits therefore run about 6 s ahead, the Earth by 0.25″ (about 180 km)
-  and the Moon by 3″ to 4″ (about 6 km) in longitude.
+  in heliocentric and the Moon by 3″ to 4″ (about 6 km) in geocentric longitude.
 - **Frame:** Orbits and poles are computed in JPL's fixed ecliptic of J2000, the ICRF rotated
   by 84,381.448″ without frame bias. The elements of the planets (those of the Earth only for the
   drawn orbit), the dwarf planets and all moons except the Earth's Moon come from JPL sources
@@ -273,8 +273,8 @@ validity; how they differ from osculating elements is explained in
   [Meeus 1998](literatur:meeus-1998), appendix III) and the Moon relative to it after Meeus, ch. 47
   (tables 47.A and 47.B with 60 terms each); both series refer to the mean equinox of date and are
   rotated into the fixed ecliptic of J2000 with the ecliptic precession (eqs. 21.5 to 21.7).
-  Against JPL Horizons the Earth deviates by at most 295 km from 1900 to 2044 (25 epochs, about
-  0.4″), the Moon by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from
+  With correct TT the Earth deviates from JPL Horizons by at most 295 km from 1900 to 2044 (25
+  epochs, about 0.4″), the Moon by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from
   2000 to 2050 (26 epochs). A shadow that falls on a body at time $t$ comes from the caster at time
   $t - d/c$; the positions themselves stay geometric, without light time to the observer and
   without aberration. All other bodies move on orbital elements.
@@ -299,13 +299,14 @@ validity; how they differ from osculating elements is explained in
   shortest rotation of the sphere onto the body's pole carries the centre of the map; depending on
   the pole this lies between 2° (Callisto) and 173° (Pluto and Charon) from $Q$. $W_0$ from the
   IAU model is not used: from 2026 to 2036 the map centre of the Moon points between 29.0° and
-  45.4° away from the direction to the Earth.
+  45.4° away from the direction to the Earth (longitude 29.0° to 45.1°).
 - **Earth:** Orrery rotates the Earth by the mean sidereal time of Greenwich from UT (Meeus,
   eq. 12.4, IAU 1982; 1900 to 2100 at most 0.02 s from the IAU 2006 polynomial,
   [Petit and Luzum 2010](literatur:petit-2010), eq. 5.32) about the pole of date, which on
   17 September 2026 lies about 0.15° from the J2000 pole (see precession). The prime meridian of
-  the map lies over Greenwich, latitudes are geodetic after WGS84; nutation and polar motion are
-  missing. Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
+  the map lies over Greenwich, latitudes are geodetic after WGS84, and the display stays a sphere.
+  Polar motion is missing, as is nutation, whose largest term is 17.2″ in longitude
+  ([Park et al. 2021](literatur:park-2021)). Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
   latitude from those of JPL Horizons. Further simplifications: [Limits of the model](thema:modell).
 
 *As of October 2026*

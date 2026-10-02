@@ -105,6 +105,6 @@ verlassen und im Bild theoretisch weiter draußen stünden als Neptun. Asteroide
 erscheinen, sofern im Sichtkegel, nur als synthetische Punktwolken ohne individuelle Bahnen. Jeder
 Körper außer Erde und Erdmond wird, wie im ganzen Programm, ungestört auf seiner Kepler-Ellipse
 fortgeschrieben — echte gegenseitige Störungen der Planeten fehlen
-([Bahnelemente](thema:bahnelemente)); die Erde folgt der Reihe VSOP87D.
+([Bahnelemente](thema:bahnelemente)); Erde und Erdmond folgen Reihen (VSOP87D, Meeus).
 
 *Stand: Oktober 2026*

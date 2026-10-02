@@ -155,7 +155,7 @@ Planetarium, Planetenmaschine, or, when they show only the Sun, Earth and Moon, 
 ([Wikipedia](quelle:wikipedia-de-orrery)). No known orrery is built to scale — at true size
 ratios the planet balls would be invisibly small — and this program, too, enlarges bodies and
 compresses distances; unlike a gear train, though, it computes the positions continuously from
-orbital elements instead of approximating them through fixed gear ratios.
+orbital elements (the Earth and the Moon from series) instead of approximating them through fixed gear ratios.
 
 ## Open Questions
 

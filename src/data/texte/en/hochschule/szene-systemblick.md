@@ -105,6 +105,6 @@ would, in principle, stand farther out in the image than Neptune. The asteroid a
 where within the view cone, appear only as synthetic clouds of points without individual orbits.
 Every body except the Earth and the Moon, as throughout the program, is propagated undisturbed on
 its Keplerian ellipse — real mutual perturbations between the planets are absent
-([Orbital elements](thema:bahnelemente)); the Earth follows the series VSOP87D.
+([Orbital elements](thema:bahnelemente)); the Earth and the Moon follow series (VSOP87D, Meeus).
 
 *As of October 2026*

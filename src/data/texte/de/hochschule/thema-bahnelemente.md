@@ -217,9 +217,9 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
 
 - **Planeten:** Tafel 1 der JPL-Näherungsbahnen (1800 bis 2050) gegen die Ekliptik J2000 mit
   linearen Raten, für sieben Planeten. Die Erde rechnet nach der gekürzten Reihe VSOP87D im
-  Erdmittelpunkt (Tafeln nach [Meeus 1998](literatur:meeus-1998), Anhang III) und weicht von 1900
-  bis 2044 höchstens 295 km von JPL Horizons ab (25 Zeitpunkte); die Elemente der Tafel für den
-  Erde-Mond-Schwerpunkt zeichnen nur noch ihre mittlere Bahnlinie. Außerhalb des Fensters warnt
+  Erdmittelpunkt (Tafeln nach [Meeus 1998](literatur:meeus-1998), Anhang III) und weicht bei richtiger TT
+  von 1900 bis 2044 höchstens 295 km von JPL Horizons ab (25 Zeitpunkte); die Elemente der Tafel
+  für den Erde-Mond-Schwerpunkt zeichnen nur ihre mittlere Bahnlinie. Außerhalb des Fensters warnt
   der Datenblock.
 - **Zwergplaneten:** oskulierende heliozentrische Elemente der JPL Small-Body Database zu einer
   eigenen Epoche, alle Raten außer $\dot{L}$ null. Für [Pluto](objekt:pluto) (JD 2457588,5,
@@ -230,7 +230,7 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
   Zentralmasse zählt; bis 1800 summiert sich das auf 1,39°.
 - **Erdmond:** Die Position folgt der Reihe von Meeus (Kap. 47, Tafeln 47.A und 47.B mit je 60
   Gliedern, darunter Evektion, Variation und jährliche Gleichung); gegen JPL Horizons weicht sie
-  von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und 7,0 km in der Entfernung
+  bei richtiger TT von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und 7,0 km in der Entfernung
   ab (26 Zeitpunkte), ohne Nutation. Die Elemente beschreiben nur die gezeichnete mittlere Bahn
   und die Achsneigung: mittlere Elemente gegen die Ekliptik, $a$, $e$ und $I = 5{,}145^\circ$ aus
   dem NSSDC-Faktenblatt, $\dot{L}$ aus der siderischen Umlaufzeit (dort 27,3217 Tage, im
@@ -238,7 +238,7 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
   Raten nach Meeus, die Raten um die allgemeine Präzession von 1,4° je Jahrhundert vermindert,
   weil Meeus vom Äquinoktium des Datums zählt; ohne periodische Glieder. Daher weicht $I$ dieser
   Linie von den 5,16° der JPL-Tabelle ab, und der Mond liegt im Mittel rund 2900 km, höchstens
-  rund 7000 km neben ihr.
+  rund 7000 km neben ihr (1800 bis 2050).
 - **Übrige Monde:** Elemente gegen den Äquator des Mutterkörpers mit dessen IAU-Pol zur Epoche
   J2000; die Knotenlänge zählt wie bei JPL vom Knoten dieser Ebene auf dem ICRF-Äquator, so
   zeigt sie auch der Datenblock. Mars- und Jupitermonde nutzen die mittleren JPL-Elemente und
@@ -270,7 +270,7 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
   nach der Parabel $-20 + 32\,u^2$ ([Espenak und Meeus 2006](literatur:espenak-2006)); TDB gilt
   als TT. Die Rotation der Erde rechnet in UT (UT1 ≈ UTC, Unterschied unter 0,9 s). Das Polynom
   für 2005 bis 2050 liefert für 2026 rund 75,5 s statt gemessener rund 69 s; die Bahnen laufen
-  damit rund 6 s vor, die Erde um 0,25″ und der Mond um 3″ bis 4″ in der Länge. Weitere
+  damit rund 6 s vor, die Erde um 0,25″ in heliozentrischer, der Mond um 3″ bis 4″ in geozentrischer Länge. Weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
 *Stand: Oktober 2026*
