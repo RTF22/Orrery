@@ -41,9 +41,9 @@ record. Even within the documented period, the observed increase in day length (
 per century against +2.3 ± 0.1 ms from tidal friction alone, [Stephenson et al.
 2016](literatur:stephenson-2016)) oscillates with a period of about 14 centuries around its mean
 ([Morrison et al. 2021](literatur:morrison-2021)); a simple extrapolation over millennia would
-therefore be only a rough estimate of our own, not a documented figure. Orrery's polynomials and
-parabola are therefore documented only within the observation period and are extrapolation
-outside it; the program also flags the period for which its orbital elements are
+therefore be only a rough estimate of our own, not a documented figure. Orrery's polynomials are
+documented only up to 2015, forecast after that up to 2150 according to Espenak and Meeus, and
+the parabola outside −500 to 2150 is extrapolation; the program also flags the period for which its orbital elements are
 actually checked: outside 1800 to 2050, both a body's data panel and the time control show a
 warning about the reduced accuracy or validity window — this warning is, contrary to
 what one might expect, not mere program text but tied to a tested threshold in the code.
@@ -63,7 +63,7 @@ heliocentric longitude from 15″ for Mercury up to 400″ for Jupiter and 600�
 Orrery computes the Earth's center from the truncated series VSOP87D with 195 terms ([Bretagnon
 and Francou 1988](literatur:bretagnon-1988); tables after [Meeus 1998](literatur:meeus-1998),
 Appendix III) and the Moon relative to it after Meeus, Ch. 47 ([Earth](objekt:earth),
-[Moon](objekt:moon)). Against JPL Horizons, the Earth deviates by at most 295 km from 1900 to
+[Moon](objekt:moon)). With the correct TT, the Earth deviates from JPL Horizons by at most 295 km from 1900 to
 2044, the Moon by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from 2000
 to 2050. What is drawn, by contrast, are mean ellipses: for the Earth the ellipse of the table for
 the Earth-Moon barycenter, up to about 11,700 km from the Earth (1800 to 2050), and for the Moon
@@ -73,8 +73,9 @@ comparison with a second JPL table for 3000 BC to 3000 AD: for Saturn, the two t
 $-0.419^\circ$ and $+0.542^\circ$ per century respectively for the same apsidal rate — not
 merely different numbers, but opposite signs, because each table only captures the secular drift
 effective within its own window, not a true average ([Orbital
-elements](thema:bahnelemente)). Orrery computes no mutual perturbations between the planets;
-each planet moves alone around the Sun, which rests at the origin. This simplification affects the
+elements](thema:bahnelemente)). For the seven table planets Orrery computes no mutual
+perturbations; each moves alone around the Sun, which rests at the origin. The series for Earth
+and Moon contain perturbation terms. This simplification affects the
 Sun itself most strongly: with the actual positions and masses from Orrery's own datasets, its
 center lay between 0.06 and 2.11 $R_\odot$ from the Solar System's barycenter from 1800 to 2050,
 1.21 $R_\odot$ on average; Jupiter alone shifts the barycenter by 1.07 $R_\odot$, the largest
@@ -193,7 +194,8 @@ geometrically from $\arcsin(R_\mathrm{p}/a)$ with planet radius $R_\mathrm{p}$ a
 orbital radius $a$, compared against the planet's obliquity; for
 the four Galilean moons and Jupiter's obliquity of about 3.1°, that means only Callisto is
 sometimes entirely without its own shadow. Against the NASA canon, the lunar-eclipse search finds
-all 143 umbral eclipses from 1951 to 2050 with the correct type; the maxima lie on average
+all 143 umbral eclipses from 1951 to 2050 with the correct type and reports two penumbral
+eclipses additionally as partial; the maxima lie on average
 +0.02 min from the canon times and at most 0.24 min ([Eclipses](thema:finsternis)). Outside
 1951 to 2050 the search is not checked against the canon. The solar-eclipse calculation deviates
 from the canon in eight cases from 1999 to 2030 by at most 0.23 min in time and, in seven central

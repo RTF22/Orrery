@@ -43,8 +43,8 @@ beobachtete Tageslängenzunahme (+1,78 ± 0,03 ms je Jahrhundert gegenüber +2,3
 Gezeitenreibung allein, [Stephenson et al. 2016](literatur:stephenson-2016)) mit einer Periode
 von etwa 14 Jahrhunderten um ihren Mittelwert ([Morrison et al. 2021](literatur:morrison-2021));
 eine einfache Fortschreibung über Jahrtausende hinaus wäre deshalb nur eine grobe eigene
-Abschätzung, keine belegte Zahl. Orrerys Polynome und die Parabel sind deshalb nur im Beobachtungszeitraum
-belegt und außerhalb davon Fortschreibung; das Programm markiert außerdem
+Abschätzung, keine belegte Zahl. Orrerys Polynome sind nur bis 2015 belegt, danach bis 2150 Vorhersage
+nach Espenak und Meeus, und die Parabel außerhalb von −500 bis 2150 ist Fortschreibung; das Programm markiert außerdem
 den Zeitraum, für den seine Bahnelemente überhaupt geprüft sind: Außerhalb von 1800 bis 2050
 zeigen sowohl der Datenblock eines Körpers als auch das Zeit-Bedienfeld einen Warnhinweis auf
 das eingeschränkte Genauigkeits- beziehungsweise Gültigkeitsfenster — diese Warnung ist also,
@@ -65,7 +65,7 @@ Fehler in heliozentrischer Länge von 15″ bei Merkur bis 400″ bei Jupiter un
 Den Erdmittelpunkt rechnet Orrery nach der gekürzten Reihe VSOP87D mit 195 Gliedern ([Bretagnon
 und Francou 1988](literatur:bretagnon-1988); Tafeln nach [Meeus 1998](literatur:meeus-1998),
 Anhang III), den Mond relativ dazu nach Meeus, Kap. 47 ([Erde](objekt:earth),
-[Mond](objekt:moon)). Gegen JPL Horizons weicht die Erde von 1900 bis 2044 höchstens 295 km
+[Mond](objekt:moon)). Bei richtiger TT weicht die Erde gegen JPL Horizons von 1900 bis 2044 höchstens 295 km
 ab, der Mond von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und
 7,0 km in der Entfernung. Gezeichnet
 werden dagegen mittlere Ellipsen: für die Erde die Ellipse der Tafel für den
@@ -76,8 +76,9 @@ Vergleich mit einer zweiten JPL-Tafel für 3000 v. Chr. bis 3000 n. Chr.: Bei Sa
 Tafeln für dieselbe Apsidenrate $-0{,}419^\circ$ beziehungsweise $+0{,}542^\circ$ je Jahrhundert
 an — nicht nur andere Zahlen, sondern entgegengesetztes Vorzeichen, weil jede Tafel nur die im
 jeweiligen Fenster wirksame säkulare Drift auffängt, keine echte Mittelung ist
-([Bahnelemente](thema:bahnelemente)). Gegenseitige Störungen zwischen den Planeten rechnet
-Orrery nicht; jeder Planet läuft für sich allein um die im Ursprung ruhende Sonne. Diese
+([Bahnelemente](thema:bahnelemente)). Bei den sieben Tafelplaneten rechnet Orrery keine
+gegenseitigen Störungen; jeder läuft für sich allein um die im Ursprung ruhende Sonne. Die Reihen
+für Erde und Mond enthalten Störungsglieder. Diese
 Vereinfachung trifft die Sonne selbst am stärksten: Mit den tatsächlichen Positionen und Massen
 aus Orrerys eigenen Datensätzen lag ihr Mittelpunkt 1800 bis 2050 zwischen 0,06 und 2,11
 $R_\odot$ vom Schwerpunkt des Sonnensystems entfernt, im Mittel 1,21 $R_\odot$; Jupiter allein
@@ -207,7 +208,7 @@ und dem Bahnradius $a$ des Monds, verglichen mit der Achsneigung des Planeten; f
 Galileischen Monde und Jupiters Achsneigung von rund 3,1°
 bedeutet das etwa, dass nur Kallisto zeitweise ganz ohne eigenen Schatten bleibt. Gegen den
 NASA-Kanon findet die Mondfinsternis-Suche 1951 bis 2050 alle 143 Kernschattenfinsternisse
-mit der richtigen Art; die Maxima liegen im Mittel +0,02 min neben den
+mit der richtigen Art und meldet zwei Halbschattenfinsternisse zusätzlich als partiell; die Maxima liegen im Mittel +0,02 min neben den
 Kanonzeiten und höchstens 0,24 min ([Finsternisse](thema:finsternis)). Außerhalb von 1951 bis 2050
 ist die Suche nicht gegen den Kanon geprüft. Die Sonnenfinsternis-Rechnung weicht an acht Fällen
 von 1999 bis 2030 in der Zeit höchstens 0,23 min vom Kanon ab, in sieben zentralen Fällen im Ort
