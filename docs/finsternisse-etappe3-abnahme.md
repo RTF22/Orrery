@@ -504,3 +504,21 @@ Deploy nur nach Jens' Ja, nicht von hier aus):
 - **Keine** neuen Browser-Speicherschlüssel, **keine** Anfragen an fremde Server zur Laufzeit, **keine** neuen
   Browserfunktionen oder Berechtigungen, keine Änderung an Einbettung, Domain oder `.htaccess`. Die Datenschutzerklärung
   bleibt richtig; Projektkarte und `EinbettungOrrery.astro` bleiben unberührt.
+
+## Entscheidungen (02.10.2026)
+
+Jens hat die Entscheidung über die Fragen 1 und 3 bis 5 übertragen.
+
+1. **Hauptchunk (Frage 1):** bleibt, wie er ist. Ereignisdaten, Karte und Gebietsrechnung liegen weiter im Hauptchunk;
+   Nachladen lohnt erst ab der Frageschwelle (+50 kB gegenüber 1 592,53 kB).
+2. **Handprüfung (Frage 2):** wird mit der Gesamtabnahme der Finsternisse (Etappe 5) nachgeholt, zusammen mit der
+   Zentrallinie aus Etappe 2; die Zeilen in §5 bleiben bis dahin offen.
+3. **Zeitrate nach dem Verlassen (Frage 3):** bleibt. Der Entwurf §7.3 lässt die Zeit, wo sie ist; wer die Ansicht
+   verlässt, sieht die Finsternis langsam weiterlaufen und kann die Rate wie gewohnt im Zeitpanel ändern. Eine
+   zurückgesetzte Rate würde dagegen eine vorher angehaltene oder schnelle Uhr unerwartet anspringen lassen.
+4. **Abdunklung und Randlinie (Frage 4):** bleiben bei 80 % und rund 3 Pixeln. Die Handprüfung in Etappe 5 kann sie noch
+   ändern (ein Zahlenwert im Shader, eine Konstante).
+5. **Jupitermond-Schatten (Frage 5):** ja, wird angesehen. Eine Zeile kommt in die Handprüfung der Gesamtabnahme
+   (Szene „Galileisches Schattenspiel“: Schatten der Monde auf Jupiter dunkel, ohne Streulicht, Rand nicht ausgefranst).
+6. **Weiteres Vorgehen (Frage 6):** Etappe 4 (Nachführung der fachgeprüften Texte) ist freigegeben (Jens, 02.10.2026).
+   Merge, Push und Deploy folgen erst nach Etappe 5 und Jens' Ja.
