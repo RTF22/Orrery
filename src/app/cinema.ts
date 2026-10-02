@@ -69,11 +69,15 @@ export function szenenBeginn(
   return nachher.nummer !== vorher.nummer || vorher.elapsedSec === 0;
 }
 
+/** Höchstens so viele Mondfinsternisse überspringt die Szene auf der Suche nach einer totalen. */
+const MAX_PARTIELLE_SPRUENGE = 12;
+
 /**
  * Ziel des Zeitsprungs beim Beginn einer Szene mit `zeitpunkt`, oder null
  * (ohne `zeitpunkt` oder wenn die Suche nichts findet — dann läuft die Szene
- * ohne Sprung). Mondfinsternis: ein Zehntel der Durchgangsdauer vor dem
- * Eintritt in den Kernschatten, der Mond läuft noch unverfinstert ein.
+ * ohne Sprung). Mondfinsternis: die nächste totale; partielle werden
+ * übersprungen (höchstens `MAX_PARTIELLE_SPRUENGE`, sonst kein Sprung).
+ * Ein Zehntel der Durchgangsdauer vor dem Eintritt in den Kernschatten, der Mond läuft noch unverfinstert ein.
  * Opposition (Entwurf geozentrische Sicht §4.5): so weit davor, dass sie in
  * der Mitte der Szene liegt, halbe Szenendauer mal Zeitraffer der Szene; die
  * Blende der ersten zwei Sekunden kann die Lage der Opposition in der Szene
@@ -81,8 +85,14 @@ export function szenenBeginn(
  */
 export function sprungZiel(scene: Scene, jd: number): number | null {
   if (scene.zeitpunkt === 'naechste-mondfinsternis') {
-    const f = naechsteMondfinsternis(bodyIndex, jd);
-    return f === null ? null : f.eintrittJd - 0.1 * (f.austrittJd - f.eintrittJd);
+    let start = jd;
+    for (let i = 0; i <= MAX_PARTIELLE_SPRUENGE; i++) {
+      const f = naechsteMondfinsternis(bodyIndex, start);
+      if (f === null) return null;
+      if (f.art === 'total') return f.eintrittJd - 0.1 * (f.austrittJd - f.eintrittJd);
+      start = f.austrittJd + 1;
+    }
+    return null;
   }
   if (scene.zeitpunkt === 'naechste-opposition') {
     const opposition = naechsteOpposition(scene.targetId, bodyIndex, jd);

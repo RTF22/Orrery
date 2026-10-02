@@ -5,8 +5,8 @@ Der Schatten der [Erde](objekt:earth) zieht über den vollen [Mond](objekt:moon)
 
 ## Was das Bild zeigt
 
-Zu Beginn springt Orrery zur nächsten Kernschattenfinsternis nach der eingestellten Zeit;
-Halbschattenfinsternisse übergeht die Suche. Die Uhr steht dann ein Zehntel der Dauer vom ersten
+Zu Beginn springt Orrery zur nächsten totalen Mondfinsternis nach der eingestellten Zeit;
+partielle Finsternisse und Halbschattenfinsternisse übergeht die Suche. Die Uhr steht dann ein Zehntel der Dauer vom ersten
 zum letzten Kernschattenkontakt (U1 bis U4) vor U1. Der Sollwert des Zeitraffers, 0,0035 Tage je
 Sekunde, ergäbe in den 45 s 3,78 h (siehe Zeitraffer unten).
 

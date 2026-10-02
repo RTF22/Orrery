@@ -5,8 +5,8 @@ The shadow of the [Earth](objekt:earth) sweeps across the full [Moon](objekt:moo
 
 ## What the view shows
 
-At the start, Orrery jumps to the next umbral eclipse after the current time; the search skips
-penumbral eclipses. The clock then stands one tenth of the duration from first to last umbral
+At the start, Orrery jumps to the next total lunar eclipse after the current time; the search skips
+partial and penumbral eclipses. The clock then stands one tenth of the duration from first to last umbral
 contact (U1 to U4) before U1. The nominal time-lapse rate of 0.0035 days per second would give
 3.78 h in the 45 s (see time-lapse below).
 

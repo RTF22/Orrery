@@ -3,7 +3,7 @@ import { advanceCinema, blendedRate, RATE_BLEND_SEC, tickCinema, szenenBeginn, s
 import { DEFAULT_STATE, useStore } from '../store';
 import { naechsteMondfinsternis } from '../sim/finsternis';
 import { bodyIndex } from '../data/index';
-import { J2000, JD_MAX } from '../sim/time';
+import { J2000, JD_MAX, dateToJd, jdToDate } from '../sim/time';
 import { SCENES, type Scene } from '../data/scenes';
 import { plannedSceneAt } from '../sim/director';
 
@@ -231,6 +231,29 @@ describe('sprungZiel', () => {
     const mond = SCENES.find((s) => s.zeitpunkt === 'naechste-mondfinsternis')!;
     const f = naechsteMondfinsternis(bodyIndex, J2000)!;
     expect(sprungZiel(mond, J2000)).toBeCloseTo(f.eintrittJd - 0.1 * (f.austrittJd - f.eintrittJd), 9);
+  });
+
+  it('springt bei der Szene Mondfinsternis auf die nächste totale Finsternis', () => {
+    const szene = SCENES.find((s) => s.zeitpunkt === 'naechste-mondfinsternis')!;
+    // 03.10.2026: Die nächste Mondfinsternis ist partiell (12.01.2028), die nächste totale folgt am 31.12.2028.
+    const jd = dateToJd(new Date(Date.UTC(2026, 9, 3)));
+    const t0 = performance.now();
+    const ziel = sprungZiel(szene, jd)!;
+    const dauerMs = performance.now() - t0;
+    console.log(`Laufzeit sprungZiel ab 03.10.2026: ${dauerMs.toFixed(1)} ms`);
+    const f = naechsteMondfinsternis(bodyIndex, ziel)!;
+    expect(f.art).toBe('total');
+    expect(jdToDate(f.maximumJd).toISOString().slice(0, 10)).toBe('2028-12-31');
+    expect(dauerMs).toBeLessThan(200);
+  });
+
+  it('sucht nahe dem Ende des Zeitbereichs begrenzt und ohne Hängen', () => {
+    const szene = SCENES.find((s) => s.zeitpunkt === 'naechste-mondfinsternis')!;
+    const t0 = performance.now();
+    const ziel = sprungZiel(szene, JD_MAX - 5);
+    expect(performance.now() - t0).toBeLessThan(2000);
+    // Entweder kein Sprung oder ein Ziel (das tickCinema auf JD_MAX klemmt).
+    expect(ziel === null || ziel > JD_MAX - 5).toBe(true);
   });
 
   it('gibt ohne zeitpunkt und ohne Opposition null', () => {

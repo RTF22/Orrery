@@ -12,7 +12,7 @@ The Moon stays visible: the Earth's atmosphere refracts sunlight into the shadow
 scatters the blue part away, leaving a coppery red glow. How dark and how red it gets
 depends on dust and clouds in the Earth's atmosphere (Danjon scale).
 
-The scene searches for the next eclipse from the current time and speeds up the
+The scene searches for the next total eclipse from the current time and speeds up the
 clock so that the passage becomes visible within a few seconds. More on
 [eclipses](thema:finsternis); times and maps:
 [NASA Eclipse Web Site](quelle:nasa-eclipse).

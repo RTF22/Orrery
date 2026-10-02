@@ -13,7 +13,7 @@ Sonnenlicht in den Schatten hinein und streut den blauen Anteil heraus, übrig b
 ein kupferrotes Restlicht. Wie dunkel und wie rot es wird, hängt von Staub und Wolken
 in der Erdatmosphäre ab (Danjon-Skala).
 
-Die Szene sucht die nächste Finsternis ab der aktuellen Zeit und beschleunigt die
+Die Szene sucht die nächste totale Finsternis ab der aktuellen Zeit und beschleunigt die
 Uhr, damit der Durchgang in wenigen Sekunden sichtbar wird. Mehr zu
 [Finsternissen](thema:finsternis); Zeiten und Karten:
 [NASA Eclipse Web Site](quelle:nasa-eclipse).
