@@ -576,6 +576,26 @@ describe('fragmentAuswerten: event', () => {
     expect(fragmentAuswerten('#event=gibtsnicht')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
+  it('leere Kennung ergibt kein Ereignis und kein Fragment', () => {
+    expect(fragmentAuswerten('#event=')).toEqual({ patch: null, szeneId: null, ereignisId: null });
+  });
+
+  it('Großschreibung der Kennung wird ignoriert', () => {
+    expect(fragmentAuswerten('#event=SOFI-2027-08-02')).toEqual({ patch: null, szeneId: null, ereignisId: null });
+  });
+
+  it('view=geo bleibt neben einem Ereignis ohne Wirkung', () => {
+    const e = fragmentAuswerten(`#event=${kennung}&view=geo`);
+    expect(e?.ereignisId).toBe(kennung);
+    expect(e?.patch?.camera).toBeUndefined();
+  });
+
+  it('ui=off wirkt neben dem Ereignis', () => {
+    const e = fragmentAuswerten(`#event=${kennung}&ui=off`);
+    expect(e?.ereignisId).toBe(kennung);
+    expect(e?.patch).toEqual({ ui: { hidden: true } });
+  });
+
   it('Rundlauf: ereignisFragment wird für jedes Ereignis gelesen', () => {
     for (const ereignis of EREIGNISSE) {
       const e = fragmentAuswerten(ereignisFragment(ereignis.kennung, 'de'));

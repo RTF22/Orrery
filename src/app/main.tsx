@@ -200,7 +200,8 @@ const hashBeimStart = window.location.hash;
 // gelesen. Info-Karte (Entwurf Info-Karte §3): Ein geteilter Link zeigt
 // sofort seinen Inhalt; die Karte bleibt dann zu, ebenso bei laufendem Kino.
 // Als Link gilt jedes Fragment mit mindestens einem gültigen Schlüssel (p,
-// date, body, scene, lang, ui) — nicht nur die alte Schreibweise mit p allein.
+// date, body, scene, event, view, lang, ui) — nicht nur die alte Schreibweise
+// mit p allein.
 const fragmentErgebnis = fragmentAuswerten(hashBeimStart);
 const mitLink = fragmentErgebnis !== null
   && (fragmentErgebnis.patch !== null || fragmentErgebnis.szeneId !== null
