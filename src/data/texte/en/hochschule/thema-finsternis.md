@@ -284,15 +284,16 @@ around the planet's equinoxes.
 ## In the model
 
 - **Search:** the lunar eclipse search works purely geocentrically from the orbits: the
-  [Moon](objekt:moon) is computed after Meeus chapter 47, the [Earth](objekt:earth) after VSOP87,
-  both in Terrestrial Time. From
+  [Moon](objekt:moon) is computed after Meeus chapter 47, the [Earth](objekt:earth) after VSOP87
+  ([Meeus 1998](literatur:meeus-1998)), and the orbits run in Terrestrial Time. From
   one step before the starting time the search samples, in steps of 0.25 days, the angle between the
   direction to the Moon and the shadow axis, refines each local minimum — each of which is a full
   Moon — by golden section within a fixed window of ±0.5 days down to 10⁻⁴ days, about 9 s, and
   finds entry and exit by bisection. The umbral radius carries Chauvenet's factor of 1.02; the
   penumbra does not appear at all. The Earth with the shadow axis is taken at time $t - d/c$, the
   Moon at time $t$: the light that reaches the Moon at time $t$ passed the Earth about 1.3 s
-  earlier, and that moves the maximum forward by 34 to 46 s. An eclipse counts as long as its exit does not lie before the
+  earlier, and that moves the maximum to an earlier time, by 34 to 46 s (23 eclipses from 2021 to
+  2035). An eclipse counts as long as its exit does not lie before the
   starting time, so one already in progress is found as well. After three years without a hit the
   search gives up. It knows only "partial" and "total" and returns neither magnitude nor gamma nor a
   saros number; it never reports a purely penumbral eclipse. Solar eclipses have a method of their
@@ -315,27 +316,34 @@ around the planet's equinoxes.
   cast a shadow there; at Uranus, Oberon drops out. The shadow that falls on a body at time $t$
   comes from the caster at time $t - d/c$, with $d$ the distance between caster and receiver; the
   body positions themselves stay geometric, without light time to the observer and without
-  aberration. For the Galilean moons on Jupiter the caster is thereby displaced on average by 28 km
-  (Io), 38 km (Europa), 55 km (Ganymede) and 90 km (Callisto), at most 44, 62, 88 and 137 km; that
-  is under 0.2 % of Jupiter's radius and cannot be seen in the picture.
+  aberration. For the Galilean moons as casters on Jupiter the caster is thereby displaced, over
+  2026 to 2038 and in the frame of the Sun (that is, including Jupiter's own motion of 13 km/s), on
+  average by 28 km (Io), 38 km (Europa), 55 km (Ganymede) and 90 km (Callisto), at most 44, 62, 88
+  and 137 km; with Jupiter as the caster on one of these moons it is 17 to 87 km. Each of these is
+  under 0.2 % of Jupiter's radius.
 - **Solar eclipses:** Orrery computes them separately. The shadow axis runs from the centre of the
   Sun through the centre of the Moon at time $t - d/c$. From it follow gamma for the Earth as a
   sphere with the equatorial radius, the central point where the axis meets the WGS84 ellipsoid,
-  the time of greatest eclipse as the minimum of the magnitude of $\gamma$, the type from the length of
-  the umbral cone, and the time window in which the penumbra touches the Earth. The Moon is a cone
+  the time of greatest eclipse as the minimum of the magnitude of $\gamma$, the type from the length
+  of the umbral cone, and the time window in which the penumbra touches the Earth. There is no
+  search for solar eclipses: the greatest eclipse is looked for in a window of ±0.25 days around an
+  approximation. The Moon is a cone
   about its centre without a limb profile, with the radius 1737.4 km ($k = 0.2724$ in equatorial
   Earth radii); the canon takes $k = 0.272281$ for the umbra and $0.2724880$ for the penumbra
   ([Espenak and Meeus 2006](literatur:espenak-2006)). Against the Besselian elements of this canon
   (eight eclipses from 1999 to 2030, positions rounded to 0.1°) the greatest eclipse lies at most
   0.23 min away, gamma at most 0.0008, and the central point in the seven central cases 0.7 to
-  5.2 km; the model reports the hybrid eclipse of 20 April 2023 as total. Path width and duration of
+  5.2 km, within the rounding of the canon positions (0.1°, about ±5 km); the model reports the
+  hybrid eclipse of 20 April 2023 as total. Path width and duration of
   totality have not been checked against the canon. On 2 August 2027 the computed umbra at the
   Earth's surface has a radius of 129 km and the penumbra one of 3354 km; the umbral diameter of
-  258 km equals the path width of 258 km in the catalogue.
+  258 km agrees with the path width of 258 km in the catalogue, although the two are not the same
+  quantity (cone cross-section perpendicular to the axis, width on the ground).
 - **Display of the solar eclipse:** the Earth remains a sphere; the drawn umbra therefore lies up to
   about 20 km from the computed central point (equatorial and polar radius differ by 21.4 km). The
-  visibly dark zone on 2 August 2027 has a radius of about 230 km instead of the computed 129 km,
-  because the tone mapping sets everything below about 1 % direct light to zero. The central line
+  visibly dark zone on 2 August 2027 had, in a measurement with a uniformly grey Earth, a radius of
+  about 230 km instead of the computed 129 km, because the tone mapping sets very dark values (of the
+  order of 1 % direct light) to zero. The central line
   draws the track of the axis over the last four hours onto the Earth; the penumbral region, that
   is what lay in the penumbra in daylight up to the clock time, is dimmed to 80 % and carries a
   boundary line.
@@ -343,9 +351,10 @@ around the planet's equinoxes.
   partial lunar eclipses from 2026 to 2035 after the canon; penumbral eclipses are missing. "View"
   plays an eclipse in about 60 s and stops at the end; Esc leaves the view, and the same list is
   available as a web page at orrery3d.de/ereignisse/.
-- **Time:** the clock shows UTC, the orbits are computed in TT $= \mathrm{UTC} + \Delta T$, with ΔT
-  from the polynomials of Espenak and Meeus from −500 to 2150 and outside that range from the
-  parabola $-20 + 32\,u^2$ ([Espenak and Meeus 2006](literatur:espenak-2006)); the time scales are
+- **Time:** the clock shows UTC, the orbits are computed in TT $= \mathrm{UTC} + \Delta T$ (UT1 and
+  UTC are taken as equal), with ΔT from the polynomials of Espenak and Meeus from −500 to 2150 and
+  outside that range from the parabola $-20 + 32\,u^2$ with $u = (y - 1820)/100$ and the year $y$
+  ([Espenak and Meeus 2006](literatur:espenak-2006)); the time scales are
   set out in [reference systems](thema:bezugssysteme). For 2026 the polynomial gives about 75.5 s
   instead of the measured 69 s, so the orbits run about 6 s ahead, for the Moon about 6 km.
 - **Brightness in the shadow:** the shadow factor is the uncovered area fraction of two discs treated
@@ -353,11 +362,11 @@ around the planet's equinoxes.
   the Eddington approximation a small body in front of the disc centre would block 25 % more light
   than its area, at the limb only half. For a central annular eclipse at mean apogee the model leaves
   15.1 % of the light, with Eddington limb darkening it would be 10.5 %.
-- **Colour:** only the Earth carries an umbral colour. Moons as shadow casters give a black umbra,
-  because they have no scattered light; their shadow therefore also dims the night-side fill light,
-  on the sunward side of the shadowed body. The shadow of Jupiter or Saturn on a moon, by contrast,
-  stays colour-neutral and merely darkens. The shadow factor itself acts on the direct light, not on
-  the fill light. All of this applies only with the "Shadows" switch on and the shadow
+- **Colour:** only the Earth carries an umbral colour. Orrery sets the umbra of a moon without a
+  colour entry of its own to black; the fill light laid over the whole sphere is then dimmed only on
+  the day side of the shadowed body. The shadow of Jupiter or Saturn on a moon, by contrast, stays
+  colour-neutral and merely darkens. The shadow factor itself acts on the direct light, not on the
+  fill light. All of this applies only with the "Shadows" switch on and the shadow
   caster visible. Further simplifications: [limits of the model](thema:modell).
 
 *As of October 2026*

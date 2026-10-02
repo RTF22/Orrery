@@ -82,8 +82,8 @@ targets the three icy moons Ganymede, Callisto and Europa
 
 ## Model limitations
 
-- **Kepler orbits without perturbations:** like every body in the catalogue, the four moons move
-  on ellipses with linearly propagated elements from the JPL table for the Jupiter system
+- **Kepler orbits without perturbations:** like every body in the catalogue except the Earth and the Moon, the four
+  moons move on ellipses with linearly propagated elements from the JPL table for the Jupiter system
   ([Orbital elements](thema:bahnelemente)); libration, resonance capture, and the real, slow
   drift away from the exact resonance are absent.
 - **Laplace angle and perijoves:** $\varphi_\mathrm{L}$ stands exactly at 180.0° at the J2000
@@ -100,8 +100,9 @@ targets the three icy moons Ganymede, Callisto and Europa
   colour-neutral shadow, a moon as a caster a black one that also dims the fill light on the day
   side ([Eclipses](thema:finsternis)). The shadow that falls at time $t$ comes from the caster at
   time $t - d/c$; with light times of 1.4 s (Io) to 6.3 s (Callisto) the caster is thereby
-  displaced on average by 28 km (Io), 38 km (Europa), 55 km (Ganymede) and 90 km (Callisto), at
-  most 44, 62, 88 and 137 km, under 0.2 % of Jupiter's radius and not visible in the picture.
+  displaced, over 2026 to 2038 and in the frame of the Sun (including Jupiter's own motion of
+  13 km/s), on average by 28 km (Io), 38 km (Europa), 55 km (Ganymede) and 90 km (Callisto), at
+  most 44, 62, 88 and 137 km, each under 0.2 % of Jupiter's radius.
 - **Exposure:** without a `lookAtId`, the camera exposes on Jupiter itself (`exposureTargetId`,
   `render/exposure.ts`) – as in the Flyby of Jupiter.
 - **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.5 days/s
