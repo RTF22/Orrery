@@ -267,12 +267,14 @@ export function velocityAt(id: string, index: BodyIndex, jd: number): Vec3 {
 }
 
 /**
- * Rotationsphase in Radiant zur Uhrzeit der Anwendung (UTC ≈ UT1); negative
- * Perioden drehen retrograd. Die Erde dreht nach der Sternzeit (sim/erde.ts).
+ * Rotationsphase in Radiant zur Uhrzeit der Anwendung (UTC); negative
+ * Perioden drehen retrograd. Die Erde dreht nach der Sternzeit in UT
+ * (sim/erde.ts, UT1 ≈ UTC); alle übrigen Körper zählen wie ihre Bahnen in
+ * TT, weil die IAU-Rotationselemente in TDB-Tagen (≈ TT) angegeben sind.
  */
 export function rotationAt(body: Body, jd: number): number {
   if (body.physical.rotationModell === 'erde') return greenwichWinkelRad(jd);
-  const stunden = (jd - J2000) * 24;
+  const stunden = (ttAusUtc(jd) - J2000) * 24;
   const umdrehungen = stunden / body.physical.rotationPeriodH;
   return (body.physical.rotationAtEpochDeg * GRAD) + umdrehungen * 2 * Math.PI;
 }

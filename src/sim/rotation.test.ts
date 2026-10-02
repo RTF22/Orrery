@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { positionAt, velocityAt, rotationAt, AU_KM } from './orbit';
 import { bodyIndex, getBody } from '../data/index';
-import { J2000 } from './time';
+import { J2000, ttAusUtc } from './time';
 import { EKLIPTIK_SCHIEFE_GRAD, poleVector } from './frames';
 import type { Body, BodyIndex } from './types';
 
@@ -71,6 +71,17 @@ describe('velocityAt', () => {
 });
 
 describe('rotationAt', () => {
+  it('dreht Körper außer der Erde in TT wie ihre Bahnen', () => {
+    // IAU-Rotationselemente zählen in TDB-Tagen (≈ TT); die Uhr der Anwendung ist UTC.
+    const jd = J2000 + 9000;
+    for (const id of ['phobos', 'moon', 'io', 'jupiter']) {
+      const body = getBody(id);
+      const erwartet = body.physical.rotationAtEpochDeg * Math.PI / 180
+        + ((ttAusUtc(jd) - J2000) * 24 / body.physical.rotationPeriodH) * 2 * Math.PI;
+      expect(rotationAt(body, jd), id).toBeCloseTo(erwartet, 9);
+    }
+  });
+
   it('dreht die Erde in einem mittleren Sterntag einmal ganz herum (Sternzeit, Meeus Gl. 12.4)', () => {
     const erde = getBody('earth');
     const sterntag = 360 / 360.98564736629; // Tage
