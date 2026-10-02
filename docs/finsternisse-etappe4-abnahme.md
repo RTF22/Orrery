@@ -139,6 +139,8 @@ Alle Zeilen offen; Lesen einzelner Texte genügt.
     ihre Prüfspalte steht auf `neu nach Fachprüfung`. Falls falsch: Verweise sind nur Lesehilfen.
 18. **Einmal geänderte Fassungen** (`777011a`, `4ea30bd`) ohne zusätzliche Fachprüfung (Rest-Commits nach der Prüfrunde, rein sachlich
     nachrechenbare Punkte); die Schlussprüfung deckt sie ab.
+19. **Verweissatz in `objekt-moon` auf `thema:finsternis`** (Genauigkeit der Mondfinsternissuche) bleibt, weil die Nachführung von
+    `thema-finsternis` ihn deckt. Falls falsch: Satz ohne Deckung.
 
 ## 7. Unschärfen
 
@@ -174,7 +176,8 @@ Alle Zeilen offen; Lesen einzelner Texte genügt.
    Vorschlag: Schlussprüfung genügt.
 6. **Weiteres Vorgehen:** Etappe 5 (Gesamtabnahme, Handprüfungen aller Etappen, `v0.9.0`) nur nach Freigabe; Merge, Push und Deploy
    ebenfalls erst nach Etappe 5 und Jens' Ja. Der Hauptchunk liegt bei 1 631,14 kB (+38,6 kB gegenüber v0.8.0, Frageschwelle +50 kB nicht
-   erreicht).
+   erreicht). Die READMEs nennen `orrery3d.de/ereignisse/` und `#event=`, die erst nach dem Deploy erreichbar sind; Push und Deploy
+   deshalb zusammen.
 
 **Auswirkung auf jensfricke.com:** keine. Die Etappe ändert nur Texte, Beleglisten, Kommentare, READMEs und entfernt zwei ungenutzte
 Oberflächenschlüssel; keine Speicherschlüssel, keine Anfragen, keine Browserfunktionen, keine Änderung an Einbettung, Domain oder
