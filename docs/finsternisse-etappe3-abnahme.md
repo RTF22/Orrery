@@ -31,6 +31,7 @@ ist (Halbschattenkegel trifft die Erde bei Tag), abgedunkelt und mit Randlinie a
 |---|---|
 | `c73ffae` | Mondschatten dämpft auch das Fülllicht: `kernschattenFarbeLinear` liefert für Monde ohne eigenen Kernschattenfarbeintrag Schwarz; vier neue Tests |
 | `bb81045`, `098ca8d` | `src/sim/halbschattengebiet.ts`: Raster 512 × 256, Halbschattenkegel mit Lichtlaufzeit, Sonne über dem Horizont; Test gegen die NASA-Karte (Luxor, Madrid, Nairobi innen; Longyearbyen, Johannesburg außen); Maskenlänge wird geprüft |
+| `e331a08` | Nacharbeit nach der Schlussprüfung: Rückschritt-Toleranz von 60 Minuten im Gebiet, Fülllicht nur auf der Tagseite gedämpft, `gebietUv` als TS-Zwilling der Shader-Abbildung, lange Kommentarzeile umbrochen |
 | `1c448cc`, `c938df2` | `src/render/finsternisgebiet.ts`: minutenweises Sammeln mit 4 ms Budget je Bild, Textur, Einbau in den Erd-Shader (Abdunklung auf 80 %, Randlinie in der Farbe der Zentrallinie); glatter Rand über ein Abstandsfeld statt einer Binärmaske |
 
 Auch der Nachtrag bringt keine neue Abhängigkeit, keine Speicherschlüssel, keine Anfragen und keine Browserfunktion; er ändert nur
@@ -53,6 +54,9 @@ Nach dem Nachtrag (`c938df2`): **6139 Tests in 165 Dateien** (+26 gegenüber 611
 Sichtprüfung des Nachtrags (02.10.2026): `npx tsc -b --noEmit` und `npm run lint` ohne Meldung (Ausgang 0), `npm test` 165 Dateien,
 6139 Tests, alle grün, `npm run build` erfolgreich. Neue Testdateien: `src/sim/halbschattengebiet.test.ts`,
 `src/render/finsternisgebiet.test.ts`; erweitert: `src/render/shadows.test.ts`, `src/render/bodies.test.ts`.
+
+Nach der Nacharbeit der Schlussprüfung (`e331a08`): **6142 Tests in 165 Dateien** (+3), Hauptchunk `index-BtJccSlf.js` **1 630,86 kB**
+(+0,48 kB gegenüber `c938df2`); `npx tsc -b --noEmit`, `npm run lint`, `npm test` und `npm run build` ohne Meldung bzw. grün.
 
 Gegenüber `master` (`82a9107`, v0.8.0, 5845 Tests, 1 592,53 kB) sind es +268 Tests und +33,32 kB. Frische Durchläufe
 am Ende dieser Sichtprüfung (02.10.2026): `npx tsc -b --noEmit` ohne Meldung (Ausgang 0), `npm run lint` ohne Meldung
@@ -237,6 +241,17 @@ weil die Kamera noch einschwang; nach 8 s Wartezeit waren es 0.
 *Bildrate:* rAF-Zähler, die ersten 5 s des Ablaufs 02.08.2027 bei 1280×800: **300 Bilder in 5 s (60,0 Bilder/s)**, längstes Bild 45,9 ms
 (Start, das Gebiet beginnt sich aufzubauen); Vergleich Etappe 3 davor: 60,1 und 60,0 Bilder/s.
 
+*Nachmessung nach der Nacharbeit* (`e331a08`; Standardeinstellungen, 1280×800, Kamera nach 7 s Einschwingen, Differenzen in derselben Ladung):
+Kernzone am Maximum 02.08.2027 gegen +2 h: im 100-km-Umkreis (Radius 4 Pixel) 0,03 % und 3,2 % je nach Mittelpunkt (Schwerpunkt 640,8; 399,4
+bzw. Zentralpunkt 639,7; 399,2), im Umkreis 9,2 Pixel 2,6 % (Soll ≤ 15 %); Kontrolle 0 Pixel. Mondfinsternis 03.03.2026: Mondscheibe am
+Maximum **9,65** (Soll 9,6 ± 1,5), 3 h später 86,5. Nachtseite der Erde am Maximum (Kamera um π gedreht, Nachtseite im Bild, sonst
+unverändert): Vergleichsbild eine Sternzeit-Periode später (Mond weit vom Schatten, gleiche Erdlage) gegen das Maximum: im Umkreis
+120 Pixel um die Mitte (dort liegt der Gegenpunkt) 0 Pixel über 6 (größter Unterschied 1), bis 200 Pixel 1 069 Pixel, alle am Namen
+„Merkur“ (nur dessen Beschriftung wanderte); also kein dunkler Fleck. Maximum gegen +3 h mit gedrehter Erde ist als Vergleich ungeeignet
+(die Erde dreht 45°). Kontrolle Maximum gegen Maximum 68 Pixel (Beschriftungen). *Rückwärtslauf* (Ablaufende 02.08.2027, Uhr 30 Bilder lang um
+je 1 min zurück, per `setState`): Bildzeiten 12,8 bis 19,0 ms (längstes Bild **19,0 ms**, rund 60 Bilder/s), das Gebiet blieb stehen und ist
+gleich dem exakt neu gerechneten (Gebiet aus und an) mit 0 abweichenden Pixeln; Kontrolle 0.
+
 *Randlinie in der Nahsicht* (Kameraabstand 11 000 km vom Erdmittelpunkt, Südrand über dem Atlantik, Ablaufende): Rand und Linie glatt, keine
 Unterbrechung; die senkrechte Linienbreite beträgt im Median 2,5 Pixel (p95 3,6 Pixel; die Messung stört an steilen Stellen die
 Neigungsschätzung, der Vierfach-Ausschnitt zeigt eine gleichmäßige Linie von rund 3 Pixeln ohne Ausfransen). Bei 8 283 km (1,3 Erdradien
@@ -289,6 +304,7 @@ mit `npx vite preview` unter `http://localhost:4173/Orrery/ereignisse/de/`.
 | Desktop: Deep Link `#event=sofi-2026-08-12&lang=en` in einem neuen Tab startet die Finsternis auf Englisch ohne die Info-Karte | |
 | Desktop: Kernschatten am Maximum 02.08.2027 (Zeit 10:06 UTC einstellen) ist mit den Standardeinstellungen deutlich als dunkler Fleck zu sehen und wandert beim Ablauf mit | |
 | Desktop: Finsternisgebiet nach dem Ablauf abgedunkelt mit Randlinie in der Farbe der Zentrallinie; es dreht mit der Erde; die Abdunklung (80 %) und die Linienbreite (rund 3 Pixel) sind angemessen | |
+| A55: Ereignisansicht einer Sonnenfinsternis ruckelt nicht (Gebietsrechnung je Minute, Start) | |
 | Desktop: Gebiet verschwindet beim Verlassen (Esc, Knopf „Beenden“); ein neuer Start einer anderen Finsternis beginnt ohne Gebiet; Zurückdrehen der Zeit baut das Gebiet kleiner neu auf, ohne Ruckeln | |
 
 ## 6. Rulings
@@ -361,6 +377,17 @@ Aus der Umsetzung des Nachtrags:
     Modus zu ändern; Gebiet an/aus über den Schalter `ui.zentrallinie`; die Esc-Prüfung vergleicht mit einer frischen Ladung ohne
     Ereignis; kein Eingriff in den Quelltext. Falls falsch: keine Wirkung auf den Code.
 
+Aus der Nacharbeit der Schlussprüfung:
+
+24. **Rückschritt-Toleranz 60 Minuten:** Kleine Rückschritte der Uhr lassen das Gebiet stehen („bisher gesehen“ plus kleine Vorschau); erst
+    ein Rücksprung um mehr als 61 Minuten leert und baut neu auf. Falls falsch: Nach kleinem Zurückspulen zeigt das Gebiet bis zu 60 Minuten
+    zu viel. Der Rücksprungtest springt deshalb um 90 statt 60 Minuten.
+25. **Fülllicht nur auf der Tagseite dämpfen:** Tagfaktor `smoothstep(-0.05, 0.05, dot(Normale, Sonnenrichtung))` im Weltraum (Normale aus dem
+    Sichtraum zurückgedreht); das Fülllicht ist eine Darstellungshilfe der Nachtseite, die dort kein Sonnenlicht bekommt. Der Erdschatten
+    auf dem Mond (sichtbare Seite ist die Tagseite) bleibt gleich. Falls falsch: Der Schatten reicht am Terminator minimal weniger tief.
+26. **Erstaufruf unbudgetiert:** `groessteFinsternis` und `halbschattenFenster` rechnen einmal je Ereignis ohne Zeitbudget (45,9 ms beim
+    Start); die A55-Handprüfung (§5) entscheidet. Falls falsch: ein Ruckler beim Start.
+
 ## 7. Unschärfen
 
 **Befunde der Sichtprüfung**
@@ -397,9 +424,12 @@ Aus der Umsetzung des Nachtrags:
    dort berichtigt.
 8. **Abdunklung 80 % im Bild:** nach Tonwertabbildung und Kodierung nur 0,90 (Summe der Bildwerte), linear 0,84; an hellen Stellen
    (Eis, Wolken) 0,97. Sichtbar, aber dezent; Stärke und Linienbreite sind eine Frage an Jens (§8 Nr. 4).
-9. **Kernschatten nach Esc und in einer frischen Ladung:** Dieselbe Zeit und Kamera ohne Ereignis liefern im Kernschatten (Umkreis 110
-   Pixel) einzelne abweichende Pixel (bis 114 von 765, in 2 130 Pixeln über 3), sonst auf der Scheibe höchstens 3. Das Muster ist körnig
-   um die Kernzone; Ursache nicht geklärt (vermutlich die Abtastung des Schattenrands), das Gebiet selbst ist weg.
+9. **Kernschatten nach Esc und in einer frischen Ladung:** Dieselbe Zeit und Kamera ohne Ereignis lieferten im Kernschatten (Umkreis 110
+   Pixel) einzelne abweichende Pixel (bis 114 von 765). Kontrollmessung nach der Nacharbeit (Abstand 1,1 Mio. km, Kamera angehängt an die
+   Erde, Zeit angehalten): zwei frische Ladungen gegeneinander 0 abweichende Pixel; eine Ladung mit Ereignis und Esc gegen eine frische
+   Ladung 75 Pixel über 6 (größter Unterschied 377), über das ganze Bild verteilt (x 10 bis 1 266), nicht an der Kernzone. Im Code bleibt
+   nach dem Verlassen kein Gebietsrest (die Maske wird geleert, `uGebietAktiv` ist 0); wahrscheinlich liegen die Reste am Einschwingen der
+   Kamera, am Maßstabswechsel oder an der Texturstufe. Nicht weiter verfolgt.
 10. **Beschriftungen liegen auf der Erdscheibe:** In der Ereignisansicht liegen die Namen anderer Körper („Pluto“, „Uranus“, „Saturn“)
     über der Erde, weil die Beschriftungen ohne Verdeckung gezeichnet werden (vorbestehend, nicht behoben).
 11. **Knick in der Gebietskontur am Pol:** Bei der Finsternis 12.08.2026 trifft der Kegelrand an einer Stelle den Horizontrand
@@ -412,7 +442,9 @@ Aus der Umsetzung des Nachtrags:
     danach (Wartezeiten 5 bis 8 s), vorher abweichende Pixel in Hunderttausenden.
 15. **Minor aus der Prüfung des Nachtrags:** Eine lange Kommentarzeile in `src/sim/halbschattengebiet.ts`; der Rand liegt bei 127,5 von
     255 (rund −0,6 km); 8-Bit-Abstandsfeld, in der Nahsicht kein Ausfransen; `halbschattenFenster(...)!` im Test ohne Meldung;
-    Polzeilen ohne eigenen Test; der Blutmondtest ist grob.
+    Polzeilen ohne eigenen Test; der Blutmondtest ist grob. (Die lange Kommentarzeile ist umbrochen, § 1.)
+
+16. **Planeten ohne `umbra`-Eintrag (vorbestehend):** Planeten als Schattenwerfer dämpfen das Fülllicht nicht; ein Mond im Schatten seines Planeten (etwa Io in Jupiters Schatten) bleibt durch das Fülllicht sichtbar. Nicht Teil des Nachtrags.
 
 **Rechnung und Daten**
 
