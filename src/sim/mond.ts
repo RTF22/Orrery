@@ -25,6 +25,10 @@ export interface MondDatum {
   summeR: number;
 }
 
+/**
+ * Geozentrische ekliptikale Länge, Breite und Entfernung des Mondes zum
+ * mittleren Äquinoktium des Datums, ohne Nutation; jdTt in TT.
+ */
 export function mondEkliptikDatum(jdTt: number): MondDatum {
   const T = centuriesSinceJ2000(jdTt);
   const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
@@ -90,7 +94,9 @@ export function ekliptikPraezession(
 }
 
 /** Vom mittleren Äquinoktium des Datums in die feste Ekliptik J2000. */
-export function ekliptikDatumNachJ2000(laengeGrad: number, breiteGrad: number, jdTt: number) {
+export function ekliptikDatumNachJ2000(
+  laengeGrad: number, breiteGrad: number, jdTt: number,
+): { laengeGrad: number; breiteGrad: number } {
   const T = centuriesSinceJ2000(jdTt);
   return ekliptikPraezession(laengeGrad, breiteGrad, T, -T);
 }

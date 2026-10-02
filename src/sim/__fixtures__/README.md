@@ -628,6 +628,7 @@ geprüft wird. Die Zeitpunkte sind `2451545.0 + 730.7·k` für k = 0 … 25 (JD,
 auf eine Nachkommastelle gerundet); die Schrittweite ist kein Vielfaches des
 Monats, die Punkte verteilen sich so über alle Mondphasen. `erde` enthält den
 Erdmittelpunkt (399) heliozentrisch an den fünf Stichtagen von `horizons.json`.
+Die Horizons-Zeitpunkte sind TDB und gehen als TT in die Rechnung ein (Unterschied unter 2 ms).
 Abgerufen am 02.10.2026 von der JPL-Horizons-API:
 
 ```

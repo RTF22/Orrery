@@ -288,13 +288,28 @@ const differenz = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: 
  * Bahnknoten wandern (beim Mond in 18,6 Jahren); zum laufenden Datum
  * gerechnet zeigte der Mond sonst Werte zwischen 3° und 7°. Ohne Bahn (Sonne)
  * gilt der Winkel zur Ekliptiknormale.
+ *
+ * Körper mit eigenem Rechenverfahren (orbit.modell, heute der Mond nach
+ * Meeus Kap. 47) tragen in Position und Geschwindigkeit die Störungen
+ * (Neigung schwankt um ±0,15°). Die Achsneigung ist eine mittlere Größe, die
+ * die Texte als solche nennen (1,543° + 5,145° = 6,688°); die Normale kommt
+ * dort deshalb aus den mittleren Elementen bei J2000 (Bahnbasis p × q).
  */
 export function achsneigungDeg(body: Body, index: BodyIndex): number {
   const pol = poleVector(body.physical.pole.raDeg, body.physical.pole.decDeg);
   if (body.orbit === null || body.parent === null) return axialTiltDeg(pol);
-  const r = differenz(positionAt(body.id, index, J2000), positionAt(body.parent, index, J2000));
-  const v = differenz(velocityAt(body.id, index, J2000), velocityAt(body.parent, index, J2000));
-  const normale = { x: r.y * v.z - r.z * v.y, y: r.z * v.x - r.x * v.z, z: r.x * v.y - r.y * v.x };
+  let normale: Vec3;
+  if (body.orbit.modell) {
+    const { orbit, pol: bahnPol } = bezugsrahmen(body, body.orbit, index);
+    const { p, q } = bahnBasis(elementsAt(orbit, J2000));
+    const pe = bahnPol ? equatorToEcliptic(p, bahnPol) : p;
+    const qe = bahnPol ? equatorToEcliptic(q, bahnPol) : q;
+    normale = { x: pe.y * qe.z - pe.z * qe.y, y: pe.z * qe.x - pe.x * qe.z, z: pe.x * qe.y - pe.y * qe.x };
+  } else {
+    const r = differenz(positionAt(body.id, index, J2000), positionAt(body.parent, index, J2000));
+    const v = differenz(velocityAt(body.id, index, J2000), velocityAt(body.parent, index, J2000));
+    normale = { x: r.y * v.z - r.z * v.y, y: r.z * v.x - r.x * v.z, z: r.x * v.y - r.y * v.x };
+  }
   const drehsinn = body.physical.rotationPeriodH < 0 ? -1 : 1;
   const skalar = pol.x * normale.x + pol.y * normale.y + pol.z * normale.z;
   const cos = (drehsinn * skalar) / (Math.hypot(pol.x, pol.y, pol.z) * Math.hypot(normale.x, normale.y, normale.z));
