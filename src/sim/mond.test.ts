@@ -85,7 +85,7 @@ describe('Mond gegen JPL Horizons (geozentrisch, Ekliptik J2000)', () => {
   });
 });
 
-describe('Mond und gezeichnete Bahnlinie (Prüfschwerpunkt 3)', () => {
+describe('Mond und gezeichnete Bahnlinie', () => {
   it('bleibt über einen Monat näher als 10 000 km an der mittleren Ellipse', () => {
     const stuetzen = ellipsenStuetzen(720);
     const ziel = new Float64Array(721 * 3);

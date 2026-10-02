@@ -92,7 +92,7 @@ export function ekliptikNachAequator(v: Vec3): Vec3 {
 /**
  * Geozentrische Breite und östliche Länge in (−180°, 180°] der Richtung v
  * (Ekliptik J2000, vom Erdmittelpunkt aus) zur Uhrzeit jdUtc. Kugelkoordinaten,
- * nicht geodätisch; den Schnitt mit dem Ellipsoid rechnet Etappe 2.
+ * nicht geodätisch; der Schnitt mit dem Ellipsoid ist eine eigene Rechnung.
  */
 export function geografischAusEkliptik(v: Vec3, jdUtc: number): { breiteDeg: number; laengeDeg: number } {
   const a = ekliptikNachAequator(v);

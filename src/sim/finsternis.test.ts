@@ -22,7 +22,7 @@ import {
 const TOLERANZ_TAGE = 5 / 1440;
 
 describe('KERNSCHATTEN_VERGROESSERUNG und SUCHE_MAX_TAGE', () => {
-  it('sind die im Brief festgelegten Konstanten', () => {
+  it('haben die dokumentierten Werte', () => {
     // 1,02: Chauvenets 2-%-Vergrößerung des Erdschattens für die Atmosphäre
     // (auch bei Meeus, Astronomical Algorithms, Kapitel 54).
     expect(KERNSCHATTEN_VERGROESSERUNG).toBe(1.02);

@@ -81,6 +81,15 @@ describe('deltaTSekunden (Espenak und Meeus)', () => {
     expect(Math.abs(deltaTSekunden(jdAusJahr(jahr)) - soll)).toBeLessThan(toleranz);
   });
 
+  it('liegt für 2026 rund 6 s über dem Messwert (Vorhersage von 2004)', () => {
+    // Gemessen sind für Mitte 2026 rund 69 s (IERS). Das Polynom für 2005–2050
+    // ist eine Vorhersage von 2004 und liegt rund 6 s darüber; die Schranke hält
+    // diesen bekannten Überschuss fest.
+    const dt = deltaTSekunden(jdAusJahr(2026.5));
+    expect(dt).toBeGreaterThan(74);
+    expect(dt).toBeLessThan(77);
+  });
+
   it('springt an keiner Abschnittsgrenze der Polynome um mehr als 0,5 s', () => {
     const grenzen = [-500, 500, 1600, 1700, 1800, 1860, 1900, 1920, 1941, 1961, 1986, 2005, 2050, 2150];
     const eps = 1e-6; // Tage

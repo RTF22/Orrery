@@ -204,8 +204,8 @@ export function ellipsenStuetzen(n: number): EllipsenStuetzen {
 
 /**
  * Schreibt die momentane Bahnellipse zur Uhrzeit jd (UTC; Elemente zu TT
- * wie in positionAt) als x,y,z-Folge in ziel: relativ zum Mutterkörper, Ekliptik J2000, Kilometer. Liefert false
- * für Körper ohne Bahn.
+ * wie in positionAt) als x,y,z-Folge in ziel: relativ zum Mutterkörper,
+ * Ekliptik J2000, Kilometer. Liefert false für Körper ohne Bahn.
  *
  * Abgetastet wird die exzentrische Anomalie, nicht die Zeit. Die Ellipse
  * gehört damit zu genau einem Elementsatz und trägt den Körper auch dann,
