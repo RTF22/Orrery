@@ -26,21 +26,29 @@ sind berechenbar, und eine Ereignisliste führt 36 Finsternisse 2026 bis 2035 in
 - **Etappe 5 „Abschluss“** (`cc1dece`, `91679ee`, dieses Protokoll): automatische Vorprüfung am Desktop (§4) und
   Gesamtprotokoll.
 
+- **Nacharbeit vor dem Abschluss** (Plan `docs/superpowers/plans/2026-10-03-finsternisse-etappe5-nacharbeit.md`, Jens 03.10.2026):
+  `dc5f3bf` Die Kino-Szene „Mondfinsternis“ springt auf die nächste totale Finsternis (ab 03.10.2026 die vom 31.12.2028; partielle
+  werden übersprungen, höchstens 12 Versuche); `e8d3964` englisches Datum „12 Aug 2026, 10:06“ app-weit wie auf der Ereignisseite
+  (Deutsch unverändert); `8a787e9` Sprachlink der statischen Seiten auf das Verzeichnis; `9718098` Laufzeitschranke der Szenensuche
+  1000 ms (einzeln rund 115 ms); `ee299a4` Tests ohne Konsolenausgabe, Zeilenenden von `scripts/doku-vorlage.test.ts` wie vorher (LF).
+  Geprüft auf Spezifikation und Qualität: kein Befund außer zwei Kleinigkeiten (Konsolenausgabe im Test, CRLF statt LF), beide mit
+  `ee299a4` behoben.
+
 Alle Commits von Jens Fricke. Keine neue Abhängigkeit; die einzige Änderung an `package.json` ist der Build-Schritt
 `ereignisse-bauen.ts`. Die Version in `package.json` steht noch auf 0.8.0 und wird beim Abschluss angehoben (§8 Frage 2).
 
 ## 2. Zahlen
 
-| Größe | `master` (`82a9107`, v0.8.0) | Branch (`91679ee`, Stand nach Etappe 4) |
+| Größe | `master` (`82a9107`, v0.8.0) | Branch (`ee299a4`, Stand nach der Nacharbeit) |
 |---|---:|---:|
-| Tests | 5845 | 6143 (165 Dateien, +298) |
+| Tests | 5845 | 6149 (165 Dateien, +304) |
 | Katalog (`literatur.ts`) | 761 | 763 (`meeus-1998`, `bretagnon-1988`, Etappe 4) |
 | Quellenkarten | 92 | 92 |
-| Hauptchunk | 1 592,53 kB | 1 631,14 kB (+38,61 kB, gzip 453,57 kB) |
+| Hauptchunk | 1 592,53 kB | 1 631,29 kB (+38,76 kB, gzip 453,65 kB) |
 
-Frische Durchläufe auf `91679ee` (03.10.2026): `npm run lint` ohne Meldung, `npx tsc -b --noEmit` Ausgang 0, `npm test` (165 Dateien,
-6143 Tests, alle grün), `npm run build` Ausgang 0 (Hauptchunk `dist/assets/index-BPbM5FYT.js`, 1 631,14 kB). Seit dem letzten
-Commit der Etappe 4 (`4ea30bd`) hat sich unter `src/` nichts geändert; die Zahlen von Katalog und Quellenkarten stammen aus
+Frische Durchläufe auf `ee299a4` (03.10.2026): `npm run lint` ohne Meldung, `npx tsc -b --noEmit` Ausgang 0, `npm test` (165 Dateien,
+6149 Tests, alle grün), `npm run build` Ausgang 0 (Hauptchunk `dist/assets/index-BrF1GPJ7.js`, 1 631,29 kB). Die Nacharbeit
+berührt weder `literatur.ts` noch `quellen.ts`; die Zahlen von Katalog und Quellenkarten stammen aus
 dem Protokoll der Etappe 4 und gelten damit unverändert (vor Etappe 4 hatten `literatur.ts` und `quellen.ts` gegenüber
 `master` keine Änderung). Die Frageschwelle für den Hauptchunk (+50 kB gegenüber 1 592,53 kB, ab 1 642,53 kB) ist nicht erreicht.
 
@@ -167,15 +175,21 @@ ist kein Widerspruch vermerkt.
    in §5 bleiben offen. Falls ein Befund kommt: kleine Nacharbeit auf dem Branch, Zahlenwerte im Shader und Konstanten sind rasch zu ändern.
 4. **Kino-Messung mit eingestellter Zeitrate wiederholt**: Die erste Messung ab heute startete mit der Standardrate 1 Tag/s und
    übersprang den Szenenanfang; maßgeblich ist die Wiederholung (§4).
+5. **Nacharbeit gebündelt**: Die drei kleinen Aufgaben (Szene, Datum, Sprachlink) liefen bei einem Umsetzer mit je eigenem Commit und
+   einer gemeinsamen Prüfung, weil sie klein und gleichartig sind. Falls falsch: eine Prüfung über drei Commits statt drei.
+6. **Englisches Datum app-weit im Format der Ereignisseite** („12 Aug 2026“), Deutsch unverändert: gleiche Darstellung in App und
+   Webseite; „12/08/2026“ läse ein US-Nutzer als 8. Dezember. Falls falsch: Das Zeitpanel ist englisch geringfügig breiter.
+7. **Laufzeitschranke der Szenensuche im Test 1000 ms statt 200 ms** (einzeln rund 115 ms, im Gesamtlauf unter Last darüber): Die
+   Schranke fängt Ausreißer um Größenordnungen, nicht Lastschwankungen. Falls falsch: Eine langsamere Suche fiele erst ab 1 s auf.
 
 ## 7. Unschärfen
 
-Aus der Vorprüfung (§4, „Auffälligkeiten“), nichts davon behoben:
+Aus der Vorprüfung (§4, „Auffälligkeiten“); Nr. 1 bis 3 mit der Nacharbeit (§1) erledigt, die übrigen nicht behoben:
 
-1. **Kino-Szene „Mondfinsternis“ ab heute partiell.** Sie sucht die nächste Finsternis ab der Uhr; ab 02.10.2026 ist das die partielle vom
+1. **Erledigt (`dc5f3bf`): Kino-Szene „Mondfinsternis“ ab heute partiell.** Sie sucht die nächste Finsternis ab der Uhr; ab 02.10.2026 ist das die partielle vom
    12.01.2028 (Einbruch der Mondhelligkeit 31 %). Eine totale (31.12.2028) sieht man nur mit der Uhr davor (§8 Nr. 3).
-2. **Englisches Datum „12/08/2026“** im Hinweis der Ereignisansicht ohne Monatsname mehrdeutig (§8 Nr. 3).
-3. **Sprachlink der Ereignisseite** führt auf `…/en/index.html` statt `…/en/` (§8 Nr. 3).
+2. **Erledigt (`e8d3964`): Englisches Datum „12/08/2026“** im Hinweis der Ereignisansicht ohne Monatsname mehrdeutig (§8 Nr. 3).
+3. **Erledigt (`8a787e9`): Sprachlink der Ereignisseite** führt auf `…/en/index.html` statt `…/en/` (§8 Nr. 3).
 4. **Beschriftungen auf der Erdscheibe:** In der Ereignisansicht liegen die Namen anderer Körper über der Erde (vorbestehend, Etappe 3
    §7 Nr. 10).
 5. **Erde füllt beim Start 64 % der Bildhöhe** (20 % der Bildfläche); „füllt das Bild“ ist eine Frage des Auges (§5 Nr. 1).
@@ -206,13 +220,17 @@ Aus den Etappenprotokollen, soweit sie weitergelten (Verweis auf §7 der Etappe)
    `finsternisse` nach `master`, Tag `v0.9.0`, Push; vorher Diff `origin/master..finsternisse` auf Zugangsdaten prüfen, danach den Branch
    löschen. Push und Deploy gehören zusammen, weil die READMEs schon auf `orrery3d.de/ereignisse/` und `#event=` verweisen; den
    Deploy startet Jens selbst (`! npm run deploy`).
-3. **Kleine Nacharbeit (Vorschlag, nicht Bedingung des Abschlusses; auf dem Branch noch vor dem Abschluss möglich, wenn Jens das will):** (a) Kino-Szene „Mondfinsternis“ auf die nächste
+3. **Kleine Nacharbeit: erledigt** (Jens, 03.10.2026, Commits in §1; ursprünglicher Vorschlag, nicht Bedingung des Abschlusses): (a) Kino-Szene „Mondfinsternis“ auf die nächste
    totale Mondfinsternis ausrichten statt auf die nächste beliebige (§7 Nr. 1); (b) englisches Datum im Hinweis eindeutig (Monatsname,
    etwa „12 Aug 2026“; §7 Nr. 2); (c) Sprachlink der Ereignisseite ohne `index.html` (§7 Nr. 3). Mein Vorschlag: ja, als eigener
    kleiner Schritt mit Tests.
-4. **Hauptchunk:** 1 631,14 kB (+38,61 kB gegenüber v0.8.0), Schwelle +50 kB nicht erreicht. Mein Vorschlag: so lassen.
+4. **Hauptchunk:** 1 631,29 kB (+38,76 kB gegenüber v0.8.0), Schwelle +50 kB nicht erreicht. Mein Vorschlag: so lassen.
 5. **Weitere Auffälligkeiten (§7 Nr. 4 bis 7):** Beschriftungen auf der Erdscheibe, 64 % Bildhöhe, Nachtaufhellung, Jupitermond-Schatten.
    Mein Vorschlag: nach der Handprüfung entscheiden, nichts davon ist ein Fehler der Rechnung.
+
+6. **Ereignisansicht der Sonnenfinsternisse neu gestalten** (Jens, 03.10.2026: sieht trotz wissenschaftlicher Korrektheit nicht gut
+   aus): Wird mit Jens in einem eigenen Brainstorming erarbeitet. Offen, ob `v0.9.0` vorher oder nachher kommt; der Abschluss bleibt
+   noch nicht freigegeben.
 
 **Auswirkung auf jensfricke.com:** Die Finsternisse haben Auswirkungen, die im Domains-Projekt nachzuziehen sind (eigene Sitzung, eigene
 Tests, Deploy nur nach Jens' Ja, nicht von hier aus):
