@@ -74,6 +74,16 @@ describe('EreignisKarte', () => {
     expect(en.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}ereignisse/en/`);
   });
 
+  it('Jahresüberschriften stehen außerhalb der Listeneinträge, je Jahr eine eigene Liste', () => {
+    useEreignisKarte.getState().oeffnen();
+    render(<EreignisKarte />);
+    const ueberschriften = screen.getAllByRole('heading', { level: 3 });
+    for (const h of ueberschriften) {
+      expect(h.closest('li')).toBeNull();
+      expect(h.nextElementSibling?.tagName).toBe('UL');
+    }
+  });
+
   it('schließt mit Escape', () => {
     useEreignisKarte.getState().oeffnen();
     render(<EreignisKarte />);
