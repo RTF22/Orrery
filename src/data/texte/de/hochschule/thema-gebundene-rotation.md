@@ -413,7 +413,7 @@ dem Nullmeridian in der Bildmitte also dem Nullmeridian — und der Richtung zum
   Periode von 57,8 statt 1,89 Tagen.
 - **Mond.** Rotationsperiode 655,71984 h $= 360^\circ/\dot{L} = 27{,}32166$ Tage, also ohne
   Abweichung gegen die mittlere Länge des Datensatzes; gegen die Reihe von Meeus driften die
-  Jahresmittel der Erdrichtung auf der Karte um −0,015° je Jahrhundert (1800 bis 2126). Die
+  Jahresmittel der Erdrichtung auf der Karte um −0,025° je Jahrhundert (1800 bis 2126). Die
   Kepler-Umlaufzeit des Datenblocks ist 0,11 % kürzer. Der Winkel zwischen Kartenmitte und
   Erdrichtung beträgt zur Epoche 42,5°, am 19. September 2026 37,6°, 1900 31,9° und 2100 35,2°;
   im Mittel steht die Erde über 37,0° östlicher Länge der Karte, von 1800 bis 2050 zwischen 28,9°
@@ -447,37 +447,34 @@ Kartenmitte und der Richtung zum Mutterkörper, bei Pluto zu Charon; für Pluto 
 Umlaufzeit der ersten Spalte die Charons, nicht seine eigene um die Sonne. „+100 a" ist der
 1. Januar 2100. Beide Winkelspalten sind Momentaufnahmen: Ihr Unterschied ist meist nicht die
 Drift, sondern die Librationsphase zum jeweiligen Zeitpunkt — beim Mond ist die Periodendrift null
-und der Winkel trotzdem um 7,2° verschieden, bei Triton um 7,3° bei 0,06° Drift je Jahrhundert.
-Hinzu kommt die Zeitskala: Die Rotationsphase zählt in UTC, die Bahn in TT, und ΔT wächst von
-63,9 s zur Epoche auf 202,7 s im Jahr 2100. Das verschiebt jeden Winkel um die Umlaufrate mal ΔT,
-bei Phobos mit 1128,8° je Tag um 0,8° zur Epoche und 2,7° im Jahr 2100. Bei Merkur wandert der
-Unterpunkt der Sonne in der 3:2-Kopplung ohnehin ständig um den ganzen Körper.
+und der Winkel trotzdem um 7,3° verschieden, bei Triton um 7,4° bei 0,06° Drift je Jahrhundert. Bei
+Merkur wandert der Unterpunkt der Sonne in der 3:2-Kopplung ohnehin ständig um den ganzen Körper.
 
 | Körper | $P_\mathrm{rot}/P_\mathrm{sid} - 1$ in $10^{-6}$ | Winkel J2000 | Winkel +100 a |
 |---|---|---|---|
 | Merkur | −333 290 | 79,4° | 143,4° |
 | Mond | 0,000 | 42,5° | 35,2° |
-| Phobos | 0,000 | 104,5° | 105,2° |
-| Deimos | 0,660 | 149,8° | 157,1° |
-| Io | −0,047 | 162,7° | 162,6° |
-| Europa | 0,070 | 31,6° | 31,4° |
-| Ganymed | −0,012 | 39,0° | 39,3° |
+| Phobos | 0,000 | 103,6° | 102,5° |
+| Deimos | 0,660 | 149,6° | 156,4° |
+| Io | −0,047 | 162,8° | 163,1° |
+| Europa | 0,070 | 31,5° | 31,2° |
+| Ganymed | −0,012 | 39,0° | 39,1° |
 | Kallisto | 0,055 | 101,2° | 102,5° |
-| Mimas | 0,088 | 143,9° | 146,6° |
-| Enceladus | −0,061 | 136,4° | 136,5° |
-| Tethys | 0,044 | 140,9° | 141,5° |
-| Dione | −0,061 | 130,6° | 130,4° |
-| Rhea | −0,018 | 5,9° | 6,0° |
-| Titan | −0,005 | 37,7° | 39,9° |
+| Mimas | 0,088 | 143,6° | 145,7° |
+| Enceladus | −0,061 | 136,2° | 135,9° |
+| Tethys | 0,044 | 140,8° | 141,0° |
+| Dione | −0,061 | 130,5° | 130,0° |
+| Rhea | −0,018 | 5,9° | 5,8° |
+| Titan | −0,005 | 37,7° | 40,0° |
 | Iapetus | 0,001 | 46,0° | 47,2° |
-| Miranda | 0,118 | 77,7° | 79,2° |
-| Ariel | 0,066 | 46,6° | 46,2° |
-| Umbriel | 0,020 | 0,9° | 1,4° |
-| Titania | 0,019 | 31,9° | 31,7° |
-| Oberon | 0,006 | 102,7° | 102,7° |
-| Triton | 0,028 | 19,4° | 12,1° |
-| Pluto | 0,144 | 131,2° | 131,5° |
-| Charon | 0,144 | 48,8° | 48,5° |
+| Miranda | 0,118 | 77,6° | 78,6° |
+| Ariel | 0,066 | 46,7° | 46,6° |
+| Umbriel | 0,020 | 0,8° | 1,2° |
+| Titania | 0,019 | 31,9° | 31,6° |
+| Oberon | 0,006 | 102,6° | 102,6° |
+| Triton | 0,028 | 19,4° | 12,0° |
+| Pluto | 0,144 | 131,1° | 131,4° |
+| Charon | 0,144 | 48,9° | 48,6° |
 
 Miranda, Ariel, Umbriel, Titania, Oberon und Triton haben eine negative Rotationsperiode. Ihre
 Bahnneigung gegen den Äquator des Mutterkörpers liegt im Datensatz über 90°, sodass sie diesen Pol

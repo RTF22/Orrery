@@ -315,10 +315,8 @@ $10^{8}$ years; strong fragments will strike Mars obliquely and slowly
 - **Tidal locking:** It resides solely in the rotation periods of the data sets. For all 21 moons
   the rotation period equals the orbital period $360^\circ/\dot{L}$ to within 0.0001 % at most
   (Deimos); the direction to the planet therefore drifts on the map by at most 6.9° per century,
-  for all other moons by less than 1.3°. In addition there is an offset of the orbital rate times
-  ΔT, because the rotation counts in UTC and the orbit in TT, for Phobos 0.8° at epoch and 2.7° in
-  2100 ([Tidal locking](thema:gebundene-rotation)). [Pluto](objekt:pluto) and
-  [Charon](objekt:charon) both
+  for all other moons by less than 1.3°.
+  [Pluto](objekt:pluto) and [Charon](objekt:charon) both
   rotate in 153.29335 hours, Charon's orbital period, and permanently show each other the same
   side. Because the rotation is uniform and the orbit eccentric, the direction to the planet swings
   in longitude by about $\pm 2e$, as in optical libration: over 6.6° for Titan; the Moon follows the

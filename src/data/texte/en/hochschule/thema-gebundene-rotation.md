@@ -401,7 +401,7 @@ in the middle of the image, therefore the prime meridian — and the direction t
   1.89 days.
 - **Moon.** Rotation period 655.71984 h $= 360^\circ/\dot{L} = 27.32166$ days, hence no deviation
   from the mean longitude of the data set; against the Meeus series the annual means of the Earth
-  direction on the map drift by −0.015° per century (1800 to 2126). The Keplerian orbital period in
+  direction on the map drift by −0.025° per century (1800 to 2126). The Keplerian orbital period in
   the data block is 0.11 % shorter. The angle between the centre of the map and the direction to
   the Earth is 42.5° at epoch, 37.6° on 19 September 2026, 31.9° in 1900 and 35.2° in 2100; on
   average the Earth stands over 37.0° east longitude of the map, and from 1800 to 2050 between
@@ -434,38 +434,35 @@ The following table is computed from the code. The angle measures the separation
 of the map and the direction to the parent body, for Pluto to Charon; for Pluto the orbital period
 in the first column is Charon's too, not its own around the Sun. "+100 a" is 1 January 2100. Both
 angle columns are snapshots: their difference is usually not the drift but the libration phase at
-the respective moment — for the Moon the period drift is zero and the angle still differs by 7.2°,
-for Triton by 7.3° at a drift of 0.06° per century. The time scale adds to this: the rotation phase
-counts in UTC and the orbit in TT, and ΔT grows from 63.9 s at epoch to 202.7 s in 2100. That
-shifts every angle by the orbital rate times ΔT, for Phobos at 1128.8° per day by 0.8° at epoch and
-2.7° in 2100. For Mercury the sub-solar point travels around the whole body under the 3:2 coupling
-anyway.
+the respective moment — for the Moon the period drift is zero and the angle still differs by 7.3°,
+for Triton by 7.4° at a drift of 0.06° per century. For Mercury the sub-solar point travels around
+the whole body under the 3:2 coupling anyway.
 
 | Body | $P_\mathrm{rot}/P_\mathrm{sid} - 1$ in $10^{-6}$ | angle J2000 | angle +100 a |
 |---|---|---|---|
 | Mercury | −333,290 | 79.4° | 143.4° |
 | Moon | 0.000 | 42.5° | 35.2° |
-| Phobos | 0.000 | 104.5° | 105.2° |
-| Deimos | 0.660 | 149.8° | 157.1° |
-| Io | −0.047 | 162.7° | 162.6° |
-| Europa | 0.070 | 31.6° | 31.4° |
-| Ganymede | −0.012 | 39.0° | 39.3° |
+| Phobos | 0.000 | 103.6° | 102.5° |
+| Deimos | 0.660 | 149.6° | 156.4° |
+| Io | −0.047 | 162.8° | 163.1° |
+| Europa | 0.070 | 31.5° | 31.2° |
+| Ganymede | −0.012 | 39.0° | 39.1° |
 | Callisto | 0.055 | 101.2° | 102.5° |
-| Mimas | 0.088 | 143.9° | 146.6° |
-| Enceladus | −0.061 | 136.4° | 136.5° |
-| Tethys | 0.044 | 140.9° | 141.5° |
-| Dione | −0.061 | 130.6° | 130.4° |
-| Rhea | −0.018 | 5.9° | 6.0° |
-| Titan | −0.005 | 37.7° | 39.9° |
+| Mimas | 0.088 | 143.6° | 145.7° |
+| Enceladus | −0.061 | 136.2° | 135.9° |
+| Tethys | 0.044 | 140.8° | 141.0° |
+| Dione | −0.061 | 130.5° | 130.0° |
+| Rhea | −0.018 | 5.9° | 5.8° |
+| Titan | −0.005 | 37.7° | 40.0° |
 | Iapetus | 0.001 | 46.0° | 47.2° |
-| Miranda | 0.118 | 77.7° | 79.2° |
-| Ariel | 0.066 | 46.6° | 46.2° |
-| Umbriel | 0.020 | 0.9° | 1.4° |
-| Titania | 0.019 | 31.9° | 31.7° |
-| Oberon | 0.006 | 102.7° | 102.7° |
-| Triton | 0.028 | 19.4° | 12.1° |
-| Pluto | 0.144 | 131.2° | 131.5° |
-| Charon | 0.144 | 48.8° | 48.5° |
+| Miranda | 0.118 | 77.6° | 78.6° |
+| Ariel | 0.066 | 46.7° | 46.6° |
+| Umbriel | 0.020 | 0.8° | 1.2° |
+| Titania | 0.019 | 31.9° | 31.6° |
+| Oberon | 0.006 | 102.6° | 102.6° |
+| Triton | 0.028 | 19.4° | 12.0° |
+| Pluto | 0.144 | 131.1° | 131.4° |
+| Charon | 0.144 | 48.9° | 48.6° |
 
 Miranda, Ariel, Umbriel, Titania, Oberon and Triton have a negative rotation period. Their orbital
 inclination against the equator of the parent body exceeds 90° in the data set, so they orbit that

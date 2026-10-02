@@ -318,9 +318,7 @@ und langsam auf Mars ([Black und Mittal 2015](literatur:black-2015)).
 - **Gebundene Rotation:** Sie steckt allein in den Rotationsperioden der Datensätze. Bei allen 21
   Monden gleicht die Rotationsperiode der Umlaufzeit $360^\circ/\dot{L}$ bis auf höchstens
   0,0001 % (Deimos); die Richtung zum Planeten wandert auf der Karte dadurch um höchstens 6,9° je
-  Jahrhundert, bei allen anderen Monden um weniger als 1,3°. Dazu kommt ein Versatz um die
-  Umlaufrate mal ΔT, weil die Rotation in UTC zählt und die Bahn in TT, bei Phobos 0,8° zur Epoche
-  und 2,7° im Jahr 2100 ([Gebundene Rotation](thema:gebundene-rotation)).
+  Jahrhundert, bei allen anderen Monden um weniger als 1,3°.
   [Pluto](objekt:pluto) und
   [Charon](objekt:charon) drehen sich beide in 153,29335 Stunden, der Umlaufzeit Charons, und
   zeigen einander dauerhaft dieselbe Seite. Weil die Rotation gleichförmig ist und die Bahn
