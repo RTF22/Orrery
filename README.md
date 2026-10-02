@@ -21,11 +21,11 @@ built-in compromise.
 | Dataset | Source | Validity / accuracy |
 |---|---|---|
 | Planetary orbits | JPL Approximate Positions, extrapolated linearly | Checked 1800–2050; nominal longitude error 15″–600″ |
-| Moons | Planetary Satellite Mean Elements (JPL SSD) | No separately maintained Laplace plane |
+| Moons | Earth's Moon after Meeus, chapter 47 (truncated ELP-2000/82); other moons: Planetary Satellite Mean Elements (JPL SSD) | Moon within about 10″ of JPL Horizons; no separately maintained Laplace plane for the other moons |
 | Dwarf planets and the Pluto system | Osculating elements, JPL Small-Body Database | Pluto deviates from DE441 by up to 1.4° (1800) |
-| Rotation and poles | Fixed right ascension/declination, mostly the pole official since 2015 (Archinal et al. 2018); Mars keeps the 2009 pole, Uranus/Neptune the Voyager 2 periods (1986/1989) | No precession, no periodic terms |
-| Time scales | Clock shows UTC, feeds it into the orbit calculation unconverted | Valid year 1–9999; UTC used as TDB |
-| Lunar eclipses | Computed, not read from tables; checked against the NASA eclipse catalog | Matches 135 of 143 umbral eclipses (1951–2050) |
+| Rotation and poles | Fixed right ascension/declination, mostly the pole official since 2015 (Archinal et al. 2018); Mars keeps the 2009 pole, Uranus/Neptune the Voyager 2 periods (1986/1989); Earth's rotation from sidereal time (Meeus) | Poles fixed at J2000: no precession, no periodic terms |
+| Time scales | Clock shows UTC; orbits are computed in TT via ΔT (Espenak and Meeus) | Valid year 1–9999; ΔT for 2026 about 6 s above the measured value |
+| Lunar eclipses | Computed, not read from tables; checked against the NASA eclipse catalog | All 48 checked eclipses (2000–2030, 1960, 1972) within 5 minutes of the catalog |
 | Star catalogue | HYG database (Astronexus), version 4.1, CC BY-SA 4.0 | 5070 stars to magnitude 6.0 |
 | Milky Way | NASA SVS "Deep Star Maps 2020", from Gaia DR2 | SVS public domain; Gaia share CC BY-NC 3.0 IGO |
 | Textures | Solar System Scope (CC BY 4.0) and NASA/USGS Astrogeology (public domain) | 14 CC BY maps, 15 public-domain maps |

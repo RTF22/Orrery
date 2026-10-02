@@ -21,11 +21,11 @@ Helligkeiten überhöhen, damit kleine und ferne Körper sichtbar bleiben. Wie s
 | Datensatz | Quelle | Gültigkeit/Genauigkeit |
 |---|---|---|
 | Planetenbahnen | JPL Approximate Positions, linear fortgeschrieben | Geprüft 1800 bis 2050; nominelle Längenfehler 15″ bis 600″ |
-| Monde | Mittlere Bahnelemente der Monde (JPL SSD) | Keine eigens geführte Laplace-Ebene |
+| Monde | Erdmond nach Meeus, Kapitel 47 (gekürztes ELP-2000/82); übrige Monde: mittlere Bahnelemente (JPL SSD) | Mond auf etwa 10″ an JPL Horizons; für die übrigen Monde keine eigens geführte Laplace-Ebene |
 | Zwergplaneten und Pluto-System | Oskulierende Elemente, JPL Small-Body Database | Pluto weicht von DE441 um bis zu 1,4° ab (1800) |
-| Rotation und Pole | Feste Rektaszension/Deklination, überwiegend der seit 2015 amtliche Pol (Archinal et al. 2018); Mars behält den Pol von 2009, Uranus/Neptun die Voyager-2-Perioden (1986/1989) | Keine Präzession, keine periodischen Glieder |
-| Zeitskalen | Uhr zeigt UTC an, setzt sie unverändert in die Bahnrechnung ein | Gültig Jahr 1 bis 9999; UTC als TDB verwendet |
-| Mondfinsternisse | Werden gerechnet, nicht aus Tabellen entnommen; geprüft gegen den NASA-Katalog | Trifft 135 von 143 Kernschattenfinsternissen (1951–2050) |
+| Rotation und Pole | Feste Rektaszension/Deklination, überwiegend der seit 2015 amtliche Pol (Archinal et al. 2018); Mars behält den Pol von 2009, Uranus/Neptun die Voyager-2-Perioden (1986/1989); Erdrotation aus der Sternzeit (Meeus) | Pole fest bei J2000: keine Präzession, keine periodischen Glieder |
+| Zeitskalen | Uhr zeigt UTC an; die Bahnen rechnen in TT über ΔT (Espenak und Meeus) | Gültig Jahr 1 bis 9999; ΔT für 2026 rund 6 s über dem Messwert |
+| Mondfinsternisse | Werden gerechnet, nicht aus Tabellen entnommen; geprüft gegen den NASA-Katalog | Alle 48 geprüften Finsternisse (2000–2030, 1960, 1972) auf 5 Minuten genau im Katalog |
 | Sternkatalog | HYG-Datenbank (Astronexus), Version 4.1, CC BY-SA 4.0 | 5070 Sterne bis Helligkeit 6,0 |
 | Milchstraße | NASA SVS „Deep Star Maps 2020“, aus Gaia DR2 | SVS gemeinfrei; Gaia-Anteil CC BY-NC 3.0 IGO |
 | Texturen | Solar System Scope (CC BY 4.0) und NASA/USGS Astrogeology (gemeinfrei) | 14 CC-BY-Karten, 15 gemeinfreie Karten |
