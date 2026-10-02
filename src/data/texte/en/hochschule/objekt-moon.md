@@ -326,7 +326,7 @@ the Solar System, which also explains why there are fewer large basins than expe
 - **Orbit:** Orrery computes the position of the Moon from the series in Meeus, chapter 47, with
   tables 47.A and 47.B of 60 terms each and nine additional terms
   ([Meeus 1998](literatur:meeus-1998)); its main terms agree with those of the solution
-  ELP 2000-82B ([Chapront-Touzé and Chapront 1988](literatur:chapront-touze-1988)). The series
+  ELP 2000-82 ([Chapront-Touzé and Chapront 1988](literatur:chapront-touze-1988)). The series
   contains evection, variation and annual equation (see Orbit) and yields longitude, latitude and
   distance relative to the Earth's centre ([Earth](objekt:earth)) in the mean equinox of date,
   without nutation; the ecliptic precession rotates the result into the fixed ecliptic J2000
@@ -347,8 +347,9 @@ the Solar System, which also explains why there are fewer large basins than expe
   series: evaluated hourly, from 1990 to 2030 the perigees lie at 356,512 to 370,326 km and the
   apogees at 404,079 to 406,706 km.
 - **Rotation:** The rotation period of 655.71984 h is exactly the sidereal period $360^\circ/\dot{L}$
-  of the data set, 27.32166 days; the map therefore does not drift against the direction of the
-  Earth. The phase is zero at the epoch. The pole is the expression of the IAU report of 2009 at the
+  of the data set, 27.32166 days; the map therefore does not drift against the mean longitude of the
+  data set, and against the Meeus series by −0.025° per century (annual means of the Earth
+  direction). The phase is zero at the epoch. The pole is the expression of the IAU report of 2009 at the
   epoch including periodic terms, 266.8577° and 65.6411° ([Archinal et al. 2011](literatur:archinal-2011)),
   1.570° from the ecliptic pole instead of the mean 1.543°. The map centre, the centre of the near
   side, lies 4.18° east of the node $Q$ at the epoch, the IAU prime meridian according to the same

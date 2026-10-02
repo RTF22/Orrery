@@ -309,8 +309,8 @@ und langsam auf Mars ([Black und Mittal 2015](literatur:black-2015)).
   der Reihe schwankt zwischen 356 512 und 406 706 km (1990 bis 2030); die gemessenen 38,30 mm je
   Jahr ergäben über das Tafelfenster 1800 bis 2050 nur 9,6 m. Das Gezeitenglied der Mondlänge,
   $(\dot{n}/2)\,T^2$ mit $T$ in Jahrhunderten, macht nach einem Jahrhundert rund 13″ und bei 1800
-  und 2200 rund 52″ aus; die Reihe enthält es in ihren Koeffizienten, denn sie liegt dort höchstens
-  4,8″ und 8,8″ neben Horizons.
+  und 2200 rund 52″ aus; die Reihe liegt dort höchstens 4,8″ und 8,8″ neben Horizons, die Beschleunigung
+  ist in ihr also enthalten.
 - **Phobos:** Die Bahn bleibt bei 9375 km, der Bahnverfall fehlt. Das quadratische Glied der Länge,
   $(\dot{n}/2)\,t^2$ mit $t$ in Jahren seit J2000, ergäbe gegenüber der linearen Fortschreibung am
   17. September 2026 schon 0,9° und nach hundert Jahren 12,6°. Die gemessene physische Libration

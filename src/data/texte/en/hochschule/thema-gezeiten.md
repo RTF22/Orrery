@@ -306,8 +306,8 @@ $10^{8}$ years; strong fragments will strike Mars obliquely and slowly
   varies between 356,512 and 406,706 km (1990 to 2030); the measured 38.30 mm per year would amount
   to only 9.6 m over the table window 1800 to 2050. The tidal term in the Moon's longitude,
   $(\dot{n}/2)\,T^2$ with $T$ in centuries, amounts to about 13″ after one century and to about 52″
-  at 1800 and 2200; the series contains it in its coefficients, since it lies at most 4.8″ and 8.8″
-  from Horizons there.
+  at 1800 and 2200; the series lies at most 4.8″ and 8.8″ from Horizons there, so the acceleration
+  is contained in it.
 - **Phobos:** The orbit stays at 9375 km; orbital decay is missing. The quadratic term in longitude,
   $(\dot{n}/2)\,t^2$ with $t$ in years since J2000, would already amount to 0.9° relative to the
   linear propagation on 17 September 2026 and to 12.6° after a hundred years. The measured physical

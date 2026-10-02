@@ -344,7 +344,7 @@ erklärt auch, warum es weniger große Becken gibt als erwartet
 - **Bahn:** Die Position des Mondes rechnet Orrery nach der Reihe aus Meeus, Kap. 47, mit den
   Tafeln 47.A und 47.B zu je 60 Gliedern und neun Zusatzgliedern
   ([Meeus 1998](literatur:meeus-1998)); ihre Hauptglieder stimmen mit denen der Lösung
-  ELP 2000-82B überein ([Chapront-Touzé und Chapront 1988](literatur:chapront-touze-1988)). Die
+  ELP 2000-82 überein ([Chapront-Touzé und Chapront 1988](literatur:chapront-touze-1988)). Die
   Reihe enthält Evektion, Variation und jährliche Gleichung (siehe Bahn) und liefert Länge, Breite
   und Entfernung relativ zum Erdmittelpunkt ([Erde](objekt:earth)) im mittleren Äquinoktium des
   Datums, ohne Nutation; die ekliptikale Präzession dreht das Ergebnis in die feste Ekliptik J2000
@@ -365,8 +365,9 @@ erklärt auch, warum es weniger große Becken gibt als erwartet
   den der Datenblock zeigt, ist der der Reihe: Stündlich ausgewertet liegen von 1990 bis 2030 die
   Perigäen bei 356 512 bis 370 326 km und die Apogäen bei 404 079 bis 406 706 km.
 - **Rotation:** Die Rotationsperiode 655,71984 h ist genau die siderische Umlaufzeit $360^\circ/\dot{L}$
-  des Datensatzes, 27,32166 Tage; die Karte driftet deshalb nicht gegen die Erdrichtung. Die Phase
-  ist zur Epoche null. Der Pol ist der Ausdruck des IAU-Berichts von 2009 zur Epoche samt
+  des Datensatzes, 27,32166 Tage; die Karte driftet deshalb nicht gegen die mittlere Länge des
+  Datensatzes, gegen die Reihe von Meeus um −0,025° je Jahrhundert (Jahresmittel der Erdrichtung).
+  Die Phase ist zur Epoche null. Der Pol ist der Ausdruck des IAU-Berichts von 2009 zur Epoche samt
   periodischer Glieder, 266,8577° und 65,6411° ([Archinal et al. 2011](literatur:archinal-2011)),
   1,570° vom Ekliptikpol statt der mittleren 1,543°. Die Kartenmitte, die Mitte der Vorderseite,
   steht zur Epoche 4,18° östlich des Knotens $Q$, der IAU-Nullmeridian nach demselben Ausdruck bei

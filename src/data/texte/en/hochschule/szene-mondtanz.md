@@ -93,7 +93,7 @@ centre therefore wobbles by up to 6.9″ every month.
   longitude, perigee and node run linearly, the rates after Meeus reduced by the general precession
   to +4067.6168° and −1935.5333° per century. It is sampled in eccentric anomaly for the current
   time, yet the Moon does not sit on it: it is off by about 2900 km on average and by at most about
-  7000 km. During the scene the line of apsides turns by 4.5° to 4.9°, the
+  7000 km (1800 to 2050). During the scene the line of apsides turns by 4.5° to 4.9°, the
   line of nodes by −2.1° to −2.4°.
 - **Earth's centre:** it follows the series VSOP87D ([Earth](objekt:earth)); the Moon stands
   relative to it, and the camera hangs on it. The wobble of the Earth about the common barycentre
