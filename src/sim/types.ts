@@ -27,6 +27,13 @@ export interface PhysicalData {
   /** Rotationsphase zur Epoche J2000 in Grad. */
   rotationAtEpochDeg: number;
   /**
+   * Rechenverfahren der Drehung. Fehlt es, gilt die gleichförmige Drehung aus
+   * rotationPeriodH und rotationAtEpochDeg. 'erde': Sternzeit Greenwich mit
+   * Präzession (sim/erde.ts, greenwichWinkelRad); rotationPeriodH bleibt für
+   * die Datenzeile im Infopanel, rotationAtEpochDeg wird nicht gelesen.
+   */
+  rotationModell?: 'erde';
+  /**
    * Geometrische Albedo im V-Band, dimensionslos. Quelle je Datensatz im
    * Kommentar. Sie wird in render/bodies.ts als Normalalbedo der
    * Lambert-Fläche verwendet: Die Albedo-Textur wird beim Laden so

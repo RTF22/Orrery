@@ -1,6 +1,7 @@
 import type { Body, BodyIndex, OrbitElements, Vec3 } from './types';
 import { J2000, centuriesSinceJ2000 } from './time';
 import { solveKepler, normalizeAngle } from './kepler';
+import { greenwichWinkelRad } from './erde';
 import { equatorToEcliptic, poleVector, icrfKnotenVersatzDeg, axialTiltDeg } from './frames';
 
 export const AU_KM = 149_597_870.7;
@@ -227,8 +228,12 @@ export function velocityAt(id: string, index: BodyIndex, jd: number): Vec3 {
   };
 }
 
-/** Rotationsphase in Radiant; negative Perioden drehen retrograd. */
+/**
+ * Rotationsphase in Radiant zur Uhrzeit der Anwendung (UTC ≈ UT1); negative
+ * Perioden drehen retrograd. Die Erde dreht nach der Sternzeit (sim/erde.ts).
+ */
 export function rotationAt(body: Body, jd: number): number {
+  if (body.physical.rotationModell === 'erde') return greenwichWinkelRad(jd);
   const stunden = (jd - J2000) * 24;
   const umdrehungen = stunden / body.physical.rotationPeriodH;
   return (body.physical.rotationAtEpochDeg * GRAD) + umdrehungen * 2 * Math.PI;

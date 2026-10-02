@@ -589,3 +589,33 @@ Volle Herleitung der Bahnelemente, der Rückverschiebung heliozentrischer
 SBDB-Elemente auf J2000 und der Pluto/Charon-Dreifachkontrolle:
 `../../data/bodies/pluto-system.ts` und `../../data/bodies/zwergplaneten.ts`,
 Task-10-Bericht im SDD-Ordner.
+
+## Subsolarpunkte (`sonnenpunkt-horizons.json`)
+
+Zwölf Zeitpunkte (UT) von 2000 bis 2035, gegen die `geografischAusEkliptik`
+und `greenwichWinkelRad` aus `../erde.ts` in `../erde.test.ts` geprüft werden.
+Abgerufen am 02.10.2026 von der JPL-Horizons-API; Beobachter ist der
+Sonnenmittelpunkt, deshalb ist der Unterbeobachterpunkt auf der Erde der
+Subsolarpunkt:
+
+```
+curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='399'&CENTER='500@10'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&QUANTITIES='14,21'&TIME_TYPE='UT'&ANG_FORMAT='DEG'&TLIST_TYPE='JD'&TLIST='2451545.0,2452000.25,2453000.75,2454000.4,2455000.6,2456000.1,2457000.9,2458000.3,2459000.55,2461120.0,2461619.95,2464000.7'"
+```
+
+Quantity 14 (`ObsSub-LON`, `ObsSub-LAT`) ist die Länge und Breite des
+Unterbeobachterpunkts, Quantity 21 die einfache Lichtlaufzeit in Minuten
+(`1-way_down_LT`).
+
+**Lichtlaufzeit.** Horizons zeigt die Erde so, wie sie zur Absendezeit des
+Lichts stand, rund 8,3 Minuten vor dem Tabellenzeitpunkt (rund 2,1° Drehung).
+Der Test rechnet deshalb zum Zeitpunkt `jdUt − lichtlaufzeitMin / 1440`.
+
+**Längenkonvention.** Horizons liefert die Länge östlich positiv in [0°, 360°).
+Im Fixture steht sie als östliche Länge in (−180°, 180°] (Werte über 180°
+minus 360°); die Breite ist unverändert übernommen.
+
+**Vorzeichenprüfung.** Am 2026-03-20 12:00 UT liefert Horizons 3,94°: Die
+Zeitgleichung verschiebt den Subsolarpunkt um rund 1,9° nach Osten, die
+Lichtlaufzeit um rund 2,1° (Erde in diesem Moment weitergedreht). Am
+2001-03-31 18:00 UT (rund sechs Stunden nach dem Mittag in Greenwich) liegt
+der Wert bei 273,1°, im Fixture −86,9°, also westlich wie erwartet.

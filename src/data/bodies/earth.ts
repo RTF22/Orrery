@@ -30,6 +30,9 @@ export const earth: Body = {
     // Ekliptik (23,44°).
     pole: { raDeg: 0.00, decDeg: 90.00 },
     rotationAtEpochDeg: 0,
+    // Die Drehung rechnet die Sternzeit Greenwich mit Präzession
+    // (sim/erde.ts); rotationAtEpochDeg wird dafür nicht gelesen.
+    rotationModell: 'erde',
     // NSSDC Earth Fact Sheet, Zeile „Geometric albedo", abgerufen 13.09.2026.
     albedo: 0.434,
   },

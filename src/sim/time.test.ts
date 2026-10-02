@@ -67,8 +67,8 @@ describe('Zeitbereich', () => {
 const jdAusJahr = (y: number): number => J2000 + (y - 2000) * 365.25;
 
 describe('deltaTSekunden (Espenak und Meeus)', () => {
-  // Stichproben aus der NASA-Tabelle „Historical Values of Delta T“ (deltat2004.html);
-  // vor dem Festschreiben an der Seite prüfen und Abweichungen ins Ledger.
+  // Stichproben aus der NASA-Tabelle „Historical Values of Delta T“,
+  // https://eclipse.gsfc.nasa.gov/SEhelp/deltat2004.html.
   it.each([
     [1900, -2.7, 1],
     [1950, 29.1, 1],

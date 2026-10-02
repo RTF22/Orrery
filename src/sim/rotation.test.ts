@@ -72,11 +72,13 @@ describe('velocityAt', () => {
 });
 
 describe('rotationAt', () => {
-  it('dreht die Erde in 23.934 Stunden einmal ganz herum', () => {
+  it('dreht die Erde in einem mittleren Sterntag einmal ganz herum (Sternzeit, Meeus Gl. 12.4)', () => {
     const erde = getBody('earth');
+    const sterntag = 360 / 360.98564736629; // Tage
     const p0 = rotationAt(erde, J2000);
-    const p1 = rotationAt(erde, J2000 + erde.physical.rotationPeriodH / 24);
+    const p1 = rotationAt(erde, J2000 + sterntag);
     const differenz = Math.abs(((p1 - p0) % (2 * Math.PI)));
+    // Rest: Präzession des Äquinoktiums in einem Tag, rund 0,13″ = 6e-7 rad.
     expect(Math.min(differenz, 2 * Math.PI - differenz)).toBeLessThan(1e-6);
   });
 
