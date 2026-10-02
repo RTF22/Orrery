@@ -92,7 +92,7 @@ die größte der fünf Abweichungen pro Körper (euklidischer Abstand zwischen
 |---|---|---|---|---|
 | mercury | 5693 | 2010-06-15 | 12000 | 47 % |
 | venus | 10431 | 2010-06-15 | 20000 | 52 % |
-| earth | 12381 | 1850-07-04 | 25000 | 50 % |
+| earth (früherer Stand, JPL-Elemente) | 12381 | 1850-07-04 | 25000 | 50 % |
 | mars | 37608 | 2026-09-11 | 80000 | 47 % |
 | jupiter | 1150177 | 2000-01-01 | 2500000 | 46 % |
 | saturn | 4271544 | 1850-07-04 | 9000000 | 47 % |
@@ -142,7 +142,7 @@ enthält (die sogenannte „große Ungleichheit", Periode rund 900 Jahre, weit
 bereits selbst in den eigenen Zahlen**, und unsere Messung bestätigt sie nur.
 
 **Neptun ist die Ausnahme und wurde deswegen gesondert untersucht** (siehe
-`task-5-report.md` im SDD-Ordner für die volle Herleitung): Die gemessene
+dem nicht versionierten Arbeitsbericht zur Neptun-Untersuchung für die volle Herleitung): Die gemessene
 Abweichung übertrifft den aus JPLs eigenen λ/φ/ρ-Werten abgeleiteten
 Nominalfehler um das 4,1-fache — und das bereits bei JD 2451544.5 (praktisch
 T=0, wo eine reine lineare Fortschreibung der Elemente noch nichts beiträgt).
@@ -172,8 +172,8 @@ dessen, was JPL selbst für dieses Elementmodell angibt.
 ## Mondfixtures (`monde-horizons.json`)
 
 `monde-horizons.json` enthält 30 Referenzvektoren (Phobos und Deimos × 5
-Stichtage aus Task 6, sowie Io, Europa, Ganymed und Kallisto × 5 Stichtage aus
-Task 7), abgerufen von der JPL-Horizons-API, gegen die `positionAt` aus
+Stichtage der Marsmonde, sowie Io, Europa, Ganymed und Kallisto × 5 Stichtage der
+Jupitermonde), abgerufen von der JPL-Horizons-API, gegen die `positionAt` aus
 `../orbit.ts` in `../monde.fixture.test.ts` geprüft wird. Im Unterschied zu
 `horizons.json` führt jeder Eintrag zusätzlich den Geschwindigkeitsvektor
 (`sollGeschwindigkeit`, km/s): Aus einem einzelnen Ortsvektor lässt sich die
@@ -211,7 +211,7 @@ Abgerufen am 2026-09-12.
 
 ### Stichtage
 
-Die fünf Kalenderdaten stammen aus dem Implementierungsplan (Task-6-Brief):
+Die fünf Kalenderdaten stammen aus dem Implementierungsplan der Marsmonde:
 1976-01-01, 2000-01-01, 2026-01-01, 2050-01-01, 2076-01-01, jeweils 00:00
 TDB. Das Julianische Datum wird auch hier von Horizons selbst übernommen:
 
@@ -239,7 +239,7 @@ ekliptikale Knotenlänge eingesetzt werden — die Umrechnung um den Versatz
 zwischen beiden Nullpunkten (`icrfKnotenVersatzDeg` in `../frames.ts`,
 angewendet in `../orbit.ts`) ist zwingend, sonst ergibt sich ein fester,
 knotengroßer Richtungsfehler in der Bahnposition (siehe nächster Abschnitt
-und Task-6-Bericht).
+und Arbeitsbericht zu den Marsmonden (nicht versioniert)).
 
 ### Befund und Korrektur
 
@@ -263,7 +263,7 @@ Die Korrektur (`icrfKnotenVersatzDeg` in `../frames.ts`, angewandt auf
 `../orbit.ts`) senkt die Positionsabweichung auf höchstens 1,96 % des
 Bahnumfangs (Schranke 5 %). Einzelheiten, die volle Abweichungstabelle vor
 und nach der Korrektur sowie die verbleibende, bewusst auf die Epoche
-J2000 beschränkte Ebenenprüfung stehen im Task-6-Bericht im SDD-Ordner.
+J2000 beschränkte Ebenenprüfung stehen im Arbeitsbericht zu den Marsmonden (nicht versioniert).
 
 ## Jupitermonde (Io, Europa, Ganymed, Kallisto)
 
@@ -317,12 +317,12 @@ Jupitermonde entfallenden Einzelprüfungen aus `monde.fixture.test.ts`
 (4 Monde × [5 Radius + 5 Neigung + 5 Position + 1 volle Ebene bei J2000]).
 Eine einzelne Prüfung bleibt rot und wird bewusst NICHT durch eine
 aufgeweichte Schranke
-grün gerechnet (siehe Anleitung im Task-7-Brief): Europas Bahnradius zur
+grün gerechnet (siehe Anleitung im Plan der Jupitermonde): Europas Bahnradius zur
 Epoche 2050-01-01 (JD 2469807,5) weicht 1,42 % vom Horizons-Sollwert ab
 (Schranke 1 %; Soll 666 619,10 km, Ist 676 055,38 km). Die anderen vier
 Europa-Epochen sowie alle Positions- und Ebenentests (auch zu derselben
 Epoche) liegen dagegen deutlich innerhalb ihrer Schranken. Diagnose und
-Zahlen im Detail: Task-7-Bericht im SDD-Ordner. Kurzfassung: Europa steht
+Zahlen im Detail: Arbeitsbericht zu den Jupitermonden (nicht versioniert). Kurzfassung: Europa steht
 in der Mitte der stärksten Drei-Körper-Bahnresonanz des Sonnensystems
 (Laplace-Resonanz mit Io und Ganymed); ihre Bahn trägt echte periodische
 (nicht-säkulare) Störungen, die ein rein linear fortgeschriebenes
@@ -361,13 +361,13 @@ auf derselben Seite selbst: „These mean orbital parameters are not intended
 for ephemeris computation ... primarily useful in describing the general
 shape and orientation." Volle Herleitung, Diagnose und die fünf
 Gegenproben (Rohdaten-Verifikation, Formelbeweis für i=0, Vergleich gegen
-Horizons' eigene EPHEM_TYPE=ELEMENTS-Ausgabe u. a.): Task-8-Bericht im
+Horizons' eigene EPHEM_TYPE=ELEMENTS-Ausgabe u. a.): Arbeitsbericht zu den Saturnmonden (nicht versioniert) im
 SDD-Ordner.
 
 ### Entscheidung: Hybrid aus osculating elements (Phase/Form/Ebene) und Mean-Elements-Präzessionsraten
 
 Als Folge dieses Befunds stammen `a`, `e`, `i`, `node`, `lp`, `L` in
-`saturn-monde.ts` seit Task 8b aus Horizons' **osculating elements zur
+`saturn-monde.ts` seit der Nachbesserung der Saturnmonde aus Horizons' **osculating elements zur
 Epoche J2000**, nicht mehr aus der Mean-Elements-Tabelle. `nodeDot`, `lpDot`
 bleiben aus den Präzessionsperioden derselben Mean-Elements-Tabelle (eine
 Momentaufnahme trägt keine säkulare Rate), `LDot` aus deren Umlaufzeit-
@@ -436,7 +436,7 @@ nur die zur Architektur passende, sondern die physikalisch korrekte Wahl.
 Mit dem osculating-Hybrid bestehen alle 210 auf die sieben Saturnmonde
 entfallenden Einzelprüfungen aus `monde.fixture.test.ts` — eine drastische
 Verbesserung gegenüber der reinen Mean-Elements-Fassung (dort schlugen 33
-der 39 ursprünglichen Prüfungen fehl, siehe Task-8-Bericht). Eine Prüfung
+der 39 ursprünglichen Prüfungen fehl, siehe Arbeitsbericht zu den Saturnmonden (nicht versioniert)). Eine Prüfung
 bestand dafür zunächst nur mit einer eigenen, begründeten Ausnahme: **Mimas
 bei JD 2461041,5 (2026-01-01)**, Position 213 354 km gegen die allgemeine
 Schranke von 58 054 km (5 % Bahnumfang), während alle anderen vier
@@ -457,7 +457,7 @@ Mimas trägt deshalb, nach demselben Muster wie die Neigungsausnahmen von
 Deimos und Iapetus, eine körperspezifische Positionsschranke von 20 % statt
 5 % (Herleitung: 18,38 % erforderlich plus rund 9 % Reserve) — die übrigen
 sechs Saturnmonde behalten die 5 % unverändert. Zahlen im Detail:
-Task-8b-Bericht im SDD-Ordner.
+Arbeitsbericht zur Nachbesserung der Saturnmonde (nicht versioniert).
 
 Iapetus bekommt eine eigene, gegenüber der reinen Mean-Elements-Fassung
 deutlich engere Neigungsschranke (1,2° statt zuvor 23,5°, siehe
@@ -507,8 +507,7 @@ gestützte Wahl, mit einem sichtbar höheren Restfehler (15 359 km, 1,88 %)
 als bei den anderen vier. Gegenprobe für alle fünf gemeinsam:
 `nodeDot = 0` (Knoten eingefroren) schlägt jede getestete Variante der
 Tabellenformel deutlich. Volle Herleitung, Zahlen und die 40-Jahres-
-Zeitreihe, die die Entartung zeigt: `uranus-monde.ts` und Task-9-/
-Task-9-Fix-Bericht im SDD-Ordner.
+Zeitreihe, die die Entartung zeigt: `uranus-monde.ts` und Arbeitsbericht zu Uranus- und Neptunmonden samt Nachbesserung (nicht versioniert).
 
 ### Befund: Triton — gekoppelte Präzession von Neptuns Pol und Tritons Bahn
 
@@ -543,7 +542,7 @@ beträgt 0,5100°. Gegen den rohen Pol gemessen fällt Tritons
 Neigungsabweichung auf 0,0003°–0,0122° (Rauschniveau). Die 0,6°-Schranke
 deckt damit eine Frame-Inkonsistenz ab, keinen physikalischen Effekt. Volle
 Herleitung: `neptun-monde.ts`, `monde.fixture.test.ts` und
-Task-9-/Task-9-Fix-Bericht.
+Arbeitsbericht zu Uranus- und Neptunmonden samt Nachbesserung (nicht versioniert).
 
 ### Triton läuft retrograd
 
@@ -554,7 +553,7 @@ in i > 90°. Sondertest 2 in `../../data/index.test.ts` weist den Rücklauf
 zusätzlich über die tatsächliche Bahnbewegung (Kreuzprodukt zweier Örter
 gegen Neptuns Pol) nach.
 
-## Erweiterung Task 10: Pluto-System und Zwergplaneten
+## Erweiterung: Pluto-System und Zwergplaneten
 
 **`horizons.json`** um Pluto, Ceres, Eris, Haumea und Makemake ergänzt —
 dieselben fünf Stichtage, dasselbe Zentrum `@sun` (`500@10`), dieselbe
@@ -598,7 +597,7 @@ https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='901'&OBJ_DATA='NO
 Volle Herleitung der Bahnelemente, der Rückverschiebung heliozentrischer
 SBDB-Elemente auf J2000 und der Pluto/Charon-Dreifachkontrolle:
 `../../data/bodies/pluto-system.ts` und `../../data/bodies/zwergplaneten.ts`,
-Task-10-Bericht im SDD-Ordner.
+Arbeitsbericht zu Pluto-System und Zwergplaneten (nicht versioniert).
 
 ## Subsolarpunkte (`sonnenpunkt-horizons.json`)
 
@@ -615,6 +614,15 @@ curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='399'&CEN
 Quantity 14 (`ObsSub-LON`, `ObsSub-LAT`) ist die Länge und Breite des
 Unterbeobachterpunkts, Quantity 21 die einfache Lichtlaufzeit in Minuten
 (`1-way_down_LT`).
+
+**Breitenart.** Die Breite aus Quantity 14 ist planetodätisch (geodätisch,
+bezogen auf das Referenzellipsoid), nicht geozentrisch. Beleg: Horizons-Handbuch,
+Abschnitt zu Quantity 14, <https://ssd.jpl.nasa.gov/horizons/manual.html>,
+abgerufen am 02.10.2026 („Horizons uses planetodetic/geodetic IAU
+coordinates“). Der Test vergleicht deshalb `geodaetischeBreiteGrad` der
+berechneten geozentrischen Breite (WGS84) mit dem Fixture. Gemessen:
+größte Abweichung 0,0025° in der Breite (geodätisch umgerechnet), gegen
+0,142° bei Vergleich ohne Umrechnung; größte Abweichung in der Länge 0,0023°.
 
 **Lichtlaufzeit.** Horizons zeigt die Erde so, wie sie zur Absendezeit des
 Lichts stand, rund 8,3 Minuten vor dem Tabellenzeitpunkt (rund 2,1° Drehung).

@@ -4,9 +4,10 @@ import { EKLIPTIK_SCHIEFE_GRAD } from './frames';
 
 /**
  * Erde als Drehkörper (Entwurf docs/superpowers/specs/2026-10-02-finsternisse-design.md,
- * §5.4): Sternzeit, Präzession des Äquators und geografische Koordinaten. Der
- * Pol bleibt fest bei J2000 (physical.pole der Erde); die Präzession dient nur
- * dazu, den Nullmeridian im festen Rahmen richtig zu legen. Ohne Nutation.
+ * §5.4): Sternzeit, Präzession des Äquators und geografische Koordinaten. Pol
+ * und Nullmeridian folgen der Präzession (Pol des Datums, erdAchsenEkliptik);
+ * greenwichWinkelRad und physical.pole der Erde bleiben für die übrigen Nutzer
+ * im Rahmen J2000. Ohne Nutation.
  */
 
 const GRAD = Math.PI / 180;
@@ -89,17 +90,60 @@ export function ekliptikNachAequator(v: Vec3): Vec3 {
   };
 }
 
+/** Äquator J2000 → Ekliptik J2000 (Umkehrung von ekliptikNachAequator). */
+export function aequatorNachEkliptik(v: Vec3): Vec3 {
+  return {
+    x: v.x,
+    y: Math.cos(EPS) * v.y + Math.sin(EPS) * v.z,
+    z: -Math.sin(EPS) * v.y + Math.cos(EPS) * v.z,
+  };
+}
+
+/** WGS84: Äquatorradius und Abplattung der Erde. */
+export const ERDE_AEQUATORRADIUS_KM = 6378.137;
+export const ERDE_ABPLATTUNG = 1 / 298.257223563;
+
+/**
+ * Erdfester Rahmen zur Uhrzeit jdUtc als Einheitsvektoren in Ekliptik J2000:
+ * Nordpol des Datums (Präzession, ohne Nutation), Nullmeridian (Sternzeit
+ * Greenwich im Äquator des Datums) und 90° Ost. render/bodies.ts richtet die
+ * Erde danach aus, die Geografie rechnet im selben Rahmen.
+ */
+export function erdAchsenEkliptik(jdUtc: number): { nordpol: Vec3; nullmeridian: Vec3; osten: Vec3 } {
+  const tt = ttAusUtc(jdUtc);
+  const s = sternzeitGreenwichRad(jdUtc);
+  const zuEkliptik = (v: Vec3) => aequatorNachEkliptik(aequatorDatumNachJ2000(v, tt));
+  return {
+    nordpol: zuEkliptik({ x: 0, y: 0, z: 1 }),
+    nullmeridian: zuEkliptik({ x: Math.cos(s), y: Math.sin(s), z: 0 }),
+    osten: zuEkliptik({ x: -Math.sin(s), y: Math.cos(s), z: 0 }),
+  };
+}
+
+/** Komponenten von v (Ekliptik J2000) im erdfesten Rahmen: x Nullmeridian, y 90° Ost, z Nordpol. */
+export function inErdfest(v: Vec3, jdUtc: number): Vec3 {
+  const a = erdAchsenEkliptik(jdUtc);
+  const dot = (u: Vec3) => v.x * u.x + v.y * u.y + v.z * u.z;
+  return { x: dot(a.nullmeridian), y: dot(a.osten), z: dot(a.nordpol) };
+}
+
+/** Geodätische Breite (WGS84) eines Oberflächenpunkts aus seiner geozentrischen Breite. */
+export function geodaetischeBreiteGrad(geozentrischGrad: number): number {
+  if (Math.abs(geozentrischGrad) >= 90) return geozentrischGrad;
+  const k = (1 - ERDE_ABPLATTUNG) ** 2;
+  return Math.atan(Math.tan(geozentrischGrad * GRAD) / k) / GRAD;
+}
+
 /**
  * Geozentrische Breite und östliche Länge in (−180°, 180°] der Richtung v
- * (Ekliptik J2000, vom Erdmittelpunkt aus) zur Uhrzeit jdUtc. Kugelkoordinaten,
- * nicht geodätisch; der Schnitt mit dem Ellipsoid ist eine eigene Rechnung.
+ * (Ekliptik J2000, vom Erdmittelpunkt aus) zur Uhrzeit jdUtc, im Äquator des
+ * Datums. Für Oberflächenpunkte ergibt geodaetischeBreiteGrad die
+ * Kartenbreite. Ein Nullvektor ergibt NaN.
  */
 export function geografischAusEkliptik(v: Vec3, jdUtc: number): { breiteDeg: number; laengeDeg: number } {
-  const a = ekliptikNachAequator(v);
-  const r = Math.hypot(a.x, a.y, a.z);
-  const ra = Math.atan2(a.y, a.x);
-  let laenge = (ra - greenwichWinkelRad(jdUtc)) / GRAD;
-  laenge = ((laenge % 360) + 360) % 360;
-  if (laenge > 180) laenge -= 360;
-  return { breiteDeg: Math.asin(a.z / r) / GRAD, laengeDeg: laenge };
+  const f = inErdfest(v, jdUtc);
+  const r = Math.hypot(f.x, f.y, f.z);
+  let laenge = Math.atan2(f.y, f.x) / GRAD;
+  if (laenge <= -180) laenge += 360;
+  return { breiteDeg: Math.asin(f.z / r) / GRAD, laengeDeg: laenge };
 }

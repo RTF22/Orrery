@@ -313,10 +313,11 @@ const differenz = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: 
  * gilt der Winkel zur Ekliptiknormale.
  *
  * Körper mit eigenem Rechenverfahren (orbit.modell, heute der Mond nach
- * Meeus Kap. 47) tragen in Position und Geschwindigkeit die Störungen
- * (Neigung schwankt um ±0,15°). Die Achsneigung ist eine mittlere Größe, die
- * die Texte als solche nennen (1,543° + 5,145° = 6,688°); die Normale kommt
- * dort deshalb aus den mittleren Elementen bei J2000 (Bahnbasis p × q).
+ * Meeus Kap. 47 und die Erde nach VSOP87) tragen in Position und
+ * Geschwindigkeit die Störungen (beim Mond schwankt die Neigung um ±0,15°).
+ * Die Achsneigung ist eine mittlere Größe, die die Texte als solche nennen
+ * (1,543° + 5,145° = 6,688°); die Normale kommt bei diesen Körpern
+ * deshalb aus den mittleren Elementen bei J2000 (Bahnbasis p × q).
  */
 export function achsneigungDeg(body: Body, index: BodyIndex): number {
   const pol = poleVector(body.physical.pole.raDeg, body.physical.pole.decDeg);

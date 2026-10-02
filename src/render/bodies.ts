@@ -4,6 +4,7 @@ import type { ScaleSettings } from '../sim/scale';
 import { scaledPositionAt, scaledRadius } from '../sim/scale';
 import { rotationAt } from '../sim/orbit';
 import { poleVector } from '../sim/frames';
+import { erdAchsenEkliptik } from '../sim/erde';
 import { bodies, bodyIndex } from '../data/index';
 import { kmToUnits, worldToRender } from './units';
 import { BLOOM_LAYER } from './postfx';
@@ -22,6 +23,21 @@ export const MIN_RADIUS_UNITS = 1e-4;
 
 export function pickRadiusUnits(body: Body, s: ScaleSettings): number {
   return Math.max(kmToUnits(scaledRadius(body, s)), MIN_RADIUS_UNITS);
+}
+
+const ERD_BASIS = new THREE.Matrix4();
+const ERD_X = new THREE.Vector3(), ERD_Y = new THREE.Vector3(), ERD_Z = new THREE.Vector3();
+
+/**
+ * Ausrichtung der Erde: lokal +x (Texturmitte u = 0,5) auf den Nullmeridian,
+ * lokal +y auf den Nordpol des Datums (sim/erde.ts, erdAchsenEkliptik).
+ */
+export function erdQuaternion(jdUtc: number, ziel = new THREE.Quaternion()): THREE.Quaternion {
+  const a = erdAchsenEkliptik(jdUtc);
+  ERD_X.set(a.nullmeridian.x, a.nullmeridian.y, a.nullmeridian.z);
+  ERD_Y.set(a.nordpol.x, a.nordpol.y, a.nordpol.z);
+  ERD_Z.crossVectors(ERD_X, ERD_Y);
+  return ziel.setFromRotationMatrix(ERD_BASIS.makeBasis(ERD_X, ERD_Y, ERD_Z));
 }
 
 /**
@@ -309,10 +325,15 @@ export function createBodyViews(
           mesh.userData['albedoFaktor'] = eintrag.albedoFaktor;
         }
 
-        // Ausrichtung: Pol zuerst, dann die Eigenrotation um genau diese Achse.
-        const pol = poleVector(body.physical.pole.raDeg, body.physical.pole.decDeg);
-        mesh.quaternion.copy(poleAusrichtung(pol));
-        mesh.rotateY(rotationAt(body, jd));
+        // Ausrichtung: Die Erde folgt Präzession und Sternzeit (Pol des
+        // Datums), alle übrigen Körper Pol J2000 plus gleichförmige Drehung.
+        if (body.physical.rotationModell === 'erde') {
+          erdQuaternion(jd, mesh.quaternion);
+        } else {
+          const pol = poleVector(body.physical.pole.raDeg, body.physical.pole.decDeg);
+          mesh.quaternion.copy(poleAusrichtung(pol));
+          mesh.rotateY(rotationAt(body, jd));
+        }
       }
 
       // Phase 2: Okkluder je Körper. Sie braucht die dargestellten Positionen

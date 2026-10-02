@@ -3,6 +3,7 @@ import fixture from './__fixtures__/sonnenpunkt-horizons.json';
 import {
   sternzeitGreenwichRad, praezessionsWinkel, aequatorJ2000NachDatum, aequatorDatumNachJ2000,
   greenwichWinkelRad, ekliptikNachAequator, geografischAusEkliptik,
+  geodaetischeBreiteGrad, erdAchsenEkliptik, inErdfest,
 } from './erde';
 import { positionAt } from './orbit';
 import { bodyIndex } from '../data/index';
@@ -75,24 +76,59 @@ describe('ekliptikNachAequator', () => {
 
 interface Sonnenpunkt { jdUt: number; laengeOstDeg: number; breiteDeg: number; lichtlaufzeitMin: number }
 
-describe('Subsolarpunkt gegen JPL Horizons', () => {
+describe('Subsolarpunkt gegen JPL Horizons (Pol des Datums)', () => {
   const punkte = fixture.punkte as Sonnenpunkt[];
   it('enthält zwölf Zeitpunkte', () => expect(punkte).toHaveLength(12));
-
-  // Herleitung der Toleranz: Der Pol bleibt fest bei J2000 (Entwurf §5.4); gegen den
-  // Pol des Datums ist er um den Präzessionswinkel θ verkippt. Für einen Punkt bei
-  // Deklination δ und Rektaszension α ergibt das einen Längenfehler von rund
-  // θ·tan δ·sin α, höchstens rund 0,43·θ zu den Sonnenwenden (θ rund 0,145° im Jahr
-  // 2026 und rund 0,195° im Jahr 2035; das sind rund 0,063° im Juni
-  // 2026, 0,085° 2035). Die zwölf Stichproben liegen nicht an Sonnenwenden nach
-  // 2020, der größte gemessene Wert ist 0,0475° (JD 2459000.55).
-  it.each(punkte.map((p) => [p.jdUt, p] as const))('trifft JD %d auf 0,05° in der Länge', (_jd, p) => {
+  // Pol und Nullmeridian folgen jetzt der Präzession; übrig bleiben Nutation
+  // (bis rund 0,005°), UT1 − UTC (bis rund 0,004°) und die jährliche
+  // Aberration in Horizons' scheinbaren Werten (bis rund 0,006°).
+  it.each(punkte.map((p) => [p.jdUt, p] as const))('trifft JD %d auf 0,015°', (_jd, p) => {
     const jd = p.jdUt - p.lichtlaufzeitMin / 1440;
     const erde = positionAt('earth', bodyIndex, jd);
-    const zurSonne = { x: -erde.x, y: -erde.y, z: -erde.z };
-    const g = geografischAusEkliptik(zurSonne, jd);
-    expect(winkelDiffGrad(g.laengeDeg, p.laengeOstDeg)).toBeLessThan(0.05);
-    // Breite: Pol fest bei J2000 (Entwurf §5.4); bis 2035 höchstens rund 0,2°.
-    expect(Math.abs(g.breiteDeg - p.breiteDeg)).toBeLessThan(0.25);
+    const g = geografischAusEkliptik({ x: -erde.x, y: -erde.y, z: -erde.z }, jd);
+    expect(winkelDiffGrad(g.laengeDeg, p.laengeOstDeg)).toBeLessThan(0.015);
+    expect(Math.abs(geodaetischeBreiteGrad(g.breiteDeg) - p.breiteDeg)).toBeLessThan(0.015);
+  });
+});
+
+describe('erdAchsenEkliptik und inErdfest', () => {
+  it('liefert drei senkrechte Einheitsvektoren, rechtshändig (osten = nordpol × nullmeridian)', () => {
+    const a = erdAchsenEkliptik(2461619.95);
+    const dot = (u: Vec3, v: Vec3) => u.x * v.x + u.y * v.y + u.z * v.z;
+    expect(dot(a.nordpol, a.nullmeridian)).toBeCloseTo(0, 12);
+    expect(dot(a.nordpol, a.osten)).toBeCloseTo(0, 12);
+    expect(dot(a.nullmeridian, a.osten)).toBeCloseTo(0, 12);
+    const kreuz = {
+      x: a.nordpol.y * a.nullmeridian.z - a.nordpol.z * a.nullmeridian.y,
+      y: a.nordpol.z * a.nullmeridian.x - a.nordpol.x * a.nullmeridian.z,
+      z: a.nordpol.x * a.nullmeridian.y - a.nordpol.y * a.nullmeridian.x,
+    };
+    expect(kreuz.x).toBeCloseTo(a.osten.x, 12);
+    expect(kreuz.y).toBeCloseTo(a.osten.y, 12);
+    expect(kreuz.z).toBeCloseTo(a.osten.z, 12);
+  });
+  it('kippt den Pol 2026 um den Präzessionswinkel θ (rund 0,145°) gegen J2000', () => {
+    const a = erdAchsenEkliptik(2461315.5);
+    const polJ2000 = { x: 0, y: Math.sin(EKLIPTIK_SCHIEFE_GRAD * GRAD), z: Math.cos(EKLIPTIK_SCHIEFE_GRAD * GRAD) };
+    const winkel = Math.acos(a.nordpol.x * polJ2000.x + a.nordpol.y * polJ2000.y + a.nordpol.z * polJ2000.z) / GRAD;
+    expect(winkel).toBeGreaterThan(0.13);
+    expect(winkel).toBeLessThan(0.16);
+  });
+  it('bildet den Nullmeridian auf (1, 0, 0) ab', () => {
+    const jd = 2461619.95;
+    const f = inErdfest(erdAchsenEkliptik(jd).nullmeridian, jd);
+    expect(f.x).toBeCloseTo(1, 12);
+    expect(f.y).toBeCloseTo(0, 12);
+    expect(f.z).toBeCloseTo(0, 12);
+  });
+});
+
+describe('geodaetischeBreiteGrad (WGS84)', () => {
+  it('ist am Äquator und am Pol gleich der geozentrischen', () => {
+    expect(geodaetischeBreiteGrad(0)).toBeCloseTo(0, 12);
+    expect(geodaetischeBreiteGrad(90)).toBeCloseTo(90, 9);
+  });
+  it('liegt bei 45° rund 0,192° über der geozentrischen', () => {
+    expect(geodaetischeBreiteGrad(45) - 45).toBeCloseTo(0.192, 3);
   });
 });
