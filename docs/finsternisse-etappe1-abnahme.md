@@ -79,14 +79,14 @@ Vergleich mit der NASA-Tabelle „Historical Values of Delta T“:
 
 | Jahr | Modell [s] | Tabelle [s] | Schranke im Test [s] |
 |---:|---:|---:|---:|
-| −500 | 17 203,7 | 17 190 (Seite: 17 203,7, damit die Parabel anschließt) | 300 |
+| −500 | 17 203,7 | 17 190 (Sollwert der Tabelle; Polynom und Parabel liefern 17 203,7 und schließen dort an) | 300 |
 | 0 | 10 583,6 | 10 580 | 150 |
 | 500 | 5 710,0 | 5 710 | 100 |
 | 1000 | 1 574,2 | 1 570 | 30 |
 | 1900 | −2,8 | −2,7 (Tabelle −3) | 1 |
 | 1950 | 29,1 | 29,1 | 1 |
 | 2000 | 63,9 | 63,8 | 1 |
-| 2026 | 75,1 | rund 69 (gemessen, §7) | nicht geprüft |
+| 2026 (Jahresanfang; im Oktober 2026 75,5) | 75,1 | rund 69 (gemessen, §7) | Stichprobe 74 bis 77 s im Test |
 | 2050 | 93,0 | 93 (Prognose der Seite) | nicht geprüft |
 
 Alle Polynomabschnitte wurden an den Seiten deltatpoly2004 und deltat2004 koeffizientenweise abgeglichen; an
@@ -120,7 +120,7 @@ Schwerpunkt (rund 4 670 km, Mondfehler höchstens 7 km) im Modell richtig ist. V
 Finsternis, Größe 0,0148). Alle Abweichungen sind positiv (0,08 bis 1,44 min), die meisten liegen zwischen 0,4 und
 0,9 min; acht Werte liegen über 1,1 min. Die Art (total oder partiell) stimmt in allen 48 Fällen. Es gibt keine
 Ausnahme von der Schranke fünf Minuten. Die Ursache der durchweg positiven Abweichung ist nicht untersucht (§7).
-Die Suche über drei Jahre dauert rund 1 ms.
+Die erste Suche ab J2000 dauert rund 1 ms (der ungünstigste Fall über drei Jahre ist nicht gemessen).
 
 **Texturausrichtung:** Pixeltabelle in §4.1.
 
@@ -162,7 +162,7 @@ Ergebnis: Die beiden Meerpunkte sind blau (B > R, 133 und 140) und liegen 105 bi
 (Forderung: mindestens 30). Die Wolkenschicht stört keinen der Punkte, kein Nachbarpunkt war nötig. Das Bild
 (Screenshot betrachtet) zeigt Afrika mittig, den Golf von Guinea in der Mitte, Südamerika am linken und Arabien am
 rechten Rand, also die richtige Lage. **Die Forderung R > B + 20 für Sahara und Arabien ist nicht erfüllt:** R − B
-beträgt dort nur 5 und 9, vermutlich weil die hellen Wüstentexturen bei voller Beleuchtung in der Tonwertabbildung fast weiß werden.
+beträgt dort nur 5 und 9, vermutlich (nicht gemessen) weil die hellen Wüstentexturen bei voller Beleuchtung in der Tonwertabbildung fast weiß werden.
 Rötlich sind die dunkleren Landpunkte (Kalahari R − B = 22, Madagaskar 48,
 Spanien 34); das Kongobecken ist grün (G > R, B). Die Ausrichtung ist durch die Lage der Küsten und Meere belegt;
 die Rötungsforderung war für die Sahara zu streng gewählt (§7).
@@ -170,7 +170,7 @@ die Rötungsforderung war für die Sahara zu streng gewählt (§7).
 ### 4.2 Tag und Nacht an einem bekannten Ort
 
 `#date=2026-06-21T00:00Z&body=earth`, Kamera wie in 4.1 in Sonnenrichtung. Der Subsolarpunkt 23,4° N, 180° liegt
-bei (637, 400), also in der Bildmitte (Cosinus 0,99996), RGB (78, 129, 213), Helligkeit 140,0. Der Zentralpazifik
+bei (637, 400), also in der Bildmitte (Cosinus 0,99996), RGB (78, 129, 213), Helligkeit 140,0; derselbe Wert wie beim Golf von Guinea in §4.1, weil beide Punkte dieselbe gesättigte Meeresfarbe der Textur bei voller Beleuchtung zeigen. Der Zentralpazifik
 (0°, 180°) liegt auf der Tagseite bei (636, 579) mit RGB (73, 125, 209), Helligkeit 135,7. Mitteleuropa (50° N,
 10° O) ist von dieser Seite nicht zu sehen (Cosinus −0,55) und liegt mit der Sonnenhöhe −16,4° auf der Nachtseite
 (erwartet 50° + 23,44° − 90° = −16,56° um Mitternacht). Mit der Kamera senkrecht über Mitteleuropa (Bildmitte
@@ -227,7 +227,7 @@ Aus der Planung (Plan, Abschnitt Rulings):
    die Tafeln sind Teil des Rechenverfahrens. Falls falsch: Datei verschieben.
 3. **Sternzeit nach Meeus Gl. 12.4** statt IAU 2006: Unterschied 1900–2100 unter 0,01 s (unter 5 m am Äquator),
    Meeus 12.a und 12.b prüfen die Umsetzung. Falls falsch: Polynom tauschen.
-4. **ΔT 2005–2050 nach dem Polynom** liefert 2026 rund 75,5 s statt gemessener rund 69 s; die Differenz verschiebt nur
+4. **ΔT 2005–2050 nach dem Polynom** liefert 2026 75,1 s zum Jahresanfang und 75,5 s im Oktober 2026 statt gemessener rund 69 s; die Differenz verschiebt nur
    Bahnpositionen um 6 s (Mond relativ zur Erde rund 6 km), die Erdrotation rechnet aus UTC und ist frei davon. Falls
    falsch: Tabellenwerte für 1955–2026 einbauen.
 
@@ -246,34 +246,55 @@ Aus der Umsetzung:
 9. **`cinema.test.ts` startet bei JD_MAX − 60 statt JD_MAX − 100:** Die Absicht des Tests (Finsternis jenseits von
    JD_MAX, Klemmung) bleibt, nur der Startwert folgt dem genaueren Mond; die Vorgabe „ohne Änderung“ ließ sich nicht
    halten. Falls falsch: Der Test prüft eine andere Lage als vorher.
+10. **Sichtprüfung der Erdtextur ohne die Rötungsforderung für Sahara und Arabien:** Die Forderung R > B + 20 ist dort
+    nicht erfüllt (5 und 9), vermutlich wegen der Tonwertabbildung heller Wüsten; die Ausrichtung gilt trotzdem als
+    belegt durch die dunkleren, blauen Meere (105 bis 112 unter der Sahara), die rötlichen Landpunkte Kalahari,
+    Madagaskar und Spanien und die Küstenlage im Bild. Das Kriterium war zu streng gewählt. Falls falsch: Die Textur
+    wäre unbemerkt um ein Vielfaches von 360° versetzt; das schließt der Einheitstest
+    `src/render/erdausrichtung.test.ts` aus.
+11. **Werkzeug- und Modellnamen bleiben im Protokoll:** Frühere Protokolle nennen sie ebenso; die Regel betrifft
+    Commit-Texte und die Wortkontrolle. Falls falsch: Nacharbeit über alle Protokolle.
+12. **Tabelle der Vereinfachungen in den READMEs jetzt berichtigen:** Sie ist öffentlich und durch die Zeitskala, das
+    Mondmodell und die Erdrotation sachlich falsch geworden; die Funktionsliste folgt mit der Nachführung nach
+    Etappe 4. Falls falsch: kleiner Doppelaufwand.
+13. **Entscheidungen zu Aberration, Pol und Geografie im Äquator des Datums und zur Erdbahn gehören in Entwurf und
+    Plan von Etappe 2,** im Protokoll stehen das Fehlerbudget (§7) und die Fragen an Jens (§8). Falls falsch: Etappe 2
+    verfehlt ±50 km.
 
 ## 7. Unschärfen
 
 **Rechnung**
 
-- **ΔT 2026 rund 6 s über dem Messwert:** Das Polynom für 2005–2050 liefert 75,1 s, gemessen sind rund 69 s. Das
-  verschiebt den Mond um rund 6 km und alle Bahnen um 6 s; die Rotation der Erde ist nicht betroffen (Ruling 4).
+- **ΔT 2026 rund 6 s über dem Messwert:** Das Polynom für 2005–2050 liefert 75,1 s zum Jahresanfang (75,5 s im Oktober 2026), gemessen sind rund 69 s. Das
+  verschiebt den Mond um rund 6 km und alle Bahnen um 6 s; die Rotation der Erde ist nicht betroffen (§6 Nr. 4).
 - **Pol fest bei J2000, keine Nutation:** Die Erdachse folgt weder der Präzession noch der Nutation. Gegen den Pol des
-  Datums beträgt der Fehler bis 2035 rund 0,09° in der Länge und 0,19° in der Breite (rund 15 km am Boden), und er
-  wächst rund 0,56° je Jahrhundert; die Nutation (bis rund 0,005°) fehlt (Ruling 8, §8 Frage 1).
+  Datums beträgt der Fehler bis 2035 rund 0,09° in der Länge und 0,19° in der Breite (rund 21 km am Boden), und er
+  wächst rund 0,56° je Jahrhundert; die Nutation (bis rund 0,005°) fehlt (§6 Nr. 8, §8 Frage 1).
 - **Erdbahn aus Näherungselementen:** Erde und Schwerpunkt weichen bis rund 12 400 km von Horizons ab; die
   Sonnenrichtung liegt damit bis rund 17″ daneben, die Schattenachse auf der Erde bis rund 30 km. Das frisst einen
   Teil der Zielgenauigkeit ±50 km für Etappe 2 (§8 Frage 2).
 - **Mond neben der Bahnlinie:** Der Mond folgt der Meeus-Reihe, die Bahnlinie zeigt die mittlere Ellipse; der Abstand
   liegt bei bis zu rund 7 000 km (1,84 %). In Etappe 2 bei „Realistisch“ im Blick behalten.
-- **Mondfinsternisse durchweg später als im Kanon:** Alle 48 Abweichungen sind positiv (0,08 bis 1,44 min). Die Ursache
-  ist nicht untersucht (vermutlich Aberration und Lichtlaufzeit der Sonne). Die Grenzfälle 25.04.2013 (Größe 0,0148)
+- **Mondfinsternisse durchweg später als im Kanon:** Alle 48 Abweichungen sind positiv (0,08 bis 1,44 min). Als
+  Ursache kommt die fehlende Aberration der Sonne in Frage. Überschlag, nicht im Code geprüft: jährliche Aberration
+  rund 20,5″, geteilt durch die Relativbewegung des Mondes gegen die Sonne von rund 0,51″/s, ergibt rund 40 s und
+  passt zu den typischen 0,4 bis 0,9 min; die Rechnung nutzt die geometrische Sonnenrichtung. Die Grenzfälle 25.04.2013 (Größe 0,0148)
   und 04.04.2015 (Größe 1,0008) liegen im Arttest eng an der Schwelle.
-- **Beschleunigung des Mondes:** Die ΔT-Korrektur des Kanons (Ruling 7) ist nicht eingebaut.
-- **Geschwindigkeit der Erde:** `velocityAt('earth')` rechnet weiter die Schwerpunktgeschwindigkeit; die Monatsbewegung
-  des Mittelpunkts weicht um rund 12 m/s ab.
+- **Beschleunigung des Mondes:** Die ΔT-Korrektur des Kanons (§6 Nr. 7) ist nicht eingebaut.
+- **Geschwindigkeit der Erde:** `velocityAt` differenziert `positionAt` und liefert damit die Geschwindigkeit des
+  Mittelpunkts; die Anzeige schwankt monatlich um rund 12 m/s (Bewegung um den Schwerpunkt).
 - **Tafelwerte vor 1600:** Die Tabellensollwerte der ΔT-Tests sind dort nur grob (±30 bis ±300 s); die Sprungtests an
   den Abschnittsgrenzen tragen die Prüfung. `geografischAusEkliptik` liefert für den Nullvektor NaN (nicht dokumentiert).
+- **Fehlerbudget für die Sonnenfinsternis:** Die Zielgenauigkeit ist ±50 km. Die bekannten Beiträge: Mondreihe rund
+  10″ (rund 19 km), fester Pol bis rund 21 km, Erdbahn bis rund 30 km, fehlende Aberration der Sonne rund 20″ (rund
+  38 km), ΔT 2026 rund 3 km. Zusammen liegen sie über dem Ziel. Folgerung für die Geometrie der Sonnenfinsternis: Die
+  Sonnenrichtung muss scheinbar gerechnet werden (Lichtlaufzeit und Aberration), die Geografie im Äquator des Datums
+  oder mit einem Pol samt Präzession, und eine genauere Erdbahn ist zu erwägen.
 
 **Darstellung**
 
-- **Sahara und Arabien fast weiß:** Bei voller Beleuchtung werden die hellen Wüstentexturen in der Tonwertabbildung
-  fast weiß (R − B = 5 und 9, §4.1). Das ist kein Ausrichtungsfehler.
+- **Sahara und Arabien fast weiß:** Bei voller Beleuchtung werden die hellen Wüstentexturen vermutlich in der
+  Tonwertabbildung fast weiß (R − B = 5 und 9, §4.1; die Ursache ist nicht gemessen). Das ist kein Ausrichtungsfehler.
 - **Nachtseite nicht schwarz:** Das Fülllicht (`nightFill`) hält die Nachtseite der Erde bei rund einem Drittel des
   Tagniveaus (Ozean 47 gegen 140, §4.2).
 
@@ -317,14 +338,17 @@ Stelle gegen den neuen Stand zu lesen.
 
 ## 8. Fragen an Jens
 
-1. **Pol der Erde mit Präzession führen?** Heute steht der Pol fest bei J2000 (Entwurf §5.4, Ruling 8). Bis 2035 sind das
+1. **Pol der Erde mit Präzession führen?** Heute steht der Pol fest bei J2000 (Entwurf §5.4, §6 Nr. 8). Bis 2035 sind das
    rund 0,09° in der Länge und 0,19° in der Breite, der Fehler wächst rund 0,56° je Jahrhundert; für Jahre fern von 2000
    (etwa 1800 oder 2300) ist der Globus sichtbar gekippt. Soll der Pol später mit Präzession geführt werden (kleine
-   Änderung in `sim/erde.ts` und `rotationAt`; die Rechenfunktionen für die Präzession gibt es schon)?
+   Änderung in `sim/erde.ts` und `rotationAt`; die Rechenfunktionen für die Präzession gibt es schon)? Die Frage berührt
+   das Fehlerbudget der Sonnenfinsternis (§7): Der feste Pol trägt dort bis rund 21 km bei.
 2. **Erdbahn vor Etappe 2 genauer machen?** Die Näherungselemente der Erdbahn weichen bis rund 12 400 km von Horizons
    (399) ab; damit liegt die Sonnenrichtung bis rund 17″ daneben, die Schattenachse auf der Erde bis rund 30 km. Das
    frisst einen guten Teil der Zielgenauigkeit ±50 km für Sonnenfinsternisse. Soll vor Etappe 2 eine genauere Erdbahn
-   eingebaut werden, oder reicht der Ist-Stand?
+   eingebaut werden, oder reicht der Ist-Stand? Die Erdbahn ist der größte Einzelposten im Fehlerbudget der
+   Sonnenfinsternis (§7), zusammen mit der fehlenden Aberration der Sonne (rund 38 km), die ohnehin in die
+   Sonnenrichtung gehört.
 3. **Abschluss:** Fast-Forward `finsternisse` nach `master`, Branch löschen, Push (vorher Diff auf Zugangsdaten prüfen)?
    Tag erst nach Etappe 2? Deploy startet Jens selbst.
 
