@@ -2,6 +2,17 @@ import { jdToDate, dateToJd } from '../sim/time';
 import { AU_KM } from '../sim/orbit';
 import { t, locale } from './i18n';
 
+/**
+ * Datumsfelder je Locale: Deutsch numerisch (12.08.2026), Englisch mit
+ * Monatsnamen (12 Aug 2026) — das numerische en-GB-Format (12/08/2026) ließe
+ * sich als amerikanisches Datum lesen.
+ */
+function datumsfelder(l: string): Intl.DateTimeFormatOptions {
+  return l === 'en-GB'
+    ? { day: 'numeric', month: 'short', year: 'numeric' }
+    : { day: '2-digit', month: '2-digit', year: 'numeric' };
+}
+
 /** Ein Formatierer je Locale, beim ersten Gebrauch gebaut. */
 const datumsformate = new Map<string, Intl.DateTimeFormat>();
 
@@ -10,7 +21,7 @@ function datumsformat(): Intl.DateTimeFormat {
   let f = datumsformate.get(l);
   if (f === undefined) {
     f = new Intl.DateTimeFormat(l, {
-      day: '2-digit', month: '2-digit', year: 'numeric',
+      ...datumsfelder(l),
       hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
     });
     datumsformate.set(l, f);
@@ -30,7 +41,7 @@ function datumsformatVorChristus(): Intl.DateTimeFormat {
   let f = datumsformateVorChristus.get(l);
   if (f === undefined) {
     f = new Intl.DateTimeFormat(l, {
-      day: '2-digit', month: '2-digit', year: 'numeric', era: 'short',
+      ...datumsfelder(l), era: 'short',
       hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
     });
     datumsformateVorChristus.set(l, f);

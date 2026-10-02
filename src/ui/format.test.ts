@@ -42,11 +42,25 @@ describe('Formatierung je Sprache', () => {
     expect(formatZahl(0.123456, 3)).toBe('0.123');
   });
 
-  it('formatiert das Datum mit Tag vor Monat in beiden Sprachen', () => {
+  it('formatiert das Datum deutsch numerisch, englisch mit Monatsnamen', () => {
     // J2000 = 1. Januar 2000, 12:00 UTC
     expect(formatJd(J2000)).toMatch(/^01\.01\.2000, 12:00$/);
     setSprache('en');
-    expect(formatJd(J2000)).toMatch(/^01\/01\/2000, 12:00$/);
+    expect(formatJd(J2000)).toMatch(/^1 Jan 2000, 12:00$/);
+  });
+
+  it('schreibt den Tag englisch mit Monatsnamen, deutsch unverändert', () => {
+    const jd = dateToJd(new Date(Date.UTC(2026, 7, 12, 10, 6)));
+    expect(formatJd(jd)).toBe('12.08.2026, 10:06');
+    setSprache('en');
+    expect(formatJd(jd)).toBe('12 Aug 2026, 10:06');
+  });
+
+  it('nennt englisch für das Jahr -500 Monatsnamen und Ära', () => {
+    setSprache('en');
+    const text = formatJd(dateToJd(new Date(Date.UTC(-500, 2, 5, 8, 30))));
+    expect(text).toContain('Mar');
+    expect(text).toContain('BC');
   });
 
   it('nennt für Jahre vor 1 die Ära (JD 0, 4714 v. Chr.)', () => {
