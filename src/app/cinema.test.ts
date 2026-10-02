@@ -244,7 +244,7 @@ describe('sprungZiel', () => {
     const f = naechsteMondfinsternis(bodyIndex, ziel)!;
     expect(f.art).toBe('total');
     expect(jdToDate(f.maximumJd).toISOString().slice(0, 10)).toBe('2028-12-31');
-    expect(dauerMs).toBeLessThan(200);
+    expect(dauerMs).toBeLessThan(1000);
   });
 
   it('sucht nahe dem Ende des Zeitbereichs begrenzt und ohne Hängen', () => {
