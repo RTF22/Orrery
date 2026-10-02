@@ -73,7 +73,7 @@ describe('datenzeilen', () => {
     expect(neigung('uranus')).toBe('97,8°');
     expect(neigung('titan')).toBe('0,3°');
     // Die Pole liegen auf J2000 fest; die Zeile hängt deshalb nicht von der Uhr ab.
-    expect(neigung('moon', J2000 + 3652.5)).toBe('6,7°');
+    expect(neigung('moon', J2000 + 3652.5)).toBe('6,8°');
   });
 
   it('Hochschule: Bahnelemente, Bezugsebene, Pol und Albedo; retrograde Rotation als Hinweis', () => {

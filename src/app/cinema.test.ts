@@ -192,10 +192,12 @@ describe('tickCinema — Zeitsprung auf die nächste Mondfinsternis', () => {
   });
 
   it('bleibt beim Sprung nahe JD_MAX im Zeitbereich', () => {
-    // Startwert 100 Tage vor JD_MAX: Die gefundene Finsternis liegt hier
+    // Startwert 60 Tage vor JD_MAX: Die gefundene Finsternis liegt hier
     // nachweislich jenseits von JD_MAX (jdNeu wäre ohne Klemmung größer),
-    // die Suche selbst darf über den Zeitbereich hinausreichen.
-    const start = JD_MAX - 100;
+    // die Suche selbst darf über den Zeitbereich hinausreichen. (Mit der
+    // Mondreihe nach Meeus liegt die letzte Finsternis vor JD_MAX bei
+    // JD 5373408,7; ab 100 Tagen davor trifft die Suche noch sie.)
+    const start = JD_MAX - 60;
     kinoVorSzene(indexMondfinsternis, start);
 
     const f = naechsteMondfinsternis(bodyIndex, start)!;

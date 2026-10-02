@@ -100,8 +100,12 @@ describe('createOrbitLines', () => {
           // Eine Linie aus lauter Nullpunkten läge ebenfalls „auf" dem Körper
           // in der Bildmitte — sie muss sich deshalb wirklich um ihn spannen.
           expect(Math.max(...zug.map(betrag)), kennung).toBeGreaterThan(radius);
+          // Der Mond rechnet nach Meeus Kap. 47 und weicht von der gezeichneten
+          // mittleren Ellipse ab (Evektion, Variation): gemessen höchstens 1,84 %
+          // der Entfernung (±3650 Tage). Alle anderen Körper bleiben bei 1e-3.
+          const grenze = id === 'moon' ? 0.025 : 1e-3;
           expect(abstandZumLinienzug({ x: 0, y: 0, z: 0 }, zug) / radius, kennung)
-            .toBeLessThan(1e-3);
+            .toBeLessThan(grenze);
         }
       }
     });

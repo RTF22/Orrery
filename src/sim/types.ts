@@ -10,6 +10,12 @@ export interface OrbitElements {
   node: number; nodeDot: number;  // Länge des aufsteigenden Knotens [Grad]
   /** Bezugsebene: Ekliptik J2000 oder Äquatorebene des Mutterkörpers. */
   frame: 'ecliptic' | 'parentEquator';
+  /**
+   * Rechenverfahren der Position. Fehlt es, gilt die Kepler-Bahn aus den
+   * Elementen. 'meeus47': geozentrischer Mond nach Meeus Kap. 47 (sim/mond.ts);
+   * die Elemente bleiben dann die mittlere Bahn für die gezeichnete Bahnlinie.
+   */
+  modell?: 'meeus47';
 }
 
 export interface PhysicalData {

@@ -619,3 +619,23 @@ Zeitgleichung verschiebt den Subsolarpunkt um rund 1,9° nach Osten, die
 Lichtlaufzeit um rund 2,1° (Erde in diesem Moment weitergedreht). Am
 2001-03-31 18:00 UT (rund sechs Stunden nach dem Mittag in Greenwich) liegt
 der Wert bei 273,1°, im Fixture −86,9°, also westlich wie erwartet.
+
+## Mond und Erdmittelpunkt (`mond-horizons.json`)
+
+`mond` enthält 26 geozentrische Mondvektoren (Ekliptik J2000, km) von 2000 bis
+2050, gegen die `mondGeozentrischKm` aus `../mond.ts` in `../mond.test.ts`
+geprüft wird. Die Zeitpunkte sind `2451545.0 + 730.7·k` für k = 0 … 25 (JD, TDB,
+auf eine Nachkommastelle gerundet); die Schrittweite ist kein Vielfaches des
+Monats, die Punkte verteilen sich so über alle Mondphasen. `erde` enthält den
+Erdmittelpunkt (399) heliozentrisch an den fünf Stichtagen von `horizons.json`.
+Abgerufen am 02.10.2026 von der JPL-Horizons-API:
+
+```
+# Mond, geozentrisch
+curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&CENTER='500@399'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&REF_PLANE='ECLIPTIC'&OUT_UNITS='KM-S'&VEC_TABLE='1'&TLIST_TYPE='JD'&TLIST='<26 Werte>'"
+# Erde, heliozentrisch
+curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='399'&CENTER='500@10'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&REF_PLANE='ECLIPTIC'&OUT_UNITS='KM-S'&VEC_TABLE='1'&TLIST='2396942.5,2451544.5,2455362.5,2461294.5,2466233.5'"
+```
+
+Die Antwort enthält zwischen `$$SOE` und `$$EOE` je Zeitpunkt eine Zeile
+`<JDTDB> = A.D. …` und darunter `X = … Y = … Z = …` in km.

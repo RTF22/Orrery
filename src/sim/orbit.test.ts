@@ -103,9 +103,11 @@ describe('achsneigungDeg (gegen die eigene Bahn, Epoche J2000)', () => {
   });
 
   it('misst Monde gegen ihre eigene Bahn, nicht gegen die Ekliptik', () => {
-    // 6,68° gegen die eigene Bahn (Cassinis Gesetze, siehe moon.ts); gegen
-    // die Ekliptik wären es 1,54°.
-    expect(Math.abs(achsneigungDeg(getBody('moon'), bodyIndex) - 6.68)).toBeLessThan(0.1);
+    // Mittlere Neigung 6,68° gegen die eigene Bahn (Cassinis Gesetze, siehe
+    // moon.ts); gegen die Ekliptik wären es 1,54°. Die Bahnnormale folgt der
+    // Meeus-Reihe, deren Bahnneigung um ±0,15° um 5,145° schwankt; zur Epoche
+    // J2000 ergibt sich 6,81°.
+    expect(Math.abs(achsneigungDeg(getBody('moon'), bodyIndex) - 6.81)).toBeLessThan(0.05);
     // Gebunden rotierende Monde in der Äquatorebene ihres Planeten liegen nahe
     // 0°, nicht bei der Neigung des Planeten (Saturn 26,7°). Ariel und Oberon
     // laufen gegen den IAU-Nordpol rückläufig (i ≈ 180°) und haben eine
@@ -164,8 +166,13 @@ describe('bahnellipseRelativKm (momentane Bahnellipse)', () => {
         const selbst = positionAt(body.id, bodyIndex, jd);
         const mutter = positionAt(body.parent, bodyIndex, jd);
         const rel = { x: selbst.x - mutter.x, y: selbst.y - mutter.y, z: selbst.z - mutter.z };
+        // Der Mond rechnet nach Meeus Kap. 47 (Evektion, Variation) und weicht von
+        // der gezeichneten mittleren Ellipse ab: gemessen höchstens 1,84 % der
+        // Entfernung (±3650 Tage), darin bis 0,4 % Überschätzung durch die 720
+        // Stützpunkte. Alle anderen Körper bleiben bei 1e-4.
+        const grenze = body.id === 'moon' ? 0.025 : 1e-4;
         expect(abstandZumZug(rel, ellipse(body.id, jd)) / betrag(rel), `${body.id}, ${tage} Tage`)
-          .toBeLessThan(1e-4);
+          .toBeLessThan(grenze);
       }
     }
   });
