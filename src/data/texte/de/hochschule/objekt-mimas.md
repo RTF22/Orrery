@@ -214,7 +214,7 @@ Einschlagszeitpunkt wärmer als heute, unabhängig davon, wie alt der Mond insge
 - **Datenblock:** Die im Datensatz geführte Masse ($3{,}79 \cdot 10^{19}\,\mathrm{kg}$) ergibt mal
   $G$ nach CODATA 2018 ein $GM$ von $2{,}5296\,\mathrm{km^3\,s^{-2}}$, rund 10 413 ppm (1,04 %)
   über dem an der Bahnverfolgung gemessenen Wert der obigen Tabelle – eine deutlich größere
-  Abweichung als bei den übrigen Saturnmonden dieser Etappe. Drei Stellen Rundung allein erklären
+  Abweichung als bei den übrigen Saturnmonden. Drei Stellen Rundung allein erklären
   das nicht: Aus dem gemessenen $GM$ folgte eine Masse von $3{,}751 \cdot 10^{19}\,\mathrm{kg}$,
   die auf $0{,}375 \cdot 10^{20}\,\mathrm{kg}$ und nicht auf die im Faktenblatt stehenden
   $0{,}379 \cdot 10^{20}\,\mathrm{kg}$ rundet; das Faktenblatt trägt für Mimas offenbar eine ältere,

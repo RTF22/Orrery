@@ -205,7 +205,7 @@ was warmer at the time of impact than it is today, regardless of how old the moo
 - **Data panel:** The mass carried in the data set ($3.79 \cdot 10^{19}\,\mathrm{kg}$) gives, times
   $G$ per CODATA 2018, a $GM$ of $2.5296\,\mathrm{km^3\,s^{-2}}$, about 10,413 ppm (1.04 %) above
   the value measured by radio tracking in the table above – a markedly larger deviation than for
-  the other Saturn moons in this stage. Three-figure rounding alone does not explain it: the
+  the other Saturn moons. Three-figure rounding alone does not explain it: the
   measured $GM$ implies a mass of $3.751 \cdot 10^{19}\,\mathrm{kg}$, which rounds to
   $0.375 \cdot 10^{20}\,\mathrm{kg}$, not the fact sheet's $0.379 \cdot 10^{20}\,\mathrm{kg}$; the
   fact sheet evidently carries an older mass determination for Mimas that differs from the newer

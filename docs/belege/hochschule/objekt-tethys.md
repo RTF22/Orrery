@@ -36,7 +36,7 @@ geprüften Zahlen bestätigt. Gegenprobe gegen `objekt-mimas.md`, `thema-resonan
 `thema-gebundene-rotation.md`, `thema-finsternis.md`, `thema-ringe.md`, `objekt-enceladus.md`
 und die Gymnasialfassung `objekt-tethys.md`: keine Zahlenwidersprüche, bis auf einen bereits
 in Zeile 1 dokumentierten Punkt (siehe dort). Gefunden: dreimal
-ein internes Auftragswort in den Fundstelle-Zellen der Zeilen 13, 14 und 25 (Prüfpunkt 8) –
+ein internes Prozesswort in den Fundstelle-Zellen der Zeilen 13, 14 und 25 (Prüfpunkt 8) –
 als Fehler in diesen Zeilen markiert. Keine Aussage im
 Text ohne Beleg gefunden.
 
