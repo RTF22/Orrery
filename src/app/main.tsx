@@ -18,6 +18,7 @@ import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
 import { starteSzene } from '../ui/cinemaControl';
+import { starteEreignis } from '../ui/ereignisse/ablauf';
 import { useInfoKarte, sollBeimStartOeffnen, startReiter } from '../ui/infokarte/zustand';
 import { grobJetzt, laeuftAlsApp } from '../ui/infokarte/geraet';
 import { fahreZu } from '../ui/kamerafahrt';
@@ -202,9 +203,12 @@ const hashBeimStart = window.location.hash;
 // date, body, scene, lang, ui) — nicht nur die alte Schreibweise mit p allein.
 const fragmentErgebnis = fragmentAuswerten(hashBeimStart);
 const mitLink = fragmentErgebnis !== null
-  && (fragmentErgebnis.patch !== null || fragmentErgebnis.szeneId !== null);
+  && (fragmentErgebnis.patch !== null || fragmentErgebnis.szeneId !== null
+    || fragmentErgebnis.ereignisId !== null);
 // Gültige Szenen-Kennung aus dem Fragment (Parameter `scene`).
 const szeneId = fragmentErgebnis?.szeneId ?? null;
+// Gültige Ereignis-Kennung (Parameter `event`); ein gültiges `scene` geht vor.
+const ereignisId = fragmentErgebnis?.ereignisId ?? null;
 
 // Einbettung (Feature Einbettung und Präsentationsmodus, Schritt 1):
 // Erkennung einmal beim Start (app/einbettung.ts). Im iframe bleibt die
@@ -231,6 +235,8 @@ themaVerfallStarten();
 if (szeneId !== null) {
   const index = SCENES.findIndex((s) => s.id === szeneId);
   if (index !== -1) starteSzene(index);
+} else if (ereignisId !== null) {
+  starteEreignis(ereignisId);
 }
 
 if (sollBeimStartOeffnen({

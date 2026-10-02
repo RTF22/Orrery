@@ -7,6 +7,7 @@ import { geozentrischeRichtung, richtungZuWinkeln } from '../sim/geozentrisch';
 import { positionAt } from '../sim/orbit';
 import { fokusAbstand } from '../sim/scale';
 import { bodyIndex } from '../data';
+import { EREIGNISSE, ereignisFragment } from '../data/ereignisse';
 
 const ORT = { origin: 'https://beispiel.test', pathname: '/Orrery/' };
 
@@ -38,28 +39,28 @@ describe('fragmentAuswerten: kein Fragment', () => {
 
   it('liefert ein gültig-leeres Ergebnis für ein bloßes „#"', () => {
     // Kein einziger Schlüssel vorhanden — wie ein beschädigter Link.
-    expect(fragmentAuswerten('#')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 });
 
 describe('fragmentAuswerten: altes „#p="-Fragment unverändert', () => {
   it('gültig-leer bei „#p=" ohne Rest', () => {
-    expect(fragmentAuswerten('#p=')).toEqual({ patch: {}, szeneId: null });
+    expect(fragmentAuswerten('#p=')).toEqual({ patch: {}, szeneId: null, ereignisId: null });
   });
 
   it('übernimmt einen gültigen p-Patch unverändert', () => {
     const patch = { scale: { sizeScale: 3 } };
-    expect(fragmentAuswerten('#p=' + encodePatch(patch))).toEqual({ patch, szeneId: null });
+    expect(fragmentAuswerten('#p=' + encodePatch(patch))).toEqual({ patch, szeneId: null, ereignisId: null });
   });
 
   it('beschädigtes p ohne weiteren Schlüssel: patch null', () => {
-    expect(fragmentAuswerten('#p=!!!nicht-base64!!!')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#p=!!!nicht-base64!!!')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 });
 
 describe('fragmentAuswerten: unbekannte Schlüssel', () => {
   it('ignoriert unbekannte Schlüssel, patch bleibt null ohne einen gültigen', () => {
-    expect(fragmentAuswerten('#foo=bar&baz=qux')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#foo=bar&baz=qux')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('unbekannte Schlüssel neben einem gültigen stören nicht', () => {
@@ -88,15 +89,15 @@ describe('fragmentAuswerten: date', () => {
   });
 
   it('unmögliches Kalenderdatum wird verworfen (kein stilles Umschreiben)', () => {
-    expect(fragmentAuswerten('#date=2026-02-30')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#date=2026-02-30')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('Jahr 0000 liegt außerhalb des Zeitbereichs', () => {
-    expect(fragmentAuswerten('#date=0000-06-15')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#date=0000-06-15')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('Jahr mit 5 Stellen ist kein gültiges Datum', () => {
-    expect(fragmentAuswerten('#date=10000-01-01')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#date=10000-01-01')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('untere Grenze des Zeitbereichs ist genau gültig', () => {
@@ -110,7 +111,7 @@ describe('fragmentAuswerten: date', () => {
   });
 
   it('der 31.12.9999 ohne Uhrzeit (12:00 UTC) liegt schon über der oberen Grenze', () => {
-    expect(fragmentAuswerten('#date=9999-12-31')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#date=9999-12-31')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('ein ungültiges Datum neben einem gültigen body zählt für sich allein nicht', () => {
@@ -130,13 +131,13 @@ describe('fragmentAuswerten: body', () => {
   });
 
   it('unbekannter Körper (katalogfremde Kennung) wird ignoriert', () => {
-    expect(fragmentAuswerten('#body=vulcan')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#body=vulcan')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
     'geerbter Objektschlüssel %s gilt als unbekannter Körper',
     (wert) => {
-      expect(fragmentAuswerten(`#body=${wert}`)).toEqual({ patch: null, szeneId: null });
+      expect(fragmentAuswerten(`#body=${wert}`)).toEqual({ patch: null, szeneId: null, ereignisId: null });
     },
   );
 
@@ -226,7 +227,7 @@ describe('fragmentAuswerten: lang', () => {
   });
 
   it('unbekannte Sprache (fr) wird ignoriert', () => {
-    expect(fragmentAuswerten('#lang=fr')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#lang=fr')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('überschreibt die Sprache aus p', () => {
@@ -259,7 +260,7 @@ describe('fragmentAuswerten: URL-Kodierung, leere Werte, doppelte Schlüssel', (
 
   it('doppelter Schlüssel: ein leerer erster Wert lässt den zweiten nicht mehr gelten', () => {
     const ergebnis = fragmentAuswerten('#body=&body=mars');
-    expect(ergebnis).toEqual({ patch: null, szeneId: null });
+    expect(ergebnis).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 });
 
@@ -326,9 +327,9 @@ describe('fragmentAuswerten: ui=off (Präsentationsmodus, Feature Einbettung)', 
   });
 
   it('nur der Wert „off" zählt: „on", leer und „OFF" werden wie ein ungültiger Wert ignoriert', () => {
-    expect(fragmentAuswerten('#ui=on')).toEqual({ patch: null, szeneId: null });
-    expect(fragmentAuswerten('#ui=')).toEqual({ patch: null, szeneId: null });
-    expect(fragmentAuswerten('#ui=OFF')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#ui=on')).toEqual({ patch: null, szeneId: null, ereignisId: null });
+    expect(fragmentAuswerten('#ui=')).toEqual({ patch: null, szeneId: null, ereignisId: null });
+    expect(fragmentAuswerten('#ui=OFF')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 
   it('URL-kodiert', () => {
@@ -534,5 +535,51 @@ describe('Deep Link — view=geo', () => {
     const e = fragmentAuswerten(link.slice(link.indexOf('#')))!;
     const kamera = (e.patch as { camera: { geo: { lupe: number } } }).camera;
     expect(kamera.geo.lupe).toBe(25);
+  });
+});
+
+describe('fragmentAuswerten: event', () => {
+  const kennung = 'sofi-2027-08-02';
+
+  it('gültige Kennung liefert die Ereignis-Kennung ohne Szene', () => {
+    const e = fragmentAuswerten(`#event=${kennung}`);
+    expect(e?.ereignisId).toBe(kennung);
+    expect(e?.szeneId).toBeNull();
+  });
+
+  it('lang gilt neben dem Ereignis', () => {
+    const e = fragmentAuswerten(`#event=${kennung}&lang=en`);
+    expect(e?.ereignisId).toBe(kennung);
+    expect((e?.patch?.ui as { language?: string }).language).toBe('en');
+  });
+
+  it('date und body bleiben ohne Wirkung', () => {
+    const e = fragmentAuswerten(`#event=${kennung}&date=2024-03-01&body=mars`);
+    expect(e?.ereignisId).toBe(kennung);
+    expect(e?.patch?.time).toBeUndefined();
+    expect(e?.patch?.camera).toBeUndefined();
+  });
+
+  it('gültige Szene geht vor dem Ereignis', () => {
+    const e = fragmentAuswerten(`#scene=systemblick&event=${kennung}`);
+    expect(e?.szeneId).toBe('systemblick');
+    expect(e?.ereignisId).toBeNull();
+  });
+
+  it('unbekannte Kennung wird ignoriert, body gilt normal', () => {
+    const e = fragmentAuswerten('#event=gibtsnicht&body=mars');
+    expect(e?.ereignisId).toBeNull();
+    expect((e?.patch?.camera as { targetId?: string }).targetId).toBe('mars');
+  });
+
+  it('nur eine unbekannte Kennung ergibt kein Fragment', () => {
+    expect(fragmentAuswerten('#event=gibtsnicht')).toEqual({ patch: null, szeneId: null, ereignisId: null });
+  });
+
+  it('Rundlauf: ereignisFragment wird für jedes Ereignis gelesen', () => {
+    for (const ereignis of EREIGNISSE) {
+      const e = fragmentAuswerten(ereignisFragment(ereignis.kennung, 'de'));
+      expect(e?.ereignisId).toBe(ereignis.kennung);
+    }
   });
 });

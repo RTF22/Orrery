@@ -1,4 +1,5 @@
 import { bodyIndex } from '../data';
+import { ereignisZuKennung } from '../data/ereignisse';
 import { SCENES } from '../data/scenes';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../sim/geozentrisch';
 import { positionAt } from '../sim/orbit';
@@ -19,11 +20,13 @@ import type { AppState } from './types';
  * einziger der bekannten Schlüssel einen gültigen Wert trug — dann verhält
  * sich das Fragment wie ein beschädigter Link und der Aufrufer fällt auf die
  * gemerkte Sitzung zurück. `szeneId` ist die Kennung aus `scene`, wenn sie im
- * Szenenkatalog vorkommt.
+ * Szenenkatalog vorkommt. `ereignisId` ist die Kennung aus `event`, wenn sie
+ * im Ereigniskatalog vorkommt und kein gültiges `scene` Vorrang hat.
  */
 export interface FragmentErgebnis {
   patch: Plain | null;
   szeneId: string | null;
+  ereignisId: string | null;
 }
 
 /**
@@ -175,14 +178,17 @@ function himmelsKoerperPatch(koerper: Body, jd: number): Plain {
 
 /**
  * Wertet ein URL-Fragment mit lesbaren Parametern aus (`p`, `date`, `body`,
- * `scene`, `lang`, `ui`, `view`, Reihenfolge beliebig, unbekannte Schlüssel werden
+ * `scene`, `event`, `lang`, `ui`, `view`, Reihenfolge beliebig, unbekannte Schlüssel werden
  * ignoriert). `p` ist die Grundlage; `date` und `body` überschreiben ihre
  * Felder nur, wenn sie vom Zeitpunkt bzw. Körper aus `p` abweichen — stimmen
  * sie überein, bleibt `p` maßgeblich (Kamera, Abstand, Winkel, Uhrstand samt
  * Pause), weil der Knopf (`lesbarerLink`) `date`/`body` immer als lesbares
  * Abbild desselben Zustands daneben legt. `lang` überschreibt immer. Bei
  * gültigem `scene` zählen `date` und `body` nicht, das Kino startet
- * stattdessen mit dieser Szene. `ui=off` (Präsentationsmodus, Feature
+ * stattdessen mit dieser Szene. Ein gültiges `event` (Kennung aus dem
+ * Ereigniskatalog) startet die Ereignisansicht und verdrängt `date`, `body`
+ * und `view`; ein gültiges `scene` hat vor `event` Vorrang, eine unbekannte
+ * Kennung zählt nicht. `ui=off` (Präsentationsmodus, Feature
  * Einbettung Schritt 1 — nur dieser eine Wert zählt, wie bei jedem anderen
  * Schlüssel mit ungültigem Wert) setzt `ui.hidden: true` und überschreibt
  * damit ein `p`, das die Oberfläche zeigen wollte; es gilt wie `lang`
@@ -201,7 +207,7 @@ export function fragmentAuswerten(hash: string): FragmentErgebnis | null {
   try {
     return fragmentLesen(hash);
   } catch {
-    return { patch: null, szeneId: null };
+    return { patch: null, szeneId: null, ereignisId: null };
   }
 }
 
@@ -218,9 +224,13 @@ function fragmentLesen(hash: string): FragmentErgebnis {
   const szeneId = szeneWert !== undefined && SCENES.some((s) => s.id === szeneWert) ? szeneWert : null;
   if (szeneId !== null) gueltig = true;
 
+  const ereignisRoh = szeneId === null ? eintraege.get('event') : undefined;
+  const ereignisId = ereignisRoh !== undefined && ereignisZuKennung(ereignisRoh) ? ereignisRoh : null;
+  if (ereignisId !== null) gueltig = true;
+
   let overlay: Plain = {};
 
-  if (szeneId === null) {
+  if (szeneId === null && ereignisId === null) {
     // Blick von der Erde (Entwurf geozentrische Sicht §4.4): nur dieser eine Wert zählt.
     const himmel = eintraege.get('view') === 'geo';
     if (himmel) {
@@ -296,8 +306,8 @@ function fragmentLesen(hash: string): FragmentErgebnis {
     gueltig = true;
   }
 
-  if (!gueltig) return { patch: null, szeneId: null };
-  return { patch: mergePatch(grundlage, overlay), szeneId };
+  if (!gueltig) return { patch: null, szeneId: null, ereignisId: null };
+  return { patch: mergePatch(grundlage, overlay), szeneId, ereignisId };
 }
 
 /**

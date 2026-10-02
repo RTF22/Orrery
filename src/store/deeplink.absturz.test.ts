@@ -14,6 +14,6 @@ const { fragmentAuswerten } = await import('./deeplink');
 
 describe('fragmentAuswerten: Fehler in der Auswertung', () => {
   it('liefert ein gültig-leeres Ergebnis statt zu werfen', () => {
-    expect(fragmentAuswerten('#body=mars')).toEqual({ patch: null, szeneId: null });
+    expect(fragmentAuswerten('#body=mars')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });
 });
