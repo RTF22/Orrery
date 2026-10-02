@@ -46,7 +46,7 @@ Kontrollwert unten) — 40 Anfragen statt 8, aber gleiches Ergebnis.
 
 ## Stichtage
 
-Die fünf Kalenderdaten stammen aus dem Implementierungsplan, verteilt über das
+Die fünf Kalenderdaten verteilen sich über das
 Gültigkeitsfenster der Bahnelemente (1800–2050). Das zugehörige Julianische
 Datum wird **von Horizons selbst übernommen**, nicht selbst berechnet — damit
 ist jede Frage nach einem TDB/UTC-Versatz durch die Quelle beantwortet. Ein
@@ -364,7 +364,7 @@ Quellkommentaren von `../../data/bodies/saturn-monde.ts`.
 ### Entscheidung: Hybrid aus osculating elements (Phase/Form/Ebene) und Mean-Elements-Präzessionsraten
 
 Als Folge dieses Befunds stammen `a`, `e`, `i`, `node`, `lp`, `L` in
-`saturn-monde.ts` seit der Nachbesserung der Saturnmonde aus Horizons' **osculating elements zur
+`saturn-monde.ts` inzwischen aus Horizons' **osculating elements zur
 Epoche J2000**, nicht mehr aus der Mean-Elements-Tabelle. `nodeDot`, `lpDot`
 bleiben aus den Präzessionsperioden derselben Mean-Elements-Tabelle (eine
 Momentaufnahme trägt keine säkulare Rate), `LDot` aus deren Umlaufzeit-

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Body, Vec3 } from '../sim/types';
 import type { ScaleSettings } from '../sim/scale';
 import { scaledPositionAt, scaledRadius } from '../sim/scale';
-import { rotationAt } from '../sim/orbit';
+import { rotationAt, positionAt } from '../sim/orbit';
+import { lichtlaufzeitTage } from '../sim/time';
 import { poleVector } from '../sim/frames';
 import { erdAchsenEkliptik } from '../sim/erde';
 import { bodies, bodyIndex } from '../data/index';
@@ -355,9 +356,20 @@ export function createBodyViews(
         u.uSonnenRichtung.value.set(sonne.richtung.x, sonne.richtung.y, sonne.richtung.z);
         u.uSonnenWinkel.value = sonne.winkelRad;
 
-        const auswahl = waehleOkkluder(
-          body, bodyIndex, (id) => positionen.get(id), (id) => radien.get(id),
-        );
+        // Lichtlaufzeit: Der Schatten, der zur Zeit jd den Empfänger trifft,
+        // stammt vom Werfer zur Zeit jd − d/c (d = echter Abstand Werfer–
+        // Empfänger). Der Empfänger selbst und die Ringebene bleiben unverzögert.
+        const empfaengerKm = positionAt(body.id, bodyIndex, jd);
+        const verzoegert = (id: string): Vec3 | undefined => {
+          if (id === body.id || !positionen.has(id)) return positionen.get(id);
+          const werferKm = positionAt(id, bodyIndex, jd);
+          const dKm = Math.hypot(
+            werferKm.x - empfaengerKm.x, werferKm.y - empfaengerKm.y, werferKm.z - empfaengerKm.z,
+          );
+          const welt = scaledPositionAt(id, bodyIndex, jd - lichtlaufzeitTage(dKm), s);
+          return worldToRender(welt, cameraKm);
+        };
+        const auswahl = waehleOkkluder(body, bodyIndex, verzoegert, (id) => radien.get(id));
         for (let i = 0; i < auswahl.kugeln.length; i++) {
           const { mitte, radius, farbe } = auswahl.kugeln[i]!;
           u.uOkkluder.value[i]!.set(mitte.x, mitte.y, mitte.z, radius);

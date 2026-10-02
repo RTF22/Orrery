@@ -131,3 +131,11 @@ export function utcAusTt(jdTt: number): number {
   jd = jdTt - deltaTSekunden(jd) / 86400;
   return jdTt - deltaTSekunden(jd) / 86400;
 }
+
+/** Lichtgeschwindigkeit im Vakuum in km/s (exakt, SI). */
+export const LICHTGESCHWINDIGKEIT_KM_S = 299_792.458;
+
+/** Laufzeit des Lichts über km Kilometer, in Tagen. */
+export function lichtlaufzeitTage(km: number): number {
+  return km / LICHTGESCHWINDIGKEIT_KM_S / 86400;
+}

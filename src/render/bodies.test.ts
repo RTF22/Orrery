@@ -5,12 +5,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import { pickRadiusUnits, MIN_RADIUS_UNITS, poleAusrichtung, createBodyViews } from './bodies';
-import { getBody } from '../data/index';
-import { SCALE_PRESETS } from '../sim/scale';
-import { kmToUnits } from './units';
+import { getBody, bodyIndex } from '../data/index';
+import { SCALE_PRESETS, scaledPositionAt } from '../sim/scale';
+import { kmToUnits, worldToRender } from './units';
 import { poleVector } from '../sim/frames';
 import type { LightingSettings } from './lighting';
-import { J2000 } from '../sim/time';
+import { J2000, lichtlaufzeitTage } from '../sim/time';
+import { positionAt } from '../sim/orbit';
 import { albedoFaktor } from './albedo';
 import { TEXTUREN } from '../data/texturen';
 
@@ -177,6 +178,30 @@ describe('createBodyViews.update — Okkluder je Bild', () => {
     views.update(J2000, SCALE_PRESETS.schaubild, new THREE.Vector3(0, 0, 0), {}, LICHT, true);
     expect(uniforms['uOkkluderAnzahl']!.value).toBe(0);
     expect(uniforms['uRingAktiv']!.value).toBe(0);
+  });
+});
+
+describe('createBodyViews.update — Lichtlaufzeit der Okkluder', () => {
+  it('setzt den Mond als Okkluder der Erde an seine Position zur verzögerten Zeit', () => {
+    const jd = J2000 + 1000;
+    const kamera = new THREE.Vector3(0, 0, 0);
+    const views = createBodyViews(new THREE.Scene());
+    const { uniforms } = schattenEinbau(standardMaterial(views, 'earth'));
+    views.update(jd, SCALE_PRESETS.realistisch, kamera, {}, LICHT, true);
+    const mitte = (uniforms['uOkkluder']!.value as THREE.Vector4[])[0]!;
+
+    const erde = positionAt('earth', bodyIndex, jd);
+    const mond = positionAt('moon', bodyIndex, jd);
+    const dKm = Math.hypot(mond.x - erde.x, mond.y - erde.y, mond.z - erde.z);
+    const verzoegert = worldToRender(
+      scaledPositionAt('moon', bodyIndex, jd - lichtlaufzeitTage(dKm), SCALE_PRESETS.realistisch), kamera,
+    );
+    const sofort = worldToRender(scaledPositionAt('moon', bodyIndex, jd, SCALE_PRESETS.realistisch), kamera);
+
+    expect(Math.hypot(mitte.x - verzoegert.x, mitte.y - verzoegert.y, mitte.z - verzoegert.z)).toBeLessThan(1e-6);
+    const verschiebungKm = Math.hypot(sofort.x - verzoegert.x, sofort.y - verzoegert.y, sofort.z - verzoegert.z) * 1000;
+    expect(verschiebungKm).toBeGreaterThan(30);
+    expect(verschiebungKm).toBeLessThan(45);
   });
 });
 

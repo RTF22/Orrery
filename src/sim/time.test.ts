@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   J2000, dateToJd, jdToDate, centuriesSinceJ2000, JD_MIN, JD_MAX, imZeitbereich,
-  deltaTSekunden, ttAusUtc, utcAusTt,
+  deltaTSekunden, ttAusUtc, utcAusTt, lichtlaufzeitTage,
 } from './time';
 
 describe('Julianisches Datum', () => {
@@ -120,4 +120,10 @@ describe('ttAusUtc und utcAusTt', () => {
       expect(Math.abs(utcAusTt(ttAusUtc(jd)) - jd) * 86400).toBeLessThan(0.001);
     },
   );
+});
+
+describe('lichtlaufzeitTage', () => {
+  it('braucht für eine Astronomische Einheit 499,005 s', () => {
+    expect(lichtlaufzeitTage(149_597_870.7) * 86400).toBeCloseTo(499.005, 3);
+  });
 });

@@ -168,4 +168,17 @@ describe('naechsteMondfinsternis gegen den NASA-Kanon (2000–2030)', () => {
     expect(Math.abs(abweichungMin), `${f.datum}: ${abweichungMin.toFixed(2)} min`).toBeLessThan(5);
     expect(gefunden!.art).toBe(f.art);
   });
+
+  it('ist im Mittel nicht mehr systematisch verspätet (Lichtlaufzeit Erde–Mond eingerechnet)', () => {
+    const abweichungen = liste.map((f) => {
+      const td = dateToJd(new Date(`${f.maximumTd}Z`));
+      const g = naechsteMondfinsternis(bodyIndex, utcAusTt(td) - 2)!;
+      return (ttAusUtc(g.maximumJd) - td) * 1440;
+    });
+    const mittel = abweichungen.reduce((s, a) => s + a, 0) / abweichungen.length;
+    const max = Math.max(...abweichungen.map(Math.abs));
+    console.log(`Kanon: Mittel ${mittel.toFixed(2)} min, größter Betrag ${max.toFixed(2)} min`);
+    expect(Math.abs(mittel)).toBeLessThan(0.3);
+    expect(max).toBeLessThan(1.44);
+  });
 });

@@ -1,5 +1,6 @@
 import type { BodyIndex, Vec3 } from './types';
 import { positionAt } from './orbit';
+import { lichtlaufzeitTage } from './time';
 
 /**
  * Suche der nächsten Mondfinsternis, rein geozentrisch aus `positionAt`
@@ -29,8 +30,15 @@ import { positionAt } from './orbit';
  * (kommt in der Praxis nicht vor — Mondfinsternisse folgen im Abstand von
  * höchstens einem Jahr).
  *
+ * Lichtlaufzeit: Das Licht, das zur Zeit jd am Mond ankommt, passierte die
+ * Erde rund 1,3 s früher. Heliozentrisch bewegt sich die Erde dabei rund
+ * 38 km, das verschiebt den Zeitpunkt um rund 40 s. Die Erde (und mit ihr die
+ * Schattenachse) steht deshalb zur Zeit jd − |Mond − Erde|/c, der Mond zur
+ * Zeit jd.
+ *
  * Genauigkeit: Der Mond rechnet nach Meeus Kap. 47 (sim/mond.ts), die Erde
- * steht im Mittelpunkt, die Bahnen laufen in TT. Der Zeitpunkt stimmt mit dem
+ * nach VSOP87 im Mittelpunkt, die Bahnen laufen in TT, die Lichtlaufzeit
+ * Erde–Mond ist eingerechnet. Der Zeitpunkt stimmt mit dem
  * NASA-Kanon (Espenak und Meeus, 2000–2030) auf ±5 min überein, die Art
  * exakt. Alle Zeiten der Schnittstelle sind Uhrzeit (UTC).
  */
@@ -82,8 +90,12 @@ interface Geometrie {
 }
 
 function geometrieAt(index: BodyIndex, jd: number): Geometrie {
-  const erde = positionAt('earth', index, jd);
   const mondPos = positionAt('moon', index, jd);
+  // Erst mit der unverzögerten Erde den Abstand bestimmen, dann die Erde zur
+  // Zeit des Durchgangs des Lichts neu holen.
+  const erdeJetzt = positionAt('earth', index, jd);
+  const abstandKm = Math.hypot(mondPos.x - erdeJetzt.x, mondPos.y - erdeJetzt.y, mondPos.z - erdeJetzt.z);
+  const erde = positionAt('earth', index, jd - lichtlaufzeitTage(abstandKm));
   const mond: Vec3 = { x: mondPos.x - erde.x, y: mondPos.y - erde.y, z: mondPos.z - erde.z };
 
   const sonne = index['sun'];
