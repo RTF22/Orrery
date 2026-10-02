@@ -31,6 +31,11 @@ export const GITHUB_STAMM = 'https://github.com/RTF22/Orrery';
 // hier sowie für robots.txt und die Sitemap (doku-bauen.ts).
 export const SEITEN_STAMM = 'https://orrery3d.de';
 
+/** Adresse der Ereignisseite (Finsternisliste) in einer Sprache, absolut wie die Rechtslinks der Fußzeile. */
+export function ereignisAdresse(sprache: Sprache): string {
+  return `${SEITEN_STAMM}/ereignisse/${sprache}/`;
+}
+
 export const DATEI_JE_DOKUMENT: Record<Dokument, string> = {
   entstehung: 'index.html',
   chronik: 'chronik.html',
@@ -66,6 +71,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       `© Jens Fricke · Code MIT, Texte CC BY-SA 4.0 · Texturen siehe ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.de.md">ASSETS.de.md</a> · ` +
       `<a href="${GITHUB_STAMM}">Quelltext bei GitHub</a> · ` +
+      `<a href="${ereignisAdresse('de')}">Finsternisse 2026–2035</a> · ` +
       `<a href="${RECHTSSEITEN.de.impressum}">Impressum</a> · ` +
       `<a href="${RECHTSSEITEN.de.datenschutz}">Datenschutz</a>`,
   },
@@ -78,6 +84,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       `© Jens Fricke · code MIT, texts CC BY-SA 4.0 · textures see ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.md">ASSETS.md</a> · ` +
       `<a href="${GITHUB_STAMM}">source on GitHub</a> · ` +
+      `<a href="${ereignisAdresse('en')}">Eclipses 2026–2035</a> · ` +
       `<a href="${RECHTSSEITEN.en.impressum}">Legal notice</a> · ` +
       `<a href="${RECHTSSEITEN.en.datenschutz}">Privacy</a>`,
   },
@@ -126,6 +133,70 @@ function bilderVerzoegern(html: string): string {
   });
 }
 
+/** Fußzeile (Absatz mit Lizenz-, Quell-, Ereignis- und Rechtslinks) in einer Sprache. */
+export function fussZeile(sprache: Sprache): string {
+  return `<footer class="fuss">
+<p>${WOERTER[sprache].fuss}</p>
+</footer>`;
+}
+
+/** Sprachumschalter (Inhalt von `nav.sprachwahl`): die andere Sprache verlinkt `../<sprache>/<datei>`. */
+export function sprachwahlLinks(sprache: Sprache, datei: string): string {
+  return sprache === 'de'
+    ? `<span aria-current="true">DE</span> | <a href="../en/${datei}">EN</a>`
+    : `<a href="../de/${datei}">DE</a> | <span aria-current="true">EN</span>`;
+}
+
+/** Beschriftung des Sprachumschalters (aria-label). */
+export function sprachLabel(sprache: Sprache): string {
+  return WOERTER[sprache].sprachLabel;
+}
+
+export interface KopfDaten {
+  /** Bereits maskierter Seitentitel samt Zusatz, etwa `Chronik · Orrery`. */
+  titelSeite: string;
+  /** Bereits maskierte Beschreibung. */
+  beschreibung: string;
+  adresseEigen: string;
+  adresseDe: string;
+  adresseEn: string;
+  /** Relativer Weg zur Wurzel des Webauftritts (`../../../`), für das Symbol. */
+  wurzel: string;
+  /** Adresse des Stylesheets (relativ). */
+  stylesheet: string;
+  /** Zusätzliches Markup unmittelbar vor `</head>`. */
+  extra?: string;
+}
+
+/** Gemeinsamer `<head>`: Canonical, hreflang, og:*, Symbol, Stylesheet. */
+export function seitenKopf(k: KopfDaten): string {
+  return `<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${k.titelSeite}</title>
+<meta name="description" content="${k.beschreibung}">
+<link rel="canonical" href="${k.adresseEigen}">
+<link rel="alternate" hreflang="de" href="${k.adresseDe}">
+<link rel="alternate" hreflang="en" href="${k.adresseEn}">
+<link rel="alternate" hreflang="x-default" href="${k.adresseEn}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${k.titelSeite}">
+<meta property="og:description" content="${k.beschreibung}">
+<meta property="og:url" content="${k.adresseEigen}">
+<meta property="og:image" content="${SEITEN_STAMM}/doku/making-of/bilder/orrery-saturn.jpg">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" href="${k.wurzel}symbole/orrery-192.png">
+<link rel="stylesheet" href="${k.stylesheet}">
+${k.extra ?? ''}</head>`;
+}
+
+const NOSCRIPT_STIL = `<noscript><style>
+.navknopf{display:none}
+.nav{position:static!important;display:block!important;transform:none!important;max-height:none!important;width:auto!important;padding:1rem!important}
+.toc .toc-3{display:list-item!important}
+</style></noscript>
+`;
+
 /** Die Seitenvorlage: Kopf, Navigation mit Inhaltsverzeichnis, Inhalt, Fuß. */
 export function seite(d: SeitenDaten): string {
   const datei = DATEI_JE_DOKUMENT[d.dokument];
@@ -147,38 +218,22 @@ export function seite(d: SeitenDaten): string {
     })
     .join('\n');
 
-  const sprachwahl =
-    d.sprache === 'de'
-      ? `<span aria-current="true">DE</span> | <a href="../en/${datei}">EN</a>`
-      : `<a href="../de/${datei}">DE</a> | <span aria-current="true">EN</span>`;
+  const sprachwahl = sprachwahlLinks(d.sprache, datei);
 
   const inhalt = bilderVerzoegern(tabellenEinrahmen(d.html));
 
   return `<!doctype html>
 <html lang="${d.sprache}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${titelSeite}</title>
-<meta name="description" content="${beschreibung}">
-<link rel="canonical" href="${adresseEigen}">
-<link rel="alternate" hreflang="de" href="${adresseDe}">
-<link rel="alternate" hreflang="en" href="${adresseEn}">
-<link rel="alternate" hreflang="x-default" href="${adresseEn}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="${titelSeite}">
-<meta property="og:description" content="${beschreibung}">
-<meta property="og:url" content="${adresseEigen}">
-<meta property="og:image" content="${SEITEN_STAMM}/doku/making-of/bilder/orrery-saturn.jpg">
-<meta name="theme-color" content="#0f172a">
-<link rel="icon" type="image/png" href="../../../symbole/orrery-192.png">
-<link rel="stylesheet" href="../doku.css">
-<noscript><style>
-.navknopf{display:none}
-.nav{position:static!important;display:block!important;transform:none!important;max-height:none!important;width:auto!important;padding:1rem!important}
-.toc .toc-3{display:list-item!important}
-</style></noscript>
-</head>
+${seitenKopf({
+  titelSeite,
+  beschreibung,
+  adresseEigen,
+  adresseDe,
+  adresseEn,
+  wurzel: '../../../',
+  stylesheet: '../doku.css',
+  extra: NOSCRIPT_STIL,
+})}
 <body>
 <header class="kopf">
 <div class="kopf-links">
@@ -201,9 +256,7 @@ ${tocListe(d.toc)}
 <h1>${titel}</h1>
 ${inhalt}
 </main>
-<footer class="fuss">
-<p>${w.fuss}</p>
-</footer>
+${fussZeile(d.sprache)}
 <script>
 (function () {
   var knopf = document.getElementById('${navKnopfId}');

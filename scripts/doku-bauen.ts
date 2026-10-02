@@ -8,7 +8,7 @@
  *   making-of/doku.css          (gemeinsames Stylesheet, siehe doku-vorlage.ts)
  *   making-of/index.html        (Sprachwahl, leitet auf de/ oder en/ weiter)
  *   ../index.html               (dist/doku/index.html, leitet auf making-of/ weiter)
- *   ../../sitemap.xml           (dist/sitemap.xml, fünf Adressen, siehe sitemap())
+ *   ../../sitemap.xml           (dist/sitemap.xml, sieben Adressen, siehe sitemap())
  *
  * Die reinen Funktionen sind exportiert und in doku-bauen.test.ts geprüft;
  * der Hauptlauf startet nur beim direkten Aufruf der Datei, baut mit der
@@ -39,6 +39,7 @@ import {
   GITHUB_STAMM,
   SEITEN_STAMM,
   dokuWurzelSeite,
+  ereignisAdresse,
   maskieren,
   seite,
   seitenAdresse,
@@ -491,7 +492,8 @@ export function pruefeVerweise(wurzel: string, stamm: string = wurzel): string[]
           continue;
         }
       }
-      if (anker !== undefined && !idsLesen(zielDatei).has(anker)) {
+      // Ein Fragment mit `=` ist ein Parameter der App (Deep Link), kein Anker der Zielseite.
+      if (anker !== undefined && !anker.includes('=') && !idsLesen(zielDatei).has(anker)) {
         befunde.push(`${relative(wurzelAbs, datei).split(sep).join('/')} → ${verweis}`);
       }
     }
@@ -500,15 +502,16 @@ export function pruefeVerweise(wurzel: string, stamm: string = wurzel): string[]
 }
 
 /**
- * Sitemap für die App-Wurzel und die vier Doku-Seiten. Die Sprachwahlseite (`noindex`)
+ * Sitemap für die App-Wurzel, die vier Doku-Seiten und die zwei Ereignisseiten. Die Sprachwahlseiten (`noindex`)
  * und die Weiterleitung `doku/index.html` fehlen bewusst. Die Adressenliste entsteht aus
- * SPRACHEN × DOKUMENTE, denselben Feldern wie in `baue()` — keine zweite, handgeschriebene
- * Liste. `lastmod` entfällt, Namensraum ist sitemaps.org 0.9.
+ * SPRACHEN × DOKUMENTE, denselben Feldern wie in `baue()`, dazu SPRACHEN für die Ereignisseiten —
+ * keine zweite, handgeschriebene Liste. `lastmod` entfällt, Namensraum ist sitemaps.org 0.9.
  */
 export function sitemap(): string {
   const adressen = [
     `${SEITEN_STAMM}/`,
     ...SPRACHEN.flatMap((sprache) => DOKUMENTE.map((dokument) => seitenAdresse(sprache, dokument))),
+    ...SPRACHEN.map((sprache) => ereignisAdresse(sprache)),
   ];
   const orte = adressen.map((adresse) => `  <url><loc>${adresse}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${orte}\n</urlset>\n`;

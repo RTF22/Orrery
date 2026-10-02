@@ -214,7 +214,7 @@ describe('baue und pruefeVerweise', () => {
 });
 
 describe('sitemap', () => {
-  it('enthält genau die fünf Adressen, App-Wurzel zuerst, Verzeichnisform für index.html', () => {
+  it('enthält genau die sieben Adressen, App-Wurzel zuerst, Verzeichnisform für index.html', () => {
     expect(sitemap()).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -224,6 +224,8 @@ describe('sitemap', () => {
         '  <url><loc>https://orrery3d.de/doku/making-of/de/chronik.html</loc></url>',
         '  <url><loc>https://orrery3d.de/doku/making-of/en/</loc></url>',
         '  <url><loc>https://orrery3d.de/doku/making-of/en/chronik.html</loc></url>',
+        '  <url><loc>https://orrery3d.de/ereignisse/de/</loc></url>',
+        '  <url><loc>https://orrery3d.de/ereignisse/en/</loc></url>',
         '</urlset>',
         '',
       ].join('\n'),
@@ -256,6 +258,25 @@ describe('pruefeVerweise mit stamm (die Seitenvorlage verlinkt bewusst aus dist/
       'seite.html → ../fehlt.html',
       'seite.html → ../../index.html',
     ]);
+  });
+});
+
+describe('pruefeVerweise und App-Fragmente', () => {
+  it('behandelt ein Fragment mit Parametern (Deep Link) nicht als Seitenanker', () => {
+    const basis = mkdtempSync(join(tmpdir(), 'frag-'));
+    try {
+      const stamm = join(basis, 'dist');
+      const wurzel = join(stamm, 'ereignisse');
+      mkdirSync(wurzel, { recursive: true });
+      writeFileSync(join(stamm, 'index.html'), '<html></html>');
+      writeFileSync(
+        join(wurzel, 'seite.html'),
+        '<a href="../#event=sofi-2027-08-02&lang=de">App</a><a href="../index.html#fehlt">Anker fehlt</a>',
+      );
+      expect(pruefeVerweise(wurzel, stamm)).toEqual(['seite.html → ../index.html#fehlt']);
+    } finally {
+      rmSync(basis, { recursive: true, force: true });
+    }
   });
 });
 

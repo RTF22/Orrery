@@ -42,6 +42,11 @@ describe('seite', () => {
     expect(fussEn).toContain(`<a href="${RECHTSSEITEN.en.impressum}">Legal notice</a>`);
     expect(fussEn).toContain(`<a href="${RECHTSSEITEN.en.datenschutz}">Privacy</a>`);
   });
+  it('verlinkt in der Fußzeile die Ereignisseite der Seitensprache', () => {
+    expect(h.slice(h.indexOf('<footer'))).toContain(`<a href="${SEITEN_STAMM}/ereignisse/de/">Finsternisse 2026–2035</a>`);
+    const en = seite({ ...d, sprache: 'en' });
+    expect(en.slice(en.indexOf('<footer'))).toContain(`<a href="${SEITEN_STAMM}/ereignisse/en/">Eclipses 2026–2035</a>`);
+  });
   it('x-default zeigt auf die englische Fassung', () => {
     expect(h).toMatch(/hreflang="x-default" href="https:\/\/orrery3d\.de\/doku\/making-of\/en\/chronik\.html"/);
   });
