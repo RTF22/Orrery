@@ -21,7 +21,7 @@ bis dahin schaltet man sie über den Store (`ui.zentrallinie`, flüchtig). Commi
 | `1cda0f4` | Sonnenfinsternis-Geometrie: Schattenachse, Zentralpunkt, größte Finsternis, Halbschattenfenster, Zentrallinie; Fixture mit acht Kanonfällen |
 | `f86f37e` | Zentrallinie auf der Erde (`render/zentrallinie.ts`), flüchtiges Feld `ui.zentrallinie` |
 | `8dab083` | Protokoll: Sichtprüfung und Messwerte |
-| Nacharbeit nach der Schlussprüfung | Zentrallinie: Rahmen einmal je Zeitpunkt, Schnellabweisung, Minutenspeicher; engere Prüfschranken; berichtigte Kommentare; dieses Protokoll berichtigt |
+| `f0c83ce`, `6f9d29c`, `d40dc49` (Überarbeitung nach der Prüfung des Gesamtstands) | Zentrallinie: Rahmen einmal je Zeitpunkt, Schnellabweisung, Minutenspeicher; engere Prüfschranken; berichtigte Kommentare; dieses Protokoll berichtigt |
 
 Keine neue Abhängigkeit, keine neuen Browser-Speicherschlüssel, keine Anfragen an fremde Server zur Laufzeit, keine
 neuen Browserfunktionen. Alle Commits sind von Jens Fricke; die Wort- und Trailerkontrolle der lokalen Projektanleitung
@@ -29,13 +29,13 @@ ergab bei jedem Commit 0.
 
 ## 2. Tests
 
-| Größe | Vorher (Etappe 1, `0b26189`) | Nachher (`f86f37e`) |
+| Größe | Vorher (Etappe 1, `0b26189`) | Nachher (`6f9d29c`) |
 |---|---:|---:|
 | Tests | 5949 (153 Dateien) | 5993 (157 Dateien, +44) |
 | Hauptchunk | 1 599,22 kB | 1 607,19 kB (+7,97 kB, gzip 446,73 kB) |
 
 Gegenüber `master` (`82a9107`, 5845 Tests, 1 592,53 kB) sind es +148 Tests und +14,66 kB. Frische Durchläufe nach der
-Nacharbeit: `npx tsc -b --noEmit` ohne Meldung, `npm run lint` ohne Meldung, `npm test` (157 Dateien, 5993 Tests, alle
+Überarbeitung: `npx tsc -b --noEmit` ohne Meldung, `npm run lint` ohne Meldung, `npm test` (157 Dateien, 5993 Tests, alle
 grün), `npm run build`. Die Frageschwelle für den Hauptchunk (+50 kB gegenüber 1 592,53 kB) ist nicht erreicht.
 
 **Neue Testdateien:**
@@ -97,7 +97,7 @@ auf geodätische Breite wären es 0,142°.
 | nach der Lichtlaufzeit | +0,01 min | 0,23 min |
 
 Die durchweg positive Abweichung der Etappe 1 war damit die fehlende Lichtlaufzeit (Mittel +0,66 min); sie verschwindet.
-Die Schranke im Test je Finsternis liegt seit der Nacharbeit bei 0,5 min (vorher 5 min). Die Verschiebung der Mond-Okkluder im Renderer durch die Verzögerung beträgt
+Die Schranke im Test je Finsternis liegt seit der Überarbeitung bei 0,5 min (vorher 5 min). Die Verschiebung der Mond-Okkluder im Renderer durch die Verzögerung beträgt
 30 bis 45 km (Maßstab „Realistisch“, JD J2000 + 1000).
 
 **Sonnenfinsternisse gegen den NASA-Kanon** (acht Finsternisse 1999–2030, Tabelle der Katalogseiten, Breite, Länge und
@@ -114,7 +114,7 @@ gamma von den Seiten der Besselschen Elemente, Länge östlich positiv; Zeit nac
 | 02.08.2027 | total | −0,027 min | −0,0001 | total | 0,7 km |
 | 01.06.2030 | ringförmig | −0,002 min | −0,0005 | ringförmig | 1,3 km |
 
-Schranken im Test (seit der Nacharbeit verschärft): Zeit 0,5 min, gamma 0,002, Ort 10 km (vorher 2 min, 0,005, 50 km);
+Schranken im Test (seit der Überarbeitung verschärft): Zeit 0,5 min, gamma 0,002, Ort 10 km (vorher 2 min, 0,005, 50 km);
 alle Fälle liegen darunter, keine Schranke wurde gelockert. Beim Hybridfall 2023 verlangt der Test „total oder
 ringförmig“; das Modell liefert total (§7). Die Katalogtabelle nennt Breite und Länge nur in ganzen Grad (1° rund 111 km), deshalb stammen die
 Dezimalwerte von den Seiten der Besselschen Elemente (`SEsearch/SEdata.php`). Der Neumond am 04.07.2027 (03:24 UTC,
@@ -149,7 +149,7 @@ Minutenspeicher (ii); der erdfeste Rahmen je Zeitpunkt nur einmal zu rechnen spa
 (Erde, Mond, Mond verzögert) die Zeit bestimmen. Einzelne Ausreißer (größter Wert 10,5 ms in (ii), 0,85 ms in (i)) gehen auf
 das erste Aufrufen und die Speicherbereinigung zurück. Ein Sprung (iii) kostet unverändert einmal rund 7 ms.
 
-**Hauptchunk:** 1 606,89 kB (gzip 446,63 kB), +7,67 kB gegenüber Etappe 1, +14,36 kB gegenüber `master`.
+**Hauptchunk:** 1 607,19 kB (gzip 446,73 kB), +7,97 kB gegenüber Etappe 1, +14,66 kB gegenüber `master`.
 
 ## 4. Sichtprüfung
 
