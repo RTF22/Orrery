@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { bodyIndex } from '../data/index';
+import { ttAusUtc, utcAusTt, dateToJd } from './time';
+import kanon from './__fixtures__/mondfinsternisse-kanon.json';
 import {
   kernschattenLage,
   istPartiell,
@@ -9,14 +11,15 @@ import {
   SUCHE_MAX_TAGE,
 } from './finsternis';
 
-// Julianische Daten der drei geprüften Kanon-Finsternisse (Espenak/NASA,
-// „Five Millennium Canon of Lunar Eclipses"), alle total:
-//   21.01.2000 04:44 UT → jd 2451564,697
-//   16.07.2000 13:55 UT → jd 2451742,08
-//   21.01.2019 05:12 UT → jd 2458504,717
-// Toleranz ±0,17 d (≈ ±4 h, Design-Dokument §3: fehlende Evektion/Variation
-// versetzen die Mondlänge um bis zu ±4 h, die Breite bleibt auf < 0,3° genau).
-const TOLERANZ_TAGE = 0.17;
+// Kanonwerte (Espenak und Meeus, NASA „Five Millennium Catalog of Lunar
+// Eclipses“), „Greatest Eclipse“ in TD, hier als Julianisches Datum in TD:
+//   21.01.2000 04:44:34 TD → jd 2451564,69762
+//   16.07.2000 13:56:39 TD → jd 2451742,08101
+//   21.01.2019 05:13:27 TD → jd 2458504,71767
+// Toleranz ±5 min: Der Mond rechnet nach Meeus Kap. 47 (rund 10″ in der Länge,
+// das sind rund 20 s im Zeitpunkt); Kanonzeiten sind TD, die Suche liefert die
+// Uhrzeit (UTC), verglichen wird nach ttAusUtc.
+const TOLERANZ_TAGE = 5 / 1440;
 
 describe('KERNSCHATTEN_VERGROESSERUNG und SUCHE_MAX_TAGE', () => {
   it('sind die im Brief festgelegten Konstanten', () => {
@@ -36,7 +39,7 @@ describe('kernschattenLage', () => {
     // Schwankung mit dem (leicht exzentrischen) Erde-Mond-Abstand ab, ohne
     // eine grob falsche Rechnung (z. B. vertauschte Radien oder ein
     // fehlender Tangens-Term) durchzulassen.
-    const l = kernschattenLage(bodyIndex, 2451564.697);
+    const l = kernschattenLage(bodyIndex, 2451564.69762);
     expect(l.kernschattenKm).toBeGreaterThanOrEqual(4400);
     expect(l.kernschattenKm).toBeLessThanOrEqual(4900);
     expect(l.mondRadiusKm).toBe(1737.4);
@@ -47,8 +50,8 @@ describe('naechsteMondfinsternis: Kanon-Finsternisse', () => {
   it('findet ab J2000 (2451545) die totale Finsternis vom 21.01.2000', () => {
     const f = naechsteMondfinsternis(bodyIndex, 2451545);
     expect(f).not.toBeNull();
-    expect(f!.maximumJd).toBeGreaterThanOrEqual(2451564.697 - TOLERANZ_TAGE);
-    expect(f!.maximumJd).toBeLessThanOrEqual(2451564.697 + TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeGreaterThanOrEqual(2451564.69762 - TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeLessThanOrEqual(2451564.69762 + TOLERANZ_TAGE);
     expect(f!.art).toBe('total');
     expect(f!.eintrittJd).toBeLessThan(f!.maximumJd);
     expect(f!.maximumJd).toBeLessThan(f!.austrittJd);
@@ -61,16 +64,16 @@ describe('naechsteMondfinsternis: Kanon-Finsternisse', () => {
   it('findet ab dem 01.02.2000 (2451575) die nächste totale Finsternis erst am 16.07.2000 — überspringt fünf finsternisfreie Vollmonde', () => {
     const f = naechsteMondfinsternis(bodyIndex, 2451575);
     expect(f).not.toBeNull();
-    expect(f!.maximumJd).toBeGreaterThanOrEqual(2451742.08 - TOLERANZ_TAGE);
-    expect(f!.maximumJd).toBeLessThanOrEqual(2451742.08 + TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeGreaterThanOrEqual(2451742.08101 - TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeLessThanOrEqual(2451742.08101 + TOLERANZ_TAGE);
     expect(f!.art).toBe('total');
   });
 
   it('findet ab 2458490 (11.01.2019) die totale Finsternis vom 21.01.2019', () => {
     const f = naechsteMondfinsternis(bodyIndex, 2458490);
     expect(f).not.toBeNull();
-    expect(f!.maximumJd).toBeGreaterThanOrEqual(2458504.717 - TOLERANZ_TAGE);
-    expect(f!.maximumJd).toBeLessThanOrEqual(2458504.717 + TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeGreaterThanOrEqual(2458504.71767 - TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeLessThanOrEqual(2458504.71767 + TOLERANZ_TAGE);
     expect(f!.art).toBe('total');
   });
 });
@@ -113,16 +116,16 @@ describe('naechsteMondfinsternis: Raten gegen die feste Ekliptik J2000', () => {
   it('findet ab dem 15.01.1972 die totale Finsternis vom 30.01.1972 (10:54:05 TD) als total', () => {
     const f = naechsteMondfinsternis(bodyIndex, 2441331.5);
     expect(f).not.toBeNull();
-    expect(f!.maximumJd).toBeGreaterThanOrEqual(2441346.954 - TOLERANZ_TAGE);
-    expect(f!.maximumJd).toBeLessThanOrEqual(2441346.954 + TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeGreaterThanOrEqual(2441346.95422 - TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeLessThanOrEqual(2441346.95422 + TOLERANZ_TAGE);
     expect(f!.art).toBe('total');
   });
 
   it('übergeht ab dem 01.09.1959 die Halbschattenfinsternis vom 17.09.1959 und findet die totale vom 13.03.1960', () => {
     const f = naechsteMondfinsternis(bodyIndex, 2436812.5);
     expect(f).not.toBeNull();
-    expect(f!.maximumJd).toBeGreaterThanOrEqual(2437006.853 - TOLERANZ_TAGE);
-    expect(f!.maximumJd).toBeLessThanOrEqual(2437006.853 + TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeGreaterThanOrEqual(2437006.85302 - TOLERANZ_TAGE);
+    expect(ttAusUtc(f!.maximumJd)).toBeLessThanOrEqual(2437006.85302 + TOLERANZ_TAGE);
     expect(f!.art).toBe('total');
   });
 });
@@ -148,5 +151,21 @@ describe('naechsteMondfinsternis: Laufzeit', () => {
     naechsteMondfinsternis(bodyIndex, 2451545);
     const dauerMs = performance.now() - start;
     expect(dauerMs).toBeLessThan(200);
+  });
+});
+
+// Die Kanonzeiten sind TD; dateToJd liest die Zeichenkette hier als
+// Julianisches Datum in TD, nicht in UTC.
+describe('naechsteMondfinsternis gegen den NASA-Kanon (2000–2030)', () => {
+  const liste = kanon.finsternisse as { datum: string; maximumTd: string; art: 'total' | 'partiell' }[];
+  it('enthält mindestens 35 Finsternisse', () => expect(liste.length).toBeGreaterThanOrEqual(35));
+
+  it.each(liste.map((f) => [f.datum, f] as const))('trifft %s auf ±5 min und in der Art', (_d, f) => {
+    const td = dateToJd(new Date(`${f.maximumTd}Z`));
+    const gefunden = naechsteMondfinsternis(bodyIndex, utcAusTt(td) - 2);
+    expect(gefunden).not.toBeNull();
+    const abweichungMin = (ttAusUtc(gefunden!.maximumJd) - td) * 1440;
+    expect(Math.abs(abweichungMin), `${f.datum}: ${abweichungMin.toFixed(2)} min`).toBeLessThan(5);
+    expect(gefunden!.art).toBe(f.art);
   });
 });

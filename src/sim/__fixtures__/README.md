@@ -642,3 +642,17 @@ curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='399'&CEN
 
 Die Antwort enthält zwischen `$$SOE` und `$$EOE` je Zeitpunkt eine Zeile
 `<JDTDB> = A.D. …` und darunter `X = … Y = … Z = …` in km.
+
+## Mondfinsternisse
+
+`mondfinsternisse-kanon.json` enthält 48 Mondfinsternisse aus dem NASA
+„Five Millennium Catalog of Lunar Eclipses“ (Espenak und Meeus), abgerufen am
+02.10.2026 von
+<https://eclipse.gsfc.nasa.gov/LEcat5/LE1901-2000.html> und
+<https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html>. Die Zeit ist der
+Zeitpunkt der größten Finsternis („Greatest Eclipse“) in TD, mit den Sekunden
+des Katalogs. Auswahlregel: alle totalen und partiellen Finsternisse der Jahre
+2000 bis 2030 (Typen T und P, auch T+, T-; Halbschattenfinsternisse N
+entfallen), dazu 13.03.1960 und 30.01.1972, die schon vorher in Tests standen.
+`art` ist `total` für T-Typen und `partiell` für P-Typen. Geprüft wird in
+`../finsternis.test.ts` auf ±5 min und in der Art.

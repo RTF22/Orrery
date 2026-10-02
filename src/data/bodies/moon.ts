@@ -29,6 +29,8 @@ import type { Body } from '../../sim/types';
 // (Belegliste thema-bezugssysteme). Mit den Raten vom Äquinoktium des Datums
 // lagen Knoten und Perigäum 2026 um 0,37° daneben, und die Finsternissuche
 // fand 1951 bis 2050 bei elf Mondfinsternissen die falsche Art (jetzt drei).
+// Das gilt nur für die gezeichnete mittlere Bahn; die Finsternissuche rechnet
+// seit dem Wechsel auf Meeus Kap. 47 (sim/mond.ts) nicht mehr mit diesen Raten.
 //
 // Kontrollrechnungen (unabhängig von der Quelle nachvollziehbar):
 //  - a(1-e) ≈ 363 359 km, a(1+e) ≈ 405 574 km — nahe den bekannten mittleren

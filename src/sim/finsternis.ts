@@ -29,15 +29,10 @@ import { positionAt } from './orbit';
  * (kommt in der Praxis nicht vor — Mondfinsternisse folgen im Abstand von
  * höchstens einem Jahr).
  *
- * Genauigkeit: Die Mondbahn hinter `positionAt` ist ein mittleres
- * Kepler-Modell mit säkularen Raten (data/bodies/moon.ts, Meeus-Elemente).
- * Die großen periodischen Störungen (Evektion ±1,3°, Variation ±0,7°)
- * fehlen; in der Länge entspricht das bis zu ±4 h Versatz im Zeitpunkt, in
- * der Breite bleibt der Fehler unter 0,3°. Ob überhaupt eine Finsternis
- * stattfindet, hängt an der Breite bei Vollmond ab, also an Knoten und
- * Inklination — beide tragen im Modell eine säkulare Rate. Deshalb prüfen
- * die Tests den Zeitpunkt nur auf ±4 h (≈ ±0,17 d), aber die Art (`total`)
- * exakt.
+ * Genauigkeit: Der Mond rechnet nach Meeus Kap. 47 (sim/mond.ts), die Erde
+ * steht im Mittelpunkt, die Bahnen laufen in TT. Der Zeitpunkt stimmt mit dem
+ * NASA-Kanon (Espenak und Meeus, 2000–2030) auf ±5 min überein, die Art
+ * exakt. Alle Zeiten der Schnittstelle sind Uhrzeit (UTC).
  */
 
 /** 2 % Vergrößerung des Erdschattens für die Erdatmosphäre (Chauvenet/Meeus). */
