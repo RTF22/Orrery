@@ -339,3 +339,35 @@ Festgelegt im Plan `docs/superpowers/plans/2026-10-02-finsternisse-etappe1.md`:
 4. **ΔT 2026 (zu §5.3):** Das Polynom 2005–2050 liefert rund 75,5 s statt der gemessenen rund 69 s; die
    Bahnpositionen verschieben sich dadurch um 6 s (Mond relativ zur Erde rund 6 km), die Erdrotation ist
    davon frei.
+
+## 14. Nachtrag nach Etappe 1 (02.10.2026)
+
+Das Protokoll `docs/finsternisse-etappe1-abnahme.md` (§7 Fehlerbudget, §8, Entscheidungen) zeigte, dass die
+Zielgenauigkeit ±50 km mit dem Stand von Etappe 1 nicht zu halten ist: Mondreihe rund 19 km, fester Pol bis
+rund 21 km, Erdbahn aus Näherungselementen bis rund 30 km, fehlende Lichtlaufzeit zwischen Mond und Erde
+rund 38 km. Entscheidungen (Jens, 02.10.2026; Pol: Entscheidung übertragen):
+
+1. **Genauere Erdbahn:** Die Erde rechnet nach der gekürzten Reihe VSOP87 aus Meeus, Anhang III
+   (Kap. 32), mittlere Ekliptik des Datums, mit der ekliptikalen Präzession nach J2000. Sie liefert den
+   Erdmittelpunkt; der Abzug des Mondanteils (`schwerpunktMit`) entfällt für die Erde. Ziel: Erde gegen
+   JPL Horizons unter 1 500 km (Sonnenrichtung unter rund 2″). Die gezeichnete Erdbahnlinie bleibt die
+   mittlere Ellipse.
+2. **Pol der Erde mit Präzession:** Darstellung und Geografie nutzen dieselbe Drehung aus Präzession
+   und Sternzeit. Der Erdkörper wird im Renderer über Nordpol und Nullmeridian des Datums ausgerichtet;
+   geografische Koordinaten entstehen im Äquator des Datums. `physical.pole` der Erde bleibt der Pol
+   J2000 für Achsneigung, Ringebene-Logik und Himmelsäquator der Himmelsansicht.
+3. **Lichtlaufzeit zwischen Mond und Erde:** Der Schatten, der zur Zeit t auf die Erde fällt, stammt von
+   Licht, das den Mond rund 1,3 s früher passiert hat (heliozentrisch bewegt sich der Mond dabei rund
+   38 km). Schattenachse, Mondfinsternissuche und die Okkluder im Renderer nehmen deshalb die Position
+   des Schattenwerfers zur Zeit t − d/c (d: Abstand Werfer–Empfänger). Erwartete Folge: Die bisher
+   durchweg positive Abweichung der Mondfinsternisse gegen den Kanon verschwindet weitgehend.
+4. **Geodätische Breite:** Geografische Breiten zu Punkten auf der Erdoberfläche sind geodätisch
+   (WGS84), wie im Kanon und bei Horizons. Die dargestellte Erde bleibt eine Kugel; die Zentrallinie wird
+   nach geodätischer Breite und Länge auf die Textur gelegt (deckungsgleich mit der Karte), der vom
+   Shader gezeichnete Schatten kann davon bis rund 20 km abweichen.
+5. **Zeitskala:** Öffentliche Funktionen von `sim/sonnenfinsternis.ts` nehmen und liefern die Uhrzeit
+   (UTC) wie `positionAt` (§13 Nr. 1).
+6. **Sichtbarkeit der Zentrallinie:** Ein flüchtiges Store-Feld schaltet sie (nicht in Sitzung, Ansicht
+   oder Link). Die Linie entsteht aus der Rechnung von bis zu 4 h vor der aktuellen Zeit bis jetzt, nur
+   aus Punkten, an denen die Achse die Erde trifft; einen Beginn der Zentralphase braucht sie dadurch
+   nicht. Etappe 3 schaltet das Feld in der Ereignisansicht.
