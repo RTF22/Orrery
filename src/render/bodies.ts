@@ -67,7 +67,8 @@ const SONNE_HIMMEL_FARBE = new THREE.Color(3, 3, 3);
  * eine dünne Randlinie dort, wo die Gebietstextur zwischen 0 und 1 wechselt.
  * Breite und Länge folgen lokalePunktposition (render/zentrallinie.ts): lokal
  * +x ist Länge 0, +y der Nordpol, 90 Grad Ost liegt auf -z; Gebiet und
- * Zentrallinie liegen damit deckungsgleich.
+ * Zentrallinie liegen damit deckungsgleich. Die Abbildung auf die Textur
+ * ist ein TS/GLSL-Zwilling von gebietUv in render/finsternisgebiet.ts.
  */
 const GEBIET_GLSL_VERTEX_PARS = 'varying vec3 vErdLokal;';
 const GEBIET_GLSL_VERTEX = 'vErdLokal = normalize(transformed);';

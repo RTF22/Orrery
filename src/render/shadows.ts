@@ -317,6 +317,11 @@ if (uRingAktiv > 0.5) {
 }
 reflectedLight.directDiffuse *= schattenFaktor;
 reflectedLight.directSpecular *= schattenFaktor;
+// Das Fuelllicht daempft der Schatten nur auf der Tagseite: auf der Nachtseite ist es die einzige
+// Helligkeit, und der durch den Koerper verlaengerte Schattenkegel soll dort keinen Fleck erzeugen.
+// normal liegt im Sichtraum; uSonnenRichtung (zur Sonne) im Weltraum, daher die Rueckdrehung.
+float fuellTag = smoothstep(-0.05, 0.05, dot(transformDirectionByInverseViewMatrix(normal, viewMatrix), uSonnenRichtung));
+fuellFarbe = mix(vec3(1.0), fuellFarbe, fuellTag);
 totalEmissiveRadiance *= fuellFarbe;
 `;
 

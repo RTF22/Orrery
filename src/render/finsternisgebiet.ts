@@ -16,6 +16,25 @@ const PRUEF_ABSTAND_TAGE = 0.05;
 const SUCH_TAGE = 0.25;
 /** Teilfenster der Schnellabweisung in Tagen: `sonnenfinsternisMoeglich` gilt nur für höchstens vier Stunden. */
 const SUCH_TEIL_TAGE = 1 / 6;
+/**
+ * Rückschritte der Uhr bis zu dieser Größe (Minuten) lassen das Gebiet stehen:
+ * Es zeigt dann „bisher gesehen“ plus eine kleine Vorschau. Erst ein größerer
+ * Rücksprung leert und baut neu auf; stetiger Rückwärtslauf löst so keinen
+ * dauernden Neuaufbau aus.
+ */
+const RUECKSCHRITT_TOLERANZ_MIN = 60;
+
+/**
+ * Abbildung eines Einheitsvektors im Objektraum des Erdnetzes auf die
+ * Texturkoordinate des Gebietsrasters (TS/GLSL-Zwilling zu GEBIET_GLSL_ANWENDUNG
+ * in bodies.ts: dieselben Formeln, bei Änderung beide anpassen). Breite asin(y),
+ * Länge atan2(-z, x), +x ist Länge 0, +y der Nordpol, 90 Grad Ost liegt auf -z.
+ */
+export function gebietUv(x: number, y: number, z: number): { u: number; v: number } {
+  const breite = Math.asin(Math.min(Math.max(y, -1), 1));
+  const laenge = Math.atan2(-z, x);
+  return { u: laenge / (2 * Math.PI) + 0.5, v: breite / Math.PI + 0.5 };
+}
 
 /** Gibt es im Fenster jd ± SUCH_TAGE einen Neumond? In Teilfenstern zu vier Stunden geprüft. */
 function neumondNah(index: BodyIndex, jd: number): boolean {
@@ -43,7 +62,8 @@ export interface FinsternisgebietAnsicht {
  * Das Gebiet, in dem eine Sonnenfinsternis bisher teilweise zu sehen war, als
  * Textur für den Erd-Shader. Gesammelt wird im Minutenraster vom Beginn des
  * Halbschattenfensters bis zur Uhrzeit (`markiereHalbschatten`); je Aufruf
- * höchstens 4 ms. Springt die Uhr zurück, baut sich das Gebiet neu auf.
+ * höchstens 4 ms. Springt die Uhr um mehr als RUECKSCHRITT_TOLERANZ_MIN zurück, baut sich das
+ * Gebiet neu auf; kleinere Rückschritte lassen es stehen.
  * Die Textur ist das Abstandsfeld selbst (siehe `sim/halbschattengebiet.ts`,
  * 128 auf dem Rand): bilinear gefiltert ist ihre 0,5-Kontur glatt. Sie liegt in
  * geodätischer Breite und Länge wie die Zentrallinie; Zeile 0 ist der Süden.
@@ -120,7 +140,7 @@ export function erzeugeFinsternisgebiet(
       }
       const beginnMin = Math.ceil(fenster.beginn * 1440);
       const zielMin = Math.floor(Math.min(jd, fenster.ende) * 1440);
-      if (naechsteMin === null || zielMin < naechsteMin - 1) {
+      if (naechsteMin === null || zielMin < naechsteMin - 1 - RUECKSCHRITT_TOLERANZ_MIN) {
         leeren();
         naechsteMin = beginnMin;
       }

@@ -4,8 +4,9 @@ import { bodyIndex } from '../data/index';
 import { EREIGNISSE, maximumUtcMs } from '../data/ereignisse';
 import { dateToJd } from '../sim/time';
 import { groessteFinsternis, halbschattenFenster } from '../sim/sonnenfinsternis';
-import { GEBIET_BREITE, GEBIET_HOEHE, markiereHalbschatten } from '../sim/halbschattengebiet';
-import { erzeugeFinsternisgebiet } from './finsternisgebiet';
+import { GEBIET_BREITE, GEBIET_HOEHE, markiereHalbschatten, zellenIndex } from '../sim/halbschattengebiet';
+import { erzeugeFinsternisgebiet, gebietUv } from './finsternisgebiet';
+import { lokalePunktposition } from './zentrallinie';
 
 const maximumJd = (kennung: string): number => {
   const e = EREIGNISSE.find((x) => x.kennung === kennung)!;
@@ -59,10 +60,29 @@ describe('Finsternisgebiet', () => {
     const g = erzeugeFinsternisgebiet(bodyIndex, schnell);
     g.update(max, true);
     const vorher = summe(g.maske);
-    g.update(max - 1 / 24, true);
-    expect(gleich(g.maske, direkt(kennung, max - 1 / 24))).toBe(true);
+    g.update(max - 1.5 / 24, true);
+    expect(gleich(g.maske, direkt(kennung, max - 1.5 / 24))).toBe(true);
     expect(summe(g.maske)).toBeLessThan(vorher);
     expect(g.uniforms.tFinsternisGebiet.value.image.data).toBe(g.maske);
+    g.dispose();
+  });
+
+  it('Rückwärtslauf: kleine Rückschritte lassen Maske und Textur stehen', () => {
+    const kennung = 'sofi-2027-08-02';
+    const max = maximumJd(kennung);
+    let aufrufe = 0;
+    const g = erzeugeFinsternisgebiet(bodyIndex, () => { aufrufe++; return 0; });
+    g.update(max, true);
+    const ziel = Uint8Array.from(g.maske);
+    const v = g.uniforms.tFinsternisGebiet.value.version;
+    for (let k = 1; k <= 30; k++) {
+      aufrufe = 0;
+      g.update(max - k / 1440, true);
+      expect(aufrufe).toBe(1); // nur die Startablesung, keine Minute gerechnet
+    }
+    expect(gleich(g.maske, ziel)).toBe(true);
+    expect(g.uniforms.tFinsternisGebiet.value.version).toBe(v);
+    expect(g.uniforms.uGebietAktiv.value).toBe(1);
     g.dispose();
   });
 
@@ -134,5 +154,19 @@ describe('Finsternisgebiet', () => {
     expect(g.uniforms.tFinsternisGebiet.value.version).toBe(v);
     expect(aufrufe).toBe(1); // nur die Startablesung, keine Minute gerechnet
     g.dispose();
+  });
+
+  it('gebietUv: Texturkoordinate trifft dieselbe Zelle wie zellenIndex', () => {
+    const breiten = [-85, -60, -12.3, 0, 0.2, 34.5, 70, 85];
+    const laengen = [-179.9, -179.5, -90, -0.3, 0, 12.7, 90, 179.5, 179.99, 180];
+    for (const phi of breiten) {
+      for (const lam of laengen) {
+        const p = lokalePunktposition(phi, lam, 1);
+        const { u, v } = gebietUv(p.x, p.y, p.z);
+        const i = ((Math.floor(u * GEBIET_BREITE) % GEBIET_BREITE) + GEBIET_BREITE) % GEBIET_BREITE;
+        const j = Math.min(GEBIET_HOEHE - 1, Math.floor(v * GEBIET_HOEHE));
+        expect(j * GEBIET_BREITE + i, `${phi}/${lam}`).toBe(zellenIndex(phi, lam));
+      }
+    }
   });
 });

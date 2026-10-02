@@ -11,8 +11,9 @@ import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik } from './er
  * ist, was zu einer der übergebenen Uhrzeiten im Halbschattenkegel des Mondes
  * lag und bei Tag war (Sonne über dem Horizont); über die Zeit gilt der
  * Höchstwert je Zelle, die Vereinigung. „Im Gebiet“ heißt Wert ≥ 128. Das
- * glatte Feld erlaubt eine glatte Randlinie trotz grobem Raster. Rein geometrisch aus `positionAt`, ohne Renderer, ohne `three` und
- * ohne Import aus `src/data/**`; der Aufrufer übergibt den `BodyIndex`.
+ * glatte Feld erlaubt eine glatte Randlinie trotz grobem Raster. Rein
+ * geometrisch aus `positionAt`, ohne Renderer, ohne `three` und ohne Import aus
+ * `src/data/**`; der Aufrufer übergibt den `BodyIndex`.
  *
  * Kegel: derselbe wie in `halbschattenUeberschuss` (`sim/sonnenfinsternis.ts`).
  * Die Achse läuft vom Ursprung (Sonnenmitte) durch die Mondmitte, der Mond

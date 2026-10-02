@@ -299,6 +299,15 @@ describe('GLSL-Bausteine — vorhanden und mit den erwarteten Kernzeilen', () =>
     expect(SCHATTEN_GLSL_KOERPER_ANWENDUNG).toContain('totalEmissiveRadiance *= fuellFarbe;');
   });
 
+  it('SCHATTEN_GLSL_KOERPER_ANWENDUNG dämpft das Fülllicht nur auf der Tagseite', () => {
+    const a = SCHATTEN_GLSL_KOERPER_ANWENDUNG;
+    expect(a).toContain('smoothstep(-0.05, 0.05, dot(transformDirectionByInverseViewMatrix(normal, viewMatrix), uSonnenRichtung))');
+    expect(a).toContain('fuellFarbe = mix(vec3(1.0), fuellFarbe, fuellTag);');
+    // Der Tagfaktor wirkt vor der Anwendung auf das Emissiv, das direkte Licht bleibt unberührt.
+    expect(a.indexOf('fuellFarbe = mix(vec3(1.0), fuellFarbe, fuellTag);'))
+      .toBeLessThan(a.indexOf('totalEmissiveRadiance *= fuellFarbe;'));
+  });
+
   it('Vertex-Bausteine setzen vSchattenPos in Weltkoordinaten', () => {
     expect(SCHATTEN_GLSL_VERTEX_PARS).toBe('varying vec3 vSchattenPos;');
     expect(SCHATTEN_GLSL_VERTEX).toBe('vSchattenPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
