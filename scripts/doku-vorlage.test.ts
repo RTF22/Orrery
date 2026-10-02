@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlSeite } from './doku-vorlage.ts';
+import { SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlLinks, sprachwahlSeite } from './doku-vorlage.ts';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten.ts';
 
 const d = {
@@ -84,5 +84,20 @@ describe('Weiterleitungen', () => {
   });
   it('Doku-Wurzel leitet auf making-of/', () => {
     expect(dokuWurzelSeite()).toContain('url=making-of/');
+  });
+});
+
+describe('sprachwahlLinks', () => {
+  it('verlinkt die Startseite auf das Verzeichnis, ohne index.html', () => {
+    const de = sprachwahlLinks('de', 'index.html');
+    expect(de).toContain('href="../en/"');
+    expect(de).not.toContain('index.html');
+    const en = sprachwahlLinks('en', 'index.html');
+    expect(en).toContain('href="../de/"');
+    expect(en).not.toContain('index.html');
+  });
+  it('behält bei Unterseiten den Dateinamen', () => {
+    expect(sprachwahlLinks('en', 'chronik.html')).toContain('href="../de/chronik.html"');
+    expect(sprachwahlLinks('de', 'chronik.html')).toContain('href="../en/chronik.html"');
   });
 });

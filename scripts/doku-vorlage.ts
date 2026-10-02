@@ -140,11 +140,15 @@ export function fussZeile(sprache: Sprache): string {
 </footer>`;
 }
 
-/** Sprachumschalter (Inhalt von `nav.sprachwahl`): die andere Sprache verlinkt `../<sprache>/<datei>`. */
+/**
+ * Sprachumschalter (Inhalt von `nav.sprachwahl`): die andere Sprache verlinkt `../<sprache>/<datei>`;
+ * die Startseite `index.html` verlinkt auf das Verzeichnis `../<sprache>/` (ohne Dateinamen).
+ */
 export function sprachwahlLinks(sprache: Sprache, datei: string): string {
+  const ziel = datei === 'index.html' ? '' : datei;
   return sprache === 'de'
-    ? `<span aria-current="true">DE</span> | <a href="../en/${datei}">EN</a>`
-    : `<a href="../de/${datei}">DE</a> | <span aria-current="true">EN</span>`;
+    ? `<span aria-current="true">DE</span> | <a href="../en/${ziel}">EN</a>`
+    : `<a href="../de/${ziel}">DE</a> | <span aria-current="true">EN</span>`;
 }
 
 /** Beschriftung des Sprachumschalters (aria-label). */
