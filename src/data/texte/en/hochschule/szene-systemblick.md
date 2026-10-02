@@ -103,7 +103,8 @@ compressed by different amounts per preset and bodies are enlarged, by the formu
 radius excludes all dwarf planets, even though several of them leave the catalogue's range and
 would, in principle, stand farther out in the image than Neptune. The asteroid and Kuiper belts,
 where within the view cone, appear only as synthetic clouds of points without individual orbits.
-Every body, as throughout the program, is propagated undisturbed on its Keplerian ellipse — real
-mutual perturbations between the planets are absent ([Orbital elements](thema:bahnelemente)).
+Every body except the Earth and the Moon, as throughout the program, is propagated undisturbed on
+its Keplerian ellipse — real mutual perturbations between the planets are absent
+([Orbital elements](thema:bahnelemente)); the Earth follows the series VSOP87D.
 
-*As of September 2026*
+*As of October 2026*

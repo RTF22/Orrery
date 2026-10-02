@@ -333,18 +333,25 @@ Zeiten nach der Bildung der CAI:
 
 ## Im Modell
 
-- **Heutiger Zustand, keine Entwicklung:** Orrery bewegt alle Körper auf Keplerbahnen mit linear
-  fortgeschriebenen Elementen ([Bahnelemente](thema:bahnelemente)). Es gibt keine Gasscheibe, keine
-  Wanderung, keine Instabilität und keine gegenseitigen Störungen.
+- **Heutiger Zustand, keine Entwicklung:** Orrery bewegt alle Körper außer Erde und Erdmond auf
+  Keplerbahnen mit linear fortgeschriebenen Elementen ([Bahnelemente](thema:bahnelemente)); Erde und
+  Erdmond folgen Reihen (VSOP87D, Meeus, Kap. 47). Es gibt keine Gasscheibe, keine Wanderung, keine
+  Instabilität und, außer in den Reihen von Erde und Erdmond, keine gegenseitigen Störungen.
 - **Gültigkeit der Raten:** Die Planetenelemente stammen aus der JPL-Tafel für 1800 bis 2050; sie sind
   an dieses Fenster angepasst und gelten laut JPL außerhalb nicht. Der Datenblock warnt außerhalb von
-  1800 bis 2050. Nur die acht Planeten haben Raten für $a$ und $e$. Linear fortgeschrieben würde die
+  1800 bis 2050. Nur die acht Planeten haben Raten für $a$ und $e$, bei der Erde nur für die
+  gezeichnete Bahnlinie. Linear fortgeschrieben würde die
   Exzentrizität Saturns im Jahr 12 563 null und danach negativ, rückwärts die Neptuns im Jahr
   −14 828; solche Werte weist der Keplerlöser zurück. Orrery begrenzt die Zeit deshalb auf den
   1. Januar 1 bis zum 31. Dezember 9999, der Zeitraffer hält an diesen Rändern an. Alle Daten stehen
   im gregorianischen Kalender, auch vor dessen Einführung 1582; der 1. Januar 1 entspricht dem
   3. Januar 1 im julianischen Kalender. Darin bleiben die Exzentrizitäten der Planeten zwischen 0
-  und 1; am kleinsten wird die der Venus mit 0,0035 im Jahr 9999.
+  und 1; am kleinsten wird die der Venus mit 0,0035 im Jahr 9999. Die Reihen von Erde und Erdmond
+  sind gegen JPL Horizons nur für die Erde von 1900 bis 2044 (höchstens 295 km) und für den Mond
+  von 2000 bis 2050 sowie in Stichproben bei 1800 und 2200 (höchstens 4,8″ und 8,8″ in der Länge)
+  geprüft; die ungekürzte VSOP87 ist für Merkur, Venus, Mars und den Erde-Mond-Schwerpunkt auf 1″
+  über 4000 Jahre um J2000 angelegt ([Bretagnon und Francou 1988](literatur:bretagnon-1988)), die
+  gekürzte Fassung in Orrery dort nicht geprüft.
   Über 4,5 Milliarden Jahre zurückgeschrieben ergäben die Raten große Halbachsen von 5228 AE
   für Jupiter und −16 AE für Merkur.
 - **Chaos:** Auch eine vollständige Rechnung könnte den Weg nicht eindeutig zurückverfolgen: Die
@@ -358,4 +365,4 @@ Zeiten nach der Bildung der CAI:
   Jupiter-Trojaner, gestreute Scheibe und Oortsche Wolke fehlen. Weitere Vereinfachungen:
   [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

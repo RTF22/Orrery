@@ -188,7 +188,10 @@ moons are missing, as is every comet, the Jupiter trojans, the scattered disk, t
 and the heliosphere as its own structure — matching what
 [Formation of the Solar System](thema:entstehung) already describes in its own "In the model"
 section for the two belts. The Sun sits fixed at the origin, not at the true, wandering
-barycentre (above); every body moves on its own, without mutual perturbations.
+barycentre (above); every body moves on its own, without mutual perturbations. The Earth and
+the Moon are the exceptions: the Earth follows VSOP87D, a solution of the motion of the planets
+fitted to the numerical integration DE200, the Moon the series of Meeus with evection, variation
+and the annual equation.
 
 Camera scenes that orient themselves on the extent of the system base their radius explicitly on
 the outermost *planet* — Neptune, `AEUSSERSTER_PLANET` in `src/render/camera/cinema.ts` — and
@@ -209,4 +212,4 @@ the click on the root in `src/ui/kamerafahrt.ts`) — whoever opens the program 
 specific target reads this text first. A moving overview is shown by
 [The Solar System from above](szene:systemblick).
 
-*As of September 2026*
+*As of October 2026*

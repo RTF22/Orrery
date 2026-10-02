@@ -200,8 +200,9 @@ $e = 0{,}104$ vor nahen Begegnungen ([Ćuk et al. 2024](literatur:cuk-2024)).
 
 ## Im Modell
 
-- **Keine gegenseitigen Störungen:** Orrery bewegt alle Körper auf Keplerbahnen mit linear
-  fortgeschriebenen Elementen ([Bahnelemente](thema:bahnelemente)). Resonanzen erscheinen nur so weit,
+- **Keine gegenseitigen Störungen:** Orrery bewegt alle Körper außer Erde und Erdmond auf
+  Keplerbahnen mit linear fortgeschriebenen Elementen ([Bahnelemente](thema:bahnelemente)).
+  Resonanzen erscheinen nur so weit,
   wie die Raten der Datensätze die mittleren Bewegungen treffen; Libration, Einfang und Chaos fehlen.
 - **Laplace-Beziehung:** Aus den mittleren Längen der Datensätze, alle im Rahmen des Jupiteräquators und
   zur selben Zeit genommen, ergibt sich $\varphi_\mathrm{L}$ zur Epoche J2000 zu genau 180,0°. Weil
@@ -239,4 +240,4 @@ $e = 0{,}104$ vor nahen Begegnungen ([Ćuk et al. 2024](literatur:cuk-2024)).
   näher an 0° als an 180°, ein Schutz vor Neptun besteht nicht. Weitere Vereinfachungen:
   [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

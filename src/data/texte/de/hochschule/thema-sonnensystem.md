@@ -192,7 +192,10 @@ Zwergplaneten (gezählt in `src/data/index.ts`). Es fehlen praktisch alle übrig
 Wolke sowie die Heliosphäre als eigene Struktur — deckt sich mit dem, was
 [Entstehung des Sonnensystems](thema:entstehung) im eigenen Abschnitt „Im Modell" schon für die
 beiden Gürtel beschreibt. Die Sonne steht fest im Ursprung, nicht im tatsächlichen, wandernden
-Schwerpunkt (oben); jeder Körper läuft für sich allein, ohne gegenseitige Störungen.
+Schwerpunkt (oben); jeder Körper läuft für sich allein, ohne gegenseitige Störungen. Ausnahmen
+sind Erde und Erdmond: Die Erde folgt der VSOP87D, einer an die numerische Integration DE200
+angepassten Lösung der Planetenbewegung, der Erdmond der Reihe von Meeus mit Evektion, Variation
+und jährlicher Gleichung.
 
 Kameraszenen, die sich an der Ausdehnung des Systems orientieren, beziehen ihren Radius
 ausdrücklich auf den äußersten *Planeten* — Neptun, `AEUSSERSTER_PLANET` in
@@ -213,4 +216,4 @@ Objektbaums setzt der Code das Thema ausdrücklich auf `sonnensystem` (`SYSTEM_T
 öffnet, ohne ein bestimmtes Ziel mitzubringen, liest zuerst diesen Text. Eine Draufsicht
 in Bewegung zeigt [Das System von oben](szene:systemblick).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

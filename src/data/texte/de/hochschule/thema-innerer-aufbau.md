@@ -337,18 +337,22 @@ berücksichtigt nicht hydrostatische Anteile
 
 ## Im Modell
 
-- **Kein Schwerefeld:** Orrery bewegt alle Körper über Bahnelemente mit linearen Raten
-  ([Bahnelemente](thema:bahnelemente)); weder $GM$ noch $J_2$ gehen in die Bahnen ein. Die Masse
+- **Kein Schwerefeld:** Orrery bewegt alle Körper außer Erde und Erdmond über Bahnelemente mit
+  linearen Raten ([Bahnelemente](thema:bahnelemente)), Erde und Erdmond über Reihen (VSOP87D, Meeus,
+  Kap. 47); weder $GM$ noch $J_2$ gehen in die Bahnen ein. Die Masse
   eines Körpers dient nur der Zeile „Masse" im Datenblock und der Kepler-Umlaufzeit, die der
-  Datenblock aus $G\,(M + m)$ rechnet. Was der Äquatorwulst an den Mondbahnen bewirkt, steckt nur in
-  den festen Knoten- und Apsidenraten der Datensätze, soweit diese welche führen.
+  Datenblock aus $G\,(M + m)$ rechnet. Was der Äquatorwulst an den Bahnen der Monde bewirkt (der
+  Erdmond ausgenommen), steckt nur in den festen Knoten- und Apsidenraten der Datensätze, soweit
+  diese welche führen.
 - **Form:** Alle Körper sind Kugeln mit dem mittleren Radius. Bei Jupiter liegt die Kugel von 69 911
   km am Äquator 1581 km unter und an den Polen 3057 km über der 1-bar-Fläche (Radien 71 492 und 66
   854 km, Abplattung 0,06487), bei Saturn 2036 und 3868 km (60 268 und 54 364 km, Abplattung
   0,09796), bei der Erde 7,1 und 14,2 km (Faktenblätter des NSSDC).
-- **Drehung:** Die Pole stehen fest und die Rotation ist gleichförmig
-  ([Bezugssysteme](thema:bezugssysteme)). Es fehlen damit gerade die Größen, aus denen das
-  Trägheitsmoment gemessen wird: Präzession, Nutation, physische Libration und freie Polbewegung.
+- **Drehung:** Bei allen Körpern außer der Erde stehen die Pole fest und die Rotation ist
+  gleichförmig ([Bezugssysteme](thema:bezugssysteme)); die Erde dreht nach der Sternzeit um den Pol
+  des Datums und enthält damit ihre Präzession. Es fehlen gerade die Größen, aus denen das
+  Trägheitsmoment gemessen wird: Nutation, physische Libration und freie Polbewegung, bei den
+  übrigen Körpern auch die Präzession.
   Kerne, Trägheitsmomente, Schwerefeldkoeffizienten und Love-Zahlen stehen in keinem Datensatz.
 - **Massen und GM:** Massen und Radien von Sonne, Erde, Jupiter und Saturn stimmen mit den
   Faktenblättern des NSSDC überein, bis auf die Sonnenmasse (siehe unten); die Gravitationskonstante
@@ -365,4 +369,4 @@ berücksichtigt nicht hydrostatische Anteile
 - **Datenblock:** Der Durchmesser ist der doppelte mittlere Radius. Weitere Vereinfachungen:
   [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*
