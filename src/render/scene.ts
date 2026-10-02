@@ -20,6 +20,7 @@ import type { LightingSettings } from './lighting';
 import { scaledPositionAt } from '../sim/scale';
 import { bodies, bodyIndex } from '../data/index';
 import { erzeugeZentrallinie } from './zentrallinie';
+import { erzeugeFinsternisgebiet } from './finsternisgebiet';
 import { AU_KM } from '../sim/orbit';
 import { kmToUnits, worldToRender } from './units';
 import { findeTreffer, projiziereZug, FANG_PX } from './treffer';
@@ -69,7 +70,8 @@ export function buildScene(
   // Textur, die die Ringscheibe selbst zeichnet, und bekommt sie hier als
   // Abfrage gereicht (siehe RingViews.ringTextur).
   const ringe = createRingViews(ctx.scene);
-  const koerper = createBodyViews(ctx.scene, (id) => ringe.ringTextur(id));
+  const finsternisgebiet = erzeugeFinsternisgebiet(bodyIndex);
+  const koerper = createBodyViews(ctx.scene, (id) => ringe.ringTextur(id), finsternisgebiet.uniforms);
 
   // Texturstufen (Entwurf Phase 5 §5.4): Start mit der ersten Stufe jedes
   // Körpers, danach Nachladen nach dargestelltem Durchmesser. Der Lader bleibt
@@ -183,6 +185,7 @@ export function buildScene(
       koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
       zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));
+      finsternisgebiet.update(jd, state.ui.zentrallinie);
 
       const obergrenze = obergrenzeFuer(state.quality.tier, ctx.renderer.capabilities.maxTextureSize);
       texturen.pruefe(performance.now(), texturBedarf, state.camera.targetId, obergrenze);
@@ -284,6 +287,7 @@ export function buildScene(
       ringe.dispose();
       guertel.dispose();
       zentrallinie.dispose();
+      finsternisgebiet.dispose();
       // Körper, Bahnlinien, Sternfeld und Licht haben kein eigenes dispose:
       // Ohne diesen Schritt bliebe bei jedem Hot Reload und unter StrictMode
       // eine Kopie samt Texturen bis 8192 px im Grafikspeicher.

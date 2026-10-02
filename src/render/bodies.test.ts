@@ -14,6 +14,7 @@ import { J2000, lichtlaufzeitTage } from '../sim/time';
 import { positionAt } from '../sim/orbit';
 import { albedoFaktor } from './albedo';
 import { TEXTUREN } from '../data/texturen';
+import { erzeugeFinsternisgebiet } from './finsternisgebiet';
 
 describe('pickRadiusUnits', () => {
   it('rechnet den skalierten Radius in Render-Einheiten um', () => {
@@ -277,5 +278,33 @@ describe('createBodyViews — Texturstufen', () => {
     views.update(J2000, SCALE_PRESETS.realistisch, new THREE.Vector3(0, 0, 0), {}, LICHT, false);
     expect(views.meshes.get('earth')!.userData['albedoFaktor'])
       .toBeCloseTo(albedoFaktor(getBody('earth').physical.albedo, TEXTUREN['earth']![0]!.mittel), 12);
+  });
+});
+
+describe('Finsternisgebiet im Erd-Shader', () => {
+  it('nur die Erde hat Cacheschlüssel schatten-erde, Shader und Uniforms', () => {
+    const gebiet = erzeugeFinsternisgebiet(bodyIndex);
+    const views = createBodyViews(new THREE.Scene(), undefined, gebiet.uniforms);
+    const erde = standardMaterial(views, 'earth');
+    const mars = standardMaterial(views, 'mars');
+    expect(erde.customProgramCacheKey()).toBe('schatten-erde');
+    expect(mars.customProgramCacheKey()).toBe('schatten');
+    const e = schattenEinbau(erde);
+    const m = schattenEinbau(mars);
+    expect(e.fragmentShader).toContain('tFinsternisGebiet');
+    expect(e.fragmentShader).toContain('uRandFarbe');
+    expect(m.fragmentShader).not.toContain('tFinsternisGebiet');
+    expect(m.fragmentShader).not.toContain('uRandFarbe');
+    expect(e.uniforms['tFinsternisGebiet']).toBe(gebiet.uniforms.tFinsternisGebiet);
+    expect(e.uniforms['uGebietAktiv']).toBe(gebiet.uniforms.uGebietAktiv);
+    expect(e.uniforms['uRandFarbe']).toBe(gebiet.uniforms.uRandFarbe);
+    expect(m.uniforms['uGebietAktiv']).toBeUndefined();
+    gebiet.dispose();
+  });
+
+  it('ohne Gebietsuniforms bleibt auch die Erde beim Schlüssel schatten', () => {
+    const erde = standardMaterial(createBodyViews(new THREE.Scene()), 'earth');
+    expect(erde.customProgramCacheKey()).toBe('schatten');
+    expect(schattenEinbau(erde).fragmentShader).not.toContain('tFinsternisGebiet');
   });
 });

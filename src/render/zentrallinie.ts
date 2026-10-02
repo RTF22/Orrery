@@ -12,6 +12,8 @@ const NEU_RECHNEN_TAGE = 1 / 1440;
 const MIN_JE_TAG = 1440;
 /** Radius der Linie auf der Einheitskugel: 3 ‰ über der Oberfläche gegen Z-Fighting. */
 const LINIEN_RADIUS = 1.003;
+/** Farbe der Zentrallinie; die Randlinie des Finsternisgebiets nutzt denselben Farbton. */
+export const ZENTRALLINIE_FARBE = 0xffcc66;
 
 /**
  * Punkt auf der Einheitskugel des Erdnetzes, passend zur Textur: lokal +x ist
@@ -52,7 +54,7 @@ export function erzeugeZentrallinie(index: BodyIndex): ZentrallinieAnsicht {
   const geometrie = new THREE.BufferGeometry();
   geometrie.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX_PUNKTE * 3), 3));
   geometrie.setDrawRange(0, 0);
-  const material = new THREE.LineBasicMaterial({ color: 0xffcc66, depthTest: true });
+  const material = new THREE.LineBasicMaterial({ color: ZENTRALLINIE_FARBE, depthTest: true });
   const linie = new THREE.Line(geometrie, material);
   linie.name = 'zentrallinie';
   linie.visible = false;
