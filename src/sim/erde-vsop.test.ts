@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import fixture from './__fixtures__/erde-horizons.json';
 import { TAFEL_L, TAFEL_B, TAFEL_R } from './erde-vsop-tafeln';
-import { erdeVsopDatum, erdeHeliozentrischKm } from './erde-vsop';
-import { positionAtTt } from './orbit';
+import { erdeVsopDatum, erdeHeliozentrischKm, AE_KM } from './erde-vsop';
+import { positionAtTt, AU_KM } from './orbit';
 import { bodyIndex } from '../data/index';
 
 const GRAD = Math.PI / 180;
+
+describe('Astronomische Einheit', () => {
+  it('ist dieselbe wie AU_KM (erde-vsop importiert orbit nicht)', () => {
+    expect(AE_KM).toBe(AU_KM);
+  });
+});
 
 describe('Tafeln (Meeus Anhang III, Erde)', () => {
   it('haben die Gliederzahlen der gekürzten Reihe', () => {

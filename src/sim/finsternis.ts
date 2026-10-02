@@ -39,8 +39,8 @@ import { lichtlaufzeitTage } from './time';
  * Genauigkeit: Der Mond rechnet nach Meeus Kap. 47 (sim/mond.ts), die Erde
  * nach VSOP87 im Mittelpunkt, die Bahnen laufen in TT, die Lichtlaufzeit
  * Erde–Mond ist eingerechnet. Der Zeitpunkt stimmt mit dem
- * NASA-Kanon (Espenak und Meeus, 2000–2030) auf ±5 min überein, die Art
- * exakt. Alle Zeiten der Schnittstelle sind Uhrzeit (UTC).
+ * NASA-Kanon (Espenak und Meeus, 2000–2030) auf 0,5 min überein (gemessen
+ * höchstens 0,23 min, im Mittel 0,01 min), die Art exakt. Alle Zeiten der Schnittstelle sind Uhrzeit (UTC).
  */
 
 /** 2 % Vergrößerung des Erdschattens für die Erdatmosphäre (Chauvenet/Meeus). */

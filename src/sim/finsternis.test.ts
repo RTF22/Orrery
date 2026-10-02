@@ -16,10 +16,10 @@ import {
 //   21.01.2000 04:44:34 TD → jd 2451564,69762
 //   16.07.2000 13:56:39 TD → jd 2451742,08101
 //   21.01.2019 05:13:27 TD → jd 2458504,71767
-// Toleranz ±5 min: Der Mond rechnet nach Meeus Kap. 47 (rund 10″ in der Länge,
-// das sind rund 20 s im Zeitpunkt); Kanonzeiten sind TD, die Suche liefert die
+// Toleranz ±0,5 min (gemessen höchstens 0,23 min): Der Mond rechnet nach
+// Meeus Kap. 47 (rund 10″ in der Länge, das sind rund 20 s im Zeitpunkt); Kanonzeiten sind TD, die Suche liefert die
 // Uhrzeit (UTC), verglichen wird nach ttAusUtc.
-const TOLERANZ_TAGE = 5 / 1440;
+const TOLERANZ_TAGE = 0.5 / 1440;
 
 describe('KERNSCHATTEN_VERGROESSERUNG und SUCHE_MAX_TAGE', () => {
   it('haben die dokumentierten Werte', () => {
@@ -160,12 +160,12 @@ describe('naechsteMondfinsternis gegen den NASA-Kanon (2000–2030)', () => {
   const liste = kanon.finsternisse as { datum: string; maximumTd: string; art: 'total' | 'partiell' }[];
   it('enthält mindestens 35 Finsternisse', () => expect(liste.length).toBeGreaterThanOrEqual(35));
 
-  it.each(liste.map((f) => [f.datum, f] as const))('trifft %s auf ±5 min und in der Art', (_d, f) => {
+  it.each(liste.map((f) => [f.datum, f] as const))('trifft %s auf ±0,5 min und in der Art', (_d, f) => {
     const td = dateToJd(new Date(`${f.maximumTd}Z`));
     const gefunden = naechsteMondfinsternis(bodyIndex, utcAusTt(td) - 2);
     expect(gefunden).not.toBeNull();
     const abweichungMin = (ttAusUtc(gefunden!.maximumJd) - td) * 1440;
-    expect(Math.abs(abweichungMin), `${f.datum}: ${abweichungMin.toFixed(2)} min`).toBeLessThan(5);
+    expect(Math.abs(abweichungMin), `${f.datum}: ${abweichungMin.toFixed(2)} min`).toBeLessThan(0.5);
     expect(gefunden!.art).toBe(f.art);
   });
 

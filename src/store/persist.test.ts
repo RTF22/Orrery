@@ -102,6 +102,12 @@ describe('zurueckgesetzt', () => {
     expect(z.ui.hidden).toBe(false);
     expect(z.visible).toEqual({});
   });
+
+  it('schaltet die Zentrallinie aus', () => {
+    const a = abgewandelt();
+    a.ui.zentrallinie = true;
+    expect(zurueckgesetzt(a).ui.zentrallinie).toBe(false);
+  });
 });
 
 describe('Sitzung in der Ablage', () => {
@@ -211,6 +217,13 @@ describe('Ansichten: erstellen und anwenden', () => {
     expect(s.cinema).toEqual(aktuell.cinema);
     expect(s.quality.tier).toBe('high');
     expect(s.ui).toEqual(aktuell.ui);
+  });
+
+  it('ansichtAnwenden behält ui.zentrallinie', () => {
+    const aktuell = abgewandelt();
+    aktuell.ui.zentrallinie = true;
+    const s = ansichtAnwenden(aktuell, { name: 'Erde', state: { display: { labels: false } } });
+    expect(s.ui.zentrallinie).toBe(true);
   });
 
   it('übernimmt den Kameramodus „Kino" aus einer Ansicht als „frei", andere Modi bleiben (Entscheidung Jens 3, 25.09.2026)', () => {

@@ -10,12 +10,11 @@ const betrag = (v: { x: number; y: number; z: number }) =>
 
 describe('Mondbahn', () => {
   it('hält den Mond im bekannten Abstandsbereich zur Erde', () => {
-    // Der Test bildet positionAt('moon') - positionAt('earth'). Der Mond
-    // ist relativ zu genau dem Erde-Mond-Schwerpunkt modelliert, den der
-    // "earth"-Datensatz repräsentiert (siehe Kommentar in
-    // data/bodies/earth.ts) — dieser gemeinsame Term kürzt sich in der
-    // Differenz exakt heraus. Gemessen wird also unmittelbar die Mondbahn
-    // selbst, a(1∓e), und die Werte landen entsprechend auf den bekannten
+    // Der Test bildet positionAt('moon') - positionAt('earth'). Der
+    // "earth"-Datensatz liefert den Erdmittelpunkt (VSOP87, sim/erde-vsop.ts),
+    // der Mond ist geozentrisch modelliert; gemessen wird also unmittelbar
+    // die Mondbahn selbst, a(1∓e), und die Werte landen entsprechend auf den
+    // bekannten
     // Perigäums-/Apogäumsdistanzen (≈363 300 km / ≈405 500 km), nicht
     // darunter.
     let min = Infinity, max = -Infinity;

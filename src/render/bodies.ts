@@ -358,10 +358,12 @@ export function createBodyViews(
 
         // Lichtlaufzeit: Der Schatten, der zur Zeit jd den Empfänger trifft,
         // stammt vom Werfer zur Zeit jd − d/c (d = echter Abstand Werfer–
-        // Empfänger). Der Empfänger selbst und die Ringebene bleiben unverzögert.
-        const empfaengerKm = positionAt(body.id, bodyIndex, jd);
+        // Empfänger). Nur der Empfänger selbst bleibt unverzögert; bei Monden
+        // ist der Mutterkörper samt Ringmitte Werfer und damit verzögert.
+        let empfaengerKm: Vec3 | undefined;
         const verzoegert = (id: string): Vec3 | undefined => {
           if (id === body.id || !positionen.has(id)) return positionen.get(id);
+          empfaengerKm ??= positionAt(body.id, bodyIndex, jd);
           const werferKm = positionAt(id, bodyIndex, jd);
           const dKm = Math.hypot(
             werferKm.x - empfaengerKm.x, werferKm.y - empfaengerKm.y, werferKm.z - empfaengerKm.z,

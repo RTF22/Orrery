@@ -12,7 +12,7 @@ import type { Glied } from './erde-vsop-tafeln';
 
 const GRAD = Math.PI / 180;
 /** Gleich `AU_KM` aus sim/orbit.ts; dort nicht importiert, sonst entstünde ein Kreis orbit → erde-vsop → orbit. */
-const AE_KM = 149_597_870.7;
+export const AE_KM = 149_597_870.7;
 
 function reihe(tafeln: readonly (readonly Glied[])[], tau: number): number {
   let summe = 0;

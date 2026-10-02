@@ -37,7 +37,8 @@ export interface PhysicalData {
   /**
    * Rechenverfahren der Drehung. Fehlt es, gilt die gleichförmige Drehung aus
    * rotationPeriodH und rotationAtEpochDeg. 'erde': Sternzeit Greenwich mit
-   * Präzession (sim/erde.ts, greenwichWinkelRad); rotationPeriodH bleibt für
+   * Präzession (sim/erde.ts, greenwichWinkelRad für `rotationAt`; die Darstellung
+   * richtet die Erde über `erdQuaternion` aus); rotationPeriodH bleibt für
    * die Datenzeile im Infopanel, rotationAtEpochDeg wird nicht gelesen.
    */
   rotationModell?: 'erde';

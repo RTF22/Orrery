@@ -56,7 +56,7 @@ describe('Bahnberechnung gegen JPL Horizons', () => {
     }
   });
 
-  it('trifft den Erdmittelpunkt (399) so genau wie den Schwerpunkt', () => {
+  it('trifft den Erdmittelpunkt (399) der VSOP87-Erdbahn innerhalb der Erdtoleranz', () => {
     for (const p of mondFixture.erde as { jdTdb: number; x: number; y: number; z: number }[]) {
       const e = positionAtTt('earth', bodyIndex, p.jdTdb);
       const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
