@@ -9,6 +9,7 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelsansicht } from '../../store/himmelsansicht';
+import { starteEreignis } from '../ereignisse/ablauf';
 
 describe('handleShortcut', () => {
   // stopCinema zuerst: löscht den gemerkten Zustand von vor dem Kinostart.
@@ -190,6 +191,39 @@ describe('vollbildUmschalten', () => {
     document.exitFullscreen = vi.fn(() => Promise.reject(new TypeError('kein Vollbild')));
     await expect(vollbildUmschalten()).resolves.toBeUndefined();
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
+  });
+});
+
+describe('handleShortcut — Ereignisansicht', () => {
+  beforeEach(() => {
+    stopCinema();
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  });
+
+  it('beendet die Ereignisansicht mit Escape, danach bleibt Escape frei', () => {
+    starteEreignis('sofi-2027-08-02');
+    expect(handleShortcut('Escape')).toBe(true);
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().ui.zentrallinie).toBe(false);
+    expect(handleShortcut('Escape')).toBe(false);
+  });
+
+  it('Escape beendet zuerst den Film, dann das Ereignis, dann den Himmelsmodus', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.getState().setCinema({ running: true });
+    expect(handleShortcut('Escape')).toBe(true);
+    expect(useStore.getState().cinema.running).toBe(false);
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    expect(handleShortcut('Escape')).toBe(true);
+    expect(useStore.getState().ui.ereignis).toBeNull();
+  });
+
+  it('Escape beendet das Ereignis vor der Himmelsansicht', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.setState((s) => ({ camera: { ...s.camera, mode: 'geozentrisch' } }));
+    expect(handleShortcut('Escape')).toBe(true);
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().camera.mode).toBe('geozentrisch');
   });
 });
 

@@ -37,6 +37,7 @@ export function ScalePanel(): React.JSX.Element {
   // Von der Erde gilt der realistische Maßstab; wirkungslose Regler werden
   // ausgeblendet, nicht gesperrt (Entwurf §11.5).
   const himmel = useStore((s) => himmelsansicht(s));
+  const ereignis = useStore((s) => s.ui.ereignis !== null);
   const handmodus = useStore((s) => s.camera.mode === 'geozentrisch');
   const lupe = useStore((s) => s.camera.geo.lupe);
   const lupeId = useId();
@@ -69,6 +70,16 @@ export function ScalePanel(): React.JSX.Element {
     abbrechen.current?.();
     setScale({ ...patch, preset: null });
   };
+
+  // Die Ereignisansicht zeigt den echten Maßstab; Presets und Regler wären
+  // dort wirkungslos.
+  if (ereignis) {
+    return (
+      <Panel id="scale" title={t('panel.scale')}>
+        <p className="text-xs text-white/70">{t('scale.gesperrtEreignis')}</p>
+      </Panel>
+    );
+  }
 
   if (himmel) {
     return (

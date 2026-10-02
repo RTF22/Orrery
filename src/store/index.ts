@@ -76,11 +76,6 @@ interface Actions {
 }
 
 /**
- * Der Zustand-Store liest der Renderer über getState() ohne Subscription in
- * seiner Animationsschleife (das hält render/ von React entkoppelt); UI-Panels
- * lesen und schreiben ihn über Hooks.
- */
-/**
  * Endet die Ereignisansicht samt Zentrallinie, wenn der Kamerapatch `p` Modus
  * oder Ziel gegenüber `s` ändert (sonst `{}`). Gemeinsame Regel für `setCamera`
  * und die Stellen, die Ziel und Thema in einem `setState` setzen (fahreZu,
@@ -95,6 +90,11 @@ export function ereignisNachKamera(
   return verlaesst ? { ereignis: null, zentrallinie: false } : {};
 }
 
+/**
+ * Der Zustand-Store liest der Renderer über getState() ohne Subscription in
+ * seiner Animationsschleife (das hält render/ von React entkoppelt); UI-Panels
+ * lesen und schreiben ihn über Hooks.
+ */
 export const useStore = create<AppState & Actions>((set) => ({
   ...structuredClone(DEFAULT_STATE),
   // Jede Zeit, die über die Oberfläche hereinkommt (Datumsfeld, „Jetzt"),

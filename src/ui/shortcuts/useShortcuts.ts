@@ -7,6 +7,7 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
+import { beendeEreignis } from '../ereignisse/ablauf';
 
 /** Faktor je Tastendruck auf die Zeitraffung — multiplikativ, nie additiv. */
 const RATE_SCHRITT = 1.5;
@@ -69,10 +70,14 @@ export function handleShortcut(taste: string): boolean {
       return true;
     case 'Escape':
       // Beendet den Film (auch einen nur angehaltenen) und fällt auf den
-      // Zustand von vor dem Start zurück; sonst verlässt sie den Himmelsmodus.
-      // Ohne beides bleibt die Taste frei.
+      // Zustand von vor dem Start zurück; sonst beendet sie die Ereignisansicht,
+      // danach verlässt sie den Himmelsmodus. Ohne alles bleibt die Taste frei.
       if (cinemaAktiv()) {
         stopCinema();
+        return true;
+      }
+      if (s.ui.ereignis !== null) {
+        beendeEreignis();
         return true;
       }
       if (s.camera.mode === 'geozentrisch') {

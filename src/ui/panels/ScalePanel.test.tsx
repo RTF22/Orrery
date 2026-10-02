@@ -5,10 +5,19 @@ import { ScalePanel } from './ScalePanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { SCALE_PRESETS } from '../../sim/scale';
 import { SCENES } from '../../data/scenes';
+import { starteEreignis } from '../ereignisse/ablauf';
 
 beforeEach(() => { useStore.getState().replaceAll(structuredClone(DEFAULT_STATE)); });
 
 describe('ScalePanel', () => {
+  it('zeigt in der Ereignisansicht nur den Hinweis auf den echten Maßstab', () => {
+    starteEreignis('sofi-2027-08-02');
+    render(<ScalePanel />);
+    expect(screen.getByText('Während der Finsternis gilt der echte Maßstab.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Kompakt' })).toBeNull();
+    expect(screen.queryByRole('slider')).toBeNull();
+  });
+
   it('bietet alle drei Presets an', () => {
     render(<ScalePanel />);
     for (const name of ['Realistisch', 'Schaubild', 'Kompakt']) {
