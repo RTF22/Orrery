@@ -33,6 +33,10 @@ Aufgaben 1 bis 4: `3a519f6` helle Palette, `287c81b` Farbschalter, `21de49a` Sat
 | `7371106` | Nacharbeit der Schlussprüfung: Fokus beim Vorlesen (Start auf „Pause“, Beenden zurück zum Kopfknopf); Ersatzmarkierung per Umriss ohne `color-mix` und bei erzwungenen Farben |
 | `c095953` | Farbschalter liest die Wahl bei `pageshow` (Zurück, bfcache) und `storage` (zweiter Tab) neu; Kopfzeile am Touchgerät mit 0,4 rem Polster (57,8 Inhalt, `min-height` 60 px) |
 
+Übernahme nach `finsternisse` (Aufgabe 6): `e3eb88f` Merge von `master` (Konflikte nur in `scripts/doku-vorlage.ts` und
+`scripts/doku-vorlage.test.ts`; `seitenKopf` trägt `farbschemaKopf()`, `fussZeile` den Hinweis, `seite()` Schalter,
+Leiste und Skripte), dazu der Commit „Ereignisseite: Farbschema und Vorlesen“.
+
 Die Wort- und Trailerprüfung laut lokaler Projektanleitung blieb nach jedem Commit ohne Treffer.
 
 ## 3. Tests und Prüfungen
@@ -82,6 +86,13 @@ Kontext je Zeile):
 
 Keine waagerechte Verbreiterung (`scrollWidth` ≤ Fensterbreite), Kopfzeile überall ≤ 60 px. Der Sprachlink im Kopf ist am Handy nur 17,6×19 px groß; er gehört nicht zu den neuen
 Knöpfen (siehe § 7).
+
+### Ereignisseite (Branch `finsternisse`, `/ereignisse/de/`)
+
+Chromium, Vorschau des Builds, 1400×900, DE: System dunkel Grund rgb(15, 23, 42), Kopfzeile 60 px; System hell
+rgb(248, 250, 252), 60 px. Schalter dreimal gedrückt (automatisch, hell, dunkel, automatisch): hell rgb(248, 250, 252),
+dunkel rgb(15, 23, 42), danach wieder automatisch mit gelöschtem Speicherschlüssel. Fußzeilenhinweis und Vorlesen-Leiste
+vorhanden. Im Test beginnt das Vorlesen beim `h1` (die Seite hat kein Inhaltsverzeichnis, `body.ohne-nav`).
 
 ## 5. Handprüfung (offen, für Jens)
 
@@ -135,6 +146,7 @@ Absatz vor und zurück, Escape und Sprachwechsel beenden es.
 - Der Vorleseknopf erscheint erst, wenn der Browser seine Stimmen meldet (kleiner Layoutsprung in der Kopfzeile).
 - `doku.css` hat keinen eigenen Cache-Header; nach dem Deploy kann kurz neues HTML mit altem CSS erscheinen (die Funktion bleibt).
 - Die Symbole des Farbschalters stehen als echte Zeichen im Skript (die Seite ist UTF-8).
+- Auf der Ereignisseite liest das Vorlesen je Eintrag auch den Linktext zum Ansehen in Orrery mit.
 - Die Ereignisseiten (`/ereignisse/`) gibt es erst auf dem Branch `finsternisse`; Übernahme siehe § 8.
 
 ## 8. Fragen an Jens
@@ -145,3 +157,9 @@ Absatz vor und zurück, Escape und Sprachwechsel beenden es.
 2. **Freigabe** für den Fast-Forward von `doku-farbschema` nach `master` (kein Push, kein Tag)?
 3. **Übernahme nach `finsternisse`:** Die Ereignisseiten haben dort eigene Kopf- und Fußzeilen; Aufgabe 6
    des Plans überträgt Farbschalter, Vorlesen und Fußzeilenhinweis dorthin (Merge). Freigabe?
+
+## Entscheidungen (10.10.2026)
+
+- Jens hat die Seiten in der Vorschau angesehen: „passt“.
+- Fast-Forward von `doku-farbschema` nach `master` und Übernahme nach `finsternisse` sind freigegeben (Fragen 2 und 3).
+- Offen bleibt die Datenschutzerklärung im Domains-Projekt (Frage 1); sie wird vor dem Deploy dort nachgezogen.

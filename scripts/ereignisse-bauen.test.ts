@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { JSDOM } from 'jsdom';
 import { EREIGNISSE, ereignisFragment, ereignisZuKennung } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
@@ -59,9 +60,9 @@ describe('ereignisSeite', () => {
     expect(seiteDe).toContain('<time datetime="2027-08-02T10:06Z">02.08.2027, 10:06 UTC</time>');
   });
 
-  it('enthält kein Skript und keine fremden Anfragen', () => {
+  it('enthält nur eingebettete Skripte und keine fremden Anfragen', () => {
     for (const s of [seiteDe, seiteEn]) {
-      expect(s).not.toContain('<script');
+      expect(s).not.toMatch(/<script[^>]*\ssrc=/);
       expect(s).not.toMatch(/<(?:img|iframe|source)\b|<link rel="(?:stylesheet|icon)"[^>]*href="(?:https?:)?\/\//);
     }
   });
@@ -79,5 +80,43 @@ describe('ereignisSprachwahl', () => {
     expect(h).toContain('<a href="de/">');
     expect(h).toContain('<a href="en/">');
     expect(h).toContain('noindex');
+  });
+});
+
+describe('Farbschema und Vorlesen auf der Ereignisseite', () => {
+  it('Kopfzeile mit beiden Knöpfen, Leiste und Kopfskript in beiden Sprachen', () => {
+    for (const sprache of ['de', 'en'] as const) {
+      const h = ereignisSeite(sprache);
+      const kopf = h.slice(h.indexOf('<header'), h.indexOf('</header>'));
+      expect(kopf).toContain('id="farbschema-knopf"');
+      expect(kopf).toContain('id="vorlesen-knopf"');
+      expect(h).toContain('id="vorlesen-leiste"');
+      expect(h.indexOf('orrery.doku.farbschema.v1')).toBeLessThan(h.indexOf('rel="stylesheet"'));
+      expect(h).toContain('<p class="fuss-hinweis">');
+    }
+  });
+  it('Vorlesen beginnt beim Titel der Seite', async () => {
+    const gesprochen: string[] = [];
+    const stimme = { name: 'Test', lang: 'de-DE', localService: true, default: true };
+    const w = new JSDOM(ereignisSeite('de'), {
+      runScripts: 'dangerously',
+      url: 'https://orrery3d.de/ereignisse/de/',
+      beforeParse(f) {
+        Object.assign(f, {
+          speechSynthesis: {
+            getVoices: () => [stimme],
+            speak: (u: { text: string }) => gesprochen.push(u.text),
+            cancel: () => {},
+            addEventListener: () => {},
+          },
+          SpeechSynthesisUtterance: function (this: { text: string }, text: string) {
+            this.text = text;
+          },
+        });
+      },
+    }).window;
+    (w.document.getElementById('vorlesen-knopf') as HTMLElement).click();
+    await new Promise((fertig) => setTimeout(fertig, 5));
+    expect(gesprochen[0]).toBe(w.document.querySelector('h1')!.textContent);
   });
 });

@@ -23,6 +23,8 @@ import type { Ereignis } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
 import { DOKU_CSS, ereignisAdresse, fussZeile, maskieren, seitenKopf, sprachLabel, sprachwahlLinks } from './doku-vorlage.ts';
+import { FARBSCHEMA_SKRIPT, farbschemaKnopf } from './doku-farbschema.ts';
+import { VORLESEN_SKRIPT, vorlesenKnopf, vorlesenLeiste } from './doku-vorlesen.ts';
 import { pruefeVerweise } from './doku-bauen.ts';
 import type { Sprache } from './doku-bauen.ts';
 
@@ -144,7 +146,11 @@ ${seitenKopf({
 <a class="orrery-link" href="../../index.html">Orrery</a>
 <span class="kopf-titel">${titel}</span>
 </div>
+<div class="kopf-rechts">
+${farbschemaKnopf(sprache)}
+${vorlesenKnopf(sprache)}
 <nav class="sprachwahl" aria-label="${sprachLabel(sprache)}">${sprachwahlLinks(sprache, 'index.html')}</nav>
+</div>
 </header>
 <main class="inhalt">
 <h1>${titel}</h1>
@@ -153,6 +159,9 @@ ${abschnitte}
 <p class="quelle">${quelle}</p>
 </main>
 ${fussZeile(sprache)}
+${FARBSCHEMA_SKRIPT}
+${vorlesenLeiste(sprache)}
+${VORLESEN_SKRIPT}
 </body>
 </html>
 `;
