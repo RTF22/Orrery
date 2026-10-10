@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlLinks, sprachwahlSeite } from './doku-vorlage.ts';
+import { DOKU_CSS, SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlLinks, sprachwahlSeite } from './doku-vorlage.ts';
+import { FARBSCHEMA_CSS } from './doku-farbschema.ts';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten.ts';
 
 const d = {
@@ -11,6 +12,31 @@ const d = {
 
 describe('seite', () => {
   const h = seite(d);
+  it('Kopfzeile bleibt mit 40-px-Knöpfen bei 60 px (Polster + Knopf + Rand ≤ 60)', () => {
+    const m = /\.kopf \{[^}]*padding: ([\d.]+)rem 1rem/.exec(DOKU_CSS);
+    expect(m).not.toBeNull();
+    expect(2 * Number(m![1]) * 16 + 40 + 1).toBeLessThanOrEqual(60);
+  });
+  it('Kopfzeile bleibt auch am Touchgerät mit 44-px-Knöpfen bei 60 px', () => {
+    const m = /@media \(pointer: coarse\) \{[^}]*\.kopf \{[^}]*padding: ([\d.]+)rem 1rem/.exec(DOKU_CSS);
+    expect(m).not.toBeNull();
+    expect(2 * Number(m![1]) * 16 + 44 + 1).toBeLessThanOrEqual(60);
+  });
+  it('Fußzeile nennt die Leseansicht des Browsers in der Seitensprache', () => {
+    expect(h.slice(h.indexOf('<footer'))).toContain('<p class="fuss-hinweis">Tipp: Die Leseansicht des Browsers kann diese Seite ebenfalls vorlesen.</p>');
+    const en = seite({ ...d, sprache: 'en' });
+    expect(en.slice(en.indexOf('<footer'))).toContain("<p class=\"fuss-hinweis\">Tip: Your browser's reader view can also read this page aloud.</p>");
+  });
+  it('Farbschalter steht in der Kopfzeile vor der Sprachwahl', () => {
+    const kopf = h.slice(h.indexOf('<header'), h.indexOf('</header>'));
+    expect(kopf.indexOf('id="farbschema-knopf"')).toBeGreaterThan(0);
+    expect(kopf.indexOf('id="farbschema-knopf"')).toBeLessThan(kopf.indexOf('class="sprachwahl"'));
+  });
+  it('bindet das Farbschema ein: theme-color je Schema, Farbvariablen am Anfang des Stylesheets', () => {
+    expect(h).toContain('media="(prefers-color-scheme: light)"');
+    expect(h).not.toContain('<meta name="theme-color" content="#0f172a">');
+    expect(DOKU_CSS.startsWith(FARBSCHEMA_CSS)).toBe(true);
+  });
   it('setzt Sprache, maskierten Titel und Beschreibung', () => {
     expect(h).toContain('<html lang="de">');
     expect(h).toContain('<title>Chronik &lt;Test&gt; · Orrery</title>');

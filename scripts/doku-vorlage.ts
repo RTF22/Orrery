@@ -16,7 +16,10 @@
  * `text-slate-300` (#cbd5e1) aus src/ui/Kopfzeile.tsx (Statuszeile), Akzent
  * `border-sky-300`/`bg-sky-400` (#7dd3fc/#38bdf8) aus den aktiven Reitern in
  * src/ui/info/InfoPanel.tsx und src/ui/ueberschrift.ts.
+ * Die helle Palette (Entwurf 2026-10-10) steht in doku-farbschema.ts.
  */
+import { FARBSCHEMA_CSS, FARBSCHEMA_SKRIPT, farbschemaKnopf, farbschemaKopf } from './doku-farbschema.ts';
+import { VORLESEN_CSS, VORLESEN_SKRIPT, vorlesenKnopf, vorlesenLeiste } from './doku-vorlesen.ts';
 import type { Dokument, Eintrag, SeitenDaten, Sprache } from './doku-bauen.ts';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten.ts';
 
@@ -59,6 +62,7 @@ interface Woerter {
   sprachLabel: string;
   inhalt: string;
   fuss: string;
+  leseansicht: string;
 }
 
 const WOERTER: Record<Sprache, Woerter> = {
@@ -67,6 +71,7 @@ const WOERTER: Record<Sprache, Woerter> = {
     navLabel: 'Making-of-Navigation',
     sprachLabel: 'Sprache',
     inhalt: 'Inhalt',
+    leseansicht: 'Tipp: Die Leseansicht des Browsers kann diese Seite ebenfalls vorlesen.',
     fuss:
       `© Jens Fricke · Code MIT, Texte CC BY-SA 4.0 · Texturen siehe ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.de.md">ASSETS.de.md</a> · ` +
@@ -80,6 +85,7 @@ const WOERTER: Record<Sprache, Woerter> = {
     navLabel: 'Making-of navigation',
     sprachLabel: 'Language',
     inhalt: 'Contents',
+    leseansicht: "Tip: Your browser's reader view can also read this page aloud.",
     fuss:
       `© Jens Fricke · code MIT, texts CC BY-SA 4.0 · textures see ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.md">ASSETS.md</a> · ` +
@@ -137,6 +143,7 @@ function bilderVerzoegern(html: string): string {
 export function fussZeile(sprache: Sprache): string {
   return `<footer class="fuss">
 <p>${WOERTER[sprache].fuss}</p>
+<p class="fuss-hinweis">${WOERTER[sprache].leseansicht}</p>
 </footer>`;
 }
 
@@ -188,7 +195,7 @@ export function seitenKopf(k: KopfDaten): string {
 <meta property="og:description" content="${k.beschreibung}">
 <meta property="og:url" content="${k.adresseEigen}">
 <meta property="og:image" content="${SEITEN_STAMM}/doku/making-of/bilder/orrery-saturn.jpg">
-<meta name="theme-color" content="#0f172a">
+${farbschemaKopf()}
 <link rel="icon" type="image/png" href="${k.wurzel}symbole/orrery-192.png">
 <link rel="stylesheet" href="${k.stylesheet}">
 ${k.extra ?? ''}</head>`;
@@ -246,7 +253,11 @@ ${seitenKopf({
 <a class="orrery-link" href="../../../index.html">Orrery</a>
 <span class="kopf-titel">${titel}</span>
 </div>
+<div class="kopf-rechts">
+${farbschemaKnopf(d.sprache)}
+${vorlesenKnopf(d.sprache)}
 <nav class="sprachwahl" aria-label="${w.sprachLabel}">${sprachwahl}</nav>
+</div>
 </header>
 <button type="button" class="navknopf" id="${navKnopfId}" aria-expanded="false" aria-controls="${navId}">${w.inhalt}</button>
 <nav class="nav" id="${navId}" aria-label="${w.navLabel}">
@@ -263,6 +274,7 @@ ${tocListe(d.toc)}
 ${inhalt}
 </main>
 ${fussZeile(d.sprache)}
+${FARBSCHEMA_SKRIPT}
 <script>
 (function () {
   var knopf = document.getElementById('${navKnopfId}');
@@ -341,6 +353,8 @@ ${fussZeile(d.sprache)}
   }
 })();
 </script>
+${vorlesenLeiste(d.sprache)}
+${VORLESEN_SKRIPT}
 </body>
 </html>
 `;
@@ -392,17 +406,9 @@ export function dokuWurzelSeite(): string {
  * Tailwind-Klassen der App-Panels (siehe Dateikopf): Hintergrund `#0f172a`,
  * Text `#f1f5f9` — Kontrastverhältnis 16,3:1 (WCAG-Formel über die relative
  * Leuchtdichte), weit über der geforderten Mindestschwelle 7:1.
+ * Farbvariablen und helle Palette in doku-farbschema.ts.
  */
-export const DOKU_CSS = `:root {
-  --bg: #0f172a;
-  --text: #f1f5f9;
-  --text-gedaempft: #cbd5e1;
-  --akzent: #7dd3fc;
-  --akzent-stark: #38bdf8;
-  --rand: rgba(255, 255, 255, 0.14);
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
+export const DOKU_CSS = `${FARBSCHEMA_CSS}* { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
@@ -421,7 +427,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--akzent-stark); 
   justify-content: space-between;
   gap: 1rem;
   min-height: 60px;
-  padding: 0.6rem 1rem;
+  padding: 0.55rem 1rem;
   background: var(--bg);
   border-bottom: 1px solid var(--rand);
 }
@@ -436,6 +442,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--akzent-stark); 
 }
 .sprachwahl { flex-shrink: 0; font-size: 0.875rem; }
 .sprachwahl [aria-current] { color: var(--text); font-weight: 700; }
+.kopf-rechts { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.kopf-knopf {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.6rem;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--rand);
+  border-radius: 0.5rem;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.kopf-knopf[hidden] { display: none; }
+.kopf-knopf[aria-pressed="true"] { color: var(--akzent); border-color: var(--akzent); }
+@media (pointer: coarse) {
+  .kopf-knopf { min-width: 44px; min-height: 44px; }
+}
+/* 44 px Knopf + 2 · 0,4 rem + 1 px Rand = 57,8 px: die Kopfzeile bleibt bei 60 px. */
+@media (pointer: coarse) { .kopf { padding: 0.4rem 1rem; } }
 
 .navknopf {
   position: fixed;
@@ -527,4 +553,4 @@ main.inhalt code { font-family: ui-monospace, "Cascadia Code", monospace; }
   border-top: 1px solid var(--rand);
 }
 .fuss a { color: var(--text-gedaempft); }
-`;
+${VORLESEN_CSS}`;
