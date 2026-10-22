@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { argsClip, argsVerbinden } from './schnitt.ts';
+
+describe('argsClip', () => {
+  it('baut den Clip-Aufruf', () => {
+    expect(argsClip({ bilder: 'a/%05d.png', fps: 30, aus: 'a.mp4' })).toEqual([
+      '-y', '-framerate', '30', '-i', 'a/%05d.png', '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
+      '-pix_fmt', 'yuv420p', 'a.mp4',
+    ]);
+  });
+});
+
+describe('argsVerbinden', () => {
+  const clips = [
+    { datei: 'a.mp4', dauer: 4, uebergang: 'schnitt' as const },
+    { datei: 'b.mp4', dauer: 4, uebergang: 'blende' as const },
+  ];
+  it('nutzt xfade für Blenden', () => {
+    const a = argsVerbinden({ clips, aus: 'x.mp4' }).join(' ');
+    expect(a).toContain('xfade=transition=fade:duration=1:offset=3');
+    expect(a).not.toContain('ass=');
+  });
+  it('hängt die Untertitel an', () => {
+    expect(argsVerbinden({ clips, ass: 'untertitel-de.ass', aus: 'x.mp4' }).join(' ')).toContain('ass=untertitel-de.ass');
+  });
+  it('nutzt concat bei reinen Schnitten', () => {
+    const a = argsVerbinden({ clips: [clips[0]!, { ...clips[1]!, uebergang: 'schnitt' }], aus: 'x.mp4' }).join(' ');
+    expect(a).toContain('concat');
+    expect(a).not.toContain('xfade');
+  });
+  it('rechnet den Versatz über mehrere Blenden fort', () => {
+    const drei = [...clips, { datei: 'c.mp4', dauer: 4, uebergang: 'blende' as const }];
+    expect(argsVerbinden({ clips: drei, aus: 'x.mp4' }).join(' ')).toContain('offset=6');
+  });
+});
