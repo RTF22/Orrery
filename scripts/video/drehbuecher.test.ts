@@ -60,7 +60,18 @@ function ziel(e: Einstellung): string {
 
 describe('Drehbücher: Schlüssel', () => {
   it('enthält alle Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual(['auftakt-b', 'lang', 'short-a', 'short-b-oben', 'short-b-unten', 'station-mars-schleife']);
+    expect(Object.keys(DREHBUECHER).sort()).toEqual(['auftakt-b', 'lang', 'schluss-a', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'station-mars-schleife']);
+  });
+  it('Schlussbilder: eine Einstellung mit Oberfläche, Variante A bzw. B, Versatz wandert um 10°', () => {
+    for (const [id, variante] of [['schluss-a', 'A'], ['schluss-b', 'B']] as const) {
+      const e = DREHBUECHER[id]!.einstellungen;
+      expect(e).toHaveLength(1);
+      expect(e[0]).toMatchObject({ art: 'schluss', dauer: 10, oberflaeche: true, schluss: { variante } });
+      const p = e[0]!.punkte!;
+      expect(p[0]).toMatchObject({ ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18 });
+      expect(p[p.length - 1]!.azGrad - p[0]!.azGrad).toBe(10);
+      expect(e[0]!.sprechtext).toEqual(DREHBUECHER['lang']!.einstellungen.at(-1)!.sprechtext);
+    }
   });
   it('Auflösung und Bildrate', () => {
     for (const [id, d] of alle()) {

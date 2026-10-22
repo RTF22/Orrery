@@ -66,6 +66,28 @@ function szenenStation(
   };
 }
 
+/**
+ * Schlussbild: Saturn 2017 wie im Auftakt, Versatz wandert über 10 s um 10°,
+ * mit Oberfläche (Monitor und Handy zeigen dieselbe Szene live).
+ */
+function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
+  return {
+    id: 'schluss', dauer: 10, art: 'schluss', jdStart: JD_SATURN_2017, tageJeSekunde: 1, preset: 'schaubild',
+    anzeige: { ...RUHIG, orbits: false, belts: false, nightFill: 0.02 },
+    oberflaeche: true,
+    punkte: [
+      { t: 0, ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18, bezug: 'sonne' },
+      { t: 10, ziel: 'saturn', radien: 6, azGrad: -25, elGrad: 18, bezug: 'sonne' },
+    ],
+    schluss: { variante },
+    sprechtext: {
+      de: 'orrery3d.de. Im Browser und am Handy, kostenlos und ohne Installation.',
+      en: 'orrery3d.de. In the browser and on your phone, free and with nothing to install.',
+    },
+    quellen: [],
+  };
+}
+
 const einstellungen: Einstellung[] = [
   ...auftakt(3, 'schnitt'),
   {
@@ -144,20 +166,18 @@ const einstellungen: Einstellung[] = [
     de: 'Am Rand liegt Pluto mit seinem Mond Charon. Charon ist gut halb so groß wie Pluto, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. Die Sonde New Horizons flog im Juli 2015 vorbei.',
     en: 'At the edge lies Pluto with its moon Charon, a good half its size, relative to its parent body the largest moon in the Solar System. The New Horizons probe flew past in July 2015.',
   }),
-  {
-    id: 'schluss', dauer: 10, art: 'schluss', jdStart: JD_SATURN_2017, tageJeSekunde: 1, preset: 'schaubild',
-    anzeige: { ...RUHIG, nightFill: 0.02 },
-    punkte: [{ t: 0, ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18, bezug: 'sonne' }],
-    schluss: { variante: 'A' },
-    sprechtext: {
-      de: 'orrery3d.de. Im Browser und am Handy, kostenlos und ohne Installation.',
-      en: 'orrery3d.de. In the browser and on your phone, free and with nothing to install.',
-    },
-    quellen: [],
-  },
+  schlussEinstellung('A'),
 ];
 
 export const LANG: Drehbuch = { id: 'lang', breite: 960, hoehe: 540, fps: 30, einstellungen };
+
+export const SCHLUSS_A: Drehbuch = {
+  id: 'schluss-a', breite: 960, hoehe: 540, fps: 30, einstellungen: [schlussEinstellung('A')],
+};
+
+export const SCHLUSS_B: Drehbuch = {
+  id: 'schluss-b', breite: 960, hoehe: 540, fps: 30, einstellungen: [schlussEinstellung('B')],
+};
 
 export const AUFTAKT_B: Drehbuch = {
   id: 'auftakt-b', breite: 960, hoehe: 540, fps: 30, einstellungen: auftakt(4, 'blende'),

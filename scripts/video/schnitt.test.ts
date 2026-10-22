@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { argsClip, argsStapeln, argsVerbinden } from './schnitt.ts';
+import { argsClip, argsSchluss, argsStapeln, argsVerbinden } from './schnitt.ts';
 
 describe('argsStapeln', () => {
   it('stapelt zwei Videos mit vstack', () => {
@@ -40,5 +40,28 @@ describe('argsVerbinden', () => {
   it('rechnet den Versatz über mehrere Blenden fort', () => {
     const drei = [...clips, { datei: 'c.mp4', dauer: 4, uebergang: 'blende' as const }];
     expect(argsVerbinden({ clips: drei, aus: 'x.mp4' }).join(' ')).toContain('offset=6');
+  });
+});
+
+describe('argsSchluss', () => {
+  const a = argsSchluss({
+    hintergrund: 'hg.png', desktop: 'd/%05d.png', handy: 'h/%05d.png',
+    rechtecke: { monitor: { x: 60, y: 50, w: 518, h: 292 }, handy: { x: 710, y: 50, w: 136, h: 302 } },
+    fps: 30, dauer: 10, aus: 's.mp4',
+  });
+  const filter = a[a.indexOf('-filter_complex') + 1]!;
+  it('legt Monitor und Handy per overlay auf den Hintergrund', () => {
+    expect(filter.match(/overlay=/g)).toHaveLength(2);
+    expect(filter).toContain('overlay=60:50');
+    expect(filter).toContain('overlay=710:50');
+  });
+  it('skaliert beide Bildfolgen auf ihr Rechteck', () => {
+    expect(filter).toContain('[1:v]scale=518:292');
+    expect(filter).toContain('[2:v]scale=136:302');
+  });
+  it('nimmt Hintergrund und beide Bildfolgen als Eingänge und kürzt auf die Dauer', () => {
+    expect(a.filter((x) => x === '-i')).toHaveLength(3);
+    expect(a[a.indexOf('-t') + 1]).toBe('10');
+    expect(a[a.length - 1]).toBe('s.mp4');
   });
 });

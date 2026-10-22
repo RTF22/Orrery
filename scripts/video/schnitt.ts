@@ -46,6 +46,29 @@ export function argsVerbinden(
   return args;
 }
 
+export interface Rechteck { x: number; y: number; w: number; h: number }
+
+/**
+ * Legt die Bildfolgen von Monitor (`desktop`) und Handy (`handy`) auf das
+ * Hintergrundbild; beide werden per `scale` auf ihr Rechteck gebracht.
+ */
+export function argsSchluss(
+  o: { hintergrund: string; desktop: string; handy: string; rechtecke: { monitor: Rechteck; handy: Rechteck };
+    fps: number; dauer: number; aus: string },
+): string[] {
+  const { monitor: m, handy: h } = o.rechtecke;
+  const filter = [
+    `[1:v]scale=${m.w}:${m.h}[m]`,
+    `[2:v]scale=${h.w}:${h.h}[h]`,
+    `[0:v][m]overlay=${m.x}:${m.y}[a]`,
+    `[a][h]overlay=${h.x}:${h.y},format=yuv420p[v]`,
+  ].join(';');
+  return ['-y', '-loop', '1', '-framerate', String(o.fps), '-i', o.hintergrund,
+    '-framerate', String(o.fps), '-i', o.desktop, '-framerate', String(o.fps), '-i', o.handy,
+    '-filter_complex', filter, '-map', '[v]', '-t', String(o.dauer),
+    '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-pix_fmt', 'yuv420p', o.aus];
+}
+
 /** Stapelt zwei gleich breite Videos senkrecht: `oben` über `unten`. */
 export function argsStapeln(oben: string, unten: string, aus: string): string[] {
   return ['-y', '-i', oben, '-i', unten, '-filter_complex', '[0:v][1:v]vstack=inputs=2[v]', '-map', '[v]',
