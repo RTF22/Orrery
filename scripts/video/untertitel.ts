@@ -36,7 +36,7 @@ export function teileInSaetze(text: string): string[] {
   for (const wort of text.trim().split(/\s+/).filter((w) => w.length > 0)) {
     aktuell = aktuell.length > 0 ? `${aktuell} ${wort}` : wort;
     // Satzende erst, wenn das Wort so endet; das nächste Wort entscheidet nicht (Dezimalzahlen haben keinen Leerraum).
-    if (/[.!?…]["“”»«]?$/.test(wort) && !ABKUERZUNGEN.has(wort)) {
+    if (/[.!?…]["“”»«]?$/.test(wort) && !ABKUERZUNGEN.has(wort) && !/^\d+\.$/.test(wort)) {
       teile.push(aktuell);
       aktuell = '';
     }
@@ -45,10 +45,15 @@ export function teileInSaetze(text: string): string[] {
   return teile;
 }
 
-/** Teilt einen langen Satz (über MAX_WOERTER) am Komma nahe der Mitte, sonst am mittleren Wort; wiederholt. */
-export function teileLangenSatz(satz: string): string[] {
+/** Höchstzahl Zeichen für zwei Zeilen: 90 % der Breite, mittlere Zeichenbreite 0,5 Schrifthöhen. */
+export function maxZeichenFuer(breite: number, schriftgroesse: number): number {
+  return 2 * Math.floor(0.9 * breite / (0.5 * schriftgroesse));
+}
+
+/** Teilt einen Satz, der über MAX_WOERTER oder `maxZeichen` hinausgeht, am Komma nahe der Mitte, sonst am mittleren Wort; wiederholt. */
+export function teileLangenSatz(satz: string, maxZeichen = Infinity): string[] {
   const n = woerter(satz);
-  if (n <= MAX_WOERTER) return [satz];
+  if (n <= 1 || (n <= MAX_WOERTER && satz.length <= maxZeichen)) return [satz];
   const ws = satz.trim().split(/\s+/);
   let beste = -1;
   let abstand = Infinity;
@@ -59,12 +64,12 @@ export function teileLangenSatz(satz: string): string[] {
     }
   }
   if (beste < 0) beste = Math.ceil(ws.length / 2);
-  return [...teileLangenSatz(ws.slice(0, beste).join(' ')), ...teileLangenSatz(ws.slice(beste).join(' '))];
+  return [...teileLangenSatz(ws.slice(0, beste).join(' '), maxZeichen), ...teileLangenSatz(ws.slice(beste).join(' '), maxZeichen)];
 }
 
 /** Sprechtext in Häppchen mit Zeiten anteilig zur Wortzahl, lückenlos von `start` bis `start + dauer`. */
-export function haeppchen(text: string, start: number, dauer: number): { text: string; von: number; bis: number }[] {
-  const teile = teileInSaetze(text).flatMap(teileLangenSatz);
+export function haeppchen(text: string, start: number, dauer: number, maxZeichen = Infinity): { text: string; von: number; bis: number }[] {
+  const teile = teileInSaetze(text).flatMap((x) => teileLangenSatz(x, maxZeichen));
   const gesamt = teile.reduce((s, t) => s + woerter(t), 0);
   let summe = 0;
   return teile.map((t, i) => {
@@ -80,6 +85,7 @@ const ORT_TAG = { oben: '', mitte: '{\\an5}', unten: '{\\an2}' } as const;
 
 export function assAus(d: Drehbuch, sprache: Sprache): string {
   const sprechGroesse = Math.round(Math.min(d.breite, d.hoehe) * 0.045);
+  const maxZeichen = maxZeichenFuer(d.breite, sprechGroesse);
   const bildGroesse = Math.round(Math.min(d.breite, d.hoehe) * 0.06);
   const rand = Math.max(1, Math.round(d.hoehe * 0.004));
   const randV = Math.round(d.hoehe * 0.06);
@@ -104,7 +110,7 @@ export function assAus(d: Drehbuch, sprache: Sprache): string {
     const start = starts[i] ?? 0;
     const sprech = e.sprechtext[sprache];
     if (sprech.trim().length > 0) {
-      for (const h of haeppchen(sprech, start, e.dauer)) {
+      for (const h of haeppchen(sprech, start, e.dauer, maxZeichen)) {
         zeilen.push(`Dialogue: 0,${zeitstempelAss(h.von)},${zeitstempelAss(h.bis)},Sprechtext,,0,0,0,,${maskiere(h.text)}`);
       }
     }

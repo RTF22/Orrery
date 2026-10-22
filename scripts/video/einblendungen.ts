@@ -24,11 +24,15 @@ export function verlaengereBisRand(a: Punkt, b: Punkt, breite: number, hoehe: nu
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   if (dx === 0 && dy === 0) return { x: b.x, y: b.y };
-  let t = Infinity;
-  if (dx > 0) t = Math.min(t, (breite - a.x) / dx);
-  else if (dx < 0) t = Math.min(t, (0 - a.x) / dx);
-  if (dy > 0) t = Math.min(t, (hoehe - a.y) / dy);
-  else if (dy < 0) t = Math.min(t, (0 - a.y) / dy);
+  // Nur Strahlparameter t > 0: ein Punkt a außerhalb des Bildes darf keine Linie rückwärts ergeben.
+  const kandidaten: number[] = [];
+  if (dx > 0) kandidaten.push((breite - a.x) / dx);
+  else if (dx < 0) kandidaten.push((0 - a.x) / dx);
+  if (dy > 0) kandidaten.push((hoehe - a.y) / dy);
+  else if (dy < 0) kandidaten.push((0 - a.y) / dy);
+  const positiv = kandidaten.filter((k) => k > 0);
+  if (positiv.length === 0) return { x: b.x, y: b.y };
+  const t = Math.min(...positiv);
   return { x: a.x + dx * t, y: a.y + dy * t };
 }
 

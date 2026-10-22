@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Drehbuch } from './drehbuch.ts';
-import { assAus, haeppchen, teileInSaetze, teileLangenSatz, zeitstempelAss } from './untertitel.ts';
+import { assAus, haeppchen, maxZeichenFuer, teileInSaetze, teileLangenSatz, zeitstempelAss } from './untertitel.ts';
+import { DREHBUECHER } from './drehbuecher.ts';
 
 const D: Drehbuch = {
   id: 't', breite: 960, hoehe: 540, fps: 30,
@@ -45,7 +46,7 @@ describe('assAus', () => {
     // c beginnt nach b mit Blende: 4 + 4 - 1 = 7
     expect(sprech[1]).toContain('0:00:07.00,0:00:09.00');
   });
-  it('maskiert Klammern und setzt Zeilenumbruch als N-Befehl', () => {
+  it('maskiert Klammern und wandelt den Zeilenumbruch im Sprechtext in ein Leerzeichen', () => {
     expect(ass).toContain('Hallo \\{Welt\\} zweite Zeile');
   });
   it('schreibt Bildtexte mit Einstellungsversatz', () => {
@@ -85,5 +86,37 @@ describe('Häppchen', () => {
     const z = assAus({ ...D, breite: 540, hoehe: 960 }, 'de').split('\n');
     expect(z.find((l) => l.startsWith('Style: Sprechtext'))).toMatch(/Segoe UI,24,/);
     expect(z.find((l) => l.startsWith('Style: Bildtext'))).toMatch(/Segoe UI,32,/);
+  });
+});
+
+describe('Ordinalzahl und Zeichengrenze', () => {
+  it('teilt nach einer Ordinalzahl nicht', () => {
+    const t = teileInSaetze('Am 19. Februar 2027 steht er der Sonne genau gegenüber. Ptolemäus sah das anders.');
+    expect(t).toHaveLength(2);
+    expect(t[0]).toBe('Am 19. Februar 2027 steht er der Sonne genau gegenüber.');
+  });
+  it('maxZeichen: 80 bei 540 px, 144 bei 960 px', () => {
+    expect(maxZeichenFuer(540, 24)).toBe(80);
+    expect(maxZeichenFuer(960, 24)).toBe(144);
+  });
+  it('teilt einen langen Satz ohne Komma am mittleren Wort', () => {
+    const satz = 'aaaaaaaaaa bbbbbbbbbb cccccccccc dddddddddd eeeeeeeeee ffffffffff gggggggggg hhhhhhhhhh iiiiiiiiii';
+    const t = teileLangenSatz(satz, 80);
+    expect(t.length).toBeGreaterThan(1);
+    expect(t.every((x) => x.length <= 80)).toBe(true);
+    expect(t.join(' ')).toBe(satz);
+    expect(t[0]).toBe('aaaaaaaaaa bbbbbbbbbb cccccccccc dddddddddd eeeeeeeeee');
+  });
+  it('kein Dialogue-Text der Drehbücher ist länger als maxZeichen', () => {
+    for (const [name, d] of Object.entries(DREHBUECHER)) {
+      const max = maxZeichenFuer(d.breite, Math.round(Math.min(d.breite, d.hoehe) * 0.045));
+      for (const sprache of ['de', 'en'] as const) {
+        const zeilen = assAus(d, sprache).split('\n').filter((z) => z.includes(',Sprechtext,,'));
+        for (const z of zeilen) {
+          const text = z.split(',').slice(9).join(',');
+          expect(text.length, `${name}/${sprache}: ${text}`).toBeLessThanOrEqual(max);
+        }
+      }
+    }
   });
 });

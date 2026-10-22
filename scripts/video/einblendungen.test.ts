@@ -19,4 +19,9 @@ describe('verlaengereBisRand', () => {
     const p = verlaengereBisRand({ x: 50, y: 60 }, { x: 50, y: 60 }, 540, 960);
     expect(p).toEqual({ x: 50, y: 60 });
   });
+  it('ein Punkt a außerhalb des Bildes ergibt keine Linie rückwärts', () => {
+    // a rechts außerhalb, Richtung weiter nach rechts: kein Schnitt mit t > 0 -> b.
+    const p = verlaengereBisRand({ x: 600, y: 100 }, { x: 650, y: 100 }, 540, 960);
+    expect(p).toEqual({ x: 650, y: 100 });
+  });
 });
