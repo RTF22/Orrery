@@ -1,0 +1,240 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { DREHBUECHER } from './drehbuecher';
+import { gesamtdauer, sprechdauer } from './drehbuch';
+import type { Drehbuch, Einstellung, Sprache } from './drehbuch';
+import { SCENES } from '../../src/data/scenes';
+import { bodyIndex } from '../../src/data/index';
+import { SCALE_PRESETS, scaledPositionAt } from '../../src/sim/scale';
+import { naechsteOpposition } from '../../src/sim/geozentrisch';
+import { sonnenaufgangVersatzGrad } from './regie';
+
+const TEXTE = 'src/data/texte';
+const SPRACHEN: Sprache[] = ['de', 'en'];
+const JD_AUFTAKT = 2461619.92;
+
+/** Bildtexte, die Daten der Einstellung selbst nennen und keine Quelle brauchen. */
+const BILDTEXT_AUSNAHMEN = ['Mai 2017', '19.02.2027', 'orrery3d.de'];
+
+const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
+
+function alle(): [string, Drehbuch][] { return Object.entries(DREHBUECHER); }
+
+function woerter(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** Tausendertrenner (Leerzeichen, geschützte Leerzeichen, Komma vor drei Ziffern) entfernen. */
+function normalisiere(text: string): string {
+  return text.replace(/(\d)[ \u00a0\u202f,](\d{3})(?!\d)/g, '$1$2');
+}
+
+/** Ziffernfolgen; die Adresse orrery3d.de zählt nicht. */
+function zahlen(text: string): string[] {
+  return normalisiere(text.replace(/orrery3d\.de/g, '')).match(/\d+(?:[.,]\d+)*/g) ?? [];
+}
+
+function kommtVor(zahl: string, quelle: string): boolean {
+  const esc = zahl.replace(/[.,]/g, (c) => `\\${c}`);
+  return new RegExp(`(?<!\\d)${esc}(?!\\d)`).test(quelle);
+}
+
+function quelltext(e: Einstellung, sprache: Sprache): string {
+  return e.quellen.map((q) => normalisiere(readFileSync(`${TEXTE}/${sprache}/${q}`, 'utf8'))).join('\n');
+}
+
+/** Ziel einer Station; ein Mond zählt als sein Mutterkörper, außer `moon`. */
+function ziel(e: Einstellung): string {
+  let id: string | undefined;
+  if (e.art === 'szene') id = SCENES.find((s) => s.id === e.szene?.id)?.targetId;
+  else if (e.art === 'himmel') id = e.himmel?.ziel;
+  else id = e.punkte?.[0]?.ziel;
+  if (!id) throw new Error(`Kein Ziel: ${e.id}`);
+  const parent = bodyIndex[id]?.parent;
+  return id !== 'moon' && parent && parent !== 'sun' ? parent : id;
+}
+
+describe('Drehbücher: Schlüssel', () => {
+  it('enthält alle fünf Drehbücher', () => {
+    expect(Object.keys(DREHBUECHER).sort()).toEqual(['auftakt-b', 'lang', 'short-a', 'short-b-oben', 'short-b-unten']);
+  });
+  it('Auflösung und Bildrate', () => {
+    for (const [id, d] of alle()) {
+      expect(d.fps).toBe(30);
+      const soll = id === 'short-a' ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
+      expect([d.breite, d.hoehe], id).toEqual(soll);
+    }
+  });
+});
+
+describe('Drehbücher: Sprechtext', () => {
+  for (const sprache of SPRACHEN) {
+    it(`Zahlen (${sprache}) stehen in den Quellen`, () => {
+      const fehler: string[] = [];
+      for (const [id, d] of alle()) {
+        for (const e of d.einstellungen) {
+          const quelle = quelltext(e, sprache);
+          for (const z of zahlen(e.sprechtext[sprache])) if (!kommtVor(z, quelle)) fehler.push(`${id}/${e.id}: ${z}`);
+          for (const b of e.bildtexte ?? []) {
+            if (BILDTEXT_AUSNAHMEN.includes(b.text[sprache])) continue;
+            for (const z of zahlen(b.text[sprache])) if (!kommtVor(z, quelle)) fehler.push(`${id}/${e.id} Bildtext: ${z}`);
+          }
+        }
+      }
+      expect(fehler).toEqual([]);
+    });
+  }
+
+  it('verbotene Wendungen fehlen', () => {
+    for (const [, d] of alle()) {
+      for (const e of d.einstellungen) {
+        const alles = [
+          ...SPRACHEN.map((s) => e.sprechtext[s]),
+          ...(e.bildtexte ?? []).flatMap((b) => SPRACHEN.map((s) => b.text[s])),
+        ].join('\n');
+        for (const v of VERBOTEN) expect(alles, `${e.id}: ${v}`).not.toMatch(v);
+      }
+    }
+  });
+
+  it('Dauer reicht für den Sprechtext', () => {
+    for (const [id, d] of alle()) {
+      for (const e of d.einstellungen) {
+        for (const s of SPRACHEN) expect(e.dauer, `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
+      }
+    }
+  });
+
+  it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
+    for (const [id, d] of alle()) {
+      for (const e of d.einstellungen) {
+        expect(e.dauer, `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
+        expect(e.dauer, `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
+      }
+    }
+  });
+
+  it('Langfassung: 380 bis 470 Wörter Deutsch', () => {
+    const n = DREHBUECHER['lang']!.einstellungen.map((e) => woerter(e.sprechtext.de)).reduce((a, b) => a + b, 0);
+    expect(n).toBeGreaterThanOrEqual(380);
+    expect(n).toBeLessThanOrEqual(470);
+  });
+
+  it('Shorts: höchstens 70 Wörter Deutsch und 65 Englisch', () => {
+    const zaehle = (d: Drehbuch, s: Sprache): number => d.einstellungen.map((e) => woerter(e.sprechtext[s])).reduce((a, b) => a + b, 0);
+    for (const id of ['short-a', 'short-b-oben']) {
+      expect(zaehle(DREHBUECHER[id]!, 'de'), id).toBeLessThanOrEqual(70);
+      expect(zaehle(DREHBUECHER[id]!, 'en'), id).toBeLessThanOrEqual(65);
+    }
+  });
+});
+
+describe('Drehbücher: Aufbau', () => {
+  it('Quellen existieren, Szenen kommen in SCENES vor', () => {
+    for (const [, d] of alle()) {
+      for (const e of d.einstellungen) {
+        for (const q of e.quellen) for (const s of SPRACHEN) expect(existsSync(`${TEXTE}/${s}/${q}`), `${s}/${q}`).toBe(true);
+        if (e.szene) expect(SCENES.some((s) => s.id === e.szene!.id), e.szene.id).toBe(true);
+      }
+    }
+  });
+
+  it('Stationen der Langfassung folgen der Reihenfolge Sonne bis Pluto', () => {
+    const stationen = DREHBUECHER['lang']!.einstellungen.filter((e) => e.id.startsWith('station-'));
+    expect(stationen.length).toBeGreaterThanOrEqual(8);
+    expect(stationen.length).toBeLessThanOrEqual(11);
+    const idx = stationen.map((e) => REIHENFOLGE.indexOf(ziel(e)));
+    expect(idx.every((i) => i >= 0)).toBe(true);
+    for (let i = 1; i < idx.length; i++) expect(idx[i]!, stationen[i]!.id).toBeGreaterThanOrEqual(idx[i - 1]!);
+    expect(stationen.some((e) => e.szene?.id === 'mondfinsternis')).toBe(false);
+  });
+
+  it('Kennungen, Schluss, Bedienmomente, Wechsel zu Realistisch', () => {
+    const e = DREHBUECHER['lang']!.einstellungen;
+    const ids = e.map((x) => x.id);
+    expect(ids.slice(0, 4)).toEqual(['auftakt-1', 'auftakt-2', 'auftakt-3', 'leitsatz']);
+    expect(ids[ids.length - 1]).toBe('schluss');
+    expect(e[e.length - 1]).toMatchObject({ art: 'schluss', dauer: 10 });
+    expect(e.filter((x) => x.oberflaeche).length).toBeGreaterThanOrEqual(3);
+    const presets = e.filter((x) => x.id.startsWith('station-')).map((x) => x.preset);
+    expect(presets).toContain('schaubild');
+    expect(presets.indexOf('realistisch')).toBeGreaterThan(presets.indexOf('schaubild'));
+    expect(e.find((x) => x.id.startsWith('station-') && x.preset === 'realistisch')?.oberflaeche).toBe(true);
+  });
+
+  it('Längen und gleiche Zeitsteuerung der Hälften', () => {
+    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeGreaterThanOrEqual(180);
+    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeLessThanOrEqual(240);
+    expect(gesamtdauer(DREHBUECHER['short-a']!)).toBeLessThanOrEqual(40);
+    for (const id of ['short-b-oben', 'short-b-unten']) expect(gesamtdauer(DREHBUECHER[id]!)).toBe(30);
+    const o = DREHBUECHER['short-b-oben']!.einstellungen[0]!;
+    const u = DREHBUECHER['short-b-unten']!.einstellungen[0]!;
+    expect(o.jdStart).toBe(u.jdStart);
+    expect(o.tageJeSekunde).toBe(u.tageJeSekunde);
+    expect(gesamtdauer(DREHBUECHER['auftakt-b']!)).toBe(10);
+  });
+});
+
+describe('Drehbücher: Auftakt', () => {
+  const lang = DREHBUECHER['lang']!;
+  it('Sonnenaufgang: der Versatz 157,3° liegt in der Bewegung', () => {
+    const p = lang.einstellungen[0]!.punkte!;
+    const soll = sonnenaufgangVersatzGrad(JD_AUFTAKT, 2.6, 6);
+    expect(soll).toBeCloseTo(157.3, 1);
+    const [a, b] = [p[0]!.azGrad, p[p.length - 1]!.azGrad].sort((x, y) => x - y);
+    expect(soll).toBeGreaterThan(a!);
+    expect(soll).toBeLessThan(b!);
+    expect(p[0]).toMatchObject({ ziel: 'earth', radien: 2.6, elGrad: 6 });
+  });
+  it('System: 2,4 × Neptunabstand, Versatz 200°, Elevation 45°, 30 Tage je Sekunde', () => {
+    const e = lang.einstellungen[1]!;
+    const p = e.punkte![0]!;
+    const n = scaledPositionAt('neptune', bodyIndex, JD_AUFTAKT, SCALE_PRESETS.schaubild);
+    const soll = 2.4 * Math.hypot(n.x, n.y, n.z);
+    expect(Math.abs(p.distanzKm! / soll - 1)).toBeLessThan(0.001);
+    expect(p).toMatchObject({ ziel: 'sun', azGrad: 200, elGrad: 45 });
+    expect(e.tageJeSekunde).toBe(30);
+  });
+  it('Saturn: 6 Radien, −35°, 18°, JD 2457898,0, Bildtext Mai 2017', () => {
+    const e = lang.einstellungen[2]!;
+    expect(e.jdStart).toBe(2457898.0);
+    expect(e.punkte![0]).toMatchObject({ ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18 });
+    expect(e.bildtexte?.[0]?.text.de).toBe('Mai 2017');
+  });
+  it('Blendenfassung: drei Bilder zu je 4 s mit Blende', () => {
+    const b = DREHBUECHER['auftakt-b']!.einstellungen;
+    expect(b.map((e) => e.id)).toEqual(['auftakt-1', 'auftakt-2', 'auftakt-3']);
+    expect(b.every((e) => e.dauer === 4 && e.uebergang === 'blende')).toBe(true);
+  });
+});
+
+describe('Drehbücher: Shorts', () => {
+  const a = DREHBUECHER['short-a']!;
+  const opposition = naechsteOpposition('mars', bodyIndex, JD_AUFTAKT)!;
+  it('Himmel: Mars, 55°, 162 Tage, Opposition in der Mitte', () => {
+    const h = a.einstellungen[0]!;
+    expect(h).toMatchObject({ art: 'himmel', dauer: 24, tageJeSekunde: 6.75 });
+    expect(h.himmel).toEqual({ ziel: 'mars', fovGrad: 55 });
+    expect(Math.abs(h.jdStart + h.tageJeSekunde * h.dauer / 2 - opposition)).toBeLessThan(0.5);
+  });
+  it('Die zweigeteilte Fassung trifft die Opposition ebenfalls in der Mitte', () => {
+    for (const id of ['short-b-oben', 'short-b-unten']) {
+      const e = DREHBUECHER[id]!.einstellungen[0]!;
+      expect(Math.abs(e.jdStart + e.tageJeSekunde * e.dauer / 2 - opposition), id).toBeLessThan(0.5);
+    }
+  });
+  it('Draufsicht: realistisch, Markierungen und Beschriftungen, Sichtlinie', () => {
+    for (const d of [a.einstellungen[1]!, DREHBUECHER['short-b-unten']!.einstellungen[0]!]) {
+      expect(d.preset).toBe('realistisch');
+      expect(d.anzeige['markers']).toBe(true);
+      expect(d.anzeige['labels']).toBe(true);
+      expect(d.einblendung).toBe('sichtlinie');
+    }
+  });
+  it('Schlussbild: 4 s mit Datum und Adresse', () => {
+    const s = a.einstellungen[2]!;
+    expect(s.dauer).toBe(4);
+    expect(s.bildtexte!.map((b) => b.text.de)).toEqual(['19.02.2027', 'orrery3d.de']);
+  });
+});
