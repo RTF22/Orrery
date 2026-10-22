@@ -24,11 +24,63 @@ function maskiere(text: string): string {
     .replace(/\r?\n/g, '\\N');
 }
 
+const ABKUERZUNGEN = new Set(['z.', 'B.', 'z.B.', 'ca.', 'Nr.', 'Dr.', 'bzw.', 'usw.', 'vgl.', 'u.', 'a.', 'd.', 'h.', 'St.', 'Chr.']);
+const MAX_WOERTER = 14;
+
+const woerter = (t: string): number => t.trim().split(/\s+/).filter((w) => w.length > 0).length;
+
+/** Teilt an Satzenden (`.`, `!`, `?`, `…` plus Leerraum plus Großbuchstabe oder Anführung); Abkürzungen und Dezimalzahlen bleiben heil. */
+export function teileInSaetze(text: string): string[] {
+  const teile: string[] = [];
+  let aktuell = '';
+  for (const wort of text.trim().split(/\s+/).filter((w) => w.length > 0)) {
+    aktuell = aktuell.length > 0 ? `${aktuell} ${wort}` : wort;
+    // Satzende erst, wenn das Wort so endet; das nächste Wort entscheidet nicht (Dezimalzahlen haben keinen Leerraum).
+    if (/[.!?…]["“”»«]?$/.test(wort) && !ABKUERZUNGEN.has(wort)) {
+      teile.push(aktuell);
+      aktuell = '';
+    }
+  }
+  if (aktuell.length > 0) teile.push(aktuell);
+  return teile;
+}
+
+/** Teilt einen langen Satz (über MAX_WOERTER) am Komma nahe der Mitte, sonst am mittleren Wort; wiederholt. */
+export function teileLangenSatz(satz: string): string[] {
+  const n = woerter(satz);
+  if (n <= MAX_WOERTER) return [satz];
+  const ws = satz.trim().split(/\s+/);
+  let beste = -1;
+  let abstand = Infinity;
+  for (let i = 0; i < ws.length - 1; i++) {
+    if (/,["“”]?$/.test(ws[i]!)) {
+      const d = Math.abs((i + 1) - ws.length / 2);
+      if (d < abstand) { abstand = d; beste = i + 1; }
+    }
+  }
+  if (beste < 0) beste = Math.ceil(ws.length / 2);
+  return [...teileLangenSatz(ws.slice(0, beste).join(' ')), ...teileLangenSatz(ws.slice(beste).join(' '))];
+}
+
+/** Sprechtext in Häppchen mit Zeiten anteilig zur Wortzahl, lückenlos von `start` bis `start + dauer`. */
+export function haeppchen(text: string, start: number, dauer: number): { text: string; von: number; bis: number }[] {
+  const teile = teileInSaetze(text).flatMap(teileLangenSatz);
+  const gesamt = teile.reduce((s, t) => s + woerter(t), 0);
+  let summe = 0;
+  return teile.map((t, i) => {
+    const von = start + dauer * summe / gesnull(gesamt);
+    summe += woerter(t);
+    const bis = i === teile.length - 1 ? start + dauer : start + dauer * summe / gesnull(gesamt);
+    return { text: t, von, bis };
+  });
+}
+const gesnull = (n: number): number => (n === 0 ? 1 : n);
+
 const ORT_TAG = { oben: '', mitte: '{\\an5}', unten: '{\\an2}' } as const;
 
 export function assAus(d: Drehbuch, sprache: Sprache): string {
-  const sprechGroesse = Math.round(d.hoehe * 0.045);
-  const bildGroesse = Math.round(d.hoehe * 0.06);
+  const sprechGroesse = Math.round(Math.min(d.breite, d.hoehe) * 0.045);
+  const bildGroesse = Math.round(Math.min(d.breite, d.hoehe) * 0.06);
   const rand = Math.max(1, Math.round(d.hoehe * 0.004));
   const randV = Math.round(d.hoehe * 0.06);
   const zeilen: string[] = [
@@ -52,7 +104,9 @@ export function assAus(d: Drehbuch, sprache: Sprache): string {
     const start = starts[i] ?? 0;
     const sprech = e.sprechtext[sprache];
     if (sprech.trim().length > 0) {
-      zeilen.push(`Dialogue: 0,${zeitstempelAss(start)},${zeitstempelAss(start + e.dauer)},Sprechtext,,0,0,0,,${maskiere(sprech)}`);
+      for (const h of haeppchen(sprech, start, e.dauer)) {
+        zeilen.push(`Dialogue: 0,${zeitstempelAss(h.von)},${zeitstempelAss(h.bis)},Sprechtext,,0,0,0,,${maskiere(h.text)}`);
+      }
     }
     for (const b of e.bildtexte ?? []) {
       const text = b.text[sprache];

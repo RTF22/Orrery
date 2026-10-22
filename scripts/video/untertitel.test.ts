@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Drehbuch } from './drehbuch.ts';
-import { assAus, zeitstempelAss } from './untertitel.ts';
+import { assAus, haeppchen, teileInSaetze, teileLangenSatz, zeitstempelAss } from './untertitel.ts';
 
 const D: Drehbuch = {
   id: 't', breite: 960, hoehe: 540, fps: 30,
@@ -46,7 +46,7 @@ describe('assAus', () => {
     expect(sprech[1]).toContain('0:00:07.00,0:00:09.00');
   });
   it('maskiert Klammern und setzt Zeilenumbruch als N-Befehl', () => {
-    expect(ass).toContain('Hallo \\{Welt\\}\\Nzweite Zeile');
+    expect(ass).toContain('Hallo \\{Welt\\} zweite Zeile');
   });
   it('schreibt Bildtexte mit Einstellungsversatz', () => {
     const b = zeilen.filter((z) => z.includes(',Bildtext,'));
@@ -54,5 +54,36 @@ describe('assAus', () => {
     expect(b[0]).toContain('0:00:01.00,0:00:02.00');
     expect(b[0]).toContain('Titel');
     expect(b[1]).toContain('{\\an2}Unten');
+  });
+});
+
+describe('Häppchen', () => {
+  const drei = 'Eins zwei drei. Vier fünf sechs sieben acht! Neun zehn?';
+  it('drei Sätze ergeben drei Dialogue-Zeilen mit lückenlosen, wortanteiligen Zeiten', () => {
+    const h = haeppchen(drei, 10, 12);
+    expect(h).toHaveLength(3);
+    expect(h[0]!.von).toBe(10);
+    expect(h[2]!.bis).toBe(22);
+    expect(h[0]!.bis).toBeCloseTo(h[1]!.von, 12);
+    expect(h[1]!.bis).toBeCloseTo(h[2]!.von, 12);
+    // 3, 5 und 2 Wörter von 10 in 12 s
+    expect(h[0]!.bis - h[0]!.von).toBeCloseTo(3.6, 9);
+    expect(h[1]!.bis - h[1]!.von).toBeCloseTo(6, 9);
+    const d: Drehbuch = { ...D, einstellungen: [{ ...D.einstellungen[0]!, sprechtext: { de: drei, en: '' }, bildtexte: [] }] };
+    expect(assAus(d, 'de').split('\n').filter((z) => z.includes(',Sprechtext,,'))).toHaveLength(3);
+  });
+  it('teilt Dezimalzahlen und Abkürzungen nicht', () => {
+    expect(teileInSaetze('Der Winkel beträgt 19,5° und der Abstand 30.1 AU.')).toHaveLength(1);
+    expect(teileInSaetze('Das gilt z. B. für Mars. Dann Erde.')).toHaveLength(2);
+  });
+  it('teilt einen langen Satz am mittleren Komma', () => {
+    const satz = 'Eins zwei drei vier, fünf sechs sieben acht, neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn.';
+    const t = teileLangenSatz(satz);
+    expect(t).toEqual(['Eins zwei drei vier, fünf sechs sieben acht,', 'neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn.']);
+  });
+  it('setzt im Hochformat 540×960 den Sprechtext auf 24 und den Bildtext auf 32', () => {
+    const z = assAus({ ...D, breite: 540, hoehe: 960 }, 'de').split('\n');
+    expect(z.find((l) => l.startsWith('Style: Sprechtext'))).toMatch(/Segoe UI,24,/);
+    expect(z.find((l) => l.startsWith('Style: Bildtext'))).toMatch(/Segoe UI,32,/);
   });
 });

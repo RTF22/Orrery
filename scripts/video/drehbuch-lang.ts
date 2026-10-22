@@ -172,7 +172,7 @@ export const STATION_MARS_SCHLEIFE: Drehbuch = {
   id: 'station-mars-schleife', breite: 960, hoehe: 540, fps: 30,
   einstellungen: [{
     id: 'station-mars-schleife', dauer: 20, art: 'himmel', jdStart: 2461375.0, tageJeSekunde: 8.1, preset: 'realistisch',
-    anzeige: { labels: false, markers: false },
+    anzeige: { labels: true, markers: false },
     himmel: { ziel: 'mars', fovGrad: 30 },
     sprechtext: {
       de: 'Im Januar 2027 hält der Mars an und läuft gut zweieinhalb Monate rückwärts, rund 19,5° weit. Das ist ein Perspektiveneffekt: Alle 780 Tage überholt die Erde den Mars auf der Innenbahn.',

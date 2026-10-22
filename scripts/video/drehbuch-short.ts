@@ -30,7 +30,7 @@ const TEXT_DRAUFSICHT = {
 function himmel(id: string, dauer: number, rate: number, sprechtext: { de: string; en: string }, bildtexte?: Bildtext[]): Einstellung {
   return {
     id, dauer, art: 'himmel', jdStart: JD_START, tageJeSekunde: rate, preset: 'realistisch',
-    anzeige: { labels: false, markers: false },
+    anzeige: { labels: true, markers: false },
     himmel: { ziel: 'mars', fovGrad: 55 },
     sprechtext, quellen: QUELLE, ...(bildtexte ? { bildtexte } : {}),
   };
