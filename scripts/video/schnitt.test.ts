@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { argsClip, argsVerbinden } from './schnitt.ts';
+import { argsClip, argsStapeln, argsVerbinden } from './schnitt.ts';
+
+describe('argsStapeln', () => {
+  it('stapelt zwei Videos mit vstack', () => {
+    const a = argsStapeln('o.mp4', 'u.mp4', 's.mp4');
+    expect(a.join(' ')).toContain('vstack=inputs=2');
+    expect(a.slice(0, 5)).toEqual(['-y', '-i', 'o.mp4', '-i', 'u.mp4']);
+    expect(a[a.length - 1]).toBe('s.mp4');
+  });
+});
 
 describe('argsClip', () => {
   it('baut den Clip-Aufruf', () => {

@@ -46,6 +46,12 @@ export function argsVerbinden(
   return args;
 }
 
+/** Stapelt zwei gleich breite Videos senkrecht: `oben` über `unten`. */
+export function argsStapeln(oben: string, unten: string, aus: string): string[] {
+  return ['-y', '-i', oben, '-i', unten, '-filter_complex', '[0:v][1:v]vstack=inputs=2[v]', '-map', '[v]',
+    '-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p', aus];
+}
+
 /** Führt ffmpeg mit `cwd` aus (relative Dateinamen); wirft bei Fehlern mit dem Ende der Fehlerausgabe. */
 export function fuehreFfmpegAus(args: string[], cwd: string): Promise<void> {
   return new Promise((ok, fehler) => {

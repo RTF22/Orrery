@@ -3,6 +3,8 @@
  * einem Entwurfsvideo mit Untertiteln zusammen.
  * Aufruf: node scripts/video/rendern.ts <name> --runde <N> [--von <sek>] [--bis <sek>]
  * Ausgabe: .video/runde-<N>/<name>.mp4, Bilder unter .video/runde-<N>/<name>/<einstellung>/%05d.png
+ * Sonderfall `short-b`: rendert `short-b-oben` und `short-b-unten`, stapelt sie
+ * (540×960) und hängt den Schluss aus `short-a` an; `--von`/`--bis` entfallen dort.
  * Voraussetzung: Entwicklungsserver auf Port 5173 läuft.
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +12,7 @@ import { join } from 'node:path';
 import type { Drehbuch, Einstellung } from './drehbuch.ts';
 import { bilderZahl, startzeiten } from './drehbuch.ts';
 import { DREHBUECHER } from './drehbuecher.ts';
-import { argsClip, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
+import { argsClip, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
 import { assAus } from './untertitel.ts';
@@ -51,42 +53,48 @@ function schneideZu(d: Drehbuch, von: number | undefined, bis: number | undefine
 
 const pad = (n: number): string => String(n).padStart(5, '0');
 
-async function main(): Promise<void> {
-  const o = liesArgumente(process.argv.slice(2));
-  const original = DREHBUECHER[o.name];
-  if (!original) throw new Error(`Unbekanntes Drehbuch „${o.name}“. Vorhanden: ${Object.keys(DREHBUECHER).join(', ')}`);
-  const { buch, versatz } = schneideZu(original, o.von, o.bis);
-  const starts = startzeiten(buch);
-  const gesamt = starts.reduce((m, s, i) => Math.max(m, s + buch.einstellungen[i]!.dauer), 0);
-  const laenge = o.bis !== undefined ? Math.min(gesamt, o.bis - versatz) : gesamt;
+interface Ergebnis { clips: ClipInfo[]; bilder: number; renderMs: number; warnungen: string[] }
 
-  const wurzel = join('.video', `runde-${o.runde}`);
-  const bilderOrdner = join(wurzel, o.name);
+/**
+ * Rendert die Einstellungen von `buch` (Ausschnitt des Drehbuchs `schluessel` aus
+ * DREHBUECHER) in einer eigenen Browsersitzung zu Clips unter `wurzel/<ordner>/`.
+ */
+async function rendereEinstellungen(
+  schluessel: string, ordner: string, buch: Drehbuch, versatz: number, bis: number | undefined, wurzel: string,
+): Promise<Ergebnis> {
+  const original = DREHBUECHER[schluessel]!;
+  const starts = startzeiten(buch);
+  const bilderOrdner = join(wurzel, ordner);
   rmSync(bilderOrdner, { recursive: true, force: true });
   mkdirSync(join(bilderOrdner, 'clips'), { recursive: true });
 
   const warnungen: string[] = [];
   const clips: ClipInfo[] = [];
-  const startGesamt = Date.now();
   let bilderGesamt = 0;
   let renderMs = 0;
 
   const sitzung = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe });
   try {
-    // Regie, Drehbücher und Szenen einmal in der Seite laden.
+    // Regie, Einblendungen, Drehbücher und Szenen einmal in der Seite laden.
     await sitzung.seite.evaluate(async () => {
       const w = window as unknown as Record<string, unknown>;
       w['__regie'] = await import('/Orrery/scripts/video/regie.ts');
+      w['__einblend'] = await import('/Orrery/scripts/video/einblendungen.ts');
       w['__buecher'] = (await import('/Orrery/scripts/video/drehbuecher.ts')).DREHBUECHER;
       w['__szenen'] = (await import('/Orrery/src/data/scenes.ts')).SCENES;
     });
-    const setze = (schluessel: string, index: number, lokal: number): Promise<void> => sitzung.seite.evaluate(([s, i, t]) => {
+    const setze = (index: number, lokal: number): Promise<void> => sitzung.seite.evaluate(([s, i, t]) => {
       const w = window as unknown as {
         __regie: { zustandFuer(e: unknown, t: number): unknown; wendeAn(z: unknown): void };
         __buecher: Record<string, { einstellungen: unknown[] }>;
       };
       w.__regie.wendeAn(w.__regie.zustandFuer(w.__buecher[s as string]!.einstellungen[i as number], t as number));
     }, [schluessel, index, lokal] as const);
+
+    // Einblendung nach `schritt`, vor `bild`; ohne Einblendung wird die Ebene geleert.
+    const blendeEin = (art: 'sichtlinie' | null): Promise<void> => sitzung.seite.evaluate((a) => {
+      (window as unknown as { __einblend: { aktualisiereEinblendung(x: 'sichtlinie' | null): void } }).__einblend.aktualisiereEinblendung(a);
+    }, art);
 
     const zielFuer = (e: Einstellung): Promise<string | undefined> => sitzung.seite.evaluate((ein) => {
       const szenen = (window as unknown as { __szenen: { id: string; targetId: string }[] }).__szenen;
@@ -98,7 +106,7 @@ async function main(): Promise<void> {
 
     for (const [n, e] of buch.einstellungen.entries()) {
       const anzahl = bilderZahl(e, buch.fps);
-      const dateiClip = join(o.name, 'clips', `${e.id}.mp4`);
+      const dateiClip = join(ordner, 'clips', `${e.id}.mp4`);
       if (e.art === 'schluss') {
         // Bis zum Schlussbild (Task 6): schwarzer Clip der Einstellungsdauer.
         await fuehreFfmpegAus(['-y', '-f', 'lavfi', '-i', `color=c=black:s=${buch.breite}x${buch.hoehe}:r=${buch.fps}`,
@@ -108,14 +116,15 @@ async function main(): Promise<void> {
         continue;
       }
       // Bei --bis nur so viele Bilder, wie das Ergebnis braucht.
-      const bilder = o.bis !== undefined
-        ? Math.max(1, Math.min(anzahl, Math.ceil((o.bis - versatz - (starts[n] ?? 0)) * buch.fps)))
+      const bilder = bis !== undefined
+        ? Math.max(1, Math.min(anzahl, Math.ceil((bis - versatz - (starts[n] ?? 0)) * buch.fps)))
         : anzahl;
-      const ordner = join(bilderOrdner, e.id);
-      mkdirSync(ordner, { recursive: true });
+      const bilderDir = join(bilderOrdner, e.id);
+      mkdirSync(bilderDir, { recursive: true });
 
       const index = original.einstellungen.findIndex((x) => x.id === e.id);
-      await setze(o.name, index, 0);
+      await setze(index, 0);
+      await blendeEin(null);
       const ziel = await zielFuer(e);
       if (ziel) {
         try {
@@ -127,32 +136,95 @@ async function main(): Promise<void> {
         }
       }
       // Vorlauf gegen das Nachgleiten der Kamera am Schnitt (2 s virtuell).
-      for (let i = 0; i < 60; i++) { await setze(o.name, index, 0); await sitzung.schritt(1000 / buch.fps); }
+      for (let i = 0; i < 60; i++) { await setze(index, 0); await sitzung.schritt(1000 / buch.fps); }
       await sitzung.pruefeOberflaeche(e.oberflaeche ?? false);
 
       const t0 = Date.now();
       for (let i = 0; i < bilder; i++) {
-        await setze(o.name, index, i / buch.fps);
+        await setze(index, i / buch.fps);
         await sitzung.schritt(1000 / buch.fps);
-        await sitzung.bild(join(ordner, `${pad(i + 1)}.png`));
+        await blendeEin(e.einblendung ?? null);
+        await sitzung.bild(join(bilderDir, `${pad(i + 1)}.png`));
       }
       renderMs += Date.now() - t0;
       bilderGesamt += bilder;
-      await fuehreFfmpegAus(argsClip({ bilder: join(o.name, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
+      await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
       clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });
       console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder`);
     }
   } finally {
     await sitzung.schliessen();
   }
+  return { clips, bilder: bilderGesamt, renderMs, warnungen };
+}
+
+function melde(wurzel: string, name: string, start: number, bilder: number, renderMs: number, warnungen: string[]): void {
+  console.log(`Fertig: ${join(wurzel, `${name}.mp4`)}`);
+  console.log(`Bilder: ${bilder}, ms je Bild: ${bilder > 0 ? (renderMs / bilder).toFixed(1) : '-'}, Gesamtzeit: ${((Date.now() - start) / 1000).toFixed(1)} s`);
+  if (warnungen.length > 0) console.log(`Warnungen (${warnungen.length}):\n${warnungen.join('\n')}`);
+}
+
+/** Zweigeteilter Short: Himmel oben, Draufsicht unten, gestapelt, dazu der Schluss aus `short-a`. */
+async function rendereGestapelt(o: Optionen): Promise<void> {
+  if (o.von !== undefined || o.bis !== undefined) throw new Error('--von/--bis gelten für short-b nicht.');
+  const oben = DREHBUECHER['short-b-oben'];
+  const unten = DREHBUECHER['short-b-unten'];
+  const a = DREHBUECHER['short-a'];
+  const schluss = a?.einstellungen.find((e) => e.id === 'schluss');
+  if (!oben || !unten || !a || !schluss) throw new Error('short-b braucht short-b-oben, short-b-unten und short-a mit Schluss.');
+
+  const wurzel = join('.video', `runde-${o.runde}`);
+  mkdirSync(wurzel, { recursive: true });
+  const startGesamt = Date.now();
+  const warnungen: string[] = [];
+  let bilder = 0;
+  let renderMs = 0;
+
+  const teil = async (schluessel: string, buch: Drehbuch): Promise<string> => {
+    const r = await rendereEinstellungen(schluessel, schluessel, { ...buch, einstellungen: buch.einstellungen.map((e, i) => (i === 0 ? { ...e, uebergang: 'schnitt' as const } : e)) }, 0, undefined, wurzel);
+    bilder += r.bilder; renderMs += r.renderMs; warnungen.push(...r.warnungen);
+    const datei = `${schluessel}.mp4`;
+    await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, aus: datei, fps: buch.fps }), wurzel);
+    return datei;
+  };
+  const dateiOben = await teil('short-b-oben', oben);
+  const dateiUnten = await teil('short-b-unten', unten);
+  await fuehreFfmpegAus(argsStapeln(dateiOben, dateiUnten, 'short-b-gestapelt.mp4'), wurzel);
+
+  // Schluss in 540×960 aus der Einstellung von short-a (eigene Sitzung in voller Höhe).
+  const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel);
+  bilder += rs.bilder; renderMs += rs.renderMs; warnungen.push(...rs.warnungen);
+
+  // Untertitel aus dem zusammengesetzten Drehbuch (Sprechtext von oben, dann Schluss).
+  const gesamt: Drehbuch = { id: 'short-b', breite: 540, hoehe: 960, fps: oben.fps, einstellungen: [...oben.einstellungen, schluss] };
+  const assDatei = 'short-b-untertitel-de.ass';
+  writeFileSync(join(wurzel, assDatei), assAus(gesamt, 'de'), 'utf8');
+  const clips: ClipInfo[] = [
+    { datei: 'short-b-gestapelt.mp4', dauer: oben.einstellungen.reduce((s, e) => s + e.dauer, 0), uebergang: 'schnitt' },
+    ...rs.clips,
+  ];
+  await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: 'short-b.mp4', fps: oben.fps }), wurzel);
+  melde(wurzel, 'short-b', startGesamt, bilder, renderMs, warnungen);
+}
+
+async function main(): Promise<void> {
+  const o = liesArgumente(process.argv.slice(2));
+  if (o.name === 'short-b') { await rendereGestapelt(o); return; }
+  const original = DREHBUECHER[o.name];
+  if (!original) throw new Error(`Unbekanntes Drehbuch „${o.name}“. Vorhanden: ${Object.keys(DREHBUECHER).join(', ')}`);
+  const { buch, versatz } = schneideZu(original, o.von, o.bis);
+  const starts = startzeiten(buch);
+  const gesamt = starts.reduce((m, s, i) => Math.max(m, s + buch.einstellungen[i]!.dauer), 0);
+  const laenge = o.bis !== undefined ? Math.min(gesamt, o.bis - versatz) : gesamt;
+
+  const wurzel = join('.video', `runde-${o.runde}`);
+  const startGesamt = Date.now();
+  const r = await rendereEinstellungen(o.name, o.name, buch, versatz, o.bis, wurzel);
 
   const assDatei = `${o.name}-untertitel-de.ass`;
   writeFileSync(join(wurzel, assDatei), assAus(buch, 'de'), 'utf8');
-  await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: `${o.name}.mp4`, fps: buch.fps, laenge }), wurzel);
-
-  console.log(`Fertig: ${join(wurzel, `${o.name}.mp4`)}`);
-  console.log(`Bilder: ${bilderGesamt}, ms je Bild: ${bilderGesamt > 0 ? (renderMs / bilderGesamt).toFixed(1) : '-'}, Gesamtzeit: ${((Date.now() - startGesamt) / 1000).toFixed(1)} s`);
-  if (warnungen.length > 0) console.log(`Warnungen (${warnungen.length}):\n${warnungen.join('\n')}`);
+  await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, ass: assDatei, aus: `${o.name}.mp4`, fps: buch.fps, laenge }), wurzel);
+  melde(wurzel, o.name, startGesamt, r.bilder, r.renderMs, r.warnungen);
 }
 
 main().catch((f: unknown) => {
