@@ -11,10 +11,13 @@ import { sonnenaufgangVersatzGrad } from './regie';
 
 const TEXTE = 'src/data/texte';
 const SPRACHEN: Sprache[] = ['de', 'en'];
+/** 02.08.2027, 10:05 UTC: Zeitpunkt der Standbilder des Auftakts. */
 const JD_AUFTAKT = 2461619.92;
+/** Beginn der Suche nach der Opposition: 22.10.2026, 12:00 UTC. */
+const JD_SUCHE_OPPOSITION = 2461336.0;
 
 /** Bildtexte, die Daten der Einstellung selbst nennen und keine Quelle brauchen. */
-const BILDTEXT_AUSNAHMEN = ['Mai 2017', '19.02.2027', 'orrery3d.de'];
+const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', 'orrery3d.de'];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
@@ -37,7 +40,7 @@ function zahlen(text: string): string[] {
 
 function kommtVor(zahl: string, quelle: string): boolean {
   const esc = zahl.replace(/[.,]/g, (c) => `\\${c}`);
-  return new RegExp(`(?<!\\d)${esc}(?!\\d)`).test(quelle);
+  return new RegExp(`(?<!\\d[.,]?)${esc}(?![.,]?\\d)`).test(quelle);
 }
 
 function quelltext(e: Einstellung, sprache: Sprache): string {
@@ -56,8 +59,8 @@ function ziel(e: Einstellung): string {
 }
 
 describe('Drehbücher: Schlüssel', () => {
-  it('enthält alle fünf Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual(['auftakt-b', 'lang', 'short-a', 'short-b-oben', 'short-b-unten']);
+  it('enthält alle Drehbücher', () => {
+    expect(Object.keys(DREHBUECHER).sort()).toEqual(['auftakt-b', 'lang', 'short-a', 'short-b-oben', 'short-b-unten', 'station-mars-schleife']);
   });
   it('Auflösung und Bildrate', () => {
     for (const [id, d] of alle()) {
@@ -196,11 +199,11 @@ describe('Drehbücher: Auftakt', () => {
     expect(p).toMatchObject({ ziel: 'sun', azGrad: 200, elGrad: 45 });
     expect(e.tageJeSekunde).toBe(30);
   });
-  it('Saturn: 6 Radien, −35°, 18°, JD 2457898,0, Bildtext Mai 2017', () => {
+  it('Saturn: 6 Radien, −35°, 18°, JD 2457898,0, Bildtext 2017-05-24', () => {
     const e = lang.einstellungen[2]!;
     expect(e.jdStart).toBe(2457898.0);
     expect(e.punkte![0]).toMatchObject({ ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18 });
-    expect(e.bildtexte?.[0]?.text.de).toBe('Mai 2017');
+    expect(e.bildtexte?.[0]?.text.de).toBe('2017-05-24');
   });
   it('Blendenfassung: drei Bilder zu je 4 s mit Blende', () => {
     const b = DREHBUECHER['auftakt-b']!.einstellungen;
@@ -211,7 +214,10 @@ describe('Drehbücher: Auftakt', () => {
 
 describe('Drehbücher: Shorts', () => {
   const a = DREHBUECHER['short-a']!;
-  const opposition = naechsteOpposition('mars', bodyIndex, JD_AUFTAKT)!;
+  const opposition = naechsteOpposition('mars', bodyIndex, JD_SUCHE_OPPOSITION)!;
+  it('Die Opposition liegt am 19.02.2027 (JD 2461456,0)', () => {
+    expect(Math.abs(opposition - 2461456)).toBeLessThan(1);
+  });
   it('Himmel: Mars, 55°, 162 Tage, Opposition in der Mitte', () => {
     const h = a.einstellungen[0]!;
     expect(h).toMatchObject({ art: 'himmel', dauer: 24, tageJeSekunde: 6.75 });
@@ -219,7 +225,7 @@ describe('Drehbücher: Shorts', () => {
     expect(Math.abs(h.jdStart + h.tageJeSekunde * h.dauer / 2 - opposition)).toBeLessThan(0.5);
   });
   it('Die zweigeteilte Fassung trifft die Opposition ebenfalls in der Mitte', () => {
-    for (const id of ['short-b-oben', 'short-b-unten']) {
+    for (const id of ['short-b-oben', 'short-b-unten', 'station-mars-schleife']) {
       const e = DREHBUECHER[id]!.einstellungen[0]!;
       expect(Math.abs(e.jdStart + e.tageJeSekunde * e.dauer / 2 - opposition), id).toBeLessThan(0.5);
     }

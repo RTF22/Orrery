@@ -1,13 +1,13 @@
 /**
  * Drehbücher der Shorts „Warum läuft der Mars rückwärts?“ (Hochformat und
  * zweigeteilte Fassung). Reine Daten, keine Importe aus src/. Die Opposition
- * vom 19.02.2027 liegt bei JD 2462220,81; die Himmelseinstellung läuft
- * 162 Tage um sie herum, daher JD_START = Opposition − 81 Tage. Der Test in
+ * vom 19.02.2027 liegt bei JD 2461456,0 (12:00 UTC); die Himmelseinstellung läuft
+ * 162 Tage um sie herum, daher JD_START = Opposition − 81 Tage = 30.11.2026, 12:00 UTC. Der Test in
  * drehbuecher.test.ts rechnet die Opposition mit der Simulation nach.
  */
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
-const JD_START = 2462139.81;
+const JD_START = 2461375.0;
 const QUELLE = ['gymnasium/szene-marsschleife.md'];
 /** Gleiche Anzeige für Himmel und Draufsicht: Spuren und Ekliptik kommen in der Himmelssicht automatisch. */
 const ANZEIGE_DRAUFSICHT = { labels: true, markers: true, orbits: true, spuren: false, ekliptik: false } as const;

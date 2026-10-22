@@ -6,7 +6,7 @@
  */
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
-/** Julianisches Datum des Auftakts (22.10.2026) und der Saturnaufnahme (24.05.2017, 12:00 UTC). */
+/** Julianisches Datum des Auftakts (02.08.2027, 10:05 UTC) und der Saturnaufnahme (24.05.2017, 12:00 UTC). */
 const JD_AUFTAKT = 2461619.92;
 const JD_SATURN_2017 = 2457898.0;
 /** 2,4 × dargestellter Neptunabstand im Maßstab „Schaubild“ (km), JD 2461619,92. */
@@ -17,7 +17,7 @@ const RUHIG = { labels: false, markers: false, spuren: false, ekliptik: false } 
 
 const MAI_2017: Bildtext = {
   von: 0.3, bis: 2.7, ort: 'unten',
-  text: { de: 'Mai 2017', en: 'Mai 2017' },
+  text: { de: '2017-05-24', en: '2017-05-24' },
 };
 
 function auftakt(dauer: number, uebergang: 'schnitt' | 'blende'): Einstellung[] {
@@ -103,7 +103,7 @@ const einstellungen: Einstellung[] = [
     en: 'On to Earth and its Moon. It circles Earth in 27.3 days and always shows it the same side. Its distance varies between 363,000 km and 405,000 km.',
   }, { oberflaeche: true }),
   szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
-    de: 'Der Mars hat zwei kleine Monde. Phobos kreist nur rund 6 000 km über der Oberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Von dort erscheint der Mars achtzigmal so breit wie der Vollmond bei uns.',
+    de: 'Der Mond Phobos kreist nur rund 6 000 km über der Oberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Von dort erscheint der Mars achtzigmal so breit wie der Vollmond an unserem Himmel.',
     en: 'Phobos orbits only about 6,000 km above the surface of Mars, closer to its planet than any other known moon. From there Mars looks eighty times as wide as our full Moon.',
   }),
   szenenStation('ceres', 'ceres-guertel', 0.02, ['szene-ceres-guertel'], {
@@ -119,8 +119,8 @@ const einstellungen: Einstellung[] = [
     en: 'Saturn’s rings: the particles bump into each other at only millimetres to centimetres per second. In 2017 the Cassini probe dived 22 times through the 2,000 km wide gap between ring and planet.',
   }, { oberflaeche: true }),
   szenenStation('uranus', 'uranus-gekippt', 0.3, ['szene-uranus-gekippt'], {
-    de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. In einem Umlauf von 84 Jahren zeigt deshalb jeder Pol rund 42 Jahre lang zur Sonne. Warum er so gekippt ist, wissen wir nicht.',
-    en: 'Uranus lies on its side: its axis is tilted by 98°. In its 84-year orbit each pole points toward the Sun for about 42 years. Nobody knows why it was tilted.',
+    de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. In einem Umlauf von 84 Jahren zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne. Warum er so gekippt ist, wissen wir nicht.',
+    en: 'Uranus lies on its side: its axis is tilted by 98°. In its 84-year orbit each pole points more or less toward the Sun for about 42 years. Nobody knows why it was tilted.',
   }),
   szenenStation('neptun', 'ferne-sonne', 0.5, ['szene-ferne-sonne'], {
     de: 'Neptun, 30,1 AE von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
@@ -161,4 +161,23 @@ export const LANG: Drehbuch = { id: 'lang', breite: 960, hoehe: 540, fps: 30, ei
 
 export const AUFTAKT_B: Drehbuch = {
   id: 'auftakt-b', breite: 960, hoehe: 540, fps: 30, einstellungen: auftakt(4, 'blende'),
+};
+
+/**
+ * Vergleichsdrehbuch: Marsschleife aus der Sicht von der Erde als Alternative
+ * zur Phobos-Station. 162 Tage um die Opposition vom 19.02.2027 (JD 2461456,0):
+ * Beginn 30.11.2026, 12:00 UTC.
+ */
+export const STATION_MARS_SCHLEIFE: Drehbuch = {
+  id: 'station-mars-schleife', breite: 960, hoehe: 540, fps: 30,
+  einstellungen: [{
+    id: 'station-mars-schleife', dauer: 20, art: 'himmel', jdStart: 2461375.0, tageJeSekunde: 8.1, preset: 'realistisch',
+    anzeige: { labels: false, markers: false },
+    himmel: { ziel: 'mars', fovGrad: 30 },
+    sprechtext: {
+      de: 'Im Januar 2027 hält der Mars an und läuft gut zweieinhalb Monate rückwärts, rund 19,5° weit. Das ist ein Perspektiveneffekt: Alle 780 Tage überholt die Erde den Mars auf der Innenbahn.',
+      en: 'In January 2027 Mars stops and moves backwards for a good two and a half months, about 19.5° across. It is an effect of perspective: every 780 days Earth overtakes Mars on the inside track.',
+    },
+    quellen: ['gymnasium/szene-marsschleife.md'],
+  }],
 };
