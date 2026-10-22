@@ -5,12 +5,15 @@
  */
 import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
+import { STANDARD_BASIS_URL, basisPfad } from './hilfen.ts';
 import { zeitsteuerungsSkript } from './zeitsteuerung.ts';
 
 export interface SitzungsOptionen { breite: number; hoehe: number; geraet?: 'desktop' | 'a55'; basisUrl?: string }
 
 export interface Sitzung {
   seite: Page;
+  /** Pfadteil der Basisadresse (z. B. `/Orrery/`) für Importe in der Seite. */
+  basis: string;
   schritt(ms: number): Promise<void>;
   warteAufTexturen(ziel: string): Promise<number>;
   pruefeOberflaeche(erlaubt: boolean): Promise<void>;
@@ -24,11 +27,35 @@ const BILDMS = 1000 / 30;
 const STABIL = 30;
 const MAX_SCHRITTE = 900;
 
-/** Selektor der kleinen Leiste aus `src/ui/Minileiste.tsx`. */
+/**
+ * Selektor der kleinen Leiste aus `src/ui/Minileiste.tsx`. Sie wird per Stil
+ * versteckt und deshalb nicht mehr geprüft.
+ */
 const LEISTE = '.minileiste';
+/**
+ * Meldungen der App (Gesten-, Tempo-, Lupenhinweis, Kopfzeile) liegen in
+ * `aria-live`-Bereichen oder `role=status`/`alert`; sichtbar ist nur ein
+ * Bereich mit Text.
+ */
+const MELDUNGEN = '[aria-live], [role=status], [role=alert]';
 
 export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
+  const basisUrl = o.basisUrl ?? STANDARD_BASIS_URL;
+  try {
+    await fetch(basisUrl, { signal: AbortSignal.timeout(5000) });
+  } catch {
+    throw new Error(`Entwicklungsserver unter ${basisUrl} nicht erreichbar – bitte \`npm run dev\` starten.`);
+  }
   const browser: Browser = await chromium.launch({ channel: 'chrome', headless: false });
+  try {
+    return await baueSitzung(browser, o, basisUrl);
+  } catch (f) {
+    await browser.close().catch(() => undefined);
+    throw f;
+  }
+}
+
+async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: string): Promise<Sitzung> {
   const kontext = await browser.newContext(
     o.geraet === 'a55'
       ? { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true }
@@ -38,14 +65,18 @@ export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
   // Sofort nach vorn, sonst drosselt der Browser die Seite.
   await seite.bringToFront();
   await seite.addInitScript({ content: zeitsteuerungsSkript() });
-  await seite.goto(o.basisUrl ?? 'http://localhost:5173/Orrery/');
+  await seite.goto(basisUrl);
   // Nie mit polling: 'raf' warten: die Seite bekommt keine echten Bilder mehr.
-  await seite.waitForFunction(
-    () => (window as unknown as { store?: unknown; texturStand?: unknown }).store !== undefined
-      && (window as unknown as { texturStand?: unknown }).texturStand !== undefined,
-    undefined,
-    { polling: 100, timeout: 60_000 },
-  );
+  try {
+    await seite.waitForFunction(
+      () => (window as unknown as { store?: unknown; texturStand?: unknown }).store !== undefined
+        && (window as unknown as { texturStand?: unknown }).texturStand !== undefined,
+      undefined,
+      { polling: 100, timeout: 60_000 },
+    );
+  } catch {
+    throw new Error('Seite bereit, aber ohne DEV-Hilfen (`window.store`/`texturStand`) – läuft der Server im Entwicklungsmodus?');
+  }
 
   await seite.evaluate(() => {
     const st = (window as unknown as { store: { setState(p: unknown): void; getState(): Record<string, (a: unknown) => void> } }).store;
@@ -65,6 +96,7 @@ export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
 
   return {
     seite,
+    basis: basisPfad(basisUrl),
     schritt,
     async warteAufTexturen(ziel) {
       let letzte = -1;
@@ -93,11 +125,11 @@ export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
         };
         return {
           dialog: Array.from(document.querySelectorAll('[role=dialog]')).some(sichtbar),
-          leiste: Array.from(document.querySelectorAll(sel)).some(sichtbar),
+          meldung: Array.from(document.querySelectorAll(sel)).some((e) => sichtbar(e) && (e.textContent ?? '').trim() !== ''),
         };
-      }, LEISTE);
+      }, MELDUNGEN);
       if (befund.dialog) throw new Error('Fremde Oberfläche im Bild: ein Dialog ist sichtbar.');
-      if (befund.leiste) throw new Error('Fremde Oberfläche im Bild: die kleine Leiste ist sichtbar.');
+      if (befund.meldung) throw new Error('Fremde Oberfläche im Bild: eine Meldung der App ist sichtbar.');
     },
     async bild(pfad) {
       await seite.screenshot({ path: pfad, type: 'png' });

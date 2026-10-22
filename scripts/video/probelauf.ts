@@ -8,7 +8,14 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { pruefeProjektstamm } from './hilfen.ts';
 import { oeffneSitzung } from './sitzung.ts';
+
+// Fehler als eine Meldungszeile statt als Stapelspur ausgeben.
+process.on('unhandledRejection', (f: unknown) => {
+  console.error(f instanceof Error ? f.message : f);
+  process.exit(1);
+});
 
 const BILDER = 300;
 const VORLAUF = 60;
@@ -25,10 +32,10 @@ async function lauf(n: number): Promise<Ergebnis> {
   mkdirSync(ordner, { recursive: true });
   const sitzung = await oeffneSitzung({ breite: 960, hoehe: 540 });
   try {
-    const nummer = await sitzung.seite.evaluate(async (id) => {
-      const m = await import('/Orrery/src/data/scenes.ts') as { SCENES: { id: string }[] };
+    const nummer = await sitzung.seite.evaluate(async ([basis, id]) => {
+      const m = await import(/* @vite-ignore */ `${basis}src/data/scenes.ts`) as { SCENES: { id: string }[] };
       return m.SCENES.findIndex((s) => s.id === id);
-    }, SZENE);
+    }, [sitzung.basis, SZENE] as const);
     if (nummer < 0) throw new Error(`Szene „${SZENE}“ nicht gefunden.`);
     const setze = (sek: number): Promise<void> => sitzung.seite.evaluate(([num, t]) => {
       const s = (window as unknown as { store: { getState(): { setCinema(p: unknown): void; setCamera(p: unknown): void } } }).store.getState();
@@ -62,6 +69,7 @@ function sha(pfad: string): string {
   return createHash('sha256').update(readFileSync(pfad)).digest('hex');
 }
 
+pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
 const lauf1 = await lauf(1);
 const lauf2 = await lauf(2);
 

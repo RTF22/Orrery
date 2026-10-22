@@ -1,0 +1,45 @@
+/**
+ * Kleine reine Hilfen der Videowerkzeuge (testbar ohne Browser).
+ * Importiert nichts aus `src/`.
+ */
+
+/** Standardadresse des Entwicklungsservers. */
+export const STANDARD_BASIS_URL = 'http://localhost:5173/Orrery/';
+
+/**
+ * Dateiname der Ausgabe: Deutsch bleibt `<name>.mp4`, andere Sprachen bekommen
+ * `-<sprache>`, ein Teillauf (`--von`/`--bis`) zusätzlich `-teil-<von>-<bis>`,
+ * damit er das volle Video nie überschreibt.
+ */
+export function ausgabeName(name: string, sprache: string, von?: number, bis?: number): string {
+  let s = name;
+  if (sprache !== 'de') s += `-${sprache}`;
+  if (von !== undefined || bis !== undefined) s += `-teil-${von ?? 0}-${bis ?? 'ende'}`;
+  return `${s}.mp4`;
+}
+
+/** Übersetzt „Programm nicht startbar“ (`ENOENT`) in eine deutsche Meldung. */
+export function uebersetzeStartFehler(f: unknown, programm: string): Error {
+  if (f instanceof Error && (f as NodeJS.ErrnoException).code === 'ENOENT') {
+    return new Error(`${programm} nicht gefunden (PATH)`);
+  }
+  return f instanceof Error ? f : new Error(String(f));
+}
+
+/** Prüft anhand der `package.json`, dass der Lauf im Projektstamm startet. */
+export function pruefeProjektstamm(liesPackageJson: () => string): void {
+  const fehler = new Error('Bitte aus dem Projektstamm starten.');
+  let name: unknown;
+  try {
+    name = (JSON.parse(liesPackageJson()) as { name?: unknown }).name;
+  } catch {
+    throw fehler;
+  }
+  if (name !== 'orrery') throw fehler;
+}
+
+/** Pfadteil der Basisadresse mit Schrägstrich am Ende, z. B. `/Orrery/`. */
+export function basisPfad(basisUrl: string): string {
+  const p = new URL(basisUrl).pathname;
+  return p.endsWith('/') ? p : `${p}/`;
+}

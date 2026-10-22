@@ -2,18 +2,19 @@
  * Rendert ein Drehbuch Bild für Bild aus der laufenden App und setzt es zu
  * einem Entwurfsvideo mit Untertiteln zusammen.
  * Aufruf: node scripts/video/rendern.ts <name> --runde <N> [--von <sek>] [--bis <sek>] [--sprache de|en]
- * Ausgabe: .video/runde-<N>/<name>.mp4, Bilder unter .video/runde-<N>/<name>/<einstellung>/%05d.png
+ * Ausgabe: .video/runde-<N>/<name>.mp4 (andere Sprache: <name>-<sprache>.mp4; Teillauf: <name>[-<sprache>]-teil-<von>-<bis>.mp4), Bilder unter .video/runde-<N>/<name>/<einstellung>/%05d.png
  * Sonderfall `short-b`: rendert `short-b-oben` und `short-b-unten`, stapelt sie
  * (540×960) und hängt den Schluss aus `short-a` an; `--von`/`--bis` entfallen dort.
  * Voraussetzung: Entwicklungsserver auf Port 5173 läuft.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { bilderZahl, startzeiten } from './drehbuch.ts';
 import { DREHBUECHER } from './drehbuecher.ts';
+import { ausgabeName, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
 import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
@@ -24,7 +25,7 @@ interface Optionen { name: string; runde: number; von?: number; bis?: number; sp
 
 function liesArgumente(argv: string[]): Optionen {
   const [name, ...rest] = argv;
-  if (!name || name.startsWith('--')) throw new Error('Aufruf: node scripts/video/rendern.ts <name> --runde <N> [--von <sek>] [--bis <sek>]');
+  if (!name || name.startsWith('--')) throw new Error('Aufruf: node scripts/video/rendern.ts <name> --runde <N> [--von <sek>] [--bis <sek>] [--sprache de|en]');
   const wert = (flag: string): number | undefined => {
     const i = rest.indexOf(flag);
     if (i < 0) return undefined;
@@ -60,14 +61,14 @@ function schneideZu(d: Drehbuch, von: number | undefined, bis: number | undefine
 const pad = (n: number): string => String(n).padStart(5, '0');
 
 /** Lädt Regie, Einblendungen, Drehbücher und Szenen einmal in die Seite. */
-async function ladeModule(seite: Page): Promise<void> {
-  await seite.evaluate(async () => {
+async function ladeModule(sitzung: Sitzung): Promise<void> {
+  await sitzung.seite.evaluate(async (basis) => {
     const w = window as unknown as Record<string, unknown>;
-    w['__regie'] = await import('/Orrery/scripts/video/regie.ts');
-    w['__einblend'] = await import('/Orrery/scripts/video/einblendungen.ts');
-    w['__buecher'] = (await import('/Orrery/scripts/video/drehbuecher.ts')).DREHBUECHER;
-    w['__szenen'] = (await import('/Orrery/src/data/scenes.ts')).SCENES;
-  });
+    w['__regie'] = await import(/* @vite-ignore */ `${basis}scripts/video/regie.ts`);
+    w['__einblend'] = await import(/* @vite-ignore */ `${basis}scripts/video/einblendungen.ts`);
+    w['__buecher'] = (await import(/* @vite-ignore */ `${basis}scripts/video/drehbuecher.ts`)).DREHBUECHER;
+    w['__szenen'] = (await import(/* @vite-ignore */ `${basis}src/data/scenes.ts`)).SCENES;
+  }, sitzung.basis);
 }
 
 /** Wendet den Zustand der Einstellung `index` des Drehbuchs `schluessel` zur lokalen Zeit an. */
@@ -85,8 +86,13 @@ interface Hintergrund { monitor: Rechteck; handy: Rechteck; qr: Rechteck; qrInha
 
 /** Ruft den Hintergrund-Erzeuger auf und liest die Rechtecke aus seiner JSON-Ausgabe. */
 function erzeugeHintergrund(variante: 'A' | 'B', b: { breite: number; hoehe: number }, sprache: Sprache, aus: string): Hintergrund {
-  const ausgabe = execFileSync('python', ['-I', 'scripts/video/schlussbild.py', '--variante', variante,
-    '--breite', String(b.breite), '--hoehe', String(b.hoehe), '--sprache', sprache, '--aus', aus], { encoding: 'utf8' });
+  let ausgabe: string;
+  try {
+    ausgabe = execFileSync('python', ['-I', 'scripts/video/schlussbild.py', '--variante', variante,
+      '--breite', String(b.breite), '--hoehe', String(b.hoehe), '--sprache', sprache, '--aus', aus], { encoding: 'utf8' });
+  } catch (f) {
+    throw uebersetzeStartFehler(f, 'python');
+  }
   return JSON.parse(ausgabe) as Hintergrund;
 }
 
@@ -104,12 +110,17 @@ async function rendereSchluss(desktop: Sitzung, p: SchlussParameter): Promise<nu
   const { schluessel, index, e, buch, bilder, bilderDir } = p;
   const handy = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe, geraet: 'a55' });
   try {
-    await ladeModule(handy.seite);
+    await ladeModule(handy);
     const verzDesktop = join(bilderDir, 'desktop');
     const verzHandy = join(bilderDir, 'handy');
     mkdirSync(verzDesktop, { recursive: true });
     mkdirSync(verzHandy, { recursive: true });
     const beide = async (f: (s: Sitzung) => Promise<unknown>): Promise<void> => { await f(desktop); await f(handy); };
+
+    // Zuerst: fehlendes Python oder `qrcode` soll vor der langen Bildschleife auffallen.
+    const r = erzeugeHintergrund(e.schluss?.variante ?? 'A', buch, p.sprache, join(bilderDir, 'hintergrund.png'));
+    writeFileSync(join(bilderDir, 'hintergrund.json'), JSON.stringify(r, null, 2), 'utf8');
+    console.log(`Schlussbild: QR „${r.qrInhalt}“, ${r.qr.w} px breit`);
 
     await beide((s) => setzeZustand(s.seite, schluessel, index, 0));
     const ziel = e.punkte?.[0]?.ziel;
@@ -139,10 +150,8 @@ async function rendereSchluss(desktop: Sitzung, p: SchlussParameter): Promise<nu
       await handy.bild(join(verzHandy, `${pad(i + 1)}.png`));
     }
     const ms = Date.now() - t0;
+    await beide((s) => s.pruefeOberflaeche(e.oberflaeche ?? false));
 
-    const r = erzeugeHintergrund(e.schluss?.variante ?? 'A', buch, p.sprache, join(bilderDir, 'hintergrund.png'));
-    writeFileSync(join(bilderDir, 'hintergrund.json'), JSON.stringify(r, null, 2), 'utf8');
-    console.log(`Schlussbild: QR „${r.qrInhalt}“, ${r.qr.w} px breit`);
     await fuehreFfmpegAus(argsSchluss({
       hintergrund: join(p.ordner, e.id, 'hintergrund.png'),
       desktop: join(p.ordner, e.id, 'desktop', '%05d.png'),
@@ -179,7 +188,7 @@ async function rendereEinstellungen(
 
   const sitzung = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe });
   try {
-    await ladeModule(sitzung.seite);
+    await ladeModule(sitzung);
     const setze = (index: number, lokal: number): Promise<void> => setzeZustand(sitzung.seite, schluessel, index, lokal);
 
     // Einblendung nach `schritt`, vor `bild`; ohne Einblendung wird die Ebene geleert.
@@ -237,6 +246,7 @@ async function rendereEinstellungen(
         await sitzung.bild(join(bilderDir, `${pad(i + 1)}.png`));
       }
       renderMs += Date.now() - t0;
+      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false);
       bilderGesamt += bilder;
       await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
       clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });
@@ -248,8 +258,8 @@ async function rendereEinstellungen(
   return { clips, bilder: bilderGesamt, renderMs, warnungen };
 }
 
-function melde(wurzel: string, name: string, start: number, bilder: number, renderMs: number, warnungen: string[]): void {
-  console.log(`Fertig: ${join(wurzel, `${name}.mp4`)}`);
+function melde(wurzel: string, datei: string, start: number, bilder: number, renderMs: number, warnungen: string[]): void {
+  console.log(`Fertig: ${join(wurzel, datei)}`);
   console.log(`Bilder: ${bilder}, ms je Bild: ${bilder > 0 ? (renderMs / bilder).toFixed(1) : '-'}, Gesamtzeit: ${((Date.now() - start) / 1000).toFixed(1)} s`);
   if (warnungen.length > 0) console.log(`Warnungen (${warnungen.length}):\n${warnungen.join('\n')}`);
 }
@@ -282,22 +292,24 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   await fuehreFfmpegAus(argsStapeln(dateiOben, dateiUnten, 'short-b-gestapelt.mp4'), wurzel);
 
   // Schluss in 540×960 aus der Einstellung von short-a (eigene Sitzung in voller Höhe).
-  const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel);
+  const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel, o.sprache);
   bilder += rs.bilder; renderMs += rs.renderMs; warnungen.push(...rs.warnungen);
 
   // Untertitel aus dem zusammengesetzten Drehbuch (Sprechtext von oben, dann Schluss).
   const gesamt: Drehbuch = { id: 'short-b', breite: 540, hoehe: 960, fps: oben.fps, einstellungen: [...oben.einstellungen, schluss] };
-  const assDatei = 'short-b-untertitel-de.ass';
-  writeFileSync(join(wurzel, assDatei), assAus(gesamt, 'de'), 'utf8');
+  const assDatei = `short-b-untertitel-${o.sprache}.ass`;
+  writeFileSync(join(wurzel, assDatei), assAus(gesamt, o.sprache), 'utf8');
+  const ausDatei = ausgabeName('short-b', o.sprache);
   const clips: ClipInfo[] = [
     { datei: 'short-b-gestapelt.mp4', dauer: oben.einstellungen.reduce((s, e) => s + e.dauer, 0), uebergang: 'schnitt' },
     ...rs.clips,
   ];
-  await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: 'short-b.mp4', fps: oben.fps }), wurzel);
-  melde(wurzel, 'short-b', startGesamt, bilder, renderMs, warnungen);
+  await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: ausDatei, fps: oben.fps }), wurzel);
+  melde(wurzel, ausDatei, startGesamt, bilder, renderMs, warnungen);
 }
 
 async function main(): Promise<void> {
+  pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
   const o = liesArgumente(process.argv.slice(2));
   if (o.name === 'short-b') { await rendereGestapelt(o); return; }
   const original = DREHBUECHER[o.name];
@@ -313,8 +325,9 @@ async function main(): Promise<void> {
 
   const assDatei = `${o.name}-untertitel-${o.sprache}.ass`;
   writeFileSync(join(wurzel, assDatei), assAus(buch, o.sprache), 'utf8');
-  await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, ass: assDatei, aus: `${o.name}.mp4`, fps: buch.fps, laenge }), wurzel);
-  melde(wurzel, o.name, startGesamt, r.bilder, r.renderMs, r.warnungen);
+  const ausDatei = ausgabeName(o.name, o.sprache, o.von, o.bis);
+  await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, ass: assDatei, aus: ausDatei, fps: buch.fps, laenge }), wurzel);
+  melde(wurzel, ausDatei, startGesamt, r.bilder, r.renderMs, r.warnungen);
 }
 
 main().catch((f: unknown) => {

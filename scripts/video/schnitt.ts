@@ -4,6 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import { BLENDE_SEK } from './drehbuch.ts';
+import { uebersetzeStartFehler } from './hilfen.ts';
 
 export function argsClip(o: { bilder: string; fps: number; aus: string }): string[] {
   return ['-y', '-framerate', String(o.fps), '-i', o.bilder, '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
@@ -81,7 +82,7 @@ export function fuehreFfmpegAus(args: string[], cwd: string): Promise<void> {
     const p = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...args], { cwd });
     let err = '';
     p.stderr.on('data', (d: Buffer) => { err += d.toString(); });
-    p.on('error', fehler);
+    p.on('error', (f) => { fehler(uebersetzeStartFehler(f, 'ffmpeg')); });
     p.on('close', (code) => {
       if (code === 0) ok();
       else fehler(new Error(`ffmpeg endete mit ${code}: ${err.slice(-600)}`));
