@@ -119,21 +119,21 @@ const einstellungen: Einstellung[] = [
     uebergang: 'blende',
     sprechtext: {
       de: 'Am Boden der Venus herrschen über 90 bar und rund 465 °C. Eine Drehung um sich selbst dauert 243 Tage, länger als ihr Jahr von 225 Tagen.',
-      en: 'Venus’s ground pressure is over 90 bar, its heat about 465 °C. One turn takes 243 days, longer than its year of 225 days.',
+      en: 'Venus’s ground pressure is over 90 bar, its temperature about 465 °C. One turn takes 243 days, longer than its year of 225 days.',
     },
     quellen: ['gymnasium/objekt-venus.md'],
   },
   szenenStation('erde-mond', 'mondtanz', 0.9, ['szene-mondtanz'], {
-    de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen 363 000 km und 405 000 km.',
-    en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between 363,000 km and 405,000 km.',
+    de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen rund 363 000 km und 405 000 km.',
+    en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between about 363,000 km and 405,000 km.',
   }, { oberflaeche: { bis: 4 } }),
   szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
     de: 'Phobos kreist rund 6 000 km über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
-    en: 'Phobos orbits about 6,000 km above Mars, closer to its planet than any other moon. There Mars looks eighty times as wide as our full Moon.',
+    en: 'Phobos orbits about 6,000 km above Mars, nearer its planet than any other known moon. There Mars looks eighty times as wide as our full Moon.',
   }),
   szenenStation('ceres', 'ceres-guertel', 0.02, ['szene-ceres-guertel'], {
-    de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, kein dichter Schwarm wie im Film. Alle Asteroiden zusammen haben nur wenige Prozent der Mondmasse, ein Drittel davon steckt in Ceres.',
-    en: 'Between Mars and Jupiter the asteroid belt is no dense swarm: together its asteroids have a few percent of the Moon’s mass; a third is Ceres.',
+    de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, kein dichter Schwarm wie im Film. Alle Asteroiden zusammen haben wenige Prozent der Mondmasse, rund ein Drittel davon steckt in Ceres.',
+    en: 'Between Mars and Jupiter the belt is no dense swarm; asteroids together have a few percent of the Moon’s mass, a third of that in Ceres.',
   }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, belts: true } }),
   szenenStation('jupiter', 'jupiter-vorbeiflug', 0.3, ['szene-jupiter-vorbeiflug'], {
     de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte 2007 New Horizons um rund 14 000 km/h.',
