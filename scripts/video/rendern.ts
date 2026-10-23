@@ -12,7 +12,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
-import { bilderZahl, startzeiten } from './drehbuch.ts';
+import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts';
 import { DREHBUECHER } from './drehbuecher.ts';
 import { ausgabeName, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
 import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
@@ -159,7 +159,7 @@ async function rendereSchluss(p: SchlussParameter): Promise<number> {
       await handySitzung.bild(join(verzHandy, `${pad(i + 1)}.png`));
     }
     const ms = Date.now() - t0;
-    await beide((s) => s.pruefeOberflaeche(e.oberflaeche === true, lupe));
+    await beide((s) => s.pruefeOberflaeche(oberflaecheImLetztenBild(e, bilder, buch.fps), lupe));
 
     await fuehreFfmpegAus(argsSchluss({
       hintergrund: join(p.ordner, e.id, 'hintergrund.png'),
@@ -256,7 +256,7 @@ async function rendereEinstellungen(
         await sitzung.bild(join(bilderDir, `${pad(i + 1)}.png`));
       }
       renderMs += Date.now() - t0;
-      await sitzung.pruefeOberflaeche(e.oberflaeche === true, (e.himmel?.lupe ?? 1) > 1);
+      await sitzung.pruefeOberflaeche(oberflaecheImLetztenBild(e, bilder, buch.fps), (e.himmel?.lupe ?? 1) > 1);
       bilderGesamt += bilder;
       await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
       clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });

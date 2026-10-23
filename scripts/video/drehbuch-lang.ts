@@ -70,7 +70,7 @@ function szenenStation(
   };
 }
 
-/** Eine Station als freie Kamera um ein Ziel (zwei Stützpunkte, Azimut ab der Sonne). */
+/** Eine Station als freie Kamera um ein Ziel (zwei Stützpunkte, Azimut je nach Bezug ab der Sonnenrichtung oder ekliptikal). */
 function kameraStation(
   name: string, ziel: string, radien: number, az: [number, number], el: number | [number, number], rate: number,
   quellen: string[], sprechtext: { de: string; en: string }, extra: Partial<Einstellung> = {},

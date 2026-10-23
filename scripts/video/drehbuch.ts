@@ -89,6 +89,11 @@ export function oberflaecheSichtbar(e: Einstellung, lokal: number): boolean {
   return lokal < e.oberflaeche.bis;
 }
 
+/** Ist die Oberfläche im zuletzt gerenderten Bild sichtbar? Maßgeblich für die Nachprüfung nach der Einstellung (auch bei Teilläufen). */
+export function oberflaecheImLetztenBild(e: Einstellung, bilder: number, fps: number): boolean {
+  return oberflaecheSichtbar(e, bilder <= 0 ? 0 : (bilder - 1) / fps);
+}
+
 /** Zeit für den Sprechtext der Einstellung `i`: `dauer`, abzüglich der Blende, wenn die nächste Einstellung mit Blende beginnt. */
 export function sprechzeit(d: Drehbuch, i: number): number {
   const e = d.einstellungen[i];

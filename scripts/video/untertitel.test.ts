@@ -165,9 +165,9 @@ describe('assAus: Sprechzeit vor Blenden', () => {
       expect(Math.max(...inDieser.map((x) => x.bis))).toBeCloseTo(ende, 1);
     });
   });
-  it('Langfassung ohne Überlappung', () => {
+  it.each(['de', 'en'] as const)('Langfassung ohne Überlappung (%s)', (sprache) => {
     const lang = DREHBUECHER['lang']!;
-    expect(ueberlappungen(sprechzeilen(assAus(lang, 'de')))).toBe(0);
+    expect(ueberlappungen(sprechzeilen(assAus(lang, sprache)))).toBe(0);
   });
 });
 

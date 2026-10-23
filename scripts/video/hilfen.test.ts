@@ -3,14 +3,14 @@ import { basisPfad, ausgabeName, pruefeProjektstamm, uebersetzeStartFehler } fro
 
 describe('ausgabeName', () => {
   it('Deutsch ohne Bereich bleibt <name>.mp4', () => {
-    expect(ausgabeName('auftakt-b', 'de')).toBe('auftakt-b.mp4');
+    expect(ausgabeName('schluss-b', 'de')).toBe('schluss-b.mp4');
   });
   it('andere Sprache bekommt ein Suffix', () => {
-    expect(ausgabeName('auftakt-b', 'en')).toBe('auftakt-b-en.mp4');
+    expect(ausgabeName('schluss-b', 'en')).toBe('schluss-b-en.mp4');
   });
   it('Teillauf heißt -teil-<von>-<bis>', () => {
-    expect(ausgabeName('auftakt-b', 'de', 0, 4)).toBe('auftakt-b-teil-0-4.mp4');
-    expect(ausgabeName('auftakt-b', 'en', 2, 9.5)).toBe('auftakt-b-en-teil-2-9.5.mp4');
+    expect(ausgabeName('schluss-b', 'de', 0, 4)).toBe('schluss-b-teil-0-4.mp4');
+    expect(ausgabeName('schluss-b', 'en', 2, 9.5)).toBe('schluss-b-en-teil-2-9.5.mp4');
   });
   it('fehlende Grenzen werden Anfang und Ende', () => {
     expect(ausgabeName('x', 'de', undefined, 4)).toBe('x-teil-0-4.mp4');

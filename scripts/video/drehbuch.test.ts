@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { startzeiten, gesamtdauer, sprechdauer, bilderZahl, oberflaecheSichtbar, sprechzeit } from './drehbuch';
+import { startzeiten, gesamtdauer, sprechdauer, bilderZahl, oberflaecheSichtbar, oberflaecheImLetztenBild, sprechzeit } from './drehbuch';
 import type { Drehbuch, Einstellung } from './drehbuch';
 
 function einstellung(id: string, dauer: number, uebergang?: 'schnitt' | 'blende'): Einstellung {
@@ -35,6 +35,15 @@ describe('Drehbuch', () => {
     expect(oberflaecheSichtbar(ganz, 0)).toBe(true);
     expect(oberflaecheSichtbar(ganz, 9.9)).toBe(true);
     expect(oberflaecheSichtbar(einstellung('n', 15), 0)).toBe(false);
+  });
+  it('oberflaecheImLetztenBild: gilt für das zuletzt gerenderte Bild', () => {
+    const mit = { ...einstellung('o', 15), oberflaeche: { bis: 4 } } as Einstellung;
+    expect(oberflaecheImLetztenBild(mit, 120, 30)).toBe(true);
+    expect(oberflaecheImLetztenBild(mit, 121, 30)).toBe(false);
+    expect(oberflaecheImLetztenBild(mit, 0, 30)).toBe(true);
+    const ganz = { ...einstellung('g', 15), oberflaeche: true as const };
+    expect(oberflaecheImLetztenBild(ganz, 450, 30)).toBe(true);
+    expect(oberflaecheImLetztenBild(einstellung('n', 15), 450, 30)).toBe(false);
   });
   it('sprechzeit: dauer minus Blende, wenn die nächste Einstellung mit Blende beginnt', () => {
     const d: Drehbuch = {

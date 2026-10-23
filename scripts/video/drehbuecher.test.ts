@@ -257,8 +257,8 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
   it('Sonnenaufgang: V liegt zwischen Start- und Endazimut (V + 2,7° nach V − 3,3°)', () => {
     const p = nachId('auftakt-1').punkte!;
     const v = sonnenaufgangVersatzGrad(2461345.92, 2.6, 6);
-    expect(p[0]!.azGrad).toBeCloseTo(v + 2.7, 0);
-    expect(p[p.length - 1]!.azGrad).toBeCloseTo(v - 3.3, 0);
+    expect(p[0]!.azGrad).toBeCloseTo(v + 2.7, 1);
+    expect(p[p.length - 1]!.azGrad).toBeCloseTo(v - 3.3, 1);
     const [a, b] = [p[0]!.azGrad, p[p.length - 1]!.azGrad].sort((x, y) => x - y);
     expect(v).toBeGreaterThan(a!);
     expect(v).toBeLessThan(b!);
