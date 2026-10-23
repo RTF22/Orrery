@@ -138,7 +138,7 @@ const AUSSPRACHE: Record<string, NonNullable<Einstellung['aussprache']>> = {
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in two thousand and seven New Horizons gained about fourteen thousand kilometres per hour.',
   },
   'station-saturn': {
-    de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte zweitausendsiebzehn zweiundzwanzigmal durch den zweitausend Kilometer breiten Spalt zwischen Ring und Planet.',
+    de: 'Saaturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte zweitausendsiebzehn zweiundzwanzigmal durch den zweitausend Kilometer breiten Spalt zwischen Ring und Planet.',
     en: 'Ring particles collide at only millimetres to centimetres per second. In twenty seventeen Cassini dived twenty-two times through the two-thousand-kilometre-wide gap between ring and planet.',
   },
   'station-uranus': {
