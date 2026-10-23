@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { DREHBUECHER, shortBGesamt } from './drehbuecher';
 import { gesamtdauer, sprechdauer, sprechzeit, sprechfassung, startzeiten } from './drehbuch';
+import { tonplan } from './ton';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch';
 import { SCENES } from '../../src/data/scenes';
 import { bodyIndex } from '../../src/data/index';
@@ -67,7 +68,7 @@ describe('Drehbücher: Schlüssel', () => {
   it('Schlussbild: eine Einstellung mit Oberfläche, Variante B, Versatz wandert um 10°', () => {
     const e = DREHBUECHER['schluss-b']!.einstellungen;
     expect(e).toHaveLength(1);
-    expect(e[0]).toMatchObject({ art: 'schluss', dauer: 10, oberflaeche: true, schluss: { variante: 'B' } });
+    expect(e[0]).toMatchObject({ art: 'schluss', dauer: 10.5, oberflaeche: true, schluss: { variante: 'B' } });
     const p = e[0]!.punkte!;
     expect(p[0]).toMatchObject({ ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18 });
     expect(p[p.length - 1]!.azGrad - p[0]!.azGrad).toBe(10);
@@ -172,15 +173,15 @@ describe('Drehbücher: Aufbau', () => {
     expect(stationen.some((e) => e.szene?.id === 'mondfinsternis')).toBe(false);
   });
 
-  it('Takt: Auftakt 3 × 4 s, Leitsatz 10 s, zehn Stationen zu 15 s, Schluss 10 s, Blende ab der zweiten Einstellung', () => {
+  it('Takt: Auftakt 3 × 4 s, Leitsatz 10 s, zehn Stationen mit mindestens 15 s, Schluss 10,5 s, Blende ab der zweiten Einstellung', () => {
     const e = DREHBUECHER['lang']!.einstellungen;
     expect(e.slice(0, 3).map((x) => x.dauer)).toEqual([4, 4, 4]);
     expect(e[3]).toMatchObject({ id: 'leitsatz', dauer: 10 });
     const stationen = e.filter((x) => x.id.startsWith('station-'));
     expect(stationen).toHaveLength(10);
     expect(stationen.some((x) => x.id === 'station-neptun-realistisch')).toBe(false);
-    expect(stationen.every((x) => x.dauer === 15)).toBe(true);
-    expect(e.at(-1)).toMatchObject({ art: 'schluss', dauer: 10, schluss: { variante: 'B' } });
+    expect(stationen.every((x) => x.dauer >= 15)).toBe(true);
+    expect(e.at(-1)).toMatchObject({ art: 'schluss', dauer: 10.5, schluss: { variante: 'B' } });
     expect(e.slice(1).every((x) => x.uebergang === 'blende')).toBe(true);
   });
 
@@ -189,7 +190,7 @@ describe('Drehbücher: Aufbau', () => {
     const ids = e.map((x) => x.id);
     expect(ids.slice(0, 4)).toEqual(['auftakt-1', 'auftakt-2', 'auftakt-3', 'leitsatz']);
     expect(ids[ids.length - 1]).toBe('schluss');
-    expect(e[e.length - 1]).toMatchObject({ art: 'schluss', dauer: 10 });
+    expect(e[e.length - 1]).toMatchObject({ art: 'schluss', dauer: 10.5 });
     expect(e.filter((x) => x.oberflaeche && x.art !== 'schluss').map((x) => x.id).sort()).toEqual(
       ['station-ceres', 'station-erde-mond', 'station-saturn'],
     );
@@ -200,9 +201,9 @@ describe('Drehbücher: Aufbau', () => {
 
   it('Längen und gleiche Zeitsteuerung der Hälften', () => {
     expect(gesamtdauer(DREHBUECHER['lang']!)).toBeGreaterThanOrEqual(160);
-    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeLessThanOrEqual(175);
+    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeLessThanOrEqual(240);
     expect(gesamtdauer(DREHBUECHER['short-a']!)).toBeLessThanOrEqual(40);
-    for (const id of ['short-b-oben', 'short-b-unten']) expect(gesamtdauer(DREHBUECHER[id]!)).toBe(30);
+    expect(gesamtdauer(DREHBUECHER['short-b-oben']!)).toBe(gesamtdauer(DREHBUECHER['short-b-unten']!));
     const o = DREHBUECHER['short-b-oben']!.einstellungen[0]!;
     const u = DREHBUECHER['short-b-unten']!.einstellungen[0]!;
     expect(o.jdStart).toBe(u.jdStart);
@@ -294,7 +295,7 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
     expect(em.anzeige['labels']).toBe(false);
     expect(em.punkte).toMatchObject([
       { t: 0, ziel: 'moon', radien: 8, bezug: 'absolut' },
-      { t: 15, ziel: 'moon', radien: 8, bezug: 'absolut' },
+      { t: 18, ziel: 'moon', radien: 8, bezug: 'absolut' },
     ]);
     expect(Math.abs(em.punkte![1]!.elGrad - em.punkte![0]!.elGrad)).toBeLessThanOrEqual(3);
     expect(nachId('station-neptun')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.5 });
@@ -410,5 +411,43 @@ describe('shortBGesamt', () => {
     expect(g.fps).toBe(oben.fps);
     expect(g.einstellungen).toEqual([...oben.einstellungen, schluss]);
     expect(g.einstellungen.at(-1)!.id).toBe('schluss');
+  });
+});
+
+describe('Dauern nach der Tonspur', () => {
+  const laengen = JSON.parse(readFileSync(new URL('./tonlaengen.json', import.meta.url), 'utf8')) as Record<string, Partial<Record<Sprache, number>>>;
+  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()]];
+
+  for (const [name, d] of buecher) {
+    for (const s of ['de', 'en'] as const) {
+      it(`${name}: jede Stimme (${s}) passt in ihre Einstellung`, () => {
+        expect(() => tonplan(d, (id) => laengen[`${d.id}/${id}`]?.[s], (id) => `${id}.mp3`)).not.toThrow();
+      });
+    }
+    it(`${name}: Längen für alle Einstellungen mit Sprechtext vorhanden`, () => {
+      for (const e of d.einstellungen) {
+        if (e.sprechtext.de.trim() === '') continue;
+        expect(laengen[`${d.id}/${e.id}`], e.id).toMatchObject({ de: expect.any(Number), en: expect.any(Number) });
+      }
+    });
+  }
+
+  it('Langfassung höchstens 240 s, keine Station unter 15 s', () => {
+    const lang = DREHBUECHER['lang']!;
+    expect(gesamtdauer(lang)).toBeLessThanOrEqual(240);
+    for (const e of lang.einstellungen.filter((x) => x.id.startsWith('station-'))) expect(e.dauer, e.id).toBeGreaterThanOrEqual(15);
+  });
+
+  it('Short B höchstens 40 s', () => {
+    expect(gesamtdauer(shortBGesamt())).toBeLessThanOrEqual(40);
+  });
+
+  it('der letzte Kamerapunkt jeder Kamera-Einstellung liegt bei t = dauer', () => {
+    for (const [id, d] of alle()) {
+      for (const e of d.einstellungen) {
+        if (!e.punkte) continue;
+        expect(e.punkte.at(-1)!.t, `${id}/${e.id}`).toBe(e.dauer);
+      }
+    }
   });
 });

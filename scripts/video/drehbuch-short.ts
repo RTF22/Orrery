@@ -8,6 +8,8 @@
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
 const JD_START = 2461375.0;
+/** Dauer der zweigeteilten Fassung: Stimme (englisch 32,16 s) plus je 0,5 s Vor- und Nachlauf, auf 0,5 s aufgerundet. */
+const DAUER_B = 33.5;
 const QUELLE = ['gymnasium/szene-marsschleife.md'];
 /** Gleiche Anzeige für Himmel und Draufsicht: Spuren und Ekliptik kommen in der Himmelssicht automatisch. */
 const ANZEIGE_DRAUFSICHT = { labels: true, markers: true, orbits: true, spuren: false, ekliptik: false } as const;
@@ -86,7 +88,7 @@ export const SHORT_A: Drehbuch = {
 export const SHORT_B_OBEN: Drehbuch = {
   id: 'short-b-oben', breite: 540, hoehe: 480, fps: 30,
   einstellungen: [
-    himmel('himmel', 30, 162 / 30, {
+    himmel('himmel', DAUER_B, 162 / DAUER_B, {
       de: `${TEXT_HIMMEL.de} ${TEXT_DRAUFSICHT.de}`,
       en: `${TEXT_HIMMEL.en} ${TEXT_DRAUFSICHT.en}`,
     }, {
@@ -99,5 +101,5 @@ export const SHORT_B_OBEN: Drehbuch = {
 /** Zweigeteilt, untere Hälfte: die Draufsicht mit Sichtlinie, gleichzeitig. */
 export const SHORT_B_UNTEN: Drehbuch = {
   id: 'short-b-unten', breite: 540, hoehe: 480, fps: 30,
-  einstellungen: [draufsicht('draufsicht', 30, 162 / 30, JD_START, 5.2e8, { de: '', en: '' })],
+  einstellungen: [draufsicht('draufsicht', DAUER_B, 162 / DAUER_B, JD_START, 5.2e8, { de: '', en: '' })],
 };

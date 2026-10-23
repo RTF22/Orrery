@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { basisPfad, ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
+import { basisPfad, ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer } from './hilfen.ts';
 
 describe('ausgabeName', () => {
   it('Deutsch ohne Bereich bleibt <name>.mp4', () => {
@@ -56,5 +56,12 @@ describe('pruefePlatz', () => {
   });
   it('zu wenig Platz nennt beide Werte in GB', () => {
     expect(() => pruefePlatz(10e9, 20e9)).toThrow(/10,0 GB.*20,0 GB/);
+  });
+});
+
+describe('wurzelFuer', () => {
+  it('Entwurf: .video/runde-<N>, Endfassung: .video/ende', () => {
+    expect(wurzelFuer('entwurf', 5).split('\\').join('/')).toBe('.video/runde-5');
+    expect(wurzelFuer('ende', 0).split('\\').join('/')).toBe('.video/ende');
   });
 });

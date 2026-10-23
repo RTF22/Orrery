@@ -77,29 +77,30 @@ function kameraStation(
   bezug: 'sonne' | 'absolut' = 'sonne',
 ): Einstellung {
   const [el0, el1] = typeof el === 'number' ? [el, el] : el;
+  const dauer = extra.dauer ?? 15;
   return {
-    id: `station-${name}`, dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: rate, preset: 'schaubild',
+    id: `station-${name}`, dauer, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: rate, preset: 'schaubild',
     anzeige: { ...RUHIG },
     punkte: [
       { t: 0, ziel, radien, azGrad: az[0], elGrad: el0, bezug },
-      { t: 15, ziel, radien, azGrad: az[1], elGrad: el1, bezug },
+      { t: dauer, ziel, radien, azGrad: az[1], elGrad: el1, bezug },
     ],
     uebergang: 'blende', sprechtext, quellen: quellen.map((q) => `gymnasium/${q}.md`), ...extra,
   };
 }
 
 /**
- * Schlussbild: Saturn 2017 wie im Auftakt, Versatz wandert über 10 s um 10°,
+ * Schlussbild: Saturn 2017 wie im Auftakt, Versatz wandert über 10,5 s um 10°,
  * mit Oberfläche (Monitor und Handy zeigen dieselbe Szene live).
  */
 function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
   return {
-    id: 'schluss', dauer: 10, art: 'schluss', jdStart: JD_SATURN_2017, tageJeSekunde: 1, preset: 'schaubild',
+    id: 'schluss', dauer: 10.5, art: 'schluss', jdStart: JD_SATURN_2017, tageJeSekunde: 1, preset: 'schaubild',
     anzeige: { ...RUHIG },
     oberflaeche: true,
     punkte: [
       { t: 0, ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18, bezug: 'sonne' },
-      { t: 10, ziel: 'saturn', radien: 6, azGrad: -25, elGrad: 18, bezug: 'sonne' },
+      { t: 10.5, ziel: 'saturn', radien: 6, azGrad: -25, elGrad: 18, bezug: 'sonne' },
     ],
     schluss: { variante },
     uebergang: 'blende',
@@ -197,13 +198,13 @@ const einstellungen: Einstellung[] = [
   szenenStation('merkur', 'merkurjagd', 2, ['szene-merkurjagd'], {
     de: 'Merkur, der schnellste Planet, rast mit durchschnittlich 47 km/s um die Sonne. Seine Bahn ist die exzentrischste aller Planeten; im sonnennächsten Punkt ist er 46 Millionen km entfernt.',
     en: 'Mercury, the fastest planet, averages 47 km/s. Its orbit is the most eccentric of all; at its closest it is 46 million km from the Sun.',
-  }),
+  }, { dauer: 16.5 }),
   {
-    id: 'station-venus', dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 1, preset: 'schaubild',
+    id: 'station-venus', dauer: 18, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 1, preset: 'schaubild',
     anzeige: { ...RUHIG },
     punkte: [
       { t: 0, ziel: 'venus', radien: 3, azGrad: 70, elGrad: 12, bezug: 'sonne' },
-      { t: 15, ziel: 'venus', radien: 3, azGrad: 110, elGrad: 12, bezug: 'sonne' },
+      { t: 18, ziel: 'venus', radien: 3, azGrad: 110, elGrad: 12, bezug: 'sonne' },
     ],
     uebergang: 'blende',
     sprechtext: {
@@ -218,7 +219,7 @@ const einstellungen: Einstellung[] = [
   kameraStation('erde-mond', 'moon', 8, [121.6, 121.6], [13.1, 15.1], 0.01, ['szene-mondtanz'], {
     de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen rund 363 000 km und 405 000 km.',
     en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between about 363,000 km and 405,000 km.',
-  }, { oberflaeche: { bis: 4 } }, 'absolut'),
+  }, { dauer: 18, oberflaeche: { bis: 4 } }, 'absolut'),
   szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
     de: 'Phobos kreist rund 6 000 km über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
     en: 'Phobos orbits about 6,000 km above Mars, nearer its planet than any other known moon. There Mars looks eighty times as wide as our full Moon.',
@@ -230,15 +231,15 @@ const einstellungen: Einstellung[] = [
   szenenStation('jupiter', 'jupiter-vorbeiflug', 0.3, ['szene-jupiter-vorbeiflug'], {
     de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte 2007 New Horizons um rund 14 000 km/h.',
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in 2007 New Horizons gained about 14,000 km/h.',
-  }),
+  }, { dauer: 18.5 }),
   szenenStation('saturn', 'ringdurchflug', 0.05, ['szene-ringdurchflug'], {
     de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.',
     en: 'Ring particles collide at only millimetres to centimetres per second. In 2017 Cassini dived 22 times through the 2,000 km wide gap between ring and planet.',
-  }, { oberflaeche: { bis: 4 } }),
+  }, { dauer: 16.5, oberflaeche: { bis: 4 } }),
   szenenStation('uranus', 'uranus-gekippt', 0.3, ['szene-uranus-gekippt'], {
     de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. Auf seiner 84-jährigen Bahn zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne.',
     en: 'Uranus lies on its side, tilted by 98°. In its 84-year orbit each pole faces the Sun, more or less, for about 42 years.',
-  }),
+  }, { dauer: 15.5 }),
   kameraStation('neptun', 'neptune', 8, [40, 60], 55, 0.5, ['szene-ferne-sonne'], {
     de: 'Neptun, 30,1 AE von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
     en: 'Neptune, 30.1 AU from the Sun. Its light takes a good four hours to get here, and only about a nine-hundredth of what reaches Earth arrives.',

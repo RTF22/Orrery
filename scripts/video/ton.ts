@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Drehbuch, Sprache } from './drehbuch.ts';
-import { sprechfassung } from './drehbuch.ts';
+import { sprechfassung, sprechzeit, startzeiten } from './drehbuch.ts';
 import { SRT_MAX_ZEICHEN, haeppchen, teileInSaetze, zeitstempelSrt } from './untertitel.ts';
 
 export const STIMMEN: Record<Sprache, { stimme: string; modell: 'eleven_v3'; stability: number }> = {
@@ -110,6 +110,10 @@ export function zuVertonen(d: Drehbuch, sprache: Sprache, nur?: string): { id: s
   return nur === undefined ? liste : liste.filter((x) => x.id === nur);
 }
 
+/** Pfad (ohne Endung) der Aufnahme im Zwischenspeicher `ordner`. */
+export const aufnahmeBasis = (ordner: string, d: Drehbuch, sprache: Sprache, id: string, text: string): string =>
+  join(ordner, sprache, d.id, `${id}-${cacheSchluessel(text, sprache)}`);
+
 const pfadFuer = (v: Vertonung, d: Drehbuch, sprache: Sprache, id: string, text: string): string =>
   join(v.ordner, sprache, d.id, `${id}-${cacheSchluessel(text, sprache)}`);
 
@@ -117,7 +121,7 @@ const pfadFuer = (v: Vertonung, d: Drehbuch, sprache: Sprache, id: string, text:
 export const ANFRAGE_ZEIT_MS = 120_000;
 
 /** Aufnahme aus dem Zwischenspeicher; nur gültig, wenn `.mp3` und `.json` da sind und die `.json` eine Ausrichtung trägt. */
-function ladeAufnahme(basis: string): Aufnahme | undefined {
+export function ladeAufnahme(basis: string): Aufnahme | undefined {
   if (!existsSync(`${basis}.mp3`) || !existsSync(`${basis}.json`)) return undefined;
   try {
     const j = JSON.parse(readFileSync(`${basis}.json`, 'utf8')) as Partial<Aufnahme>;
@@ -224,4 +228,52 @@ export function schreibeTonlaengen(pfad: string, d: Drehbuch, sprache: Sprache, 
     alt[schluessel] = { ...alt[schluessel], [sprache]: Math.round((bis - von) * 100) / 100 };
   }
   writeFileSync(pfad, `${JSON.stringify(alt, null, 2)}\n`);
+}
+
+/** Sekunden zwischen Einstellungsbeginn und Stimme. */
+export const TON_VORLAUF = 0.5;
+/** Sekunden zwischen Stimme und Ende der Sprechzeit. */
+export const TON_NACHLAUF = 0.5;
+
+export interface TonEintrag { einstellung: string; datei: string; start: number; laenge: number }
+
+/**
+ * Wann welche Aufnahme im fertigen Film beginnt: `startzeiten[i] + TON_VORLAUF`.
+ * Einstellungen ohne Länge fehlen im Plan. Passt eine Stimme nicht in die
+ * Sprechzeit ihrer Einstellung (abzüglich Nachlauf), wirft die Funktion mit
+ * der Kennung; so überlappen sich Stimmen nie.
+ */
+export function tonplan(d: Drehbuch, laengen: (id: string) => number | undefined, datei: (id: string) => string): TonEintrag[] {
+  const starts = startzeiten(d);
+  const plan: TonEintrag[] = [];
+  d.einstellungen.forEach((e, i) => {
+    const laenge = laengen(e.id);
+    if (laenge === undefined) return;
+    const beginn = starts[i]!;
+    const start = beginn + TON_VORLAUF;
+    const grenze = beginn + sprechzeit(d, i) - TON_NACHLAUF;
+    if (start + laenge > grenze + 1e-9) {
+      throw new Error(`Stimme passt nicht in „${e.id}“: endet bei ${(start + laenge).toFixed(2)} s, erlaubt bis ${grenze.toFixed(2)} s.`);
+    }
+    plan.push({ einstellung: e.id, datei: datei(e.id), start, laenge });
+  });
+  return plan;
+}
+
+/** ffmpeg-Argumente: Aufnahmen verzögern, mischen, auf `gesamt` Sekunden bringen, auf −14 LUFS normalisieren, 48 kHz. */
+export function argsTonspur(plan: TonEintrag[], gesamt: number, aus: string): string[] {
+  if (plan.length === 0) throw new Error('Tonplan ist leer.');
+  const eingaben = plan.flatMap((p) => ['-i', p.datei]);
+  const verzoegert = plan.map((p, i) => {
+    const ms = Math.round(p.start * 1000);
+    return `[${i}:a]adelay=${ms}|${ms}[a${i}]`;
+  });
+  const quellen = plan.map((_, i) => `[a${i}]`).join('');
+  const kette = `${quellen}amix=inputs=${plan.length}:normalize=0,apad=whole_dur=${gesamt},atrim=0:${gesamt},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]`;
+  return ['-y', ...eingaben, '-filter_complex', [...verzoegert, kette].join(';'), '-map', '[out]', '-ar', '48000', aus];
+}
+
+/** ffmpeg-Argumente: Bild unverändert kopieren, Ton als AAC 320k, 48 kHz, Index vorn. */
+export function argsMux(video: string, ton: string, aus: string): string[] {
+  return ['-y', '-i', video, '-i', ton, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', aus];
 }

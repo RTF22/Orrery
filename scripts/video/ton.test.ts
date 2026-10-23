@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Drehbuch, Einstellung } from './drehbuch';
 import { SRT_MAX_ZEICHEN } from './untertitel';
-import { anfrageFuer, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, vertone } from './ton';
-import type { Ausrichtung, Vertonung } from './ton';
+import { TON_VORLAUF, anfrageFuer, argsMux, argsTonspur, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, tonplan, vertone } from './ton';
+import type { Ausrichtung, TonEintrag, Vertonung } from './ton';
 
 const SCHLUESSEL = 'test-schluessel-123';
 
@@ -253,5 +253,63 @@ describe('vertone: Zwischenspeicher und Zeitgrenze', () => {
     await expect(vertone(d, 'de', v)).rejects.toThrow(/Zeitüberschreitung/);
     expect(aufrufe).toBe(1);
     expect(signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe('tonplan', () => {
+  const mitBlende = (): Drehbuch => buch(
+    einstellung('a', 'Eins', undefined, 10),
+    { ...einstellung('b', 'Zwei', undefined, 10), uebergang: 'blende' },
+    { ...einstellung('c', 'Drei', undefined, 10), uebergang: 'blende' },
+  );
+  const datei = (id: string): string => `${id}.mp3`;
+
+  it('start = Einstellungsbeginn + Vorlauf; Einstellungen ohne Länge fehlen', () => {
+    const plan = tonplan(mitBlende(), (id) => (id === 'b' ? undefined : 5), datei);
+    expect(plan.map((p) => p.einstellung)).toEqual(['a', 'c']);
+    expect(plan[0]).toEqual({ einstellung: 'a', datei: 'a.mp3', start: TON_VORLAUF, laenge: 5 });
+    // c beginnt bei 9 + 9 = 18 (zwei Blenden von je 1 s)
+    expect(plan[1]!.start).toBe(18 + TON_VORLAUF);
+  });
+
+  it('wirft mit der Kennung, wenn die Stimme nicht in ihre Einstellung passt', () => {
+    // a hat wegen der Blende nach ihr 9 s Sprechzeit: 0,5 + 8,1 > 9 − 0,5
+    expect(() => tonplan(mitBlende(), (id) => (id === 'a' ? 8.1 : 1), datei)).toThrow(/a/);
+    expect(() => tonplan(mitBlende(), (id) => (id === 'a' ? 8 : 1), datei)).not.toThrow();
+  });
+
+  it('die letzte Einstellung hat keine Blende am Ende: volle Dauer abzüglich Nachlauf', () => {
+    expect(() => tonplan(mitBlende(), (id) => (id === 'c' ? 9 : undefined), datei)).not.toThrow();
+    expect(() => tonplan(mitBlende(), (id) => (id === 'c' ? 9.1 : undefined), datei)).toThrow(/c/);
+  });
+});
+
+describe('argsTonspur und argsMux', () => {
+  const plan: TonEintrag[] = [
+    { einstellung: 'a', datei: 'a.mp3', start: 0.5, laenge: 5 },
+    { einstellung: 'b', datei: 'b.mp3', start: 12.345, laenge: 3 },
+  ];
+
+  it('Tonspur: Verzögerung je Eintrag, Mischung ohne Normalisierung, Zuschnitt, Lautheit, 48 kHz', () => {
+    const a = argsTonspur(plan, 20, 'aus.wav');
+    const s = a.join(' ');
+    expect(s).toContain('adelay=500|500');
+    expect(s).toContain('adelay=12345|12345');
+    expect(s).toContain('amix=inputs=2:normalize=0');
+    expect(s).toContain('atrim=0:20');
+    expect(s).toContain('loudnorm=I=-14:TP=-1.5');
+    expect(s).toContain('-ar 48000');
+    expect(a.filter((x) => x === '-i')).toHaveLength(2);
+    expect(a.at(-1)).toBe('aus.wav');
+  });
+
+  it('Tonspur ohne Einträge wirft', () => {
+    expect(() => argsTonspur([], 20, 'aus.wav')).toThrow();
+  });
+
+  it('Mux: Bild kopiert, Ton AAC 320k 48 kHz, faststart', () => {
+    const s = argsMux('v.mp4', 't.wav', 'o.mp4').join(' ');
+    for (const teil of ['-c:v copy', '-map 0:v', '-map 1:a', '-c:a aac', '-b:a 320k', '-ar 48000', '+faststart']) expect(s).toContain(teil);
+    expect(s.endsWith('o.mp4')).toBe(true);
   });
 });

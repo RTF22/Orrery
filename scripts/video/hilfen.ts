@@ -3,6 +3,8 @@
  * Importiert nichts aus `src/`.
  */
 
+import { join } from 'node:path';
+
 /** Standardadresse des Entwicklungsservers. */
 export const STANDARD_BASIS_URL = 'http://localhost:5173/Orrery/';
 
@@ -49,4 +51,9 @@ export function pruefePlatz(freiBytes: number, noetigBytes: number): void {
   if (freiBytes >= noetigBytes) return;
   const gb = (b: number): string => `${(b / 1e9).toFixed(1).replace('.', ',')} GB`;
   throw new Error(`Zu wenig Platz auf dem Laufwerk: frei ${gb(freiBytes)}, nötig ${gb(noetigBytes)}.`);
+}
+
+/** Zielordner der Videos: Endfassung `.video/ende`, sonst `.video/runde-<N>`. */
+export function wurzelFuer(fassung: 'entwurf' | 'ende', runde: number): string {
+  return join('.video', fassung === 'ende' ? 'ende' : `runde-${runde}`);
 }

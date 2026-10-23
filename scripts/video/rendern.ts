@@ -20,7 +20,7 @@ import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts
 import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
 import { formatFuer } from './format.ts';
 import type { Fassung, Format } from './format.ts';
-import { ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
+import { ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer as wurzelNach } from './hilfen.ts';
 import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
@@ -102,7 +102,7 @@ interface Hintergrund { monitor: Rechteck; handy: Rechteck; qr: Rechteck; qrInha
 const endung = (f: Format): string => (f.aufnahme === 'jpeg' ? 'jpg' : 'png');
 
 /** Zielordner: Endfassung `.video/ende`, sonst `.video/runde-<N>`. */
-const wurzelFuer = (o: Optionen): string => join('.video', o.fassung === 'ende' ? 'ende' : `runde-${o.runde}`);
+const wurzelFuer = (o: Optionen): string => wurzelNach(o.fassung, o.runde);
 
 /** Drehbuch mit den Maßen der Ausgabe (für Bildtexte, Untertitel und Schlussbild). */
 const ausgabeBuch = (buch: Drehbuch, f: Format): Drehbuch =>
