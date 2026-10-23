@@ -29,8 +29,8 @@ describe('argsVerbinden', () => {
     expect(a).toContain('xfade=transition=fade:duration=1:offset=3');
     expect(a).not.toContain('ass=');
   });
-  it('hängt die Untertitel an', () => {
-    expect(argsVerbinden({ clips, ass: 'untertitel-de.ass', aus: 'x.mp4' }).join(' ')).toContain('ass=untertitel-de.ass');
+  it('brennt die Bildtexte ein', () => {
+    expect(argsVerbinden({ clips, ass: 'bildtexte-de.ass', aus: 'x.mp4' }).join(' ')).toContain('ass=bildtexte-de.ass');
   });
   it('nutzt concat bei reinen Schnitten', () => {
     const a = argsVerbinden({ clips: [clips[0]!, { ...clips[1]!, uebergang: 'schnitt' }], aus: 'x.mp4' }).join(' ');

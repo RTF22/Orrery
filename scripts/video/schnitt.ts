@@ -1,5 +1,5 @@
 /**
- * ffmpeg-Aufrufe für Clips und das Verbinden samt Untertiteln.
+ * ffmpeg-Aufrufe für Clips und das Verbinden samt eingebrannter Bildtexte (ASS).
  * Importiert nichts aus `src/`.
  */
 import { spawn } from 'node:child_process';

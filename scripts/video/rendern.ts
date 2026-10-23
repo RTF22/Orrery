@@ -1,8 +1,9 @@
 /**
  * Rendert ein Drehbuch Bild für Bild aus der laufenden App und setzt es zu
- * einem Entwurfsvideo mit Untertiteln zusammen.
+ * einem Entwurfsvideo mit eingebrannten Bildtexten zusammen.
  * Aufruf: node scripts/video/rendern.ts <name> --runde <N> [--von <sek>] [--bis <sek>] [--sprache de|en]
- * Ausgabe: .video/runde-<N>/<name>.mp4 (andere Sprache: <name>-<sprache>.mp4; Teillauf: <name>[-<sprache>]-teil-<von>-<bis>.mp4), Bilder unter .video/runde-<N>/<name>/<einstellung>/%05d.png
+ * Ausgabe: .video/runde-<N>/<name>.mp4 (andere Sprache: <name>-<sprache>.mp4; Teillauf: <name>[-<sprache>]-teil-<von>-<bis>.mp4), Bilder unter .video/runde-<N>/<name>/<einstellung>/%05d.png,
+ * der Sprechtext als Untertiteldatei .video/runde-<N>/<name>-untertitel-<sprache>.srt (nicht im Bild).
  * Sonderfall `short-b`: rendert `short-b-oben` und `short-b-unten`, stapelt sie
  * (540×960) und hängt den Schluss aus `short-a` an; `--von`/`--bis` entfallen dort.
  * Voraussetzung: Entwicklungsserver auf Port 5173 läuft.
@@ -19,7 +20,7 @@ import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } fr
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
 import type { Sitzung } from './sitzung.ts';
-import { assAus } from './untertitel.ts';
+import { assAus, srtAus } from './untertitel.ts';
 
 interface Optionen { name: string; runde: number; von?: number; bis?: number; sprache: Sprache }
 
@@ -268,6 +269,19 @@ async function rendereEinstellungen(
   return { clips, bilder: bilderGesamt, renderMs, warnungen };
 }
 
+/**
+ * Schreibt die Bildtexte als ASS (wird eingebrannt) und den Sprechtext als SRT
+ * (Untertiteldatei für YouTube, nicht im Bild); liefert den ASS-Dateinamen.
+ */
+function schreibeTexte(wurzel: string, name: string, buch: Drehbuch, sprache: Sprache): string {
+  const assDatei = `${name}-bildtexte-${sprache}.ass`;
+  writeFileSync(join(wurzel, assDatei), assAus(buch, sprache), 'utf8');
+  const srtDatei = `${name}-untertitel-${sprache}.srt`;
+  writeFileSync(join(wurzel, srtDatei), srtAus(buch, sprache), 'utf8');
+  console.log(`Untertitel: ${join(wurzel, srtDatei)}`);
+  return assDatei;
+}
+
 function melde(wurzel: string, datei: string, start: number, bilder: number, renderMs: number, warnungen: string[]): void {
   console.log(`Fertig: ${join(wurzel, datei)}`);
   console.log(`Bilder: ${bilder}, ms je Bild: ${bilder > 0 ? (renderMs / bilder).toFixed(1) : '-'}, Gesamtzeit: ${((Date.now() - start) / 1000).toFixed(1)} s`);
@@ -305,10 +319,9 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel, o.sprache);
   bilder += rs.bilder; renderMs += rs.renderMs; warnungen.push(...rs.warnungen);
 
-  // Untertitel aus dem zusammengesetzten Drehbuch (Sprechtext von oben, dann Schluss).
+  // Texte aus dem zusammengesetzten Drehbuch (Sprechtext von oben, dann Schluss).
   const gesamt: Drehbuch = { id: 'short-b', breite: 540, hoehe: 960, fps: oben.fps, einstellungen: [...oben.einstellungen, schluss] };
-  const assDatei = `short-b-untertitel-${o.sprache}.ass`;
-  writeFileSync(join(wurzel, assDatei), assAus(gesamt, o.sprache), 'utf8');
+  const assDatei = schreibeTexte(wurzel, 'short-b', gesamt, o.sprache);
   const ausDatei = ausgabeName('short-b', o.sprache);
   const clips: ClipInfo[] = [
     { datei: 'short-b-gestapelt.mp4', dauer: oben.einstellungen.reduce((s, e) => s + e.dauer, 0), uebergang: 'schnitt' },
@@ -333,8 +346,7 @@ async function main(): Promise<void> {
   const startGesamt = Date.now();
   const r = await rendereEinstellungen(o.name, o.name, buch, versatz, o.bis, wurzel, o.sprache);
 
-  const assDatei = `${o.name}-untertitel-${o.sprache}.ass`;
-  writeFileSync(join(wurzel, assDatei), assAus(buch, o.sprache), 'utf8');
+  const assDatei = schreibeTexte(wurzel, o.name, buch, o.sprache);
   const ausDatei = ausgabeName(o.name, o.sprache, o.von, o.bis);
   await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, ass: assDatei, aus: ausDatei, fps: buch.fps, laenge }), wurzel);
   melde(wurzel, ausDatei, startGesamt, r.bilder, r.renderMs, r.warnungen);

@@ -132,16 +132,17 @@ def hauptprogramm():
         mw = gerade(b * 0.34)
         mh = gerade(mw * 9 / 16)
         mx, my = round(b * 0.06) + rand, round(h * 0.20) + rand
-        qx, qy = kante + rand, h - qb - kante
         text_x = hx + hw + rand + round(b * 0.04)
-        text_y = round(h * 0.34)
+        # QR oben über dem Text: unten läge er hinter der Steuerleiste des YouTube-Players.
+        qx, qy = text_x, kante
+        text_y = max(round(h * 0.34), qy + qb + round(h * 0.03))
         text_breite = b - text_x - kante
         monitor_zuerst = True
 
     zeichne_monitor(z, mx, my, mw, mh, rand)
     zeichne_handy(z, hx, hy, hw, hh, rand)
 
-    # Text: Name groß, Zusatz kleiner (Variante A unten links, B rechts neben dem Handy).
+    # Text: Name groß, Zusatz kleiner (Variante A unten links, B rechts neben dem Handy unter dem QR-Code).
     name, zusatz, ganz = TEXTE[a.sprache]
     f_gross = schrift(SCHRIFTEN_FETT, round(h * 0.075))
     f_klein = schrift(SCHRIFTEN, round(h * 0.040))
