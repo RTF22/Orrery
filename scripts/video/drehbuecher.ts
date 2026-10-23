@@ -13,3 +13,11 @@ export const DREHBUECHER: Record<string, Drehbuch> = {
   'short-b-oben': SHORT_B_OBEN,
   'short-b-unten': SHORT_B_UNTEN,
 };
+
+/** Short B als ein Drehbuch für Texte und Ton: Einstellungen von `short-b-oben`, dann der Schluss aus `short-a`; 540×960. */
+export function shortBGesamt(): Drehbuch {
+  const oben = DREHBUECHER['short-b-oben'];
+  const schluss = DREHBUECHER['short-a']?.einstellungen.find((e) => e.id === 'schluss');
+  if (!oben || !schluss) throw new Error('short-b braucht short-b-oben und short-a mit Schluss.');
+  return { id: 'short-b', breite: 540, hoehe: 960, fps: oben.fps, einstellungen: [...oben.einstellungen, schluss] };
+}

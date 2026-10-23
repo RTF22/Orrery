@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import type { Page } from 'playwright-core';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts';
-import { DREHBUECHER } from './drehbuecher.ts';
+import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
 import { formatFuer } from './format.ts';
 import type { Fassung, Format } from './format.ts';
 import { ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
@@ -365,7 +365,7 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   bilder += rs.bilder; renderMs += rs.renderMs; warnungen.push(...rs.warnungen);
 
   // Texte aus dem zusammengesetzten Drehbuch (Sprechtext von oben, dann Schluss).
-  const gesamt: Drehbuch = { id: 'short-b', breite: 540, hoehe: 960, fps: oben.fps, einstellungen: [...oben.einstellungen, schluss] };
+  const gesamt = shortBGesamt();
   const assDatei = schreibeTexte(wurzel, 'short-b', gesamt, o.sprache, fGesamt);
   const ausDatei = ausgabeName('short-b', o.sprache);
   const clips: ClipInfo[] = [

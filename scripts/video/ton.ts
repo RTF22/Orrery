@@ -1,0 +1,190 @@
+/**
+ * Vertonung der Einstellungen über ElevenLabs: Anfrage, Zwischenspeicher,
+ * Kostendeckel und Zeichenzeiten für die Untertitel.
+ * Importiert nichts aus `src/`. Der Schlüssel wird nur über
+ * `Vertonung.schluessel()` geholt, erst unmittelbar vor der ersten echten Anfrage.
+ */
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Drehbuch, Sprache } from './drehbuch.ts';
+import { sprechfassung } from './drehbuch.ts';
+import { SRT_MAX_ZEICHEN, haeppchen, teileInSaetze, zeitstempelSrt } from './untertitel.ts';
+
+export const STIMMEN: Record<Sprache, { stimme: string; modell: 'eleven_v3'; stability: number }> = {
+  de: { stimme: 'JBFqnCBsd6RMkjVDRZzb', modell: 'eleven_v3', stability: 0.5 }, // George
+  en: { stimme: 'pqHfZKP75CvOlQylNhV4', modell: 'eleven_v3', stability: 0.5 }, // Bill
+};
+
+/** Zeichenzeiten aus `alignment` der Antwort (Sekunden). */
+export interface Ausrichtung { zeichen: string[]; von: number[]; bis: number[] }
+
+export interface Aufnahme { text: string; sprache: Sprache; datei: string; ausrichtung: Ausrichtung; kosten: number }
+
+const API = 'https://api.elevenlabs.io/v1/text-to-speech';
+
+export function anfrageFuer(text: string, sprache: Sprache): { url: string; body: string } {
+  const s = STIMMEN[sprache];
+  return {
+    url: `${API}/${s.stimme}/with-timestamps?output_format=mp3_44100_128`,
+    body: JSON.stringify({ text, model_id: s.modell, voice_settings: { stability: s.stability } }),
+  };
+}
+
+/** Sha256 über Stimme, Modell, Einstellungen und Text; die ersten 16 Hexzeichen. */
+export function cacheSchluessel(text: string, sprache: Sprache): string {
+  const s = STIMMEN[sprache];
+  return createHash('sha256').update(JSON.stringify([s.stimme, s.modell, s.stability, text])).digest('hex').slice(0, 16);
+}
+
+/** Erstes und letztes Zeichen, das kein Leerraum ist. */
+export function sprechIntervall(a: Ausrichtung): { von: number; bis: number } {
+  const nichtLeer = (z: string): boolean => z.trim().length > 0;
+  const erst = a.zeichen.findIndex(nichtLeer);
+  let letzt = -1;
+  a.zeichen.forEach((z, i) => { if (nichtLeer(z)) letzt = i; });
+  if (erst < 0 || letzt < 0) throw new Error('Ausrichtung ohne Sprechzeichen.');
+  return { von: a.von[erst]!, bis: a.bis[letzt]! };
+}
+
+/**
+ * Zeitspanne jedes Satzes im Zeichenstrom; die Sätze werden der Reihe nach
+ * gesucht, Leerraum zählt dabei nicht (Umbrüche im Text stören nicht).
+ */
+export function satzZeiten(a: Ausrichtung, saetze: string[]): { von: number; bis: number }[] {
+  const index: number[] = [];
+  let kompakt = '';
+  a.zeichen.forEach((z, i) => {
+    for (const c of z) if (c.trim().length > 0) { kompakt += c; index.push(i); }
+  });
+  let pos = 0;
+  return saetze.map((satz) => {
+    const gesucht = satz.replace(/\s+/g, '');
+    const treffer = kompakt.indexOf(gesucht, pos);
+    if (gesucht.length === 0 || treffer < 0) throw new Error(`Satz nicht in der Ausrichtung gefunden: „${satz.slice(0, 40)}“`);
+    pos = treffer + gesucht.length;
+    return { von: a.von[index[treffer]!]!, bis: a.bis[index[pos - 1]!]! };
+  });
+}
+
+/**
+ * Sprechtext als SRT nach den Zeichenzeiten der Aufnahme. Satz k der
+ * Sprechfassung gehört zu Satz k des Sprechtexts (mit Ziffern).
+ */
+export function srtAusTon(
+  d: Drehbuch, sprache: Sprache, tonStart: (i: number) => number, ausrichtung: (i: number) => Ausrichtung | undefined,
+): string {
+  const bloecke: string[] = [];
+  d.einstellungen.forEach((e, i) => {
+    const anzeige = teileInSaetze(e.sprechtext[sprache]);
+    if (anzeige.length === 0) return;
+    const a = ausrichtung(i);
+    if (!a) throw new Error(`Keine Ausrichtung für Einstellung „${e.id}“.`);
+    const spruch = teileInSaetze(sprechfassung(e, sprache));
+    if (spruch.length !== anzeige.length) throw new Error(`Satzzahl von Sprechfassung und Sprechtext weicht ab in „${e.id}“.`);
+    const zeiten = satzZeiten(a, spruch);
+    anzeige.forEach((satz, k) => {
+      const z = zeiten[k]!;
+      for (const h of haeppchen(satz, tonStart(i) + z.von, z.bis - z.von, SRT_MAX_ZEICHEN)) {
+        bloecke.push(`${bloecke.length + 1}\n${zeitstempelSrt(h.von)} --> ${zeitstempelSrt(h.bis)}\n${h.text}\n`);
+      }
+    });
+  });
+  return bloecke.join('\n');
+}
+
+export interface Vertonung {
+  holen: (url: string, init: RequestInit) => Promise<Response>;
+  schluessel: () => string;
+  ordner: string;
+  maxZeichen: number;
+  protokoll: (zeile: string) => void;
+}
+
+/** Einstellungen mit Sprechfassung (optional nur eine) samt Text für die Stimme. */
+export function zuVertonen(d: Drehbuch, sprache: Sprache, nur?: string): { id: string; index: number; text: string }[] {
+  const liste = d.einstellungen
+    .map((e, index) => ({ id: e.id, index, text: sprechfassung(e, sprache).trim() }))
+    .filter((x) => x.text.length > 0);
+  if (nur !== undefined && !liste.some((x) => x.id === nur)) throw new Error(`Einstellung „${nur}“ hat keinen Sprechtext oder fehlt.`);
+  return nur === undefined ? liste : liste.filter((x) => x.id === nur);
+}
+
+const pfadFuer = (v: Vertonung, d: Drehbuch, sprache: Sprache, id: string, text: string): string =>
+  join(v.ordner, sprache, d.id, `${id}-${cacheSchluessel(text, sprache)}`);
+
+/** Gekürzter Antworttext, in dem der Schlüssel ersetzt ist. */
+function kuerze(text: string, schluessel: string): string {
+  const ohne = schluessel.length > 0 ? text.split(schluessel).join('***') : text;
+  return ohne.replace(/\s+/g, ' ').slice(0, 200);
+}
+
+/**
+ * Vertont alle Einstellungen mit Sprechtext. Fertige Aufnahmen kommen aus dem
+ * Zwischenspeicher. Der Kostendeckel gilt für die neu anzufragenden Zeichen und
+ * greift vor der ersten Anfrage. Keine Wiederholung bei Fehlern: Ein Fehler
+ * bricht ab, fertige Aufnahmen bleiben liegen. `zeichen` = neu angefragte Zeichen.
+ */
+export async function vertone(
+  d: Drehbuch, sprache: Sprache, v: Vertonung, nur?: string,
+): Promise<{ aufnahmen: Map<string, Aufnahme>; zeichen: number }> {
+  const liste = zuVertonen(d, sprache, nur);
+  const offen = liste.filter((x) => !existsSync(`${pfadFuer(v, d, sprache, x.id, x.text)}.json`));
+  const noetig = offen.reduce((s, x) => s + x.text.length, 0);
+  if (noetig > v.maxZeichen) {
+    throw new Error(`Kostendeckel: ${noetig} neue Zeichen übersteigen --max-zeichen ${v.maxZeichen}.`);
+  }
+  const aufnahmen = new Map<string, Aufnahme>();
+  let zeichen = 0;
+  let schluessel: string | undefined;
+  for (const x of liste) {
+    const basis = pfadFuer(v, d, sprache, x.id, x.text);
+    if (existsSync(`${basis}.json`)) {
+      const j = JSON.parse(readFileSync(`${basis}.json`, 'utf8')) as Aufnahme;
+      aufnahmen.set(x.id, { ...j, datei: `${basis}.mp3` });
+      continue;
+    }
+    schluessel ??= v.schluessel();
+    const anf = anfrageFuer(x.text, sprache);
+    const antwort = await v.holen(anf.url, {
+      method: 'POST',
+      headers: { 'xi-api-key': schluessel, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: anf.body,
+    });
+    if (!antwort.ok) {
+      throw new Error(`ElevenLabs-Antwort ${antwort.status} bei „${x.id}“: ${kuerze(await antwort.text(), schluessel)}`);
+    }
+    const kopf = Number(antwort.headers.get('character-cost'));
+    const kosten = Number.isFinite(kopf) ? kopf : 0;
+    const j = (await antwort.json()) as {
+      audio_base64: string;
+      alignment: { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] };
+    };
+    const ausrichtung: Ausrichtung = {
+      zeichen: j.alignment.characters, von: j.alignment.character_start_times_seconds, bis: j.alignment.character_end_times_seconds,
+    };
+    mkdirSync(join(v.ordner, sprache, d.id), { recursive: true });
+    writeFileSync(`${basis}.mp3`, Buffer.from(j.audio_base64, 'base64'));
+    const aufnahme: Aufnahme = { text: x.text, sprache, datei: `${basis}.mp3`, ausrichtung, kosten };
+    // Die Json-Datei kommt zuletzt: Ein Abbruch davor hinterlässt keine halbe Aufnahme.
+    writeFileSync(`${basis}.json`, JSON.stringify({ text: x.text, sprache, ausrichtung, kosten }));
+    appendFileSync(join(v.ordner, 'verbrauch.csv'), `${new Date().toISOString()};${d.id};${x.id};${sprache};${x.text.length};${kosten}\n`);
+    v.protokoll(`${d.id}/${x.id} (${sprache}): ${x.text.length} Zeichen, character-cost ${kosten}`);
+    aufnahmen.set(x.id, aufnahme);
+    zeichen += x.text.length;
+  }
+  return { aufnahmen, zeichen };
+}
+
+/** Trägt die Sprechdauern (auf 0,01 s) in die Längendatei ein; vorhandene Einträge bleiben. */
+export function schreibeTonlaengen(pfad: string, d: Drehbuch, sprache: Sprache, aufnahmen: Map<string, Aufnahme>): void {
+  const alt: Record<string, Partial<Record<Sprache, number>>> = existsSync(pfad)
+    ? (JSON.parse(readFileSync(pfad, 'utf8')) as Record<string, Partial<Record<Sprache, number>>>)
+    : {};
+  for (const [id, a] of aufnahmen) {
+    const { von, bis } = sprechIntervall(a.ausrichtung);
+    const schluessel = `${d.id}/${id}`;
+    alt[schluessel] = { ...alt[schluessel], [sprache]: Math.round((bis - von) * 100) / 100 };
+  }
+  writeFileSync(pfad, `${JSON.stringify(alt, null, 2)}\n`);
+}

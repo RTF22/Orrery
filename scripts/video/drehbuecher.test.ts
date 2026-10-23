@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { DREHBUECHER } from './drehbuecher';
+import { DREHBUECHER, shortBGesamt } from './drehbuecher';
 import { gesamtdauer, sprechdauer, sprechzeit, sprechfassung, startzeiten } from './drehbuch';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch';
 import { SCENES } from '../../src/data/scenes';
@@ -396,5 +396,19 @@ describe('Drehbücher: Sprechfassung für die Stimme', () => {
       if (schluessel === 'lang') continue;
       expect(buch.einstellungen.every((e) => e.kapitel === undefined)).toBe(true);
     }
+  });
+});
+
+describe('shortBGesamt', () => {
+  it('Einstellungen von short-b-oben, zuletzt der Schluss aus short-a, 540×960', () => {
+    const g = shortBGesamt();
+    const oben = DREHBUECHER['short-b-oben']!;
+    const schluss = DREHBUECHER['short-a']!.einstellungen.find((e) => e.id === 'schluss')!;
+    expect(g.id).toBe('short-b');
+    expect(g.breite).toBe(540);
+    expect(g.hoehe).toBe(960);
+    expect(g.fps).toBe(oben.fps);
+    expect(g.einstellungen).toEqual([...oben.einstellungen, schluss]);
+    expect(g.einstellungen.at(-1)!.id).toBe('schluss');
   });
 });
