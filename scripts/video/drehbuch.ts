@@ -42,7 +42,8 @@ export interface Einstellung {
   /** Art `kamera` und `schluss`. */
   punkte?: Kamerapunkt[];
   szene?: { id: string; seed: number; startSek: number };
-  himmel?: { ziel: string; fovGrad: number };
+  /** `lupe` = Größenüberhöhung der Himmelssicht (ohne Angabe 1). */
+  himmel?: { ziel: string; fovGrad: number; lupe?: number };
   /** Art `schluss`; die Variante wertet erst das Zusammensetzen aus. */
   schluss?: { variante: 'A' | 'B' };
   einblendung?: 'sichtlinie';

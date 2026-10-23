@@ -236,7 +236,7 @@ async function rendereEinstellungen(
       }
       // Vorlauf gegen das Nachgleiten der Kamera am Schnitt (2 s virtuell).
       for (let i = 0; i < 60; i++) { await setze(index, 0); await sitzung.schritt(1000 / buch.fps); }
-      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false);
+      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false, (e.himmel?.lupe ?? 1) > 1);
 
       const t0 = Date.now();
       for (let i = 0; i < bilder; i++) {
@@ -246,7 +246,7 @@ async function rendereEinstellungen(
         await sitzung.bild(join(bilderDir, `${pad(i + 1)}.png`));
       }
       renderMs += Date.now() - t0;
-      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false);
+      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false, (e.himmel?.lupe ?? 1) > 1);
       bilderGesamt += bilder;
       await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
       clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });

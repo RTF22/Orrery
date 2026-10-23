@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { interpoliere, zustandFuer, wendeAn, sonnenaufgangVersatzGrad } from './regie';
+import { interpoliere, zustandFuer, wendeAn, sonnenaufgangVersatzGrad, setzeGuertelFaktor, GUERTEL_FAKTOR } from './regie';
 import type { Einstellung, Kamerapunkt } from './drehbuch';
 import { SCENES } from '../../src/data/scenes';
 import { bodyIndex } from '../../src/data/index';
 import { plannedSceneAt } from '../../src/sim/director';
 import { geozentrischeRichtung, naechsteOpposition } from '../../src/sim/geozentrisch';
 import { blickVektor } from '../../src/render/camera/flug';
-import { useStore } from '../../src/store/index';
+import { useStore, DEFAULT_STATE } from '../../src/store/index';
 
 const JD = 2461619.92;
 
@@ -114,5 +114,63 @@ describe('wendeAn', () => {
     expect(s.scale.preset).toBe('schaubild');
     expect(s.ui.hidden).toBe(true);
     expect(s.cinema.running).toBe(false);
+  });
+});
+
+describe('Anzeige ohne Erbe', () => {
+  it('display ist App-Standard plus Patch', () => {
+    const z = zustandFuer(basis('kamera', { punkte: [punkt(0, 0, 3)], anzeige: { labels: false } }), 0);
+    for (const k of Object.keys(DEFAULT_STATE.display)) expect(z.display).toHaveProperty(k);
+    expect(z.display.nightFill).toBe(0.25);
+    expect(z.display.labels).toBe(false);
+  });
+
+  it('keine Anzeige erbt', () => {
+    const a = basis('kamera', { punkte: [punkt(0, 0, 3)], anzeige: { nightFill: 0.02, belts: false } });
+    const b = basis('kamera', { punkte: [punkt(0, 0, 3)], anzeige: {} });
+    wendeAn(zustandFuer(a, 0));
+    expect(useStore.getState().display.nightFill).toBe(0.02);
+    wendeAn(zustandFuer(b, 0));
+    expect(useStore.getState().display.nightFill).toBe(0.25);
+    expect(useStore.getState().display.belts).toBe(true);
+  });
+
+  it('Gürtelfaktor steht in jedem Zustand', () => {
+    for (const art of ['kamera', 'schluss'] as const) {
+      expect(zustandFuer(basis(art, { punkte: [punkt(0, 0, 3)] }), 0).guertelFaktor).toBe(GUERTEL_FAKTOR);
+    }
+    expect(zustandFuer(basis('szene', { szene: { id: 'saturn-streiflicht', seed: 1, startSek: 0 } }), 0).guertelFaktor).toBe(GUERTEL_FAKTOR);
+    expect(zustandFuer(basis('himmel', { himmel: { ziel: 'mars', fovGrad: 20 } }), 0).guertelFaktor).toBe(GUERTEL_FAKTOR);
+  });
+});
+
+describe('setzeGuertelFaktor', () => {
+  const material = (alb?: number): { material: { uniforms: Record<string, { value: number }>; userData: Record<string, unknown> } } => ({
+    material: { uniforms: alb === undefined ? { uPunkt: { value: 1 } } : { uAlbedo: { value: alb }, uPunkt: { value: 1 } }, userData: {} },
+  });
+  const szene = (objekte: unknown[]): { traverse(cb: (o: unknown) => void): void } => ({ traverse: (cb) => objekte.forEach(cb) });
+
+  it('wirkt nicht doppelt', () => {
+    const a = material(0.1);
+    const b = material(0.12);
+    const c = material();
+    const s = szene([a, b, c, {}]);
+    expect(setzeGuertelFaktor(s, 0.5)).toBe(2);
+    expect(a.material.uniforms.uAlbedo!.value).toBeCloseTo(0.05, 12);
+    expect(b.material.uniforms.uAlbedo!.value).toBeCloseTo(0.06, 12);
+    expect(setzeGuertelFaktor(s, 0.5)).toBe(2);
+    expect(a.material.uniforms.uAlbedo!.value).toBeCloseTo(0.05, 12);
+    setzeGuertelFaktor(s, 1);
+    expect(a.material.uniforms.uAlbedo!.value).toBeCloseTo(0.1, 12);
+    expect(b.material.uniforms.uAlbedo!.value).toBeCloseTo(0.12, 12);
+  });
+});
+
+describe('Lupe', () => {
+  it('übernimmt lupe aus der Himmelseinstellung, sonst 1', () => {
+    const mit = zustandFuer(basis('himmel', { himmel: { ziel: 'mars', fovGrad: 20, lupe: 50 } }), 0);
+    expect((mit.camera.geo as { lupe: number }).lupe).toBe(50);
+    const ohne = zustandFuer(basis('himmel', { himmel: { ziel: 'mars', fovGrad: 20 } }), 0);
+    expect((ohne.camera.geo as { lupe: number }).lupe).toBe(1);
   });
 });

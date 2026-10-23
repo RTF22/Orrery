@@ -9,7 +9,7 @@ import { SCALE_PRESETS, scaledPositionAt, scaledRadius } from '../../src/sim/sca
 import { bodyIndex } from '../../src/data/index';
 import { SCENES } from '../../src/data/scenes';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../../src/sim/geozentrisch';
-import { useStore } from '../../src/store/index';
+import { useStore, DEFAULT_STATE } from '../../src/store/index';
 import type { Einstellung, Kamerapunkt } from './drehbuch';
 
 export interface BildZustand {
@@ -19,6 +19,39 @@ export interface BildZustand {
   display: Record<string, unknown>;
   ui: { hidden: boolean };
   cinema: Record<string, unknown>;
+  /** Faktor für die Albedo der Gürtelpunkte (nur im Video gedämpft). */
+  guertelFaktor: number;
+}
+
+/** Dämpfung der Gürtel im Video; der Wert wird in Task 4 gemessen. */
+export const GUERTEL_FAKTOR = 0.35;
+
+/** Das Nötige einer Szene, damit `setzeGuertelFaktor` auch ohne Three.js testbar ist. */
+export interface GuertelSzene { traverse(cb: (o: unknown) => void): void }
+
+interface MitMaterial {
+  material?: { uniforms?: Record<string, { value: number } | undefined>; userData?: Record<string, unknown> };
+}
+
+/**
+ * Setzt die Albedo aller Gürtelmaterialien auf `Basis · faktor`. Gürtelmaterialien
+ * erkennt man an den Uniforms `uAlbedo` und `uPunkt` (nur `render/belts.ts` hat
+ * beide). Die Ausgangsalbedo merkt sich `material.userData.guertelBasis`, damit
+ * wiederholte Aufrufe nicht mehrfach dämpfen. Rückgabe: Anzahl der Materialien.
+ */
+export function setzeGuertelFaktor(szene: GuertelSzene, faktor: number): number {
+  let anzahl = 0;
+  szene.traverse((o) => {
+    const m = (o as MitMaterial).material;
+    const alb = m?.uniforms?.['uAlbedo'];
+    if (!m || !alb || !m.uniforms?.['uPunkt']) return;
+    m.userData ??= {};
+    const basis = typeof m.userData['guertelBasis'] === 'number' ? m.userData['guertelBasis'] : alb.value;
+    m.userData['guertelBasis'] = basis;
+    alb.value = basis * faktor;
+    anzahl++;
+  });
+  return anzahl;
 }
 
 type Preset = 'schaubild' | 'realistisch';
@@ -124,9 +157,10 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     camera: {},
     time: { jd, paused: true, rateDaysPerSec: 0 },
     scale: { ...s, preset },
-    display: { ...e.anzeige },
+    display: { ...DEFAULT_STATE.display, ...e.anzeige },
     ui: { hidden: !e.oberflaeche },
     cinema: { running: false, shuffle: false },
+    guertelFaktor: GUERTEL_FAKTOR,
   };
 
   if (e.art === 'szene') {
@@ -142,7 +176,7 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     z.camera = {
       mode: 'geozentrisch',
       targetId: e.himmel.ziel,
-      geo: { yaw: w.yaw, pitch: w.pitch, fovDeg: e.himmel.fovGrad, lupe: 1 },
+      geo: { yaw: w.yaw, pitch: w.pitch, fovDeg: e.himmel.fovGrad, lupe: e.himmel.lupe ?? 1 },
     };
     z.display = { ...z.display, spuren: true, ekliptik: true };
   } else {
@@ -166,4 +200,7 @@ export function wendeAn(z: BildZustand): void {
   st.setDisplay(z.display as never);
   st.setUi(z.ui);
   st.setCamera(z.camera as never);
+  // Nur in der Seite (DEV-Build): im Test gibt es keine Szene.
+  const szene = (globalThis as { scene?: GuertelSzene }).scene;
+  if (szene) setzeGuertelFaktor(szene, z.guertelFaktor);
 }

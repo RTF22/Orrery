@@ -16,7 +16,8 @@ export interface Sitzung {
   basis: string;
   schritt(ms: number): Promise<void>;
   warteAufTexturen(ziel: string): Promise<number>;
-  pruefeOberflaeche(erlaubt: boolean): Promise<void>;
+  /** `lupeErlaubt`: der Lupenhinweis „Größen überhöht (n×)“ ist dann kein Befund. */
+  pruefeOberflaeche(erlaubt: boolean, lupeErlaubt?: boolean): Promise<void>;
   bild(pfad: string): Promise<void>;
   schliessen(): Promise<void>;
 }
@@ -38,6 +39,8 @@ const LEISTE = '.minileiste';
  * Bereich mit Text.
  */
 const MELDUNGEN = '[aria-live], [role=status], [role=alert]';
+/** Anfang des Lupenhinweises (`himmel.groessenUeberhoeht` in de.ts und en.ts). */
+const LUPENHINWEIS = ['Größen überhöht (', 'Sizes exaggerated ('];
 
 export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
   const basisUrl = o.basisUrl ?? STANDARD_BASIS_URL;
@@ -115,19 +118,23 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
       }
       throw new Error(`Texturen von „${ziel}“ nach ${MAX_SCHRITTE} Schritten nicht stabil geladen (letzte Breite ${letzte}).`);
     },
-    async pruefeOberflaeche(erlaubt) {
+    async pruefeOberflaeche(erlaubt, lupeErlaubt = false) {
       if (erlaubt) return;
-      const befund = await seite.evaluate((sel) => {
+      const befund = await seite.evaluate(({ sel, lupe }) => {
         const sichtbar = (e: Element): boolean => {
           const r = e.getBoundingClientRect();
           const st = getComputedStyle(e);
           return r.width > 0 && r.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
         };
+        const fremd = (e: Element): boolean => {
+          const text = (e.textContent ?? '').trim();
+          return sichtbar(e) && text !== '' && !(lupe !== null && e.matches('[role=status]') && lupe.some((a) => text.startsWith(a)));
+        };
         return {
           dialog: Array.from(document.querySelectorAll('[role=dialog]')).some(sichtbar),
-          meldung: Array.from(document.querySelectorAll(sel)).some((e) => sichtbar(e) && (e.textContent ?? '').trim() !== ''),
+          meldung: Array.from(document.querySelectorAll(sel)).some(fremd),
         };
-      }, MELDUNGEN);
+      }, { sel: MELDUNGEN, lupe: lupeErlaubt ? LUPENHINWEIS : null });
       if (befund.dialog) throw new Error('Fremde Oberfläche im Bild: ein Dialog ist sichtbar.');
       if (befund.meldung) throw new Error('Fremde Oberfläche im Bild: eine Meldung der App ist sichtbar.');
     },
