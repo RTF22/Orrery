@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Drehbuch } from './drehbuch.ts';
 import { assAus, haeppchen, maxZeichenFuer, teileInSaetze, teileLangenSatz, zeitstempelAss } from './untertitel.ts';
 import { DREHBUECHER } from './drehbuecher.ts';
+import { sprechzeit, startzeiten } from './drehbuch.ts';
+import type { Einstellung } from './drehbuch.ts';
 
 const D: Drehbuch = {
   id: 't', breite: 960, hoehe: 540, fps: 30,
@@ -42,8 +44,8 @@ describe('assAus', () => {
   it('schreibt je Einstellung mit Sprechtext genau eine Zeile', () => {
     const sprech = zeilen.filter((z) => z.startsWith('Dialogue:') && z.includes(',Sprechtext,'));
     expect(sprech).toHaveLength(2);
-    expect(sprech[0]).toContain('0:00:00.00,0:00:04.00');
-    // c beginnt nach b mit Blende: 4 + 4 - 1 = 7
+    expect(sprech[0]).toContain('0:00:00.00,0:00:03.00');
+    // a endet vor der Blende von b (Sprechzeit 3 s); c beginnt bei 4 + 4 - 1 = 7
     expect(sprech[1]).toContain('0:00:07.00,0:00:09.00');
   });
   it('maskiert Klammern und wandelt den Zeilenumbruch im Sprechtext in ein Leerzeichen', () => {
@@ -118,5 +120,79 @@ describe('Ordinalzahl und Zeichengrenze', () => {
         }
       }
     }
+  });
+});
+
+interface Zeile { stil: string; von: number; bis: number; text: string }
+
+function sprechzeilen(ass: string): Zeile[] {
+  const sek = (t: string): number => {
+    const [h, m, rest] = t.split(':');
+    return Number(h) * 3600 + Number(m) * 60 + Number(rest);
+  };
+  return ass.split('\n').filter((z) => z.startsWith('Dialogue:'))
+    .map((z) => z.slice('Dialogue: '.length).split(','))
+    .map((f) => ({ stil: f[3]!, von: sek(f[1]!), bis: sek(f[2]!), text: f.slice(9).join(',') }))
+    .filter((z) => z.stil === 'Sprechtext' || z.stil === 'SprechtextHoch');
+}
+
+function ueberlappungen(zeilen: Zeile[]): number {
+  const s = [...zeilen].sort((a, b) => a.von - b.von);
+  let n = 0;
+  for (let i = 1; i < s.length; i++) if (s[i]!.von < s[i - 1]!.bis - 1e-6) n++;
+  return n;
+}
+
+const eins = (id: string, uebergang?: 'blende', extra: Partial<Einstellung> = {}): Einstellung => ({
+  id, dauer: 15, art: 'kamera', jdStart: 0, tageJeSekunde: 0, preset: 'schaubild', anzeige: {},
+  sprechtext: { de: 'Erster Satz hier. Zweiter Satz folgt dort. Dritter Satz endet bald.', en: 'One. Two. Three.' },
+  quellen: [], ...(uebergang ? { uebergang } : {}), ...extra,
+});
+
+describe('assAus: Sprechzeit vor Blenden', () => {
+  const drei: Drehbuch = {
+    id: 't3', breite: 960, hoehe: 540, fps: 30,
+    einstellungen: [eins('a'), eins('b', 'blende'), eins('c', 'blende')],
+  };
+  it('keine zwei Sprechzeilen überlappen, das letzte Häppchen endet bei start + sprechzeit', () => {
+    const z = sprechzeilen(assAus(drei, 'de'));
+    expect(ueberlappungen(z)).toBe(0);
+    const starts = startzeiten(drei);
+    drei.einstellungen.forEach((_, i) => {
+      const start = starts[i]!;
+      const ende = start + sprechzeit(drei, i);
+      const inDieser = z.filter((x) => x.von >= start - 1e-6 && x.von < ende - 1e-6);
+      expect(Math.max(...inDieser.map((x) => x.bis))).toBeCloseTo(ende, 1);
+    });
+  });
+  it('Langfassung ohne Überlappung', () => {
+    const lang = DREHBUECHER['lang']!;
+    expect(ueberlappungen(sprechzeilen(assAus(lang, 'de')))).toBe(0);
+  });
+});
+
+describe('assAus: Stil SprechtextHoch', () => {
+  const d: Drehbuch = {
+    id: 'th', breite: 960, hoehe: 540, fps: 30,
+    einstellungen: [eins('a', undefined, { oberflaeche: { bis: 4 } })],
+  };
+  const ass = assAus(d, 'de');
+  it('Häppchen vor start + 4 sind hoch, die übrigen normal', () => {
+    const z = sprechzeilen(ass);
+    expect(z.length).toBeGreaterThan(1);
+    for (const x of z) expect(x.stil).toBe(x.von < 4 ? 'SprechtextHoch' : 'Sprechtext');
+    expect(z.some((x) => x.stil === 'SprechtextHoch')).toBe(true);
+    expect(z.some((x) => x.stil === 'Sprechtext')).toBe(true);
+  });
+  it('die Stilzeile gleicht Sprechtext bis auf MarginV = round(hoehe * 0.16)', () => {
+    const stil = (n: string): string[] => ass.split('\n').find((l) => l.startsWith(`Style: ${n},`))!.slice(`Style: ${n},`.length).split(',');
+    const a = stil('Sprechtext');
+    const b = stil('SprechtextHoch');
+    expect(b[20]).toBe(String(Math.round(540 * 0.16)));
+    expect(a.filter((_, i) => i !== 20)).toEqual(b.filter((_, i) => i !== 20));
+  });
+  it('bei oberflaeche: true bleibt der normale Stil', () => {
+    const z = sprechzeilen(assAus({ ...d, einstellungen: [eins('a', undefined, { oberflaeche: true })] }, 'de'));
+    expect(z.every((x) => x.stil === 'Sprechtext')).toBe(true);
   });
 });

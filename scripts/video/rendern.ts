@@ -82,6 +82,9 @@ function setzeZustand(seite: Page, schluessel: string, index: number, lokal: num
   }, [schluessel, index, lokal] as const);
 }
 
+/** Fenstergröße der Monitor-Sitzung im Schlussbild; das Bild wird ins Monitorrechteck verkleinert. */
+const MONITOR_FENSTER = { breite: 1920, hoehe: 1080 } as const;
+
 interface Hintergrund { monitor: Rechteck; handy: Rechteck; qr: Rechteck; qrInhalt: string }
 
 /** Ruft den Hintergrund-Erzeuger auf und liest die Rechtecke aus seiner JSON-Ausgabe. */
@@ -102,20 +105,26 @@ interface SchlussParameter {
 }
 
 /**
- * Schlussbild: Desktop- und Handy-Sitzung bekommen je Bild denselben Zustand und
- * denselben Schritt; beide Bildfolgen werden auf den Hintergrund gelegt.
+ * Schlussbild: Eine eigene Monitor-Sitzung (`MONITOR_FENSTER`) und eine Handy-Sitzung
+ * bekommen je Bild denselben Zustand und denselben Schritt; beide Bildfolgen werden
+ * auf den Hintergrund gelegt.
  * Bilder unter `bilderDir/desktop` und `bilderDir/handy`; liefert die Renderzeit in ms.
  */
-async function rendereSchluss(desktop: Sitzung, p: SchlussParameter): Promise<number> {
+async function rendereSchluss(p: SchlussParameter): Promise<number> {
   const { schluessel, index, e, buch, bilder, bilderDir } = p;
-  const handy = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe, geraet: 'a55' });
+  const lupe = (e.himmel?.lupe ?? 1) > 1;
+  const desktop = await oeffneSitzung({ breite: MONITOR_FENSTER.breite, hoehe: MONITOR_FENSTER.hoehe });
+  let handy: Sitzung | undefined;
   try {
-    await ladeModule(handy);
+    handy = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe, geraet: 'a55' });
+    const handySitzung = handy;
+    await ladeModule(desktop);
+    await ladeModule(handySitzung);
     const verzDesktop = join(bilderDir, 'desktop');
     const verzHandy = join(bilderDir, 'handy');
     mkdirSync(verzDesktop, { recursive: true });
     mkdirSync(verzHandy, { recursive: true });
-    const beide = async (f: (s: Sitzung) => Promise<unknown>): Promise<void> => { await f(desktop); await f(handy); };
+    const beide = async (f: (s: Sitzung) => Promise<unknown>): Promise<void> => { await f(desktop); await f(handySitzung); };
 
     // Zuerst: fehlendes Python oder `qrcode` soll vor der langen Bildschleife auffallen.
     const r = erzeugeHintergrund(e.schluss?.variante ?? 'A', buch, p.sprache, join(bilderDir, 'hintergrund.png'));
@@ -125,7 +134,7 @@ async function rendereSchluss(desktop: Sitzung, p: SchlussParameter): Promise<nu
     await beide((s) => setzeZustand(s.seite, schluessel, index, 0));
     const ziel = e.punkte?.[0]?.ziel;
     if (ziel) {
-      for (const s of [desktop, handy]) {
+      for (const s of [desktop, handySitzung]) {
         try {
           await s.warteAufTexturen(ziel);
         } catch (f) {
@@ -140,17 +149,17 @@ async function rendereSchluss(desktop: Sitzung, p: SchlussParameter): Promise<nu
       await beide((s) => setzeZustand(s.seite, schluessel, index, 0));
       await beide((s) => s.schritt(1000 / buch.fps));
     }
-    await beide((s) => s.pruefeOberflaeche(e.oberflaeche ?? false));
+    await beide((s) => s.pruefeOberflaeche(e.oberflaeche !== undefined, lupe));
 
     const t0 = Date.now();
     for (let i = 0; i < bilder; i++) {
       await beide((s) => setzeZustand(s.seite, schluessel, index, i / buch.fps));
       await beide((s) => s.schritt(1000 / buch.fps));
       await desktop.bild(join(verzDesktop, `${pad(i + 1)}.png`));
-      await handy.bild(join(verzHandy, `${pad(i + 1)}.png`));
+      await handySitzung.bild(join(verzHandy, `${pad(i + 1)}.png`));
     }
     const ms = Date.now() - t0;
-    await beide((s) => s.pruefeOberflaeche(e.oberflaeche ?? false));
+    await beide((s) => s.pruefeOberflaeche(e.oberflaeche === true, lupe));
 
     await fuehreFfmpegAus(argsSchluss({
       hintergrund: join(p.ordner, e.id, 'hintergrund.png'),
@@ -161,7 +170,8 @@ async function rendereSchluss(desktop: Sitzung, p: SchlussParameter): Promise<nu
     }), p.wurzel);
     return ms;
   } finally {
-    await handy.schliessen();
+    await handy?.schliessen();
+    await desktop.schliessen();
   }
 }
 
@@ -216,7 +226,7 @@ async function rendereEinstellungen(
 
       const index = original.einstellungen.findIndex((x) => x.id === e.id);
       if (e.art === 'schluss') {
-        renderMs += await rendereSchluss(sitzung, { schluessel, index, e, buch, bilder, bilderDir, dateiClip, wurzel, ordner, sprache, warnungen });
+        renderMs += await rendereSchluss({ schluessel, index, e, buch, bilder, bilderDir, dateiClip, wurzel, ordner, sprache, warnungen });
         bilderGesamt += bilder;
         clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });
         console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder (Schlussbild)`);
@@ -236,7 +246,7 @@ async function rendereEinstellungen(
       }
       // Vorlauf gegen das Nachgleiten der Kamera am Schnitt (2 s virtuell).
       for (let i = 0; i < 60; i++) { await setze(index, 0); await sitzung.schritt(1000 / buch.fps); }
-      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false, (e.himmel?.lupe ?? 1) > 1);
+      await sitzung.pruefeOberflaeche(e.oberflaeche !== undefined, (e.himmel?.lupe ?? 1) > 1);
 
       const t0 = Date.now();
       for (let i = 0; i < bilder; i++) {
@@ -246,7 +256,7 @@ async function rendereEinstellungen(
         await sitzung.bild(join(bilderDir, `${pad(i + 1)}.png`));
       }
       renderMs += Date.now() - t0;
-      await sitzung.pruefeOberflaeche(e.oberflaeche ?? false, (e.himmel?.lupe ?? 1) > 1);
+      await sitzung.pruefeOberflaeche(e.oberflaeche === true, (e.himmel?.lupe ?? 1) > 1);
       bilderGesamt += bilder;
       await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
       clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });

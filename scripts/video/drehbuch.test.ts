@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { startzeiten, gesamtdauer, sprechdauer, bilderZahl } from './drehbuch';
+import { startzeiten, gesamtdauer, sprechdauer, bilderZahl, oberflaecheSichtbar, sprechzeit } from './drehbuch';
 import type { Drehbuch, Einstellung } from './drehbuch';
 
 function einstellung(id: string, dauer: number, uebergang?: 'schnitt' | 'blende'): Einstellung {
@@ -26,5 +26,21 @@ describe('Drehbuch', () => {
   });
   it('bilderZahl rundet', () => {
     expect(bilderZahl(einstellung('x', 2.51), 30)).toBe(75);
+  });
+  it('oberflaecheSichtbar: { bis } endet exklusiv, true gilt ganz, ohne Feld nie', () => {
+    const mit = { ...einstellung('o', 15), oberflaeche: { bis: 4 } } as Einstellung;
+    expect(oberflaecheSichtbar(mit, 3.99)).toBe(true);
+    expect(oberflaecheSichtbar(mit, 4)).toBe(false);
+    const ganz = { ...einstellung('g', 15), oberflaeche: true as const };
+    expect(oberflaecheSichtbar(ganz, 0)).toBe(true);
+    expect(oberflaecheSichtbar(ganz, 9.9)).toBe(true);
+    expect(oberflaecheSichtbar(einstellung('n', 15), 0)).toBe(false);
+  });
+  it('sprechzeit: dauer minus Blende, wenn die nächste Einstellung mit Blende beginnt', () => {
+    const d: Drehbuch = {
+      ...buch,
+      einstellungen: [einstellung('a', 15), einstellung('b', 15, 'blende'), einstellung('c', 15, 'blende')],
+    };
+    expect(d.einstellungen.map((_, i) => sprechzeit(d, i))).toEqual([14, 14, 15]);
   });
 });

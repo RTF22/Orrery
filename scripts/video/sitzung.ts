@@ -33,6 +33,8 @@ const MAX_SCHRITTE = 900;
  * versteckt und deshalb nicht mehr geprüft.
  */
 const LEISTE = '.minileiste';
+/** Hülle aller Panels (`src/ui/App.tsx`); sie fehlt im DOM, solange `ui.hidden` gilt. */
+const EBENE = '.ui-ebene';
 /**
  * Meldungen der App (Gesten-, Tempo-, Lupenhinweis, Kopfzeile) liegen in
  * `aria-live`-Bereichen oder `role=status`/`alert`; sichtbar ist nur ein
@@ -120,7 +122,7 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
     },
     async pruefeOberflaeche(erlaubt, lupeErlaubt = false) {
       if (erlaubt) return;
-      const befund = await seite.evaluate(({ sel, lupe }) => {
+      const befund = await seite.evaluate(({ sel, lupe, ebeneSel }) => {
         const sichtbar = (e: Element): boolean => {
           const r = e.getBoundingClientRect();
           const st = getComputedStyle(e);
@@ -133,9 +135,11 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
         return {
           dialog: Array.from(document.querySelectorAll('[role=dialog]')).some(sichtbar),
           meldung: Array.from(document.querySelectorAll(sel)).some(fremd),
+          ebene: Array.from(document.querySelectorAll(ebeneSel)).some(sichtbar),
         };
-      }, { sel: MELDUNGEN, lupe: lupeErlaubt ? LUPENHINWEIS : null });
+      }, { sel: MELDUNGEN, lupe: lupeErlaubt ? LUPENHINWEIS : null, ebeneSel: EBENE });
       if (befund.dialog) throw new Error('Fremde Oberfläche im Bild: ein Dialog ist sichtbar.');
+      if (befund.ebene) throw new Error('Fremde Oberfläche im Bild: die Oberflächenebene ist sichtbar.');
       if (befund.meldung) throw new Error('Fremde Oberfläche im Bild: eine Meldung der App ist sichtbar.');
     },
     async bild(pfad) {

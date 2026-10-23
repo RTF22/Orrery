@@ -10,6 +10,7 @@ import { bodyIndex } from '../../src/data/index';
 import { SCENES } from '../../src/data/scenes';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../../src/sim/geozentrisch';
 import { useStore, DEFAULT_STATE } from '../../src/store/index';
+import { oberflaecheSichtbar } from './drehbuch';
 import type { Einstellung, Kamerapunkt } from './drehbuch';
 
 export interface BildZustand {
@@ -158,7 +159,7 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     time: { jd, paused: true, rateDaysPerSec: 0 },
     scale: { ...s, preset },
     display: { ...DEFAULT_STATE.display, ...e.anzeige },
-    ui: { hidden: !e.oberflaeche },
+    ui: { hidden: !oberflaecheSichtbar(e, lokal) },
     cinema: { running: false, shuffle: false },
     guertelFaktor: GUERTEL_FAKTOR,
   };

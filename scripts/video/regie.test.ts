@@ -22,6 +22,14 @@ const punkt = (t: number, az: number, radien: number, el = 0): Kamerapunkt =>
 
 function mod360(x: number): number { return ((x % 360) + 360) % 360; }
 
+describe('zustandFuer: Oberfläche', () => {
+  it('{ bis: 4 }: sichtbar vor 4 s, danach versteckt', () => {
+    const e = basis('kamera', { oberflaeche: { bis: 4 }, punkte: [punkt(0, 0, 3)] });
+    expect(zustandFuer(e, 3.9).ui.hidden).toBe(false);
+    expect(zustandFuer(e, 4).ui.hidden).toBe(true);
+  });
+});
+
 describe('sonnenaufgangVersatzGrad', () => {
   it('liefert 157,3° für die Erde bei 2,6 Radien und 6°', () => {
     expect(sonnenaufgangVersatzGrad(JD, 2.6, 6)).toBeCloseTo(157.3, 0);

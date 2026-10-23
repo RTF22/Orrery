@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { DREHBUECHER } from './drehbuecher';
-import { gesamtdauer, sprechdauer } from './drehbuch';
+import { gesamtdauer, sprechdauer, sprechzeit } from './drehbuch';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch';
 import { SCENES } from '../../src/data/scenes';
 import { bodyIndex } from '../../src/data/index';
@@ -114,17 +114,17 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht für den Sprechtext', () => {
     for (const [id, d] of alle()) {
-      for (const e of d.einstellungen) {
-        for (const s of SPRACHEN) expect(e.dauer, `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
+      for (const [i, e] of d.einstellungen.entries()) {
+        for (const s of SPRACHEN) expect(sprechzeit(d, i), `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
       }
     }
   });
 
   it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
     for (const [id, d] of alle()) {
-      for (const e of d.einstellungen) {
-        expect(e.dauer, `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
-        expect(e.dauer, `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
+      for (const [i, e] of d.einstellungen.entries()) {
+        expect(sprechzeit(d, i), `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
+        expect(sprechzeit(d, i), `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
       }
     }
   });

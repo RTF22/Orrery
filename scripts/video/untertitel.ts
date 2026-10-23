@@ -3,7 +3,7 @@
  * Importiert nichts aus `src/`.
  */
 import type { Drehbuch, Sprache } from './drehbuch.ts';
-import { startzeiten } from './drehbuch.ts';
+import { oberflaecheSichtbar, sprechzeit, startzeiten } from './drehbuch.ts';
 
 /** Sekunden als ASS-Zeit `H:MM:SS.cc`. */
 export function zeitstempelAss(sek: number): string {
@@ -100,6 +100,8 @@ export function assAus(d: Drehbuch, sprache: Sprache): string {
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
     `Style: Sprechtext,Segoe UI,${sprechGroesse},&H00FFFFFF,&H00FFFFFF,&H00202020,&H80000000,0,0,0,0,100,100,0,0,1,${rand},0,2,${Math.round(d.breite * 0.05)},${Math.round(d.breite * 0.05)},${randV},1`,
+    // Hoch: über der Oberfläche der Bedienmomente (Rand unten 16 % der Bildhöhe).
+    `Style: SprechtextHoch,Segoe UI,${sprechGroesse},&H00FFFFFF,&H00FFFFFF,&H00202020,&H80000000,0,0,0,0,100,100,0,0,1,${rand},0,2,${Math.round(d.breite * 0.05)},${Math.round(d.breite * 0.05)},${Math.round(d.hoehe * 0.16)},1`,
     `Style: Bildtext,Segoe UI,${bildGroesse},&H00FFFFFF,&H00FFFFFF,&H00202020,&H80000000,1,0,0,0,100,100,0,0,1,${rand},0,8,${Math.round(d.breite * 0.05)},${Math.round(d.breite * 0.05)},${randV},1`,
     '',
     '[Events]',
@@ -110,8 +112,9 @@ export function assAus(d: Drehbuch, sprache: Sprache): string {
     const start = starts[i] ?? 0;
     const sprech = e.sprechtext[sprache];
     if (sprech.trim().length > 0) {
-      for (const h of haeppchen(sprech, start, e.dauer, maxZeichen)) {
-        zeilen.push(`Dialogue: 0,${zeitstempelAss(h.von)},${zeitstempelAss(h.bis)},Sprechtext,,0,0,0,,${maskiere(h.text)}`);
+      for (const h of haeppchen(sprech, start, sprechzeit(d, i), maxZeichen)) {
+        const hoch = typeof e.oberflaeche === 'object' && oberflaecheSichtbar(e, h.von - start);
+        zeilen.push(`Dialogue: 0,${zeitstempelAss(h.von)},${zeitstempelAss(h.bis)},${hoch ? 'SprechtextHoch' : 'Sprechtext'},,0,0,0,,${maskiere(h.text)}`);
       }
     }
     for (const b of e.bildtexte ?? []) {

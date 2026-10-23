@@ -37,8 +37,8 @@ export interface Einstellung {
   preset: 'schaubild' | 'realistisch';
   /** Patch für `display`. */
   anzeige: Record<string, boolean | number>;
-  /** Bedienmoment: Oberfläche sichtbar. */
-  oberflaeche?: boolean;
+  /** Bedienmoment: `true` = Oberfläche während der ganzen Einstellung, `{ bis }` = von 0 bis `bis` Sekunden. */
+  oberflaeche?: true | { bis: number };
   /** Art `kamera` und `schluss`. */
   punkte?: Kamerapunkt[];
   szene?: { id: string; seed: number; startSek: number };
@@ -80,6 +80,20 @@ export function gesamtdauer(d: Drehbuch): number {
   let ende = 0;
   d.einstellungen.forEach((e, i) => { ende = Math.max(ende, (starts[i] ?? 0) + e.dauer); });
   return ende;
+}
+
+/** Ist die Oberfläche zur lokalen Zeit `lokal` (Sekunden seit Beginn der Einstellung) sichtbar? `bis` gilt exklusiv. */
+export function oberflaecheSichtbar(e: Einstellung, lokal: number): boolean {
+  if (e.oberflaeche === undefined) return false;
+  if (e.oberflaeche === true) return true;
+  return lokal < e.oberflaeche.bis;
+}
+
+/** Zeit für den Sprechtext der Einstellung `i`: `dauer`, abzüglich der Blende, wenn die nächste Einstellung mit Blende beginnt. */
+export function sprechzeit(d: Drehbuch, i: number): number {
+  const e = d.einstellungen[i];
+  if (!e) throw new Error(`Einstellung ${i} fehlt`);
+  return d.einstellungen[i + 1]?.uebergang === 'blende' ? e.dauer - BLENDE_SEK : e.dauer;
 }
 
 /** Geschätzte Sprechdauer in Sekunden. */
