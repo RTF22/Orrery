@@ -24,7 +24,11 @@ export interface BildZustand {
   guertelFaktor: number;
 }
 
-/** Dämpfung der Gürtel im Video (Albedo-Faktor); an station-neptun gemessen: 0,35 liefert 20 % der Differenz von Faktor 1. */
+/**
+ * Dämpfung der Gürtel im Video (Faktor auf die Albedo). Das Differenzbild Gürtel an/aus taugt vor der hellen
+ * Milchstraße nicht als Maß: gedämpfte, deckende Punkte werden dort zu dunklen Flecken (auftakt-2: 152 % der
+ * Differenz bei Faktor 1). An station-neptun liegt es bei 19,6 %. 0,35 bleibt; beurteilt wird am Bild.
+ */
 export const GUERTEL_FAKTOR = 0.35;
 
 /** Das Nötige einer Szene, damit `setzeGuertelFaktor` auch ohne Three.js testbar ist. */

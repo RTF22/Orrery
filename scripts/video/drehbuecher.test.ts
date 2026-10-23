@@ -227,7 +227,7 @@ describe('Drehbücher: Auftakt', () => {
     const p = e.punkte![0]!;
     const n = scaledPositionAt('neptune', bodyIndex, JD_AUFTAKT, SCALE_PRESETS.schaubild);
     const soll = 2.4 * Math.hypot(n.x, n.y, n.z);
-    expect(Math.abs(p.distanzKm! / soll - 1)).toBeLessThan(0.001);
+    expect(Math.abs(p.distanzKm! / soll - 1)).toBeLessThan(1e-6);
     expect(p).toMatchObject({ ziel: 'sun', azGrad: 200, elGrad: 45 });
     expect(e.tageJeSekunde).toBe(30);
   });
@@ -263,10 +263,10 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
     expect(v).toBeGreaterThan(a!);
     expect(v).toBeLessThan(b!);
   });
-  it('System: Abstand 2,4 × dargestellter Neptunabstand am neuen Datum (0,1 %)', () => {
+  it('System: Abstand 2,4 × dargestellter Neptunabstand am neuen Datum (relativ 1e-6)', () => {
     const n = scaledPositionAt('neptune', bodyIndex, 2461345.92, SCALE_PRESETS.schaubild);
     const soll = 2.4 * Math.hypot(n.x, n.y, n.z);
-    expect(Math.abs(nachId('auftakt-2').punkte![0]!.distanzKm! / soll - 1)).toBeLessThan(0.001);
+    expect(Math.abs(nachId('auftakt-2').punkte![0]!.distanzKm! / soll - 1)).toBeLessThan(1e-6);
   });
   it('Leitsatz: 0,01 Tage je Sekunde', () => {
     expect(nachId('leitsatz').tageJeSekunde).toBe(0.01);
@@ -276,14 +276,28 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
       expect(e.tageJeSekunde, e.id).toBeLessThanOrEqual(0.01);
     }
   });
+  it('Erde und Mond: Kamera hinter dem Mond, Richtung Erde→Mond um 8° bis 15° versetzt', () => {
+    const sk = SCALE_PRESETS.schaubild;
+    const e = scaledPositionAt('earth', bodyIndex, 2461345.92, sk);
+    const m = scaledPositionAt('moon', bodyIndex, 2461345.92, sk);
+    const d = { x: m.x - e.x, y: m.y - e.y, z: m.z - e.z };
+    const az = Math.atan2(d.y, d.x) * 180 / Math.PI;
+    const el = Math.atan2(d.z, Math.hypot(d.x, d.y)) * 180 / Math.PI;
+    for (const p of nachId('station-erde-mond').punkte!) {
+      const abw = Math.hypot(p.azGrad - az, p.elGrad - el);
+      expect(abw, `t=${p.t}`).toBeGreaterThanOrEqual(8);
+      expect(abw, `t=${p.t}`).toBeLessThanOrEqual(15);
+    }
+  });
   it('Stationen Erde und Mond, Neptun, Neptun realistisch, Pluto als Kamera', () => {
     const em = nachId('station-erde-mond');
-    expect(em).toMatchObject({ art: 'kamera', tageJeSekunde: 0.9, quellen: ['gymnasium/szene-mondtanz.md'], oberflaeche: { bis: 4 } });
-    expect(em.anzeige['labels']).toBe(true);
+    expect(em).toMatchObject({ art: 'kamera', tageJeSekunde: 0.01, quellen: ['gymnasium/szene-mondtanz.md'], oberflaeche: { bis: 4 } });
+    expect(em.anzeige['labels']).toBe(false);
     expect(em.punkte).toMatchObject([
-      { t: 0, ziel: 'earth', radien: 150, azGrad: 25, elGrad: 50, bezug: 'sonne' },
-      { t: 15, ziel: 'earth', radien: 150, azGrad: 40, elGrad: 50, bezug: 'sonne' },
+      { t: 0, ziel: 'moon', radien: 8, bezug: 'absolut' },
+      { t: 15, ziel: 'moon', radien: 8, bezug: 'absolut' },
     ]);
+    expect(Math.abs(em.punkte![1]!.elGrad - em.punkte![0]!.elGrad)).toBeLessThanOrEqual(3);
     expect(nachId('station-neptun')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.5 });
     expect(nachId('station-neptun').punkte).toMatchObject([
       { ziel: 'neptune', radien: 8, azGrad: 40, elGrad: 55 }, { ziel: 'neptune', radien: 8, azGrad: 60, elGrad: 55 },
@@ -302,7 +316,7 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
       expect('nightFill' in e.anzeige, `${e.id} nightFill`).toBe(false);
       expect(e.anzeige['belts'] === true, `${e.id} belts`).toBe(mitGuertel.includes(e.id));
       for (const k of ['labels', 'markers', 'spuren', 'ekliptik', 'orbits']) {
-        const soll = (k === 'orbits' && e.id === 'auftakt-2') || (k === 'labels' && e.id === 'station-erde-mond');
+        const soll = k === 'orbits' && e.id === 'auftakt-2';
         expect(e.anzeige[k], `${e.id} ${k}`).toBe(soll);
       }
     }

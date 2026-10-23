@@ -72,15 +72,17 @@ function szenenStation(
 
 /** Eine Station als freie Kamera um ein Ziel (zwei Stützpunkte, Azimut ab der Sonne). */
 function kameraStation(
-  name: string, ziel: string, radien: number, az: [number, number], el: number, rate: number,
+  name: string, ziel: string, radien: number, az: [number, number], el: number | [number, number], rate: number,
   quellen: string[], sprechtext: { de: string; en: string }, extra: Partial<Einstellung> = {},
+  bezug: 'sonne' | 'absolut' = 'sonne',
 ): Einstellung {
+  const [el0, el1] = typeof el === 'number' ? [el, el] : el;
   return {
     id: `station-${name}`, dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: rate, preset: 'schaubild',
     anzeige: { ...RUHIG },
     punkte: [
-      { t: 0, ziel, radien, azGrad: az[0], elGrad: el, bezug: 'sonne' },
-      { t: 15, ziel, radien, azGrad: az[1], elGrad: el, bezug: 'sonne' },
+      { t: 0, ziel, radien, azGrad: az[0], elGrad: el0, bezug },
+      { t: 15, ziel, radien, azGrad: az[1], elGrad: el1, bezug },
     ],
     uebergang: 'blende', sprechtext, quellen: quellen.map((q) => `gymnasium/${q}.md`), ...extra,
   };
@@ -143,10 +145,13 @@ const einstellungen: Einstellung[] = [
     },
     quellen: ['gymnasium/objekt-venus.md'],
   },
-  kameraStation('erde-mond', 'earth', 150, [25, 40], 50, 0.9, ['szene-mondtanz'], {
+  // Kamera hinter dem Mond, Blick über ihn zur Erde. Richtung Erde→Mond im Maßstab „Schaubild“ bei
+  // JD 2461345,92: Azimut atan2(y, x) = 121,6°, Elevation atan2(z, hypot(x, y)) = 2,1° (absolut, ekliptikal).
+  // Dazu ein Versatz von 11° in der Elevation, damit die Erde neben dem Mond frei steht: 13,1°, am Ende 15,1°.
+  kameraStation('erde-mond', 'moon', 8, [121.6, 121.6], [13.1, 15.1], 0.01, ['szene-mondtanz'], {
     de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen rund 363 000 km und 405 000 km.',
     en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between about 363,000 km and 405,000 km.',
-  }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, labels: true } }),
+  }, { oberflaeche: { bis: 4 } }, 'absolut'),
   szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
     de: 'Phobos kreist rund 6 000 km über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
     en: 'Phobos orbits about 6,000 km above Mars, nearer its planet than any other known moon. There Mars looks eighty times as wide as our full Moon.',
