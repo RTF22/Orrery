@@ -12,7 +12,7 @@ import { jdToDate } from '../../src/sim/time';
 
 const TEXTE = 'src/data/texte';
 const SPRACHEN: Sprache[] = ['de', 'en'];
-/** 01.11.2026, 10:05 UTC (Platzhalter für den Veröffentlichungstag): Zeitpunkt der Standbilder des Auftakts. */
+/** 01.11.2026, 10:05 UTC (festes Veröffentlichungsdatum): Zeitpunkt der Standbilder des Auftakts. */
 const JD_AUFTAKT = 2461345.92;
 /** Beginn der Suche nach der Opposition: 22.10.2026, 12:00 UTC. */
 const JD_SUCHE_OPPOSITION = 2461336.0;
@@ -164,44 +164,42 @@ describe('Drehbücher: Aufbau', () => {
 
   it('Stationen der Langfassung folgen der Reihenfolge Sonne bis Pluto', () => {
     const stationen = DREHBUECHER['lang']!.einstellungen.filter((e) => e.id.startsWith('station-'));
-    expect(stationen).toHaveLength(11);
+    expect(stationen).toHaveLength(10);
     const idx = stationen.map((e) => REIHENFOLGE.indexOf(ziel(e)));
     expect(idx.every((i) => i >= 0)).toBe(true);
     for (let i = 1; i < idx.length; i++) expect(idx[i]!, stationen[i]!.id).toBeGreaterThanOrEqual(idx[i - 1]!);
     expect(stationen.some((e) => e.szene?.id === 'mondfinsternis')).toBe(false);
   });
 
-  it('Takt: Auftakt 3 × 4 s, Leitsatz 10 s, elf Stationen zu 15 s, Schluss 10 s, Blende ab der zweiten Einstellung', () => {
+  it('Takt: Auftakt 3 × 4 s, Leitsatz 10 s, zehn Stationen zu 15 s, Schluss 10 s, Blende ab der zweiten Einstellung', () => {
     const e = DREHBUECHER['lang']!.einstellungen;
     expect(e.slice(0, 3).map((x) => x.dauer)).toEqual([4, 4, 4]);
     expect(e[3]).toMatchObject({ id: 'leitsatz', dauer: 10 });
     const stationen = e.filter((x) => x.id.startsWith('station-'));
-    expect(stationen).toHaveLength(11);
+    expect(stationen).toHaveLength(10);
+    expect(stationen.some((x) => x.id === 'station-neptun-realistisch')).toBe(false);
     expect(stationen.every((x) => x.dauer === 15)).toBe(true);
     expect(e.at(-1)).toMatchObject({ art: 'schluss', dauer: 10, schluss: { variante: 'B' } });
     expect(e.slice(1).every((x) => x.uebergang === 'blende')).toBe(true);
   });
 
-  it('Kennungen, Schluss, Bedienmomente, Wechsel zu Realistisch', () => {
+  it('Kennungen, Schluss, Bedienmomente', () => {
     const e = DREHBUECHER['lang']!.einstellungen;
     const ids = e.map((x) => x.id);
     expect(ids.slice(0, 4)).toEqual(['auftakt-1', 'auftakt-2', 'auftakt-3', 'leitsatz']);
     expect(ids[ids.length - 1]).toBe('schluss');
     expect(e[e.length - 1]).toMatchObject({ art: 'schluss', dauer: 10 });
     expect(e.filter((x) => x.oberflaeche && x.art !== 'schluss').map((x) => x.id).sort()).toEqual(
-      ['station-ceres', 'station-erde-mond', 'station-neptun-realistisch', 'station-saturn'],
+      ['station-ceres', 'station-erde-mond', 'station-saturn'],
     );
     for (const x of e.filter((y) => y.oberflaeche && y.art !== 'schluss')) expect(x.oberflaeche, x.id).toEqual({ bis: 4 });
     expect(e.at(-1)!.oberflaeche).toBe(true);
-    const presets = e.filter((x) => x.id.startsWith('station-')).map((x) => x.preset);
-    expect(presets).toContain('schaubild');
-    expect(presets.indexOf('realistisch')).toBeGreaterThan(presets.indexOf('schaubild'));
-    expect(e.find((x) => x.id.startsWith('station-') && x.preset === 'realistisch')?.oberflaeche).toEqual({ bis: 4 });
+    for (const x of e) expect(x.preset, x.id).toBe('schaubild');
   });
 
   it('Längen und gleiche Zeitsteuerung der Hälften', () => {
-    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeGreaterThanOrEqual(175);
-    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeLessThanOrEqual(190);
+    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeGreaterThanOrEqual(160);
+    expect(gesamtdauer(DREHBUECHER['lang']!)).toBeLessThanOrEqual(175);
     expect(gesamtdauer(DREHBUECHER['short-a']!)).toBeLessThanOrEqual(40);
     for (const id of ['short-b-oben', 'short-b-unten']) expect(gesamtdauer(DREHBUECHER[id]!)).toBe(30);
     const o = DREHBUECHER['short-b-oben']!.einstellungen[0]!;
@@ -248,7 +246,7 @@ describe('Drehbücher: Auftakt', () => {
 describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
   const lang = DREHBUECHER['lang']!;
   const nachId = (id: string): Einstellung => lang.einstellungen.find((e) => e.id === id)!;
-  it('Platzhalterdatum 01.11.2026, 10:05 UTC; kein alter Auftakt-JD mehr', () => {
+  it('Festes Veröffentlichungsdatum 01.11.2026, 10:05 UTC; kein alter Auftakt-JD mehr', () => {
     const diff = Math.abs(jdToDate(2461345.92).getTime() - Date.parse('2026-11-01T10:05:00Z'));
     expect(diff).toBeLessThanOrEqual(60_000);
     expect(lang.einstellungen.some((e) => e.jdStart === 2461619.92)).toBe(false);
@@ -289,7 +287,7 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
       expect(abw, `t=${p.t}`).toBeLessThanOrEqual(15);
     }
   });
-  it('Stationen Erde und Mond, Neptun, Neptun realistisch, Pluto als Kamera', () => {
+  it('Stationen Erde und Mond, Neptun, Pluto als Kamera', () => {
     const em = nachId('station-erde-mond');
     expect(em).toMatchObject({ art: 'kamera', tageJeSekunde: 0.01, quellen: ['gymnasium/szene-mondtanz.md'], oberflaeche: { bis: 4 } });
     expect(em.anzeige['labels']).toBe(false);
@@ -302,19 +300,15 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
     expect(nachId('station-neptun').punkte).toMatchObject([
       { ziel: 'neptune', radien: 8, azGrad: 40, elGrad: 55 }, { ziel: 'neptune', radien: 8, azGrad: 60, elGrad: 55 },
     ]);
-    expect(nachId('station-neptun-realistisch').punkte).toMatchObject([
-      { ziel: 'neptune', radien: 12, azGrad: 145, elGrad: 8 }, { ziel: 'neptune', radien: 12, azGrad: 150, elGrad: 8 },
-    ]);
     expect(nachId('station-pluto')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.3 });
     expect(nachId('station-pluto').punkte).toMatchObject([
       { ziel: 'pluto', radien: 45, azGrad: 30, elGrad: 35 }, { ziel: 'pluto', radien: 45, azGrad: 45, elGrad: 35 },
     ]);
   });
-  it('Anzeige: kein nightFill; belts nur in auftakt-2 und den Stationen Ceres bis Pluto; ruhig sonst', () => {
-    const mitGuertel = ['auftakt-2', 'station-ceres', 'station-jupiter', 'station-saturn', 'station-uranus', 'station-neptun', 'station-neptun-realistisch', 'station-pluto'];
+  it('Anzeige: kein nightFill; belts in jedem Patch false; ruhig sonst', () => {
     for (const e of lang.einstellungen) {
       expect('nightFill' in e.anzeige, `${e.id} nightFill`).toBe(false);
-      expect(e.anzeige['belts'] === true, `${e.id} belts`).toBe(mitGuertel.includes(e.id));
+      expect(e.anzeige['belts'], `${e.id} belts`).toBe(false);
       for (const k of ['labels', 'markers', 'spuren', 'ekliptik', 'orbits']) {
         const soll = k === 'orbits' && e.id === 'auftakt-2';
         expect(e.anzeige[k], `${e.id} ${k}`).toBe(soll);

@@ -7,8 +7,8 @@
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
 /**
- * Julianisches Datum der Standbilder und Stationen: 01.11.2026, 10:05 UTC. Platzhalter für den
- * Veröffentlichungstag; das endgültige Datum setzt erst die zweite Stufe.
+ * Julianisches Datum der Standbilder und Stationen: 01.11.2026, 10:05 UTC. Festes
+ * Veröffentlichungsdatum der Langfassung.
  * Saturnaufnahme: 24.05.2017, 12:00 UTC.
  */
 const JD_VEROEFFENTLICHUNG = 2461345.92;
@@ -38,7 +38,7 @@ function auftakt(dauer: number, uebergang: 'schnitt' | 'blende'): Einstellung[] 
     },
     {
       id: 'auftakt-2', dauer, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 30, preset: 'schaubild',
-      anzeige: { ...RUHIG, orbits: true, belts: true },
+      anzeige: { ...RUHIG, orbits: true },
       punkte: [
         { t: 0, ziel: 'sun', distanzKm: SYSTEM_ABSTAND_KM, azGrad: 200, elGrad: 45, bezug: 'sonne' },
         { t: dauer, ziel: 'sun', distanzKm: SYSTEM_ABSTAND_KM, azGrad: 218, elGrad: 45, bezug: 'sonne' },
@@ -159,42 +159,27 @@ const einstellungen: Einstellung[] = [
   szenenStation('ceres', 'ceres-guertel', 0.02, ['szene-ceres-guertel'], {
     de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, kein dichter Schwarm wie im Film. Alle Asteroiden zusammen haben wenige Prozent der Mondmasse, rund ein Drittel davon steckt in Ceres.',
     en: 'Between Mars and Jupiter the belt is no dense swarm; asteroids together have a few percent of the Moon’s mass, a third of that in Ceres.',
-  }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, belts: true } }),
+  }, { oberflaeche: { bis: 4 } }),
   szenenStation('jupiter', 'jupiter-vorbeiflug', 0.3, ['szene-jupiter-vorbeiflug'], {
     de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte 2007 New Horizons um rund 14 000 km/h.',
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in 2007 New Horizons gained about 14,000 km/h.',
-  }, { anzeige: { ...RUHIG, belts: true } }),
+  }),
   szenenStation('saturn', 'ringdurchflug', 0.05, ['szene-ringdurchflug'], {
     de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.',
     en: 'Ring particles collide at only millimetres to centimetres per second. In 2017 Cassini dived 22 times through the 2,000 km wide gap between ring and planet.',
-  }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, belts: true } }),
+  }, { oberflaeche: { bis: 4 } }),
   szenenStation('uranus', 'uranus-gekippt', 0.3, ['szene-uranus-gekippt'], {
     de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. Auf seiner 84-jährigen Bahn zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne.',
     en: 'Uranus lies on its side, tilted by 98°. In its 84-year orbit each pole faces the Sun, more or less, for about 42 years.',
-  }, { anzeige: { ...RUHIG, belts: true } }),
+  }),
   kameraStation('neptun', 'neptune', 8, [40, 60], 55, 0.5, ['szene-ferne-sonne'], {
     de: 'Neptun, 30,1 AE von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
     en: 'Neptune, 30.1 AU from the Sun. Its light takes a good four hours to get here, and only about a nine-hundredth of what reaches Earth arrives.',
-  }, { anzeige: { ...RUHIG, belts: true } }),
-  {
-    id: 'station-neptun-realistisch', dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 0.5, preset: 'realistisch',
-    anzeige: { ...RUHIG, belts: true },
-    oberflaeche: { bis: 4 },
-    punkte: [
-      { t: 0, ziel: 'neptune', radien: 12, azGrad: 145, elGrad: 8, bezug: 'sonne' },
-      { t: 15, ziel: 'neptune', radien: 12, azGrad: 150, elGrad: 8, bezug: 'sonne' },
-    ],
-    uebergang: 'blende',
-    sprechtext: {
-      de: 'Jetzt stellen wir den Maßstab auf Realistisch. Die Sonne schrumpft zu einem Lichtpunkt, ein Dreißigstel ihres Anblicks von der Erde. So leer ist das Sonnensystem wirklich.',
-      en: 'Realistic scale: the Sun shrinks to a point of light, a thirtieth of its size in Earth’s sky. The Solar System is this empty.',
-    },
-    quellen: ['gymnasium/szene-ferne-sonne.md'],
-  },
+  }),
   kameraStation('pluto', 'pluto', 45, [30, 45], 35, 0.3, ['szene-pluto-charon'], {
     de: 'Am Rand liegt Pluto. Sein Mond Charon ist gut halb so groß, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. New Horizons flog 2015 vorbei.',
     en: 'Charon is a good half Pluto’s size, the largest moon in the Solar System relative to its parent body. New Horizons flew past in 2015.',
-  }, { anzeige: { ...RUHIG, belts: true } }),
+  }),
   schlussEinstellung('B'),
 ];
 
