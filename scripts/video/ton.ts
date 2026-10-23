@@ -115,7 +115,7 @@ export const aufnahmeBasis = (ordner: string, d: Drehbuch, sprache: Sprache, id:
   join(ordner, sprache, d.id, `${id}-${cacheSchluessel(text, sprache)}`);
 
 const pfadFuer = (v: Vertonung, d: Drehbuch, sprache: Sprache, id: string, text: string): string =>
-  join(v.ordner, sprache, d.id, `${id}-${cacheSchluessel(text, sprache)}`);
+  aufnahmeBasis(v.ordner, d, sprache, id, text);
 
 /** Zeitgrenze je Anfrage in Millisekunden. */
 export const ANFRAGE_ZEIT_MS = 120_000;
@@ -138,7 +138,7 @@ export function ladeAufnahme(basis: string): Aufnahme | undefined {
 /** Liste wie `zuVertonen`, dazu `offen`: liegt noch nicht (gültig) im Zwischenspeicher. */
 export function mitZwischenspeicher(d: Drehbuch, sprache: Sprache, ordner: string, nur?: string): { id: string; index: number; text: string; offen: boolean }[] {
   return zuVertonen(d, sprache, nur).map((x) => ({
-    ...x, offen: ladeAufnahme(join(ordner, sprache, d.id, `${x.id}-${cacheSchluessel(x.text, sprache)}`)) === undefined,
+    ...x, offen: ladeAufnahme(aufnahmeBasis(ordner, d, sprache, x.id, x.text)) === undefined,
   }));
 }
 
@@ -239,7 +239,9 @@ export interface TonEintrag { einstellung: string; datei: string; start: number;
 
 /**
  * Wann welche Aufnahme im fertigen Film beginnt: `startzeiten[i] + TON_VORLAUF`.
- * Einstellungen ohne Länge fehlen im Plan. Passt eine Stimme nicht in die
+ * Einstellungen ohne Länge fehlen im Plan. Die Länge aus `tonlaengen.json` ist die
+ * Dateilänge der Aufnahme: Die Ausrichtung reicht von 0 bis zum Dateiende, die mp3
+ * beginnt also bei `start`. Passt eine Stimme nicht in die
  * Sprechzeit ihrer Einstellung (abzüglich Nachlauf), wirft die Funktion mit
  * der Kennung; so überlappen sich Stimmen nie.
  */
@@ -260,8 +262,12 @@ export function tonplan(d: Drehbuch, laengen: (id: string) => number | undefined
   return plan;
 }
 
-/** ffmpeg-Argumente: Aufnahmen verzögern, mischen, auf `gesamt` Sekunden bringen, auf −14 LUFS normalisieren, 48 kHz. */
-export function argsTonspur(plan: TonEintrag[], gesamt: number, aus: string): string[] {
+/** Messwerte des ersten loudnorm-Durchgangs (Zeichenketten, wie ffmpeg sie ausgibt). */
+export interface LoudnormMessung { input_i: string; input_tp: string; input_lra: string; input_thresh: string; target_offset: string }
+
+const ziel = (lufs: number): string => `I=${lufs}:TP=-1.5:LRA=11`;
+
+function tonKette(plan: TonEintrag[], gesamt: number, loudnorm: string): { eingaben: string[]; filter: string } {
   if (plan.length === 0) throw new Error('Tonplan ist leer.');
   const eingaben = plan.flatMap((p) => ['-i', p.datei]);
   const verzoegert = plan.map((p, i) => {
@@ -269,8 +275,45 @@ export function argsTonspur(plan: TonEintrag[], gesamt: number, aus: string): st
     return `[${i}:a]adelay=${ms}|${ms}[a${i}]`;
   });
   const quellen = plan.map((_, i) => `[a${i}]`).join('');
-  const kette = `${quellen}amix=inputs=${plan.length}:normalize=0,apad=whole_dur=${gesamt},atrim=0:${gesamt},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]`;
-  return ['-y', ...eingaben, '-filter_complex', [...verzoegert, kette].join(';'), '-map', '[out]', '-ar', '48000', aus];
+  const kette = `${quellen}amix=inputs=${plan.length}:normalize=0,apad=whole_dur=${gesamt},atrim=0:${gesamt},${loudnorm},aresample=48000[out]`;
+  return { eingaben, filter: [...verzoegert, kette].join(';') };
+}
+
+/** Erster Durchgang: dieselbe Mischkette, loudnorm gibt die Messung als JSON aus; Ausgabe ins Nichts. */
+export function argsTonspurMessung(plan: TonEintrag[], gesamt: number): string[] {
+  const { eingaben, filter } = tonKette(plan, gesamt, `loudnorm=${ziel(-14)}:print_format=json`);
+  return ['-y', ...eingaben, '-filter_complex', filter, '-map', '[out]', '-f', 'null', '-'];
+}
+
+/**
+ * ffmpeg-Argumente: Aufnahmen verzögern, mischen, auf `gesamt` Sekunden bringen, auf −14 LUFS
+ * normalisieren, 48 kHz. Mit `messung` (zweiter Durchgang) mit den gemessenen Werten und `linear=true`;
+ * `lufs` ist das Ziel (nur zum Nachregeln, wenn der Peak-Begrenzer im dynamischen Modus unterschießt).
+ */
+export function argsTonspur(plan: TonEintrag[], gesamt: number, aus: string, messung?: LoudnormMessung, lufs = -14): string[] {
+  const zweiter = messung
+    ? `:measured_I=${messung.input_i}:measured_TP=${messung.input_tp}:measured_LRA=${messung.input_lra}:measured_thresh=${messung.input_thresh}:offset=${messung.target_offset}:linear=true:print_format=json`
+    : '';
+  const { eingaben, filter } = tonKette(plan, gesamt, `loudnorm=${ziel(lufs)}${zweiter}`);
+  return ['-y', ...eingaben, '-filter_complex', filter, '-map', '[out]', '-ar', '48000', aus];
+}
+
+/** Zieht den letzten JSON-Block von loudnorm aus der Fehlerausgabe von ffmpeg; wirft, wenn keiner da ist. */
+export function loudnormJson(stderr: string): Record<string, string> {
+  const ende = stderr.lastIndexOf('}');
+  const anfang = ende < 0 ? -1 : stderr.lastIndexOf('{', ende);
+  if (anfang < 0) throw new Error('Keine loudnorm-Messung in der ffmpeg-Ausgabe.');
+  const j = JSON.parse(stderr.slice(anfang, ende + 1)) as Record<string, string>;
+  if (j['input_i'] === undefined) throw new Error('loudnorm-Messung ohne input_i.');
+  return j;
+}
+
+/** Prüft die Felder der Messung und übernimmt sie für den zweiten Durchgang. */
+export function alsMessung(j: Record<string, string>): LoudnormMessung {
+  for (const k of ['input_i', 'input_tp', 'input_lra', 'input_thresh', 'target_offset']) {
+    if (j[k] === undefined) throw new Error(`loudnorm-Messung ohne ${k}.`);
+  }
+  return { input_i: j['input_i']!, input_tp: j['input_tp']!, input_lra: j['input_lra']!, input_thresh: j['input_thresh']!, target_offset: j['target_offset']! };
 }
 
 /** ffmpeg-Argumente: Bild unverändert kopieren, Ton als AAC 320k, 48 kHz, Index vorn. */

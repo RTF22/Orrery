@@ -57,3 +57,10 @@ export function pruefePlatz(freiBytes: number, noetigBytes: number): void {
 export function wurzelFuer(fassung: 'entwurf' | 'ende', runde: number): string {
   return join('.video', fassung === 'ende' ? 'ende' : `runde-${runde}`);
 }
+
+/** Wirft, wenn die Videolänge um mehr als `toleranz` Sekunden von der Drehbuchdauer abweicht. */
+export function pruefeVideoLaenge(ist: number, soll: number, toleranz = 0.05): void {
+  if (!Number.isFinite(ist) || Math.abs(ist - soll) > toleranz) {
+    throw new Error(`Videolänge ${ist.toFixed(2)} s weicht von der Drehbuchdauer ${soll.toFixed(2)} s ab (Toleranz ${toleranz} s); neu rendern.`);
+  }
+}

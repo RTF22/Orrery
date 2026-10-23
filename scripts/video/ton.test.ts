@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Drehbuch, Einstellung } from './drehbuch';
 import { SRT_MAX_ZEICHEN } from './untertitel';
-import { TON_VORLAUF, anfrageFuer, argsMux, argsTonspur, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, tonplan, vertone } from './ton';
+import { TON_VORLAUF, alsMessung, anfrageFuer, argsMux, argsTonspur, argsTonspurMessung, loudnormJson, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, tonplan, vertone } from './ton';
 import type { Ausrichtung, TonEintrag, Vertonung } from './ton';
 
 const SCHLUESSEL = 'test-schluessel-123';
@@ -305,11 +305,61 @@ describe('argsTonspur und argsMux', () => {
 
   it('Tonspur ohne Einträge wirft', () => {
     expect(() => argsTonspur([], 20, 'aus.wav')).toThrow();
+    expect(() => argsTonspurMessung([], 20)).toThrow();
+  });
+
+  it('Messdurchgang: dieselbe Kette mit JSON-Ausgabe, Ausgabe ins Nichts', () => {
+    const a = argsTonspurMessung(plan, 20);
+    const s = a.join(' ');
+    expect(s).toContain('loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json');
+    expect(s).toContain('adelay=500|500');
+    expect(s).toContain('amix=inputs=2:normalize=0');
+    expect(a.slice(-3)).toEqual(['-f', 'null', '-']);
+    expect(s).not.toContain('measured_I');
+  });
+
+  it('zweiter Durchgang: gemessene Werte, linear', () => {
+    const m = { input_i: '-20.10', input_tp: '-3.20', input_lra: '5.00', input_thresh: '-30.50', target_offset: '0.40' };
+    const s = argsTonspur(plan, 20, 'aus.wav', m).join(' ');
+    expect(s).toContain('loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=-20.10:measured_TP=-3.20:measured_LRA=5.00:measured_thresh=-30.50:offset=0.40:linear=true:print_format=json');
+    expect(s).toContain('-ar 48000');
   });
 
   it('Mux: Bild kopiert, Ton AAC 320k 48 kHz, faststart', () => {
     const s = argsMux('v.mp4', 't.wav', 'o.mp4').join(' ');
     for (const teil of ['-c:v copy', '-map 0:v', '-map 1:a', '-c:a aac', '-b:a 320k', '-ar 48000', '+faststart']) expect(s).toContain(teil);
     expect(s.endsWith('o.mp4')).toBe(true);
+  });
+});
+
+describe('loudnormJson', () => {
+  const block = JSON.stringify({ input_i: '-20.10', input_tp: '-3.20', input_lra: '5.00', input_thresh: '-30.50', output_i: '-14.2', normalization_type: 'dynamic', target_offset: '0.40' }, null, 2);
+
+  it('zieht den JSON-Block aus dem Fehlertext', () => {
+    const j = loudnormJson(`Input #0, mp3...
+[Parsed_loudnorm_0 @ 0x1] 
+${block}
+frame=1`);
+    expect(j['input_i']).toBe('-20.10');
+    expect(j['normalization_type']).toBe('dynamic');
+    expect(alsMessung(j)).toEqual({ input_i: '-20.10', input_tp: '-3.20', input_lra: '5.00', input_thresh: '-30.50', target_offset: '0.40' });
+  });
+
+  it('nimmt den letzten Block', () => {
+    expect(loudnormJson(`${block}
+${block.replace('-20.10', '-18.00')}`)['input_i']).toBe('-18.00');
+  });
+
+  it('wirft ohne Block oder ohne Felder', () => {
+    expect(() => loudnormJson('nichts')).toThrow();
+    expect(() => loudnormJson('{ "a": "b" }')).toThrow();
+    expect(() => alsMessung({ input_i: '1' })).toThrow(/input_tp/);
+  });
+});
+
+describe('Lautheitsziel', () => {
+  it('lufs verschiebt das Ziel im zweiten Durchgang', () => {
+    const m = { input_i: '-20', input_tp: '-3', input_lra: '5', input_thresh: '-30', target_offset: '0' };
+    expect(argsTonspur([{ einstellung: 'a', datei: 'a.mp3', start: 0, laenge: 1 }], 5, 'x.wav', m, -13.4).join(' ')).toContain('loudnorm=I=-13.4:TP=-1.5');
   });
 });

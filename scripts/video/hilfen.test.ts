@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { basisPfad, ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer } from './hilfen.ts';
+import { basisPfad, ausgabeName, pruefePlatz, pruefeProjektstamm, pruefeVideoLaenge, uebersetzeStartFehler, wurzelFuer } from './hilfen.ts';
 
 describe('ausgabeName', () => {
   it('Deutsch ohne Bereich bleibt <name>.mp4', () => {
@@ -63,5 +63,13 @@ describe('wurzelFuer', () => {
   it('Entwurf: .video/runde-<N>, Endfassung: .video/ende', () => {
     expect(wurzelFuer('entwurf', 5).split('\\').join('/')).toBe('.video/runde-5');
     expect(wurzelFuer('ende', 0).split('\\').join('/')).toBe('.video/ende');
+  });
+});
+
+describe('pruefeVideoLaenge', () => {
+  it('toleriert bis 0,05 s, wirft darüber', () => {
+    expect(() => pruefeVideoLaenge(181.52, 181.5)).not.toThrow();
+    expect(() => pruefeVideoLaenge(181.6, 181.5)).toThrow(/181.60/);
+    expect(() => pruefeVideoLaenge(Number.NaN, 181.5)).toThrow();
   });
 });
