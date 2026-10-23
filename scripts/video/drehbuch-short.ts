@@ -31,7 +31,7 @@ function himmel(id: string, dauer: number, rate: number, sprechtext: { de: strin
   return {
     id, dauer, art: 'himmel', jdStart: JD_START, tageJeSekunde: rate, preset: 'realistisch',
     anzeige: { labels: true, markers: false },
-    himmel: { ziel: 'mars', fovGrad: 55 },
+    himmel: { ziel: 'mars', fovGrad: 55, lupe: 50 },
     sprechtext, quellen: QUELLE, ...(bildtexte ? { bildtexte } : {}),
   };
 }

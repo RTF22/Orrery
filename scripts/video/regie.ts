@@ -24,7 +24,7 @@ export interface BildZustand {
   guertelFaktor: number;
 }
 
-/** Dämpfung der Gürtel im Video; der Wert wird in Task 4 gemessen. */
+/** Dämpfung der Gürtel im Video (Albedo-Faktor); an station-neptun gemessen: 0,35 liefert 20 % der Differenz von Faktor 1. */
 export const GUERTEL_FAKTOR = 0.35;
 
 /** Das Nötige einer Szene, damit `setzeGuertelFaktor` auch ohne Three.js testbar ist. */

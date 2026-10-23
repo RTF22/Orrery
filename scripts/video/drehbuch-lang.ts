@@ -6,14 +6,18 @@
  */
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
-/** Julianisches Datum des Auftakts (02.08.2027, 10:05 UTC) und der Saturnaufnahme (24.05.2017, 12:00 UTC). */
-const JD_AUFTAKT = 2461619.92;
+/**
+ * Julianisches Datum der Standbilder und Stationen: 01.11.2026, 10:05 UTC. Platzhalter für den
+ * Veröffentlichungstag; das endgültige Datum setzt erst die zweite Stufe.
+ * Saturnaufnahme: 24.05.2017, 12:00 UTC.
+ */
+const JD_VEROEFFENTLICHUNG = 2461345.92;
 const JD_SATURN_2017 = 2457898.0;
-/** 2,4 × dargestellter Neptunabstand im Maßstab „Schaubild“ (km), JD 2461619,92. */
-const SYSTEM_ABSTAND_KM = 2756098716;
+/** 2,4 × dargestellter Neptunabstand im Maßstab „Schaubild“ (km), JD 2461345,92. */
+const SYSTEM_ABSTAND_KM = 2756369348;
 
-/** Ruhige Anzeige: keine Beschriftungen, Markierungen, Spuren, Ekliptik. */
-const RUHIG = { labels: false, markers: false, spuren: false, ekliptik: false } as const;
+/** Ruhige Anzeige: keine Beschriftungen, Markierungen, Spuren, Ekliptik, Bahnen, Gürtel (Fülllicht bleibt App-Standard). */
+const RUHIG = { labels: false, markers: false, spuren: false, ekliptik: false, orbits: false, belts: false } as const;
 
 const MAI_2017: Bildtext = {
   von: 0.3, bis: 2.7, ort: 'unten',
@@ -24,8 +28,8 @@ function auftakt(dauer: number, uebergang: 'schnitt' | 'blende'): Einstellung[] 
   const u = { uebergang } as const;
   return [
     {
-      id: 'auftakt-1', dauer, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 0, preset: 'schaubild',
-      anzeige: { ...RUHIG, orbits: false, belts: false, nightFill: 0.02 },
+      id: 'auftakt-1', dauer, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 0, preset: 'schaubild',
+      anzeige: { ...RUHIG },
       punkte: [
         { t: 0, ziel: 'earth', radien: 2.6, azGrad: 160, elGrad: 6, bezug: 'sonne' },
         { t: dauer, ziel: 'earth', radien: 2.6, azGrad: 154, elGrad: 6, bezug: 'sonne' },
@@ -33,7 +37,7 @@ function auftakt(dauer: number, uebergang: 'schnitt' | 'blende'): Einstellung[] 
       ...u, sprechtext: { de: '', en: '' }, quellen: [],
     },
     {
-      id: 'auftakt-2', dauer, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 30, preset: 'schaubild',
+      id: 'auftakt-2', dauer, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 30, preset: 'schaubild',
       anzeige: { ...RUHIG, orbits: true, belts: true },
       punkte: [
         { t: 0, ziel: 'sun', distanzKm: SYSTEM_ABSTAND_KM, azGrad: 200, elGrad: 45, bezug: 'sonne' },
@@ -43,7 +47,7 @@ function auftakt(dauer: number, uebergang: 'schnitt' | 'blende'): Einstellung[] 
     },
     {
       id: 'auftakt-3', dauer, art: 'kamera', jdStart: JD_SATURN_2017, tageJeSekunde: 1, preset: 'schaubild',
-      anzeige: { ...RUHIG, orbits: false, belts: false, nightFill: 0.02 },
+      anzeige: { ...RUHIG },
       punkte: [
         { t: 0, ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18, bezug: 'sonne' },
         { t: dauer, ziel: 'saturn', radien: 6, azGrad: -15, elGrad: 18, bezug: 'sonne' },
@@ -60,8 +64,24 @@ function szenenStation(
   sprechtext: { de: string; en: string }, extra: Partial<Einstellung> = {},
 ): Einstellung {
   return {
-    id: `station-${name}`, dauer: 15, art: 'szene', jdStart: JD_AUFTAKT, tageJeSekunde: rate, preset: 'schaubild',
+    id: `station-${name}`, dauer: 15, art: 'szene', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: rate, preset: 'schaubild',
     anzeige: { ...RUHIG }, szene: { id: szene, seed: 1, startSek: 0 },
+    uebergang: 'blende', sprechtext, quellen: quellen.map((q) => `gymnasium/${q}.md`), ...extra,
+  };
+}
+
+/** Eine Station als freie Kamera um ein Ziel (zwei Stützpunkte, Azimut ab der Sonne). */
+function kameraStation(
+  name: string, ziel: string, radien: number, az: [number, number], el: number, rate: number,
+  quellen: string[], sprechtext: { de: string; en: string }, extra: Partial<Einstellung> = {},
+): Einstellung {
+  return {
+    id: `station-${name}`, dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: rate, preset: 'schaubild',
+    anzeige: { ...RUHIG },
+    punkte: [
+      { t: 0, ziel, radien, azGrad: az[0], elGrad: el, bezug: 'sonne' },
+      { t: 15, ziel, radien, azGrad: az[1], elGrad: el, bezug: 'sonne' },
+    ],
     uebergang: 'blende', sprechtext, quellen: quellen.map((q) => `gymnasium/${q}.md`), ...extra,
   };
 }
@@ -73,7 +93,7 @@ function szenenStation(
 function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
   return {
     id: 'schluss', dauer: 10, art: 'schluss', jdStart: JD_SATURN_2017, tageJeSekunde: 1, preset: 'schaubild',
-    anzeige: { ...RUHIG, orbits: false, belts: false, nightFill: 0.02 },
+    anzeige: { ...RUHIG },
     oberflaeche: true,
     punkte: [
       { t: 0, ziel: 'saturn', radien: 6, azGrad: -35, elGrad: 18, bezug: 'sonne' },
@@ -92,8 +112,8 @@ function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
 const einstellungen: Einstellung[] = [
   ...auftakt(4, 'blende'),
   {
-    id: 'leitsatz', dauer: 10, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 5, preset: 'schaubild',
-    anzeige: { ...RUHIG, orbits: false, belts: false, nightFill: 0.02 },
+    id: 'leitsatz', dauer: 10, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 0.01, preset: 'schaubild',
+    anzeige: { ...RUHIG },
     punkte: [
       { t: 0, ziel: 'earth', radien: 6, azGrad: 40, elGrad: 20, bezug: 'sonne' },
       { t: 10, ziel: 'earth', radien: 6, azGrad: 70, elGrad: 20, bezug: 'sonne' },
@@ -110,8 +130,8 @@ const einstellungen: Einstellung[] = [
     en: 'Mercury, the fastest planet, averages 47 km/s. Its orbit is the most eccentric of all; at its closest it is 46 million km from the Sun.',
   }),
   {
-    id: 'station-venus', dauer: 15, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 1, preset: 'schaubild',
-    anzeige: { ...RUHIG, nightFill: 0.02 },
+    id: 'station-venus', dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 1, preset: 'schaubild',
+    anzeige: { ...RUHIG },
     punkte: [
       { t: 0, ziel: 'venus', radien: 3, azGrad: 70, elGrad: 12, bezug: 'sonne' },
       { t: 15, ziel: 'venus', radien: 3, azGrad: 110, elGrad: 12, bezug: 'sonne' },
@@ -123,10 +143,10 @@ const einstellungen: Einstellung[] = [
     },
     quellen: ['gymnasium/objekt-venus.md'],
   },
-  szenenStation('erde-mond', 'mondtanz', 0.9, ['szene-mondtanz'], {
+  kameraStation('erde-mond', 'earth', 150, [25, 40], 50, 0.9, ['szene-mondtanz'], {
     de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen rund 363 000 km und 405 000 km.',
     en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between about 363,000 km and 405,000 km.',
-  }, { oberflaeche: { bis: 4 } }),
+  }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, labels: true } }),
   szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
     de: 'Phobos kreist rund 6 000 km über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
     en: 'Phobos orbits about 6,000 km above Mars, nearer its planet than any other known moon. There Mars looks eighty times as wide as our full Moon.',
@@ -138,26 +158,26 @@ const einstellungen: Einstellung[] = [
   szenenStation('jupiter', 'jupiter-vorbeiflug', 0.3, ['szene-jupiter-vorbeiflug'], {
     de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte 2007 New Horizons um rund 14 000 km/h.',
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in 2007 New Horizons gained about 14,000 km/h.',
-  }),
+  }, { anzeige: { ...RUHIG, belts: true } }),
   szenenStation('saturn', 'ringdurchflug', 0.05, ['szene-ringdurchflug'], {
     de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.',
     en: 'Ring particles collide at only millimetres to centimetres per second. In 2017 Cassini dived 22 times through the 2,000 km wide gap between ring and planet.',
-  }, { oberflaeche: { bis: 4 } }),
+  }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, belts: true } }),
   szenenStation('uranus', 'uranus-gekippt', 0.3, ['szene-uranus-gekippt'], {
     de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. Auf seiner 84-jährigen Bahn zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne.',
     en: 'Uranus lies on its side, tilted by 98°. In its 84-year orbit each pole faces the Sun, more or less, for about 42 years.',
-  }),
-  szenenStation('neptun', 'ferne-sonne', 0.5, ['szene-ferne-sonne'], {
+  }, { anzeige: { ...RUHIG, belts: true } }),
+  kameraStation('neptun', 'neptune', 8, [40, 60], 55, 0.5, ['szene-ferne-sonne'], {
     de: 'Neptun, 30,1 AE von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
     en: 'Neptune, 30.1 AU from the Sun. Its light takes a good four hours to get here, and only about a nine-hundredth of what reaches Earth arrives.',
-  }),
+  }, { anzeige: { ...RUHIG, belts: true } }),
   {
-    id: 'station-neptun-realistisch', dauer: 15, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 0.5, preset: 'realistisch',
-    anzeige: { ...RUHIG, nightFill: 0.02 },
+    id: 'station-neptun-realistisch', dauer: 15, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 0.5, preset: 'realistisch',
+    anzeige: { ...RUHIG, belts: true },
     oberflaeche: { bis: 4 },
     punkte: [
-      { t: 0, ziel: 'neptune', radien: 12, azGrad: 160, elGrad: 8, bezug: 'sonne' },
-      { t: 15, ziel: 'neptune', radien: 12, azGrad: 170, elGrad: 8, bezug: 'sonne' },
+      { t: 0, ziel: 'neptune', radien: 12, azGrad: 145, elGrad: 8, bezug: 'sonne' },
+      { t: 15, ziel: 'neptune', radien: 12, azGrad: 150, elGrad: 8, bezug: 'sonne' },
     ],
     uebergang: 'blende',
     sprechtext: {
@@ -166,10 +186,10 @@ const einstellungen: Einstellung[] = [
     },
     quellen: ['gymnasium/szene-ferne-sonne.md'],
   },
-  szenenStation('pluto', 'pluto-charon', 0.3, ['szene-pluto-charon'], {
+  kameraStation('pluto', 'pluto', 45, [30, 45], 35, 0.3, ['szene-pluto-charon'], {
     de: 'Am Rand liegt Pluto. Sein Mond Charon ist gut halb so groß, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. New Horizons flog 2015 vorbei.',
     en: 'Charon is a good half Pluto’s size, the largest moon in the Solar System relative to its parent body. New Horizons flew past in 2015.',
-  }),
+  }, { anzeige: { ...RUHIG, belts: true } }),
   schlussEinstellung('B'),
 ];
 

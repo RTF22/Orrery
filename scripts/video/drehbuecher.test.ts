@@ -8,11 +8,12 @@ import { bodyIndex } from '../../src/data/index';
 import { SCALE_PRESETS, scaledPositionAt } from '../../src/sim/scale';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { sonnenaufgangVersatzGrad } from './regie';
+import { jdToDate } from '../../src/sim/time';
 
 const TEXTE = 'src/data/texte';
 const SPRACHEN: Sprache[] = ['de', 'en'];
-/** 02.08.2027, 10:05 UTC: Zeitpunkt der Standbilder des Auftakts. */
-const JD_AUFTAKT = 2461619.92;
+/** 01.11.2026, 10:05 UTC (Platzhalter für den Veröffentlichungstag): Zeitpunkt der Standbilder des Auftakts. */
+const JD_AUFTAKT = 2461345.92;
 /** Beginn der Suche nach der Opposition: 22.10.2026, 12:00 UTC. */
 const JD_SUCHE_OPPOSITION = 2461336.0;
 
@@ -244,6 +245,76 @@ describe('Drehbücher: Auftakt', () => {
   });
 });
 
+describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
+  const lang = DREHBUECHER['lang']!;
+  const nachId = (id: string): Einstellung => lang.einstellungen.find((e) => e.id === id)!;
+  it('Platzhalterdatum 01.11.2026, 10:05 UTC; kein alter Auftakt-JD mehr', () => {
+    const diff = Math.abs(jdToDate(2461345.92).getTime() - Date.parse('2026-11-01T10:05:00Z'));
+    expect(diff).toBeLessThanOrEqual(60_000);
+    expect(lang.einstellungen.some((e) => e.jdStart === 2461619.92)).toBe(false);
+    for (const id of ['auftakt-1', 'auftakt-2', 'leitsatz', 'station-venus']) expect(nachId(id).jdStart, id).toBe(2461345.92);
+  });
+  it('Sonnenaufgang: V liegt zwischen Start- und Endazimut (V + 2,7° nach V − 3,3°)', () => {
+    const p = nachId('auftakt-1').punkte!;
+    const v = sonnenaufgangVersatzGrad(2461345.92, 2.6, 6);
+    expect(p[0]!.azGrad).toBeCloseTo(v + 2.7, 0);
+    expect(p[p.length - 1]!.azGrad).toBeCloseTo(v - 3.3, 0);
+    const [a, b] = [p[0]!.azGrad, p[p.length - 1]!.azGrad].sort((x, y) => x - y);
+    expect(v).toBeGreaterThan(a!);
+    expect(v).toBeLessThan(b!);
+  });
+  it('System: Abstand 2,4 × dargestellter Neptunabstand am neuen Datum (0,1 %)', () => {
+    const n = scaledPositionAt('neptune', bodyIndex, 2461345.92, SCALE_PRESETS.schaubild);
+    const soll = 2.4 * Math.hypot(n.x, n.y, n.z);
+    expect(Math.abs(nachId('auftakt-2').punkte![0]!.distanzKm! / soll - 1)).toBeLessThan(0.001);
+  });
+  it('Leitsatz: 0,01 Tage je Sekunde', () => {
+    expect(nachId('leitsatz').tageJeSekunde).toBe(0.01);
+  });
+  it('Kamerastationen mit Ziel Erde und höchstens 20 Radien: höchstens 0,01 Tage je Sekunde', () => {
+    for (const e of lang.einstellungen.filter((x) => x.art === 'kamera' && x.punkte?.[0]?.ziel === 'earth' && (x.punkte[0].radien ?? 99) <= 20)) {
+      expect(e.tageJeSekunde, e.id).toBeLessThanOrEqual(0.01);
+    }
+  });
+  it('Stationen Erde und Mond, Neptun, Neptun realistisch, Pluto als Kamera', () => {
+    const em = nachId('station-erde-mond');
+    expect(em).toMatchObject({ art: 'kamera', tageJeSekunde: 0.9, quellen: ['gymnasium/szene-mondtanz.md'], oberflaeche: { bis: 4 } });
+    expect(em.anzeige['labels']).toBe(true);
+    expect(em.punkte).toMatchObject([
+      { t: 0, ziel: 'earth', radien: 150, azGrad: 25, elGrad: 50, bezug: 'sonne' },
+      { t: 15, ziel: 'earth', radien: 150, azGrad: 40, elGrad: 50, bezug: 'sonne' },
+    ]);
+    expect(nachId('station-neptun')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.5 });
+    expect(nachId('station-neptun').punkte).toMatchObject([
+      { ziel: 'neptune', radien: 8, azGrad: 40, elGrad: 55 }, { ziel: 'neptune', radien: 8, azGrad: 60, elGrad: 55 },
+    ]);
+    expect(nachId('station-neptun-realistisch').punkte).toMatchObject([
+      { ziel: 'neptune', radien: 12, azGrad: 145, elGrad: 8 }, { ziel: 'neptune', radien: 12, azGrad: 150, elGrad: 8 },
+    ]);
+    expect(nachId('station-pluto')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.3 });
+    expect(nachId('station-pluto').punkte).toMatchObject([
+      { ziel: 'pluto', radien: 45, azGrad: 30, elGrad: 35 }, { ziel: 'pluto', radien: 45, azGrad: 45, elGrad: 35 },
+    ]);
+  });
+  it('Anzeige: kein nightFill; belts nur in auftakt-2 und den Stationen Ceres bis Pluto; ruhig sonst', () => {
+    const mitGuertel = ['auftakt-2', 'station-ceres', 'station-jupiter', 'station-saturn', 'station-uranus', 'station-neptun', 'station-neptun-realistisch', 'station-pluto'];
+    for (const e of lang.einstellungen) {
+      expect('nightFill' in e.anzeige, `${e.id} nightFill`).toBe(false);
+      expect(e.anzeige['belts'] === true, `${e.id} belts`).toBe(mitGuertel.includes(e.id));
+      for (const k of ['labels', 'markers', 'spuren', 'ekliptik', 'orbits']) {
+        const soll = (k === 'orbits' && e.id === 'auftakt-2') || (k === 'labels' && e.id === 'station-erde-mond');
+        expect(e.anzeige[k], `${e.id} ${k}`).toBe(soll);
+      }
+    }
+  });
+  it('Himmelseinstellungen der Shorts: Lupe 50', () => {
+    for (const id of ['short-a', 'short-b-oben']) {
+      const h = DREHBUECHER[id]!.einstellungen.find((e) => e.art === 'himmel')!;
+      expect(h.himmel!.lupe, id).toBe(50);
+    }
+  });
+});
+
 describe('Drehbücher: Shorts', () => {
   const a = DREHBUECHER['short-a']!;
   const opposition = naechsteOpposition('mars', bodyIndex, JD_SUCHE_OPPOSITION)!;
@@ -253,7 +324,7 @@ describe('Drehbücher: Shorts', () => {
   it('Himmel: Mars, 55°, 162 Tage, Opposition in der Mitte', () => {
     const h = a.einstellungen[0]!;
     expect(h).toMatchObject({ art: 'himmel', dauer: 24, tageJeSekunde: 6.75 });
-    expect(h.himmel).toEqual({ ziel: 'mars', fovGrad: 55 });
+    expect(h.himmel).toEqual({ ziel: 'mars', fovGrad: 55, lupe: 50 });
     expect(Math.abs(h.jdStart + h.tageJeSekunde * h.dauer / 2 - opposition)).toBeLessThan(0.5);
   });
   it('Die zweigeteilte Fassung trifft die Opposition ebenfalls in der Mitte', () => {
