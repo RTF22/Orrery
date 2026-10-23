@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { basisPfad, ausgabeName, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
+import { basisPfad, ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
 
 describe('ausgabeName', () => {
   it('Deutsch ohne Bereich bleibt <name>.mp4', () => {
@@ -47,5 +47,14 @@ describe('basisPfad', () => {
   });
   it('ergänzt den Schrägstrich am Ende', () => {
     expect(basisPfad('http://localhost:5173/Orrery')).toBe('/Orrery/');
+  });
+});
+
+describe('pruefePlatz', () => {
+  it('genug Platz wirft nicht', () => {
+    expect(() => pruefePlatz(30e9, 20e9)).not.toThrow();
+  });
+  it('zu wenig Platz nennt beide Werte in GB', () => {
+    expect(() => pruefePlatz(10e9, 20e9)).toThrow(/10,0 GB.*20,0 GB/);
   });
 });

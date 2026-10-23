@@ -2,6 +2,9 @@
  * Rendert ein Drehbuch Bild für Bild aus der laufenden App und setzt es zu
  * einem Entwurfsvideo mit eingebrannten Bildtexten zusammen.
  * Aufruf: node scripts/video/rendern.ts <name> --runde <N> [--von <sek>] [--bis <sek>] [--sprache de|en]
+ *      oder node scripts/video/rendern.ts <name> --fassung ende --sprache de|en [--von <sek>] [--bis <sek>]
+ * Die Endfassung (1440p, 60 Bilder/s, doppelte Auflösung heruntergemittelt, App in der Videosprache)
+ * schreibt nach .video/ende/ und braucht kein --runde; sie löscht die Bilder nach jedem Clip.
  * Ausgabe: .video/runde-<N>/<name>.mp4 (andere Sprache: <name>-<sprache>.mp4; Teillauf: <name>[-<sprache>]-teil-<von>-<bis>.mp4), Bilder unter .video/runde-<N>/<name>/<einstellung>/%05d.png,
  * der Sprechtext als Untertiteldatei .video/runde-<N>/<name>-untertitel-<sprache>.srt (nicht im Bild).
  * Sonderfall `short-b`: rendert `short-b-oben` und `short-b-unten`, stapelt sie
@@ -9,20 +12,25 @@
  * Voraussetzung: Entwicklungsserver auf Port 5173 läuft.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts';
 import { DREHBUECHER } from './drehbuecher.ts';
-import { ausgabeName, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
+import { formatFuer } from './format.ts';
+import type { Fassung, Format } from './format.ts';
+import { ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler } from './hilfen.ts';
 import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
 import type { Sitzung } from './sitzung.ts';
 import { assAus, srtAus } from './untertitel.ts';
 
-interface Optionen { name: string; runde: number; von?: number; bis?: number; sprache: Sprache }
+interface Optionen { name: string; runde: number; von?: number; bis?: number; sprache: Sprache; fassung: Fassung }
+
+/** Freier Platz, den ein Endlauf mindestens braucht (Bilder einer Einstellung, Clips). */
+const PLATZ_ENDE_BYTES = 20e9;
 
 function liesArgumente(argv: string[]): Optionen {
   const [name, ...rest] = argv;
@@ -34,12 +42,15 @@ function liesArgumente(argv: string[]): Optionen {
     if (!Number.isFinite(z)) throw new Error(`${flag} braucht eine Zahl.`);
     return z;
   };
+  const fi = rest.indexOf('--fassung');
+  const fassung = fi < 0 ? 'entwurf' : rest[fi + 1];
+  if (fassung !== 'entwurf' && fassung !== 'ende') throw new Error('--fassung braucht entwurf oder ende.');
   const runde = wert('--runde');
-  if (runde === undefined) throw new Error('--runde <N> fehlt.');
+  if (runde === undefined && fassung === 'entwurf') throw new Error('--runde <N> fehlt.');
   const i = rest.indexOf('--sprache');
   const sprache = i < 0 ? 'de' : rest[i + 1];
   if (sprache !== 'de' && sprache !== 'en') throw new Error('--sprache braucht de oder en.');
-  return { name, runde, von: wert('--von'), bis: wert('--bis'), sprache };
+  return { name, runde: runde ?? 0, von: wert('--von'), bis: wert('--bis'), sprache, fassung };
 }
 
 /** Schneidet auf die Einstellungen zu, die den Bereich [von, bis] berühren. */
@@ -88,6 +99,15 @@ const MONITOR_FENSTER = { breite: 1920, hoehe: 1080 } as const;
 
 interface Hintergrund { monitor: Rechteck; handy: Rechteck; qr: Rechteck; qrInhalt: string }
 
+const endung = (f: Format): string => (f.aufnahme === 'jpeg' ? 'jpg' : 'png');
+
+/** Zielordner: Endfassung `.video/ende`, sonst `.video/runde-<N>`. */
+const wurzelFuer = (o: Optionen): string => join('.video', o.fassung === 'ende' ? 'ende' : `runde-${o.runde}`);
+
+/** Drehbuch mit den Maßen der Ausgabe (für Bildtexte, Untertitel und Schlussbild). */
+const ausgabeBuch = (buch: Drehbuch, f: Format): Drehbuch =>
+  ({ ...buch, breite: f.ausgabe.breite, hoehe: f.ausgabe.hoehe, fps: f.fps });
+
 /** Ruft den Hintergrund-Erzeuger auf und liest die Rechtecke aus seiner JSON-Ausgabe. */
 function erzeugeHintergrund(variante: 'A' | 'B', b: { breite: number; hoehe: number }, sprache: Sprache, aus: string): Hintergrund {
   let ausgabe: string;
@@ -103,6 +123,7 @@ function erzeugeHintergrund(variante: 'A' | 'B', b: { breite: number; hoehe: num
 interface SchlussParameter {
   schluessel: string; index: number; e: Einstellung; buch: Drehbuch; bilder: number;
   bilderDir: string; dateiClip: string; wurzel: string; ordner: string; sprache: Sprache; warnungen: string[];
+  fmt: Format;
 }
 
 /**
@@ -112,12 +133,16 @@ interface SchlussParameter {
  * Bilder unter `bilderDir/desktop` und `bilderDir/handy`; liefert die Renderzeit in ms.
  */
 async function rendereSchluss(p: SchlussParameter): Promise<number> {
-  const { schluessel, index, e, buch, bilder, bilderDir } = p;
+  const { schluessel, index, e, buch, bilder, bilderDir, fmt } = p;
+  const fps = fmt.fps;
+  const ext = endung(fmt);
   const lupe = (e.himmel?.lupe ?? 1) > 1;
-  const desktop = await oeffneSitzung({ breite: MONITOR_FENSTER.breite, hoehe: MONITOR_FENSTER.hoehe });
+  const desktop = await oeffneSitzung({
+    breite: MONITOR_FENSTER.breite, hoehe: MONITOR_FENSTER.hoehe, sprache: p.sprache, aufnahme: fmt.aufnahme,
+  });
   let handy: Sitzung | undefined;
   try {
-    handy = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe, geraet: 'a55' });
+    handy = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe, geraet: 'a55', sprache: p.sprache, aufnahme: fmt.aufnahme });
     const handySitzung = handy;
     await ladeModule(desktop);
     await ladeModule(handySitzung);
@@ -128,7 +153,7 @@ async function rendereSchluss(p: SchlussParameter): Promise<number> {
     const beide = async (f: (s: Sitzung) => Promise<unknown>): Promise<void> => { await f(desktop); await f(handySitzung); };
 
     // Zuerst: fehlendes Python oder `qrcode` soll vor der langen Bildschleife auffallen.
-    const r = erzeugeHintergrund(e.schluss?.variante ?? 'A', buch, p.sprache, join(bilderDir, 'hintergrund.png'));
+    const r = erzeugeHintergrund(e.schluss?.variante ?? 'A', fmt.ausgabe, p.sprache, join(bilderDir, 'hintergrund.png'));
     writeFileSync(join(bilderDir, 'hintergrund.json'), JSON.stringify(r, null, 2), 'utf8');
     console.log(`Schlussbild: QR „${r.qrInhalt}“, ${r.qr.w} px breit`);
 
@@ -146,29 +171,33 @@ async function rendereSchluss(p: SchlussParameter): Promise<number> {
       }
     }
     // Vorlauf gegen das Nachgleiten der Kamera (2 s virtuell).
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 2 * fps; i++) {
       await beide((s) => setzeZustand(s.seite, schluessel, index, 0));
-      await beide((s) => s.schritt(1000 / buch.fps));
+      await beide((s) => s.schritt(1000 / fps));
     }
     await beide((s) => s.pruefeOberflaeche(e.oberflaeche !== undefined, lupe));
 
     const t0 = Date.now();
     for (let i = 0; i < bilder; i++) {
-      await beide((s) => setzeZustand(s.seite, schluessel, index, i / buch.fps));
-      await beide((s) => s.schritt(1000 / buch.fps));
-      await desktop.bild(join(verzDesktop, `${pad(i + 1)}.png`));
-      await handySitzung.bild(join(verzHandy, `${pad(i + 1)}.png`));
+      await beide((s) => setzeZustand(s.seite, schluessel, index, i / fps));
+      await beide((s) => s.schritt(1000 / fps));
+      await desktop.bild(join(verzDesktop, `${pad(i + 1)}.${ext}`));
+      await handySitzung.bild(join(verzHandy, `${pad(i + 1)}.${ext}`));
     }
     const ms = Date.now() - t0;
-    await beide((s) => s.pruefeOberflaeche(oberflaecheImLetztenBild(e, bilder, buch.fps), lupe));
+    await beide((s) => s.pruefeOberflaeche(oberflaecheImLetztenBild(e, bilder, fps), lupe));
 
     await fuehreFfmpegAus(argsSchluss({
       hintergrund: join(p.ordner, e.id, 'hintergrund.png'),
-      desktop: join(p.ordner, e.id, 'desktop', '%05d.png'),
-      handy: join(p.ordner, e.id, 'handy', '%05d.png'),
+      desktop: join(p.ordner, e.id, 'desktop', `%05d.${ext}`),
+      handy: join(p.ordner, e.id, 'handy', `%05d.${ext}`),
       rechtecke: { monitor: r.monitor, handy: r.handy },
-      fps: buch.fps, dauer: bilder / buch.fps, aus: p.dateiClip,
+      fps, dauer: bilder / fps, aus: p.dateiClip, fassung: fmt.fassung,
     }), p.wurzel);
+    if (fmt.fassung === 'ende') {
+      rmSync(verzDesktop, { recursive: true, force: true });
+      rmSync(verzHandy, { recursive: true, force: true });
+    }
     return ms;
   } finally {
     await handy?.schliessen();
@@ -184,7 +213,7 @@ interface Ergebnis { clips: ClipInfo[]; bilder: number; renderMs: number; warnun
  */
 async function rendereEinstellungen(
   schluessel: string, ordner: string, buch: Drehbuch, versatz: number, bis: number | undefined, wurzel: string,
-  sprache: Sprache = 'de',
+  fmt: Format, sprache: Sprache = 'de',
 ): Promise<Ergebnis> {
   const original = DREHBUECHER[schluessel]!;
   const starts = startzeiten(buch);
@@ -197,7 +226,11 @@ async function rendereEinstellungen(
   let bilderGesamt = 0;
   let renderMs = 0;
 
-  const sitzung = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe });
+  const fps = fmt.fps;
+  const ext = endung(fmt);
+  const sitzung = await oeffneSitzung({
+    breite: fmt.fenster.breite, hoehe: fmt.fenster.hoehe, geraetefaktor: fmt.geraetefaktor, sprache, aufnahme: fmt.aufnahme,
+  });
   try {
     await ladeModule(sitzung);
     const setze = (index: number, lokal: number): Promise<void> => setzeZustand(sitzung.seite, schluessel, index, lokal);
@@ -216,20 +249,20 @@ async function rendereEinstellungen(
     }, e);
 
     for (const [n, e] of buch.einstellungen.entries()) {
-      const anzahl = bilderZahl(e, buch.fps);
+      const anzahl = bilderZahl(e, fps);
       const dateiClip = join(ordner, 'clips', `${e.id}.mp4`);
       // Bei --bis nur so viele Bilder, wie das Ergebnis braucht.
       const bilder = bis !== undefined
-        ? Math.max(1, Math.min(anzahl, Math.ceil((bis - versatz - (starts[n] ?? 0)) * buch.fps)))
+        ? Math.max(1, Math.min(anzahl, Math.ceil((bis - versatz - (starts[n] ?? 0)) * fps)))
         : anzahl;
       const bilderDir = join(bilderOrdner, e.id);
       mkdirSync(bilderDir, { recursive: true });
 
       const index = original.einstellungen.findIndex((x) => x.id === e.id);
       if (e.art === 'schluss') {
-        renderMs += await rendereSchluss({ schluessel, index, e, buch, bilder, bilderDir, dateiClip, wurzel, ordner, sprache, warnungen });
+        renderMs += await rendereSchluss({ schluessel, index, e, buch, bilder, bilderDir, dateiClip, wurzel, ordner, sprache, warnungen, fmt });
         bilderGesamt += bilder;
-        clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });
+        clips.push({ datei: dateiClip, dauer: bilder / fps, uebergang: e.uebergang ?? 'schnitt' });
         console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder (Schlussbild)`);
         continue;
       }
@@ -246,21 +279,26 @@ async function rendereEinstellungen(
         }
       }
       // Vorlauf gegen das Nachgleiten der Kamera am Schnitt (2 s virtuell).
-      for (let i = 0; i < 60; i++) { await setze(index, 0); await sitzung.schritt(1000 / buch.fps); }
+      for (let i = 0; i < 2 * fps; i++) { await setze(index, 0); await sitzung.schritt(1000 / fps); }
       await sitzung.pruefeOberflaeche(e.oberflaeche !== undefined, (e.himmel?.lupe ?? 1) > 1);
 
       const t0 = Date.now();
       for (let i = 0; i < bilder; i++) {
-        await setze(index, i / buch.fps);
-        await sitzung.schritt(1000 / buch.fps);
+        await setze(index, i / fps);
+        await sitzung.schritt(1000 / fps);
         await blendeEin(e.einblendung ?? null);
-        await sitzung.bild(join(bilderDir, `${pad(i + 1)}.png`));
+        await sitzung.bild(join(bilderDir, `${pad(i + 1)}.${ext}`));
       }
       renderMs += Date.now() - t0;
-      await sitzung.pruefeOberflaeche(oberflaecheImLetztenBild(e, bilder, buch.fps), (e.himmel?.lupe ?? 1) > 1);
+      await sitzung.pruefeOberflaeche(oberflaecheImLetztenBild(e, bilder, fps), (e.himmel?.lupe ?? 1) > 1);
       bilderGesamt += bilder;
-      await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, '%05d.png'), fps: buch.fps, aus: dateiClip }), wurzel);
-      clips.push({ datei: dateiClip, dauer: bilder / buch.fps, uebergang: e.uebergang ?? 'schnitt' });
+      await fuehreFfmpegAus(argsClip({
+        bilder: join(ordner, e.id, `%05d.${ext}`), fps, aus: dateiClip,
+        ausgabe: fmt.fassung === 'ende' ? fmt.ausgabe : undefined,
+      }), wurzel);
+      // Die Endfassung braucht die Bilder nicht mehr (JPEG in doppelter Auflösung, viele GB).
+      if (fmt.fassung === 'ende') rmSync(bilderDir, { recursive: true, force: true });
+      clips.push({ datei: dateiClip, dauer: bilder / fps, uebergang: e.uebergang ?? 'schnitt' });
       console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder`);
     }
   } finally {
@@ -273,7 +311,8 @@ async function rendereEinstellungen(
  * Schreibt die Bildtexte als ASS (wird eingebrannt) und den Sprechtext als SRT
  * (Untertiteldatei für YouTube, nicht im Bild); liefert den ASS-Dateinamen.
  */
-function schreibeTexte(wurzel: string, name: string, buch: Drehbuch, sprache: Sprache): string {
+function schreibeTexte(wurzel: string, name: string, buch: Drehbuch, sprache: Sprache, f: Format): string {
+  buch = ausgabeBuch(buch, f);
   const assDatei = `${name}-bildtexte-${sprache}.ass`;
   writeFileSync(join(wurzel, assDatei), assAus(buch, sprache), 'utf8');
   const srtDatei = `${name}-untertitel-${sprache}.srt`;
@@ -297,37 +336,43 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   const schluss = a?.einstellungen.find((e) => e.id === 'schluss');
   if (!oben || !unten || !a || !schluss) throw new Error('short-b braucht short-b-oben, short-b-unten und short-a mit Schluss.');
 
-  const wurzel = join('.video', `runde-${o.runde}`);
+  const wurzel = wurzelFuer(o);
   mkdirSync(wurzel, { recursive: true });
+  const fOben = formatFuer(oben, o.fassung);
+  const fUnten = formatFuer(unten, o.fassung);
+  const fSchluss = formatFuer(a, o.fassung);
+  const fGesamt: Format = {
+    ...fSchluss, fenster: { breite: 540, hoehe: 960 }, ausgabe: { breite: fOben.ausgabe.breite, hoehe: fOben.ausgabe.hoehe + fUnten.ausgabe.hoehe },
+  };
   const startGesamt = Date.now();
   const warnungen: string[] = [];
   let bilder = 0;
   let renderMs = 0;
 
-  const teil = async (schluessel: string, buch: Drehbuch): Promise<string> => {
-    const r = await rendereEinstellungen(schluessel, schluessel, { ...buch, einstellungen: buch.einstellungen.map((e, i) => (i === 0 ? { ...e, uebergang: 'schnitt' as const } : e)) }, 0, undefined, wurzel);
+  const teil = async (schluessel: string, buch: Drehbuch, f: Format): Promise<string> => {
+    const r = await rendereEinstellungen(schluessel, schluessel, { ...buch, einstellungen: buch.einstellungen.map((e, i) => (i === 0 ? { ...e, uebergang: 'schnitt' as const } : e)) }, 0, undefined, wurzel, f);
     bilder += r.bilder; renderMs += r.renderMs; warnungen.push(...r.warnungen);
     const datei = `${schluessel}.mp4`;
-    await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, aus: datei, fps: buch.fps }), wurzel);
+    await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, aus: datei, fps: f.fps, fassung: o.fassung === 'ende' ? 'ende' : undefined }), wurzel);
     return datei;
   };
-  const dateiOben = await teil('short-b-oben', oben);
-  const dateiUnten = await teil('short-b-unten', unten);
-  await fuehreFfmpegAus(argsStapeln(dateiOben, dateiUnten, 'short-b-gestapelt.mp4'), wurzel);
+  const dateiOben = await teil('short-b-oben', oben, fOben);
+  const dateiUnten = await teil('short-b-unten', unten, fUnten);
+  await fuehreFfmpegAus(argsStapeln(dateiOben, dateiUnten, 'short-b-gestapelt.mp4', o.fassung), wurzel);
 
   // Schluss in 540×960 aus der Einstellung von short-a (eigene Sitzung in voller Höhe).
-  const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel, o.sprache);
+  const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel, fSchluss, o.sprache);
   bilder += rs.bilder; renderMs += rs.renderMs; warnungen.push(...rs.warnungen);
 
   // Texte aus dem zusammengesetzten Drehbuch (Sprechtext von oben, dann Schluss).
   const gesamt: Drehbuch = { id: 'short-b', breite: 540, hoehe: 960, fps: oben.fps, einstellungen: [...oben.einstellungen, schluss] };
-  const assDatei = schreibeTexte(wurzel, 'short-b', gesamt, o.sprache);
+  const assDatei = schreibeTexte(wurzel, 'short-b', gesamt, o.sprache, fGesamt);
   const ausDatei = ausgabeName('short-b', o.sprache);
   const clips: ClipInfo[] = [
     { datei: 'short-b-gestapelt.mp4', dauer: oben.einstellungen.reduce((s, e) => s + e.dauer, 0), uebergang: 'schnitt' },
     ...rs.clips,
   ];
-  await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: ausDatei, fps: oben.fps }), wurzel);
+  await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: ausDatei, fps: fGesamt.fps, fassung: o.fassung }), wurzel);
   melde(wurzel, ausDatei, startGesamt, bilder, renderMs, warnungen);
 }
 
@@ -335,6 +380,10 @@ async function main(): Promise<void> {
   pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
   const o = liesArgumente(process.argv.slice(2));
   if (o.name === 'short-b') { await rendereGestapelt(o); return; }
+  if (o.fassung === 'ende') {
+    const fs = statfsSync('.');
+    pruefePlatz(Number(fs.bavail) * Number(fs.bsize), PLATZ_ENDE_BYTES);
+  }
   const original = DREHBUECHER[o.name];
   if (!original) throw new Error(`Unbekanntes Drehbuch „${o.name}“. Vorhanden: ${Object.keys(DREHBUECHER).join(', ')}`);
   const { buch, versatz } = schneideZu(original, o.von, o.bis);
@@ -342,13 +391,15 @@ async function main(): Promise<void> {
   const gesamt = starts.reduce((m, s, i) => Math.max(m, s + buch.einstellungen[i]!.dauer), 0);
   const laenge = o.bis !== undefined ? Math.min(gesamt, o.bis - versatz) : gesamt;
 
-  const wurzel = join('.video', `runde-${o.runde}`);
+  const wurzel = wurzelFuer(o);
+  mkdirSync(wurzel, { recursive: true });
+  const fmt = formatFuer(buch, o.fassung);
   const startGesamt = Date.now();
-  const r = await rendereEinstellungen(o.name, o.name, buch, versatz, o.bis, wurzel, o.sprache);
+  const r = await rendereEinstellungen(o.name, o.name, buch, versatz, o.bis, wurzel, fmt, o.sprache);
 
-  const assDatei = schreibeTexte(wurzel, o.name, buch, o.sprache);
+  const assDatei = schreibeTexte(wurzel, o.name, buch, o.sprache, fmt);
   const ausDatei = ausgabeName(o.name, o.sprache, o.von, o.bis);
-  await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, ass: assDatei, aus: ausDatei, fps: buch.fps, laenge }), wurzel);
+  await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, ass: assDatei, aus: ausDatei, fps: fmt.fps, laenge, fassung: o.fassung }), wurzel);
   melde(wurzel, ausDatei, startGesamt, r.bilder, r.renderMs, r.warnungen);
 }
 

@@ -4,11 +4,20 @@
  */
 import { spawn } from 'node:child_process';
 import { BLENDE_SEK } from './drehbuch.ts';
+import type { Fassung } from './format.ts';
 import { uebersetzeStartFehler } from './hilfen.ts';
 
-export function argsClip(o: { bilder: string; fps: number; aus: string }): string[] {
-  return ['-y', '-framerate', String(o.fps), '-i', o.bilder, '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
-    '-pix_fmt', 'yuv420p', o.aus];
+/**
+ * Clip aus einer Bildfolge. Mit `ausgabe` (Endfassung) werden die überabgetasteten
+ * Bilder per `area` auf die Ausgabegröße gemittelt und fast verlustfrei kodiert.
+ */
+export function argsClip(o: { bilder: string; fps: number; aus: string; ausgabe?: { breite: number; hoehe: number } }): string[] {
+  // JPEG-Bilder sind Vollbereich mit BT.601-Matrix: beim Herunterrechnen nach BT.709 im Fernsehbereich umsetzen.
+  const filter = o.ausgabe
+    ? ['-vf', `scale=${o.ausgabe.breite}:${o.ausgabe.hoehe}:flags=area:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv`]
+    : [];
+  return ['-y', '-framerate', String(o.fps), '-i', o.bilder, ...filter, '-c:v', 'libx264', '-preset', 'fast',
+    '-crf', o.ausgabe ? '10' : '23', '-pix_fmt', 'yuv420p', o.aus];
 }
 
 export interface ClipInfo { datei: string; dauer: number; uebergang: 'schnitt' | 'blende' }
@@ -19,7 +28,7 @@ export interface ClipInfo { datei: string; dauer: number; uebergang: 'schnitt' |
  * `laenge` kürzt das Ergebnis auf diese Sekunden.
  */
 export function argsVerbinden(
-  o: { clips: ClipInfo[]; ass?: string; aus: string; fps?: number; laenge?: number },
+  o: { clips: ClipInfo[]; ass?: string; aus: string; fps?: number; laenge?: number; fassung?: Fassung },
 ): string[] {
   const fps = o.fps ?? 30;
   const args: string[] = ['-y'];
@@ -39,11 +48,17 @@ export function argsVerbinden(
     }
     kette = aus;
   }
-  const ende = `fps=${fps},format=yuv420p${o.ass ? `,ass=${o.ass}` : ''}`;
+  const farbe = o.fassung === 'ende' ? ',setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv' : '';
+  const ende = `fps=${fps},format=yuv420p${farbe}${o.ass ? `,ass=${o.ass}` : ''}`;
   schritte.push(`${kette}${ende}[v]`);
   args.push('-filter_complex', schritte.join(';'), '-map', '[v]');
   if (o.laenge !== undefined) args.push('-t', String(o.laenge));
-  args.push('-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p', o.aus);
+  if (o.fassung === 'ende') {
+    args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', o.aus);
+  } else {
+    args.push('-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p', o.aus);
+  }
   return args;
 }
 
@@ -55,25 +70,32 @@ export interface Rechteck { x: number; y: number; w: number; h: number }
  */
 export function argsSchluss(
   o: { hintergrund: string; desktop: string; handy: string; rechtecke: { monitor: Rechteck; handy: Rechteck };
-    fps: number; dauer: number; aus: string },
+    fps: number; dauer: number; aus: string; fassung?: Fassung },
 ): string[] {
   const { monitor: m, handy: h } = o.rechtecke;
-  const filter = [
+  // Endfassung: JPEG-Eingänge in RGB überlagern, erst am Ende nach BT.709 (Fernsehbereich) umsetzen.
+  const filter = (o.fassung === 'ende' ? [
+    `[0:v]format=gbrp[g]`,
+    `[1:v]scale=${m.w}:${m.h}:flags=area,format=gbrp[m]`,
+    `[2:v]scale=${h.w}:${h.h}:flags=area,format=gbrp[h]`,
+    `[g][m]overlay=${m.x}:${m.y}:format=gbrp[a]`,
+    `[a][h]overlay=${h.x}:${h.y}:format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]`,
+  ] : [
     `[1:v]scale=${m.w}:${m.h}[m]`,
     `[2:v]scale=${h.w}:${h.h}[h]`,
     `[0:v][m]overlay=${m.x}:${m.y}[a]`,
     `[a][h]overlay=${h.x}:${h.y},format=yuv420p[v]`,
-  ].join(';');
+  ]).join(';');
   return ['-y', '-loop', '1', '-framerate', String(o.fps), '-i', o.hintergrund,
     '-framerate', String(o.fps), '-i', o.desktop, '-framerate', String(o.fps), '-i', o.handy,
     '-filter_complex', filter, '-map', '[v]', '-t', String(o.dauer),
-    '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-pix_fmt', 'yuv420p', o.aus];
+    '-c:v', 'libx264', '-preset', 'fast', '-crf', o.fassung === 'ende' ? '10' : '23', '-pix_fmt', 'yuv420p', o.aus];
 }
 
 /** Stapelt zwei gleich breite Videos senkrecht: `oben` über `unten`. */
-export function argsStapeln(oben: string, unten: string, aus: string): string[] {
+export function argsStapeln(oben: string, unten: string, aus: string, fassung?: Fassung): string[] {
   return ['-y', '-i', oben, '-i', unten, '-filter_complex', '[0:v][1:v]vstack=inputs=2[v]', '-map', '[v]',
-    '-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p', aus];
+    '-c:v', 'libx264', '-preset', 'fast', '-crf', fassung === 'ende' ? '10' : '20', '-pix_fmt', 'yuv420p', aus];
 }
 
 /** Führt ffmpeg mit `cwd` aus (relative Dateinamen); wirft bei Fehlern mit dem Ende der Fehlerausgabe. */

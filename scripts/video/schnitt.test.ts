@@ -19,7 +19,34 @@ describe('argsClip', () => {
   });
 });
 
+describe('argsClip mit Ausgabegröße', () => {
+  it('skaliert per area und schreibt fast verlustfrei', () => {
+    const a = argsClip({ bilder: 'a/%05d.jpg', fps: 60, aus: 'a.mp4', ausgabe: { breite: 2560, hoehe: 1440 } });
+    expect(a.join(' ')).toContain('-vf scale=2560:1440:flags=area');
+    expect(a.join(' ')).toContain('-crf 10');
+    expect(a.join(' ')).not.toContain('-crf 23');
+  });
+});
+
 describe('argsVerbinden', () => {
+  it('Endfassung: crf 15, slow, High, BT.709, faststart', () => {
+    const c = [{ datei: 'a.mp4', dauer: 4, uebergang: 'schnitt' as const }];
+    const a = argsVerbinden({ clips: c, aus: 'x.mp4', fassung: 'ende', fps: 60 }).join(' ');
+    expect(a).toContain('-crf 15');
+    expect(a).toContain('-preset slow');
+    expect(a).toContain('-profile:v high');
+    expect(a).toContain('-colorspace bt709');
+    expect(a).toContain('-color_primaries bt709');
+    expect(a).toContain('-color_trc bt709');
+    expect(a).toContain('+faststart');
+  });
+  it('ohne Fassung wie bisher', () => {
+    const c = [{ datei: 'a.mp4', dauer: 4, uebergang: 'schnitt' as const }];
+    const a = argsVerbinden({ clips: c, aus: 'x.mp4' }).join(' ');
+    expect(a).toContain('-crf 20');
+    expect(a).toContain('-preset fast');
+    expect(a).not.toContain('faststart');
+  });
   const clips = [
     { datei: 'a.mp4', dauer: 4, uebergang: 'schnitt' as const },
     { datei: 'b.mp4', dauer: 4, uebergang: 'blende' as const },

@@ -43,3 +43,10 @@ export function basisPfad(basisUrl: string): string {
   const p = new URL(basisUrl).pathname;
   return p.endsWith('/') ? p : `${p}/`;
 }
+
+/** Wirft, wenn weniger Platz frei ist, als der Lauf braucht (beide Werte in GB im Text). */
+export function pruefePlatz(freiBytes: number, noetigBytes: number): void {
+  if (freiBytes >= noetigBytes) return;
+  const gb = (b: number): string => `${(b / 1e9).toFixed(1).replace('.', ',')} GB`;
+  throw new Error(`Zu wenig Platz auf dem Laufwerk: frei ${gb(freiBytes)}, nötig ${gb(noetigBytes)}.`);
+}

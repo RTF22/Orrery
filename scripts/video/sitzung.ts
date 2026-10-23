@@ -6,9 +6,18 @@
 import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
 import { STANDARD_BASIS_URL, basisPfad } from './hilfen.ts';
+import type { Sprache } from './drehbuch.ts';
 import { zeitsteuerungsSkript } from './zeitsteuerung.ts';
 
-export interface SitzungsOptionen { breite: number; hoehe: number; geraet?: 'desktop' | 'a55'; basisUrl?: string }
+export interface SitzungsOptionen {
+  breite: number; hoehe: number; geraet?: 'desktop' | 'a55'; basisUrl?: string;
+  /** Geräte-Pixelverhältnis des Desktopfensters (Endfassung: Überabtastung, ohne Angabe 1). */
+  geraetefaktor?: number;
+  /** App-Sprache; ohne Angabe bleibt die der App. */
+  sprache?: Sprache;
+  /** Bildformat von `bild()`; ohne Angabe PNG. */
+  aufnahme?: 'png' | 'jpeg';
+}
 
 export interface Sitzung {
   seite: Page;
@@ -64,7 +73,7 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
   const kontext = await browser.newContext(
     o.geraet === 'a55'
       ? { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true }
-      : { viewport: { width: o.breite, height: o.hoehe }, deviceScaleFactor: 1 },
+      : { viewport: { width: o.breite, height: o.hoehe }, deviceScaleFactor: o.geraetefaktor ?? 1 },
   );
   const seite = await kontext.newPage();
   // Sofort nach vorn, sonst drosselt der Browser die Seite.
@@ -91,6 +100,33 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
     s['setCinema']?.({ running: false, pauseOnInput: false });
     s['setTime']?.({ paused: true });
   });
+  const faktor = o.geraetefaktor ?? 1;
+  // Der Pixeldeckel der Stufe „high“ (2,0) würde die Leinwand begrenzen: anheben, dann die Stufe
+  // aus- und einschalten, damit die Schleife in `main.tsx` den Deckel neu setzt.
+  if (o.geraet !== 'a55' && faktor > 2) {
+    await seite.evaluate(async ({ basis, f }) => {
+      const q = await import(/* @vite-ignore */ `${basis}src/app/quality.ts`) as { QUALITY_SETTINGS: Record<string, { pixelRatioCap: number }> };
+      q.QUALITY_SETTINGS['high']!.pixelRatioCap = f;
+      const st = (window as unknown as { store: { setState(p: unknown): void } }).store;
+      st.setState({ quality: { tier: 'medium' } });
+      (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
+      st.setState({ quality: { tier: 'high' } });
+      (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
+      (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
+    }, { basis: basisPfad(basisUrl), f: faktor });
+    const soll = Math.round(o.breite * faktor);
+    const ist = await seite.evaluate(() => document.querySelector('canvas')?.width ?? 0);
+    if (ist !== soll) throw new Error(`Pixeldeckel nicht angehoben (Leinwand ${ist}, erwartet ${soll})`);
+  }
+  if (o.sprache) {
+    await seite.evaluate((l) => {
+      (window as unknown as { store: { getState(): { setUi(p: unknown): void } } }).store.getState().setUi({ language: l });
+      (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
+    }, o.sprache);
+    await seite.evaluate(() => (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34));
+    const lang = await seite.evaluate(() => document.documentElement.lang);
+    if (lang !== o.sprache) throw new Error(`App-Sprache nicht gesetzt (lang „${lang}“, erwartet „${o.sprache}“)`);
+  }
   // Eine offene Karte (Info-Karte beim ersten Besuch) schließen, dann die Leiste verstecken.
   await seite.keyboard.press('Escape');
   await seite.addStyleTag({ content: `${LEISTE} { display: none !important; }` });
@@ -143,7 +179,8 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
       if (befund.meldung) throw new Error('Fremde Oberfläche im Bild: eine Meldung der App ist sichtbar.');
     },
     async bild(pfad) {
-      await seite.screenshot({ path: pfad, type: 'png' });
+      if (o.aufnahme === 'jpeg') await seite.screenshot({ path: pfad, type: 'jpeg', quality: 95 });
+      else await seite.screenshot({ path: pfad, type: 'png' });
     },
     async schliessen() {
       await browser.close();
