@@ -350,7 +350,7 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   let renderMs = 0;
 
   const teil = async (schluessel: string, buch: Drehbuch, f: Format): Promise<string> => {
-    const r = await rendereEinstellungen(schluessel, schluessel, { ...buch, einstellungen: buch.einstellungen.map((e, i) => (i === 0 ? { ...e, uebergang: 'schnitt' as const } : e)) }, 0, undefined, wurzel, f);
+    const r = await rendereEinstellungen(schluessel, schluessel, { ...buch, einstellungen: buch.einstellungen.map((e, i) => (i === 0 ? { ...e, uebergang: 'schnitt' as const } : e)) }, 0, undefined, wurzel, f, o.sprache);
     bilder += r.bilder; renderMs += r.renderMs; warnungen.push(...r.warnungen);
     const datei = `${schluessel}.mp4`;
     await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, aus: datei, fps: f.fps, fassung: o.fassung === 'ende' ? 'ende' : undefined }), wurzel);
@@ -379,11 +379,11 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
 async function main(): Promise<void> {
   pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
   const o = liesArgumente(process.argv.slice(2));
-  if (o.name === 'short-b') { await rendereGestapelt(o); return; }
   if (o.fassung === 'ende') {
     const fs = statfsSync('.');
     pruefePlatz(Number(fs.bavail) * Number(fs.bsize), PLATZ_ENDE_BYTES);
   }
+  if (o.name === 'short-b') { await rendereGestapelt(o); return; }
   const original = DREHBUECHER[o.name];
   if (!original) throw new Error(`Unbekanntes Drehbuch „${o.name}“. Vorhanden: ${Object.keys(DREHBUECHER).join(', ')}`);
   const { buch, versatz } = schneideZu(original, o.von, o.bis);

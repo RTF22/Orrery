@@ -121,8 +121,10 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
   if (o.sprache) {
     await seite.evaluate((l) => {
       (window as unknown as { store: { getState(): { setUi(p: unknown): void } } }).store.getState().setUi({ language: l });
-      (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
     }, o.sprache);
+    // Erst nach dem Evaluate schrittweise weiter: Reacts Commit (setSprache in `useSprache`) ist ein Microtask
+    // und muss vor dem Bild laufen, das die Beschriftungen der Szene neu setzt.
+    await seite.waitForTimeout(100);
     await seite.evaluate(() => (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34));
     const lang = await seite.evaluate(() => document.documentElement.lang);
     if (lang !== o.sprache) throw new Error(`App-Sprache nicht gesetzt (lang „${lang}“, erwartet „${o.sprache}“)`);
