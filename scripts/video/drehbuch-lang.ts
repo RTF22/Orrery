@@ -1,6 +1,6 @@
 /**
- * Drehbuch der Langfassung (Reise von innen nach außen) und der Auftakt in
- * der Blendenfassung. Reine Daten, keine Importe aus src/: Werte, die man
+ * Drehbuch der Langfassung (Reise von innen nach außen) und das Schlussbild B
+ * einzeln. Reine Daten, keine Importe aus src/: Werte, die man
  * aus src/ berechnen müsste, stehen als Literale und werden in
  * drehbuecher.test.ts abgesichert.
  */
@@ -60,9 +60,9 @@ function szenenStation(
   sprechtext: { de: string; en: string }, extra: Partial<Einstellung> = {},
 ): Einstellung {
   return {
-    id: `station-${name}`, dauer: 19, art: 'szene', jdStart: JD_AUFTAKT, tageJeSekunde: rate, preset: 'schaubild',
+    id: `station-${name}`, dauer: 15, art: 'szene', jdStart: JD_AUFTAKT, tageJeSekunde: rate, preset: 'schaubild',
     anzeige: { ...RUHIG }, szene: { id: szene, seed: 1, startSek: 0 },
-    sprechtext, quellen: quellen.map((q) => `gymnasium/${q}.md`), ...extra,
+    uebergang: 'blende', sprechtext, quellen: quellen.map((q) => `gymnasium/${q}.md`), ...extra,
   };
 }
 
@@ -80,6 +80,7 @@ function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
       { t: 10, ziel: 'saturn', radien: 6, azGrad: -25, elGrad: 18, bezug: 'sonne' },
     ],
     schluss: { variante },
+    uebergang: 'blende',
     sprechtext: {
       de: 'orrery3d.de. Im Browser und am Handy, kostenlos und ohne Installation.',
       en: 'orrery3d.de. In the browser and on your phone, free and with nothing to install.',
@@ -89,7 +90,7 @@ function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
 }
 
 const einstellungen: Einstellung[] = [
-  ...auftakt(3, 'schnitt'),
+  ...auftakt(4, 'blende'),
   {
     id: 'leitsatz', dauer: 10, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 5, preset: 'schaubild',
     anzeige: { ...RUHIG, orbits: false, belts: false, nightFill: 0.02 },
@@ -97,107 +98,83 @@ const einstellungen: Einstellung[] = [
       { t: 0, ziel: 'earth', radien: 6, azGrad: 40, elGrad: 20, bezug: 'sonne' },
       { t: 10, ziel: 'earth', radien: 6, azGrad: 70, elGrad: 20, bezug: 'sonne' },
     ],
+    uebergang: 'blende',
     sprechtext: {
       de: 'Das ist kein Film. Jedes dieser Bilder ist berechnet, und jedes können Sie selbst aufrufen.',
-      en: 'This is not a film. Every image here is calculated, and you can open each one yourself.',
+      en: 'This is not a film. Every image is calculated, and you can open each one yourself.',
     },
     quellen: [],
   },
   szenenStation('merkur', 'merkurjagd', 2, ['szene-merkurjagd'], {
-    de: 'Wir beginnen bei Merkur, dem schnellsten Planeten: Mit durchschnittlich 47 km/s rast er um die Sonne. Seine Bahn ist die exzentrischste aller Planeten. Im sonnennächsten Punkt ist er nur 46 Millionen km von ihr entfernt.',
-    en: 'We begin at Mercury, the fastest planet: it averages 47 km/s. Its orbit is the most eccentric of all; at its closest it is only 46 million km from the Sun.',
+    de: 'Merkur, der schnellste Planet, rast mit durchschnittlich 47 km/s um die Sonne. Seine Bahn ist die exzentrischste aller Planeten; im sonnennächsten Punkt ist er 46 Millionen km entfernt.',
+    en: 'Mercury, the fastest planet, averages 47 km/s. Its orbit is the most eccentric of all; at its closest it is 46 million km from the Sun.',
   }),
   {
-    id: 'station-venus', dauer: 19, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 1, preset: 'schaubild',
+    id: 'station-venus', dauer: 15, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 1, preset: 'schaubild',
     anzeige: { ...RUHIG, nightFill: 0.02 },
     punkte: [
       { t: 0, ziel: 'venus', radien: 3, azGrad: 70, elGrad: 12, bezug: 'sonne' },
-      { t: 19, ziel: 'venus', radien: 3, azGrad: 110, elGrad: 12, bezug: 'sonne' },
+      { t: 15, ziel: 'venus', radien: 3, azGrad: 110, elGrad: 12, bezug: 'sonne' },
     ],
+    uebergang: 'blende',
     sprechtext: {
-      de: 'Venus ist fast ein Zwilling der Erde, doch am Boden herrscht ein Druck von über 90 bar und rund 465 °C. Sie dreht sich in 243 Tagen einmal um sich selbst, länger als ihr Jahr von 225 Tagen.',
-      en: 'Venus is almost a twin of Earth, but on the ground the pressure is over 90 bar and the temperature about 465 °C. One turn takes 243 days, longer than its year of 225 days.',
+      de: 'Am Boden der Venus herrschen über 90 bar und rund 465 °C. Eine Drehung um sich selbst dauert 243 Tage, länger als ihr Jahr von 225 Tagen.',
+      en: 'Venus’s ground pressure is over 90 bar, its heat about 465 °C. One turn takes 243 days, longer than its year of 225 days.',
     },
     quellen: ['gymnasium/objekt-venus.md'],
   },
   szenenStation('erde-mond', 'mondtanz', 0.9, ['szene-mondtanz'], {
-    de: 'Weiter zur Erde und ihrem Mond. Er umläuft sie in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen 363 000 km und 405 000 km.',
-    en: 'On to Earth and its Moon. It circles Earth in 27.3 days and always shows it the same side. Its distance varies between 363,000 km and 405,000 km.',
-  }, { oberflaeche: true }),
+    de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen 363 000 km und 405 000 km.',
+    en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between 363,000 km and 405,000 km.',
+  }, { oberflaeche: { bis: 4 } }),
   szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
-    de: 'Der Mond Phobos kreist nur rund 6 000 km über der Oberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Von dort erscheint der Mars achtzigmal so breit wie der Vollmond an unserem Himmel.',
-    en: 'Phobos orbits only about 6,000 km above the surface of Mars, closer to its planet than any other known moon. From there Mars looks eighty times as wide as our full Moon.',
+    de: 'Phobos kreist rund 6 000 km über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
+    en: 'Phobos orbits about 6,000 km above Mars, closer to its planet than any other moon. There Mars looks eighty times as wide as our full Moon.',
   }),
   szenenStation('ceres', 'ceres-guertel', 0.02, ['szene-ceres-guertel'], {
-    de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, doch kein dichter Schwarm wie im Film. Zusammen haben alle Asteroiden nur wenige Prozent der Masse des Erdmondes, ein Drittel davon steckt in Ceres.',
-    en: 'Between Mars and Jupiter lies the asteroid belt, but not a dense swarm. Together all asteroids have only a few percent of the Moon’s mass, and a third of that is Ceres.',
-  }, { oberflaeche: true, anzeige: { ...RUHIG, belts: true } }),
+    de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, kein dichter Schwarm wie im Film. Alle Asteroiden zusammen haben nur wenige Prozent der Mondmasse, ein Drittel davon steckt in Ceres.',
+    en: 'Between Mars and Jupiter the asteroid belt is no dense swarm: together its asteroids have a few percent of the Moon’s mass; a third is Ceres.',
+  }, { oberflaeche: { bis: 4 }, anzeige: { ...RUHIG, belts: true } }),
   szenenStation('jupiter', 'jupiter-vorbeiflug', 0.3, ['szene-jupiter-vorbeiflug'], {
-    de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft lenkt Raumsonden um: New Horizons wurde hier 2007 um rund 14 000 km/h schneller.',
+    de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte 2007 New Horizons um rund 14 000 km/h.',
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in 2007 New Horizons gained about 14,000 km/h.',
   }),
   szenenStation('saturn', 'ringdurchflug', 0.05, ['szene-ringdurchflug'], {
-    de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Die Sonde Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.',
-    en: 'Saturn’s rings: the particles bump into each other at only millimetres to centimetres per second. In 2017 the Cassini probe dived 22 times through the 2,000 km wide gap between ring and planet.',
-  }, { oberflaeche: true }),
+    de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.',
+    en: 'Ring particles collide at only millimetres to centimetres per second. In 2017 Cassini dived 22 times through the 2,000 km wide gap between ring and planet.',
+  }, { oberflaeche: { bis: 4 } }),
   szenenStation('uranus', 'uranus-gekippt', 0.3, ['szene-uranus-gekippt'], {
-    de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. In einem Umlauf von 84 Jahren zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne. Warum er so gekippt ist, wissen wir nicht.',
-    en: 'Uranus lies on its side: its axis is tilted by 98°. In its 84-year orbit each pole points more or less toward the Sun for about 42 years. Nobody knows why it was tilted.',
+    de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. Auf seiner 84-jährigen Bahn zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne.',
+    en: 'Uranus lies on its side, tilted by 98°. In its 84-year orbit each pole faces the Sun, more or less, for about 42 years.',
   }),
   szenenStation('neptun', 'ferne-sonne', 0.5, ['szene-ferne-sonne'], {
     de: 'Neptun, 30,1 AE von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
     en: 'Neptune, 30.1 AU from the Sun. Its light takes a good four hours to get here, and only about a nine-hundredth of what reaches Earth arrives.',
   }),
   {
-    id: 'station-neptun-realistisch', dauer: 19, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 0.5, preset: 'realistisch',
+    id: 'station-neptun-realistisch', dauer: 15, art: 'kamera', jdStart: JD_AUFTAKT, tageJeSekunde: 0.5, preset: 'realistisch',
     anzeige: { ...RUHIG, nightFill: 0.02 },
-    oberflaeche: true,
+    oberflaeche: { bis: 4 },
     punkte: [
       { t: 0, ziel: 'neptune', radien: 12, azGrad: 160, elGrad: 8, bezug: 'sonne' },
-      { t: 19, ziel: 'neptune', radien: 12, azGrad: 170, elGrad: 8, bezug: 'sonne' },
+      { t: 15, ziel: 'neptune', radien: 12, azGrad: 170, elGrad: 8, bezug: 'sonne' },
     ],
+    uebergang: 'blende',
     sprechtext: {
       de: 'Jetzt stellen wir den Maßstab auf Realistisch. Die Sonne schrumpft zu einem Lichtpunkt, ein Dreißigstel ihres Anblicks von der Erde. So leer ist das Sonnensystem wirklich.',
-      en: 'Now we switch the scale to Realistic. The Sun shrinks to a point of light, a thirtieth of how it looks from Earth. This is how empty the Solar System really is.',
+      en: 'Realistic scale: the Sun shrinks to a point of light, a thirtieth of its size in Earth’s sky. The Solar System is this empty.',
     },
     quellen: ['gymnasium/szene-ferne-sonne.md'],
   },
   szenenStation('pluto', 'pluto-charon', 0.3, ['szene-pluto-charon'], {
-    de: 'Am Rand liegt Pluto mit seinem Mond Charon. Charon ist gut halb so groß wie Pluto, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. Die Sonde New Horizons flog im Juli 2015 vorbei.',
-    en: 'At the edge lies Pluto with its moon Charon, a good half its size, relative to its parent body the largest moon in the Solar System. The New Horizons probe flew past in July 2015.',
+    de: 'Am Rand liegt Pluto. Sein Mond Charon ist gut halb so groß, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. New Horizons flog 2015 vorbei.',
+    en: 'Charon is a good half Pluto’s size, the largest moon in the Solar System relative to its parent body. New Horizons flew past in 2015.',
   }),
-  schlussEinstellung('A'),
+  schlussEinstellung('B'),
 ];
 
 export const LANG: Drehbuch = { id: 'lang', breite: 960, hoehe: 540, fps: 30, einstellungen };
 
-export const SCHLUSS_A: Drehbuch = {
-  id: 'schluss-a', breite: 960, hoehe: 540, fps: 30, einstellungen: [schlussEinstellung('A')],
-};
-
 export const SCHLUSS_B: Drehbuch = {
   id: 'schluss-b', breite: 960, hoehe: 540, fps: 30, einstellungen: [schlussEinstellung('B')],
-};
-
-export const AUFTAKT_B: Drehbuch = {
-  id: 'auftakt-b', breite: 960, hoehe: 540, fps: 30, einstellungen: auftakt(4, 'blende'),
-};
-
-/**
- * Vergleichsdrehbuch: Marsschleife aus der Sicht von der Erde als Alternative
- * zur Phobos-Station. 162 Tage um die Opposition vom 19.02.2027 (JD 2461456,0):
- * Beginn 30.11.2026, 12:00 UTC.
- */
-export const STATION_MARS_SCHLEIFE: Drehbuch = {
-  id: 'station-mars-schleife', breite: 960, hoehe: 540, fps: 30,
-  einstellungen: [{
-    id: 'station-mars-schleife', dauer: 20, art: 'himmel', jdStart: 2461375.0, tageJeSekunde: 8.1, preset: 'realistisch',
-    anzeige: { labels: true, markers: false },
-    himmel: { ziel: 'mars', fovGrad: 30 },
-    sprechtext: {
-      de: 'Im Januar 2027 hält der Mars an und läuft gut zweieinhalb Monate rückwärts, rund 19,5° weit. Das ist ein Perspektiveneffekt: Alle 780 Tage überholt die Erde den Mars auf der Innenbahn.',
-      en: 'In January 2027 Mars stops and moves backwards for a good two and a half months, about 19.5° across. It is an effect of perspective: every 780 days Earth overtakes Mars on the inside track.',
-    },
-    quellen: ['gymnasium/szene-marsschleife.md'],
-  }],
 };
