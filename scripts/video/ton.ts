@@ -5,7 +5,7 @@
  * `Vertonung.schluessel()` geholt, erst unmittelbar vor der ersten echten Anfrage.
  */
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Drehbuch, Sprache } from './drehbuch.ts';
 import { sprechfassung } from './drehbuch.ts';
@@ -113,6 +113,31 @@ export function zuVertonen(d: Drehbuch, sprache: Sprache, nur?: string): { id: s
 const pfadFuer = (v: Vertonung, d: Drehbuch, sprache: Sprache, id: string, text: string): string =>
   join(v.ordner, sprache, d.id, `${id}-${cacheSchluessel(text, sprache)}`);
 
+/** Zeitgrenze je Anfrage in Millisekunden. */
+export const ANFRAGE_ZEIT_MS = 120_000;
+
+/** Aufnahme aus dem Zwischenspeicher; nur gültig, wenn `.mp3` und `.json` da sind und die `.json` eine Ausrichtung trägt. */
+function ladeAufnahme(basis: string): Aufnahme | undefined {
+  if (!existsSync(`${basis}.mp3`) || !existsSync(`${basis}.json`)) return undefined;
+  try {
+    const j = JSON.parse(readFileSync(`${basis}.json`, 'utf8')) as Partial<Aufnahme>;
+    const a = j.ausrichtung;
+    const okFeld = (x: unknown): boolean => Array.isArray(x);
+    if (typeof j.text !== 'string' || !a || !okFeld(a.zeichen) || !okFeld(a.von) || !okFeld(a.bis) || a.zeichen.length === 0) return undefined;
+    if (a.von.length !== a.zeichen.length || a.bis.length !== a.zeichen.length) return undefined;
+    return { text: j.text, sprache: j.sprache ?? 'de', datei: `${basis}.mp3`, ausrichtung: a, kosten: Number(j.kosten) || 0 };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Liste wie `zuVertonen`, dazu `offen`: liegt noch nicht (gültig) im Zwischenspeicher. */
+export function mitZwischenspeicher(d: Drehbuch, sprache: Sprache, ordner: string, nur?: string): { id: string; index: number; text: string; offen: boolean }[] {
+  return zuVertonen(d, sprache, nur).map((x) => ({
+    ...x, offen: ladeAufnahme(join(ordner, sprache, d.id, `${x.id}-${cacheSchluessel(x.text, sprache)}`)) === undefined,
+  }));
+}
+
 /** Gekürzter Antworttext, in dem der Schlüssel ersetzt ist. */
 function kuerze(text: string, schluessel: string): string {
   const ohne = schluessel.length > 0 ? text.split(schluessel).join('***') : text;
@@ -129,7 +154,7 @@ export async function vertone(
   d: Drehbuch, sprache: Sprache, v: Vertonung, nur?: string,
 ): Promise<{ aufnahmen: Map<string, Aufnahme>; zeichen: number }> {
   const liste = zuVertonen(d, sprache, nur);
-  const offen = liste.filter((x) => !existsSync(`${pfadFuer(v, d, sprache, x.id, x.text)}.json`));
+  const offen = liste.filter((x) => ladeAufnahme(pfadFuer(v, d, sprache, x.id, x.text)) === undefined);
   const noetig = offen.reduce((s, x) => s + x.text.length, 0);
   if (noetig > v.maxZeichen) {
     throw new Error(`Kostendeckel: ${noetig} neue Zeichen übersteigen --max-zeichen ${v.maxZeichen}.`);
@@ -139,18 +164,28 @@ export async function vertone(
   let schluessel: string | undefined;
   for (const x of liste) {
     const basis = pfadFuer(v, d, sprache, x.id, x.text);
-    if (existsSync(`${basis}.json`)) {
-      const j = JSON.parse(readFileSync(`${basis}.json`, 'utf8')) as Aufnahme;
-      aufnahmen.set(x.id, { ...j, datei: `${basis}.mp3` });
+    const bekannt = ladeAufnahme(basis);
+    if (bekannt) {
+      aufnahmen.set(x.id, bekannt);
       continue;
     }
     schluessel ??= v.schluessel();
     const anf = anfrageFuer(x.text, sprache);
-    const antwort = await v.holen(anf.url, {
-      method: 'POST',
-      headers: { 'xi-api-key': schluessel, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: anf.body,
-    });
+    let antwort: Response;
+    try {
+      antwort = await v.holen(anf.url, {
+        method: 'POST',
+        headers: { 'xi-api-key': schluessel, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: anf.body,
+        signal: AbortSignal.timeout(ANFRAGE_ZEIT_MS),
+      });
+    } catch (f) {
+      const name = f instanceof Error ? f.name : '';
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        throw new Error(`Zeitüberschreitung nach ${ANFRAGE_ZEIT_MS / 1000} s bei „${x.id}“; kein neuer Versuch, ein neuer Lauf setzt fort.`, { cause: f });
+      }
+      throw new Error(`Anfrage bei „${x.id}“ fehlgeschlagen: ${kuerze(f instanceof Error ? f.message : String(f), schluessel)}`, { cause: f });
+    }
     if (!antwort.ok) {
       throw new Error(`ElevenLabs-Antwort ${antwort.status} bei „${x.id}“: ${kuerze(await antwort.text(), schluessel)}`);
     }
@@ -167,7 +202,9 @@ export async function vertone(
     writeFileSync(`${basis}.mp3`, Buffer.from(j.audio_base64, 'base64'));
     const aufnahme: Aufnahme = { text: x.text, sprache, datei: `${basis}.mp3`, ausrichtung, kosten };
     // Die Json-Datei kommt zuletzt: Ein Abbruch davor hinterlässt keine halbe Aufnahme.
-    writeFileSync(`${basis}.json`, JSON.stringify({ text: x.text, sprache, ausrichtung, kosten }));
+    // Atomar: erst in eine Temp-Datei, dann umbenennen.
+    writeFileSync(`${basis}.json.tmp`, JSON.stringify({ text: x.text, sprache, ausrichtung, kosten }));
+    renameSync(`${basis}.json.tmp`, `${basis}.json`);
     appendFileSync(join(v.ordner, 'verbrauch.csv'), `${new Date().toISOString()};${d.id};${x.id};${sprache};${x.text.length};${kosten}\n`);
     v.protokoll(`${d.id}/${x.id} (${sprache}): ${x.text.length} Zeichen, character-cost ${kosten}`);
     aufnahmen.set(x.id, aufnahme);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Drehbuch, Einstellung } from './drehbuch';
@@ -187,5 +187,71 @@ describe('schreibeTonlaengen', () => {
     const j = JSON.parse(readFileSync(pfad, 'utf8')) as Record<string, Record<string, number>>;
     expect(j['probe/a']).toEqual({ en: 9.9, de: 0.5 });
     expect(j['x/y']).toEqual({ de: 1 });
+  });
+});
+
+describe('vertone: Zwischenspeicher und Zeitgrenze', () => {
+  const d = buch(einstellung('a', 'Eins.'), einstellung('b', 'Zwei.'), einstellung('c', 'Drei.'));
+  const basisVon = (v: Vertonung, id: string): string => {
+    const n = readdirSync(join(v.ordner, 'de', 'probe')).find((x) => x.startsWith(`${id}-`) && x.endsWith('.json'))!;
+    return join(v.ordner, 'de', 'probe', n.replace(/\.json$/, ''));
+  };
+
+  it('.mp3 fehlt: neu angefragt', async () => {
+    const { v, aufrufe } = aufbau();
+    await vertone(d, 'de', v);
+    rmSync(`${basisVon(v, 'b')}.mp3`);
+    aufrufe.length = 0;
+    await vertone(d, 'de', v);
+    expect(aufrufe).toEqual(['Zwei.']);
+  });
+
+  it('kaputte .json: neu angefragt, der Deckel zählt sie mit', async () => {
+    const { v, aufrufe } = aufbau();
+    await vertone(d, 'de', v);
+    writeFileSync(`${basisVon(v, 'a')}.json`, '{kaputt');
+    aufrufe.length = 0;
+    v.maxZeichen = 4;
+    await expect(vertone(d, 'de', v)).rejects.toThrow(/Kostendeckel/);
+    v.maxZeichen = 5;
+    await vertone(d, 'de', v);
+    expect(aufrufe).toEqual(['Eins.']);
+  });
+
+  it('.json ohne Ausrichtung gilt nicht als Treffer', async () => {
+    const { v, aufrufe } = aufbau();
+    await vertone(d, 'de', v);
+    writeFileSync(`${basisVon(v, 'c')}.json`, JSON.stringify({ text: 'Drei.' }));
+    aufrufe.length = 0;
+    await vertone(d, 'de', v);
+    expect(aufrufe).toEqual(['Drei.']);
+  });
+
+  it('Abbruch beim zweiten von drei Aufrufen: der zweite Lauf fragt nur die beiden offenen an', async () => {
+    const { v, aufrufe } = aufbau();
+    const normal = v.holen;
+    let n = 0;
+    v.holen = (url, init) => (++n === 2 ? Promise.resolve(new Response('Fehler', { status: 500 })) : normal(url, init));
+    await expect(vertone(d, 'de', v)).rejects.toThrow(/500/);
+    expect(aufrufe).toEqual(['Eins.']);
+    v.holen = normal;
+    aufrufe.length = 0;
+    await vertone(d, 'de', v);
+    expect(aufrufe).toEqual(['Zwei.', 'Drei.']);
+    expect(readdirSync(join(v.ordner, 'de', 'probe')).some((x) => x.endsWith('.tmp'))).toBe(false);
+  });
+
+  it('Zeitüberschreitung: klare Meldung, keine Wiederholung, Signal wird übergeben', async () => {
+    const { v } = aufbau();
+    let aufrufe = 0;
+    let signal: AbortSignal | null | undefined;
+    v.holen = (_u, init) => {
+      aufrufe++;
+      signal = init.signal;
+      return Promise.reject(new DOMException('zu lang', 'TimeoutError'));
+    };
+    await expect(vertone(d, 'de', v)).rejects.toThrow(/Zeitüberschreitung/);
+    expect(aufrufe).toBe(1);
+    expect(signal).toBeInstanceOf(AbortSignal);
   });
 });

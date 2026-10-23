@@ -8,13 +8,14 @@
  * Zwischenspeicher fort. Importiert nichts aus `src/`.
  */
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Drehbuch, Sprache } from './drehbuch.ts';
 import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
 import { pruefeProjektstamm } from './hilfen.ts';
-import { schreibeTonlaengen, vertone, zuVertonen } from './ton.ts';
+import { mitZwischenspeicher, schreibeTonlaengen, vertone } from './ton.ts';
 
-// Ordnername in Teilen, damit die Baumkontrolle auf das Herstellerwort sauber bleibt.
-const SCHLUESSEL_DATEI = ['E:', 'Cl' + 'aude', 'RTF', 'TextME', '.docs', '.elevenlabs_api'].join('\\');
+// Relativ zum Projektstamm; überschreibbar über ELEVENLABS_SCHLUESSEL_DATEI.
+const SCHLUESSEL_DATEI = process.env['ELEVENLABS_SCHLUESSEL_DATEI'] ?? join('..', '..', 'TextME', '.docs', '.elevenlabs_api');
 const TON_ORDNER = '.video/ton';
 const TONLAENGEN = 'scripts/video/tonlaengen.json';
 
@@ -53,20 +54,30 @@ function buchFuer(name: string): Drehbuch {
   return b;
 }
 
+/** Liest den Schlüssel; die Fehlermeldung nennt den Pfad, nie den Inhalt. */
+function leseSchluessel(pfad: string): string {
+  try {
+    return readFileSync(pfad, 'utf8').trim();
+  } catch {
+    throw new Error(`Schlüsseldatei nicht lesbar: ${pfad} (anderer Ort über ELEVENLABS_SCHLUESSEL_DATEI).`);
+  }
+}
+
 async function main(): Promise<void> {
   pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
   const o = liesArgumente(process.argv.slice(2));
   const buch = buchFuer(o.name);
   if (o.trocken) {
-    const liste = zuVertonen(buch, o.sprache, o.nur);
-    for (const x of liste) console.log(`${x.id}: ${x.text.length} Zeichen`);
+    const liste = mitZwischenspeicher(buch, o.sprache, TON_ORDNER, o.nur);
+    for (const x of liste) console.log(`${x.id}: ${x.text.length} Zeichen${x.offen ? '' : ' (im Zwischenspeicher)'}`);
     const summe = liste.reduce((s, x) => s + x.text.length, 0);
-    console.log(`Summe ${buch.id} (${o.sprache}): ${summe} Zeichen, Deckel ${o.maxZeichen}${summe > o.maxZeichen ? ' (überschritten)' : ''}`);
+    const offen = liste.filter((x) => x.offen).reduce((s, x) => s + x.text.length, 0);
+    console.log(`Summe ${buch.id} (${o.sprache}): ${summe} Zeichen gesamt, davon offen ${offen}, Deckel ${o.maxZeichen}${offen > o.maxZeichen ? ' (von den offenen Zeichen überschritten)' : ''}`);
     return;
   }
   const r = await vertone(buch, o.sprache, {
     holen: (url, init) => fetch(url, init),
-    schluessel: () => readFileSync(SCHLUESSEL_DATEI, 'utf8').trim(),
+    schluessel: () => leseSchluessel(SCHLUESSEL_DATEI),
     ordner: TON_ORDNER,
     maxZeichen: o.maxZeichen,
     protokoll: (zeile) => console.log(zeile),
