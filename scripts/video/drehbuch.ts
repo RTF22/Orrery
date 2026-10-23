@@ -50,6 +50,10 @@ export interface Einstellung {
   /** Übergang ZU dieser Einstellung. */
   uebergang?: 'schnitt' | 'blende';
   sprechtext: Record<Sprache, string>;
+  /** Text für die Stimme: dieselben Sätze, Zahlen ausgeschrieben; ohne Angabe gilt `sprechtext`. */
+  aussprache?: Partial<Record<Sprache, string>>;
+  /** Beginnt hier ein Kapitel der Beschreibung? Titel je Sprache. */
+  kapitel?: Record<Sprache, string>;
   bildtexte?: Bildtext[];
   /** Pfade relativ zu `src/data/texte/de/`. */
   quellen: string[];
@@ -99,6 +103,11 @@ export function sprechzeit(d: Drehbuch, i: number): number {
   const e = d.einstellungen[i];
   if (!e) throw new Error(`Einstellung ${i} fehlt`);
   return d.einstellungen[i + 1]?.uebergang === 'blende' ? e.dauer - BLENDE_SEK : e.dauer;
+}
+
+/** Text für die Stimme: `aussprache` der Sprache, sonst der `sprechtext`. */
+export function sprechfassung(e: Einstellung, sprache: Sprache): string {
+  return e.aussprache?.[sprache] ?? e.sprechtext[sprache];
 }
 
 /** Geschätzte Sprechdauer in Sekunden. */

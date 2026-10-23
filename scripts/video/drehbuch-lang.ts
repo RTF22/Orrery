@@ -107,8 +107,75 @@ function schlussEinstellung(variante: 'A' | 'B'): Einstellung {
       de: 'orrery3d.de. Im Browser und am Handy, kostenlos und ohne Installation.',
       en: 'orrery3d.de. In the browser and on your phone, free and with nothing to install.',
     },
+    aussprache: {
+      de: 'Orrery drei D Punkt D E. Im Browser und am Handy, kostenlos und ohne Installation.',
+      en: 'Orrery three D dot D E. In the browser and on your phone, free and with nothing to install.',
+    },
     quellen: [],
   };
+}
+
+/** Text für die Stimme der Stationen (Zahlen und Einheiten ausgeschrieben), nach Einstellungskennung. */
+const AUSSPRACHE: Record<string, NonNullable<Einstellung['aussprache']>> = {
+  'station-merkur': {
+    de: 'Merkur, der schnellste Planet, rast mit durchschnittlich siebenundvierzig Kilometern pro Sekunde um die Sonne. Seine Bahn ist die exzentrischste aller Planeten; im sonnennächsten Punkt ist er sechsundvierzig Millionen Kilometer entfernt.',
+    en: 'Mercury, the fastest planet, averages forty-seven kilometres per second. Its orbit is the most eccentric of all; at its closest it is forty-six million kilometres from the Sun.',
+  },
+  'station-venus': {
+    de: 'Am Boden der Venus herrschen über neunzig Bar und rund vierhundertfünfundsechzig Grad Celsius. Eine Drehung um sich selbst dauert zweihundertdreiundvierzig Tage, länger als ihr Jahr von zweihundertfünfundzwanzig Tagen.',
+    en: 'Venus’s ground pressure is over ninety bar, its temperature about four hundred and sixty-five degrees Celsius. One turn takes two hundred and forty-three days, longer than its year of two hundred and twenty-five days.',
+  },
+  'station-erde-mond': {
+    de: 'Der Mond umläuft die Erde in siebenundzwanzig Komma drei Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen rund dreihundertdreiundsechzigtausend Kilometern und vierhundertfünftausend Kilometern.',
+    en: 'The Moon circles Earth in twenty-seven point three days and always shows it the same side. Its distance varies between about three hundred and sixty-three thousand kilometres and four hundred and five thousand kilometres.',
+  },
+  'station-mars': {
+    de: 'Phobos kreist rund sechstausend Kilometer über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
+    en: 'Phobos orbits about six thousand kilometres above Mars, nearer its planet than any other known moon. There Mars looks eighty times as wide as our full Moon.',
+  },
+  'station-jupiter': {
+    de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte zweitausendsieben New Horizons um rund vierzehntausend Kilometer pro Stunde.',
+    en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in two thousand and seven New Horizons gained about fourteen thousand kilometres per hour.',
+  },
+  'station-saturn': {
+    de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte zweitausendsiebzehn zweiundzwanzigmal durch den zweitausend Kilometer breiten Spalt zwischen Ring und Planet.',
+    en: 'Ring particles collide at only millimetres to centimetres per second. In twenty seventeen Cassini dived twenty-two times through the two-thousand-kilometre-wide gap between ring and planet.',
+  },
+  'station-uranus': {
+    de: 'Uranus liegt auf der Seite: Seine Achse ist um achtundneunzig Grad geneigt. Auf seiner vierundachtzigjährigen Bahn zeigt jeder Pol rund zweiundvierzig Jahre lang mehr oder weniger zur Sonne.',
+    en: 'Uranus lies on its side, tilted by ninety-eight degrees. In its eighty-four-year orbit each pole faces the Sun, more or less, for about forty-two years.',
+  },
+  'station-neptun': {
+    de: 'Neptun, dreißig Komma eins Astronomische Einheiten von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
+    en: 'Neptune, thirty point one astronomical units from the Sun. Its light takes a good four hours to get here, and only about a nine-hundredth of what reaches Earth arrives.',
+  },
+  'station-pluto': {
+    de: 'Am Rand liegt Pluto. Sein Mond Charon ist gut halb so groß, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. New Horizons flog zweitausendfünfzehn vorbei.',
+    en: 'Charon is a good half Pluto’s size, the largest moon in the Solar System relative to its parent body. New Horizons flew past in twenty fifteen.',
+  },
+};
+
+/** Kapitel der YouTube-Beschreibung: je Einstellungskennung der Titel in beiden Sprachen (der Leitsatz hat keines). */
+const KAPITEL: Record<string, Record<'de' | 'en', string>> = {
+  'auftakt-1': { de: 'Auftakt', en: 'Opening' },
+  'station-merkur': { de: 'Merkur', en: 'Mercury' },
+  'station-venus': { de: 'Venus', en: 'Venus' },
+  'station-erde-mond': { de: 'Erde und Mond', en: 'Earth and Moon' },
+  'station-mars': { de: 'Mars', en: 'Mars' },
+  'station-ceres': { de: 'Asteroidengürtel', en: 'Asteroid belt' },
+  'station-jupiter': { de: 'Jupiter', en: 'Jupiter' },
+  'station-saturn': { de: 'Saturn', en: 'Saturn' },
+  'station-uranus': { de: 'Uranus', en: 'Uranus' },
+  'station-neptun': { de: 'Neptun', en: 'Neptune' },
+  'station-pluto': { de: 'Pluto', en: 'Pluto' },
+  'schluss': { de: 'orrery3d.de', en: 'orrery3d.de' },
+};
+
+/** Ergänzt Sprechfassung und Kapitel der Langfassung. */
+function mitStimme(e: Einstellung): Einstellung {
+  const aussprache = AUSSPRACHE[e.id];
+  const kapitel = KAPITEL[e.id];
+  return { ...e, ...(aussprache ? { aussprache } : {}), ...(kapitel ? { kapitel } : {}) };
 }
 
 const einstellungen: Einstellung[] = [
@@ -183,7 +250,7 @@ const einstellungen: Einstellung[] = [
   schlussEinstellung('B'),
 ];
 
-export const LANG: Drehbuch = { id: 'lang', breite: 960, hoehe: 540, fps: 30, einstellungen };
+export const LANG: Drehbuch = { id: 'lang', breite: 960, hoehe: 540, fps: 30, einstellungen: einstellungen.map(mitStimme) };
 
 export const SCHLUSS_B: Drehbuch = {
   id: 'schluss-b', breite: 960, hoehe: 540, fps: 30, einstellungen: [schlussEinstellung('B')],

@@ -27,16 +27,27 @@ const TEXT_DRAUFSICHT = {
   en: 'Every 780 days Earth overtakes Mars, so it seems to fall back.',
 };
 
-function himmel(id: string, dauer: number, rate: number, sprechtext: { de: string; en: string }, bildtexte?: Bildtext[]): Einstellung {
+/** Sprechfassung für die Stimme: dieselben Sätze, Zahlen und Daten ausgeschrieben. */
+const AUSSPRACHE_HIMMEL = {
+  de: 'Im Januar zweitausendsiebenundzwanzig geschieht am Himmel etwas Seltsames: Der Mars hält an und läuft rückwärts. Gut zweieinhalb Monate lang, rund vierzig Vollmondbreiten weit. Am neunzehnten Februar zweitausendsiebenundzwanzig steht er der Sonne genau gegenüber. Ptolemäus beschrieb das mit Epizykeln, Kopernikus sah es einfacher: Wir sind es, die sich bewegen.',
+  en: 'In January twenty twenty-seven, something strange happens: Mars stops and moves backwards for two and a half months, about forty full-Moon widths. On the nineteenth of February twenty twenty-seven it stands opposite the Sun. Ptolemy used epicycles; Copernicus saw it more simply: we are the ones who move.',
+};
+
+const AUSSPRACHE_DRAUFSICHT = {
+  de: 'Alle siebenhundertachtzig Tage überholt die Erde den Mars, er scheint zurückzufallen.',
+  en: 'Every seven hundred and eighty days Earth overtakes Mars, so it seems to fall back.',
+};
+
+function himmel(id: string, dauer: number, rate: number, sprechtext: { de: string; en: string }, aussprache: { de: string; en: string }, bildtexte?: Bildtext[]): Einstellung {
   return {
     id, dauer, art: 'himmel', jdStart: JD_START, tageJeSekunde: rate, preset: 'realistisch',
     anzeige: { labels: true, markers: false },
     himmel: { ziel: 'mars', fovGrad: 55, lupe: 50 },
-    sprechtext, quellen: QUELLE, ...(bildtexte ? { bildtexte } : {}),
+    sprechtext, aussprache, quellen: QUELLE, ...(bildtexte ? { bildtexte } : {}),
   };
 }
 
-function draufsicht(id: string, dauer: number, rate: number, jdStart: number, abstandKm: number, sprechtext: { de: string; en: string }): Einstellung {
+function draufsicht(id: string, dauer: number, rate: number, jdStart: number, abstandKm: number, sprechtext: { de: string; en: string }, aussprache?: { de: string; en: string }): Einstellung {
   return {
     id, dauer, art: 'kamera', jdStart, tageJeSekunde: rate, preset: 'realistisch',
     anzeige: { ...ANZEIGE_DRAUFSICHT }, einblendung: 'sichtlinie',
@@ -44,7 +55,7 @@ function draufsicht(id: string, dauer: number, rate: number, jdStart: number, ab
       { t: 0, ziel: 'sun', distanzKm: abstandKm, azGrad: 0, elGrad: 85, bezug: 'absolut' },
       { t: dauer, ziel: 'sun', distanzKm: abstandKm, azGrad: 0, elGrad: 85, bezug: 'absolut' },
     ],
-    sprechtext, quellen: QUELLE,
+    sprechtext, ...(aussprache ? { aussprache } : {}), quellen: QUELLE,
   };
 }
 
@@ -52,8 +63,8 @@ function draufsicht(id: string, dauer: number, rate: number, jdStart: number, ab
 export const SHORT_A: Drehbuch = {
   id: 'short-a', breite: 540, hoehe: 960, fps: 30,
   einstellungen: [
-    himmel('himmel', 24, 6.75, TEXT_HIMMEL, [FRAGE]),
-    draufsicht('draufsicht', 8, 162 / 8, JD_START, 1.05e9, TEXT_DRAUFSICHT),
+    himmel('himmel', 24, 6.75, TEXT_HIMMEL, AUSSPRACHE_HIMMEL, [FRAGE]),
+    draufsicht('draufsicht', 8, 162 / 8, JD_START, 1.05e9, TEXT_DRAUFSICHT, AUSSPRACHE_DRAUFSICHT),
     {
       id: 'schluss', dauer: 4, art: 'kamera', jdStart: JD_START + 162, tageJeSekunde: 0, preset: 'realistisch',
       anzeige: { ...ANZEIGE_DRAUFSICHT },
@@ -78,6 +89,9 @@ export const SHORT_B_OBEN: Drehbuch = {
     himmel('himmel', 30, 162 / 30, {
       de: `${TEXT_HIMMEL.de} ${TEXT_DRAUFSICHT.de}`,
       en: `${TEXT_HIMMEL.en} ${TEXT_DRAUFSICHT.en}`,
+    }, {
+      de: `${AUSSPRACHE_HIMMEL.de} ${AUSSPRACHE_DRAUFSICHT.de}`,
+      en: `${AUSSPRACHE_HIMMEL.en} ${AUSSPRACHE_DRAUFSICHT.en}`,
     }, [FRAGE]),
   ],
 };

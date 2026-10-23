@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { DREHBUECHER } from './drehbuecher';
-import { gesamtdauer, sprechdauer, sprechzeit } from './drehbuch';
+import { gesamtdauer, sprechdauer, sprechzeit, sprechfassung, startzeiten } from './drehbuch';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch';
 import { SCENES } from '../../src/data/scenes';
 import { bodyIndex } from '../../src/data/index';
@@ -9,6 +9,7 @@ import { SCALE_PRESETS, scaledPositionAt } from '../../src/sim/scale';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { sonnenaufgangVersatzGrad } from './regie';
 import { jdToDate } from '../../src/sim/time';
+import { teileInSaetze } from './untertitel';
 
 const TEXTE = 'src/data/texte';
 const SPRACHEN: Sprache[] = ['de', 'en'];
@@ -353,5 +354,47 @@ describe('Drehbücher: Shorts', () => {
     const s = a.einstellungen[2]!;
     expect(s.dauer).toBe(4);
     expect(s.bildtexte!.map((b) => b.text.de)).toEqual(['19.02.2027', 'orrery3d.de']);
+  });
+});
+
+describe('Drehbücher: Sprechfassung für die Stimme', () => {
+  for (const [schluessel, buch] of alle()) {
+    for (const sprache of SPRACHEN) {
+      for (const e of buch.einstellungen.filter((x) => x.sprechtext[sprache] !== '')) {
+        const name = `${schluessel}/${e.id}/${sprache}`;
+        it(`${name}: Zahlen und Einheiten ausgeschrieben`, () => {
+          const t = sprechfassung(e, sprache);
+          expect(t).not.toMatch(/\d/);
+          expect(t).not.toMatch(/[°/]/);
+          expect(t).not.toMatch(/km/);
+          expect(t).not.toMatch(/\b(AE|AU)\b/);
+          expect(t).not.toContain('orrery3d.de');
+        });
+        it(`${name}: gleiche Satzzahl wie der Sprechtext`, () => {
+          expect(teileInSaetze(sprechfassung(e, sprache)).length).toBe(teileInSaetze(e.sprechtext[sprache]).length);
+        });
+      }
+    }
+  }
+
+  it('Langfassung: Kapitel an auftakt-1 (0 s), jeder Station und am Schluss', () => {
+    const lang = DREHBUECHER['lang']!;
+    const starts = startzeiten(lang);
+    const mit = lang.einstellungen.map((e, i) => ({ e, start: starts[i]! })).filter((x) => x.e.kapitel !== undefined);
+    const erwartet = lang.einstellungen.filter((e) => e.id === 'auftakt-1' || e.id.startsWith('station-') || e.id === 'schluss').map((e) => e.id);
+    expect(mit.map((x) => x.e.id)).toEqual(erwartet);
+    expect(mit[0]!.e.id).toBe('auftakt-1');
+    expect(mit[0]!.start).toBe(0);
+    for (const x of mit) {
+      for (const sprache of SPRACHEN) expect(x.e.kapitel![sprache].length).toBeGreaterThan(0);
+    }
+    expect(lang.einstellungen.find((e) => e.id === 'leitsatz')!.kapitel).toBeUndefined();
+  });
+
+  it('nur die Langfassung hat Kapitel', () => {
+    for (const [schluessel, buch] of alle()) {
+      if (schluessel === 'lang') continue;
+      expect(buch.einstellungen.every((e) => e.kapitel === undefined)).toBe(true);
+    }
   });
 });

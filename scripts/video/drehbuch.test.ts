@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { startzeiten, gesamtdauer, sprechdauer, bilderZahl, oberflaecheSichtbar, oberflaecheImLetztenBild, sprechzeit } from './drehbuch';
+import { startzeiten, gesamtdauer, sprechdauer, bilderZahl, oberflaecheSichtbar, oberflaecheImLetztenBild, sprechzeit, sprechfassung } from './drehbuch';
 import type { Drehbuch, Einstellung } from './drehbuch';
 
 function einstellung(id: string, dauer: number, uebergang?: 'schnitt' | 'blende'): Einstellung {
@@ -51,5 +51,14 @@ describe('Drehbuch', () => {
       einstellungen: [einstellung('a', 15), einstellung('b', 15, 'blende'), einstellung('c', 15, 'blende')],
     };
     expect(d.einstellungen.map((_, i) => sprechzeit(d, i))).toEqual([14, 14, 15]);
+  });
+  it('sprechfassung: aussprache der Sprache, sonst der Sprechtext', () => {
+    const e: Einstellung = {
+      ...einstellung('s', 5), sprechtext: { de: 'In 27 Tagen.', en: 'In 27 days.' },
+      aussprache: { de: 'In siebenundzwanzig Tagen.' },
+    };
+    expect(sprechfassung(e, 'de')).toBe('In siebenundzwanzig Tagen.');
+    expect(sprechfassung(e, 'en')).toBe('In 27 days.');
+    expect(sprechfassung(einstellung('t', 5), 'de')).toBe('');
   });
 });
