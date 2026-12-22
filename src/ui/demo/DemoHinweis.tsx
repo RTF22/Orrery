@@ -51,7 +51,7 @@ export function DemoHinweis(): React.JSX.Element {
 }
 
 /**
- * Dunkle Fläche über der Szene, bis die Erde geladen ist. Öffnet sich nach
+ * Dunkle Fläche über der Szene, bis der erste Körper geladen ist. Öffnet sich nach
  * spätestens 6 s allein durch CSS, auch wenn die Bildschleife stockt.
  */
 export function DemoVorhang(): React.JSX.Element | null {

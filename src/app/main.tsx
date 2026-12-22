@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
 import { createRenderer } from '../render/renderer';
@@ -22,7 +22,7 @@ import { SCENES } from '../data/scenes';
 import { starteSzene } from '../ui/cinemaControl';
 import { starteEreignis } from '../ui/ereignisse/ablauf';
 import {
-  demoBahnen, demoStarten, demoLaeuft, demoTakt, demoVerbinden, sollDemoStarten,
+  demoBahnen, demoStarten, demoLaeuft, demoTakt, demoVerbinden, vorhangSchliessen, sollDemoStarten,
 } from '../ui/demo/ablauf';
 import { ausloeserAnhaengen } from '../ui/demo/ausloeser';
 import { wenigerBewegung } from '../ui/bewegung';
@@ -40,7 +40,7 @@ import { padLeserErstellen } from '../ui/steuerung/gamepad';
 import { kreuzSichtbar, zeigerVonMaus } from '../ui/steuerung/kreuz';
 import { Fadenkreuz } from '../ui/steuerung/Fadenkreuz';
 import { tastaturAnhaengen } from '../ui/steuerung/tastatur';
-import { letztePose } from '../render/camera/controller';
+import { kameraSchnittMelden, letztePose } from '../render/camera/controller';
 import { TempoHinweis } from '../ui/steuerung/TempoHinweis';
 import { installationAbfangen } from '../ui/infokarte/installation';
 import { GestenHinweis } from '../ui/GestenHinweis';
@@ -95,8 +95,11 @@ function App(): React.JSX.Element {
         },
       );
     }
-    // Die Demo beginnt erst mit geladener Erde samt ihrer kleinsten Zusatzkarte.
-    demoVerbinden(() => (szene.texturStand()['earth'] ?? 0) > 0 && szene.erdkartenStand() > 0);
+    // Der Vorhang öffnet sich erst mit geladenem Körper, bei der Erde samt ihrer
+    // kleinsten Zusatzkarte. Körper ohne Karte fehlen im Stand und sind gleich bereit.
+    demoVerbinden((id) => (szene.texturStand()[id] ?? 1) > 0 && (id !== 'earth' || szene.erdkartenStand() > 0));
+    // Das erste Bild zeigt gleich die Lage aus dem Store, statt aus der Ferne heranzufahren.
+    kameraSchnittMelden();
     const postfx = createPostFx(ctx);
     // Ziehen dreht, Rad und Zwei-Finger-Geste zoomen; Tippen fährt zum
     // getroffenen Körper, Hover hebt ihn hervor (Entwurf Klickflächen §3.3).
@@ -296,6 +299,8 @@ if (sollDemoStarten({
 })) {
   // Auch mit gemerkter Sitzung zeigt die Fahrt den heutigen Himmel.
   demoStarten({ merken: mitSitzung, abJd: startJd(jetztJd) });
+} else if (!wenigerBewegung()) {
+  vorhangSchliessen();
 }
 
 // Musik des Betreibers (Entwurf Phase 5 §6): ohne musik/stuecke.json bleibt es
@@ -311,7 +316,7 @@ if (!eingebettet) {
 }
 
 createRoot(wurzelElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+  // Ohne StrictMode: Es baute die Szene im Entwicklungslauf zweimal auf, sichtbar
+  // als doppeltes Laden, und Sichtprüfungen sähen anderes als der Build.
+  <App />,
 );

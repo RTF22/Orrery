@@ -269,7 +269,13 @@ Ereignisansicht. Der Klick auf deren Körper bewegt die Kamera nicht mehr. Ein g
   Wert stören nicht mehr, und ein Fragment mit bekanntem Schlüssel startet nie die Demo. Im Browser 14 Wege geprüft
   (Erstbesuch, Sitzung, Demo, neuer Tab, zweimal, neu geladen, beendet, Kopierreste): alle am Ziel.
 
-Endstand: 6745 Tests, Hauptchunk 1 675,23 kB.
+- **Start ohne Anflug** (dritter Befund von Jens: „wird doppelt geladen“): Firefox lädt die Seite nur einmal (11 Aufrufe
+  gezählt, auch über die Adressleiste). Der Eindruck entstand beim Start: Erst erschien das Sonnensystem, dann fuhr die
+  Kamera rund 3 s zur Erde. Im Entwicklungslauf baute StrictMode die Szene zudem zweimal auf, davor blitzte es weiß.
+  Jetzt steht das erste Bild am Ziel, der Vorhang öffnet sich mit geladenem Körper, StrictMode entfällt. Gemessen: eine
+  WebGL-Szene je Aufruf (vorher 2), Helligkeit steigt ohne Rückfall von 9 auf 29, volles Bild nach rund 3 s statt 5 s.
+
+Endstand: 6746 Tests, Hauptchunk 1 675,34 kB.
 
 ## Entscheidungen (22.12.2026)
 

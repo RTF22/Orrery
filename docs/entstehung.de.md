@@ -401,6 +401,6 @@ Stand 22.12.2026, Finsternisse und Gestaltung eingeschlossen:
 
 - **276 weitere Commits** an elf Kalendertagen, gezählt bis zur Abnahme der
   Gestaltung.
-- **6745 Tests** in 188 Testdateien, Hauptchunk 1 675,23 kB (gzip 471,76 kB).
+- **6746 Tests** in 188 Testdateien, Hauptchunk 1 675,34 kB (gzip 471,80 kB).
 - **763 Fachpublikationen** im Literaturkatalog und 92 kuratierte Quellenkarten.
 - **20 Kinoszenen** und 36 Finsternisse von 2026 bis 2035.

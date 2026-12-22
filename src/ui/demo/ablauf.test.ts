@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {
   demoBahnen, demoLaeuft, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen,
   oberflaecheWegMelden, sollDemoStarten, useDemo, VORHANG_MAX_MS, zuSichern,
+  vorhangSchliessen,
 } from './ablauf';
 import { createElement } from 'react';
 import { act, render } from '@testing-library/react';
@@ -123,6 +124,20 @@ describe('Vorhang', () => {
     vi.advanceTimersByTime(1);
     bilder(R);
     expect(useDemo.getState().vorhang).toBe('auf');
+  });
+
+  it('wartet beim Start ohne Demo auf den gezeigten Körper', () => {
+    const geladen = new Set<string>();
+    demoVerbinden((id) => geladen.has(id));
+    useStore.getState().setCamera({ targetId: 'saturn' });
+    vorhangSchliessen();
+    geladen.add('earth');
+    bilder(R);
+    expect(useDemo.getState()).toEqual({ laeuft: false, vorhang: 'zu' });
+    geladen.add('saturn');
+    bilder(R);
+    expect(useDemo.getState()).toEqual({ laeuft: false, vorhang: 'auf' });
+    expect(useDemoHinweis.getState().an).toBe(false);
   });
 
   it('gehört nur zum Laden der Seite', () => {

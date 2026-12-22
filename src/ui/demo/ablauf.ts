@@ -28,7 +28,7 @@ import {
 
 /** Größter Zeitschritt je Bild: Nach verborgenem Tab läuft die Fahrt weiter, statt zu springen. */
 const MAX_SCHRITT_SEK = 0.1;
-/** Längste Wartezeit auf die Erde hinter dem Vorhang; dieselbe Zahl steht als Verzögerung an `.vorhang` in index.css. */
+/** Längste Wartezeit auf den Körper hinter dem Vorhang; dieselbe Zahl steht als Verzögerung an `.vorhang` in index.css. */
 export const VORHANG_MAX_MS = 6000;
 /** Danach hat die Animation in index.css den Vorhang schon selbst geöffnet. */
 const VORHANG_VERPASST_MS = VORHANG_MAX_MS + 300;
@@ -78,10 +78,16 @@ let startMs = 0;
 let bahnen = 1;
 let bahnenSoll = 1;
 
-let erdeBereit: () => boolean = () => true;
-/** Meldet, wie die Demo erfährt, dass die Erde samt kleinster Zusatzkarte geladen ist (app/main.tsx). */
-export function demoVerbinden(bereit: () => boolean): void {
-  erdeBereit = bereit;
+let bereit: (id: string) => boolean = () => true;
+/** Meldet, wie der Vorhang erfährt, dass ein Körper mit seinen kleinsten Karten geladen ist (app/main.tsx). */
+export function demoVerbinden(koerperBereit: (id: string) => boolean): void {
+  bereit = koerperBereit;
+}
+
+/** Start ohne Demo (Link, Sitzung): Auch dann bleibt es dunkel, bis der gezeigte Körper geladen ist. */
+export function vorhangSchliessen(): void {
+  startMs = performance.now();
+  useDemo.setState({ vorhang: 'zu' });
 }
 
 /** Meldet, dass die Oberfläche ausgeblendet ist (ui/demo/useDemoBlende.ts). */
@@ -182,13 +188,13 @@ function beginnen({ merken, vonHand = false, abJd }: DemoStart, neuAnsetzen: boo
   if (!beimLaden) hinweisZeigen('demo', HINWEIS_START_MS);
 }
 
-/** Wartet hinter dem Vorhang auf die Erde; danach beginnt die Fahrt. */
-function wartetNoch(): boolean {
+/** Wartet hinter dem Vorhang auf den Körper `id`, in der Demo auf die Erde; danach beginnt die Fahrt. */
+function wartetNoch(id = 'earth'): boolean {
   if (useDemo.getState().vorhang !== 'zu') return false;
   const ms = performance.now() - startMs;
-  if (ms < VORHANG_MAX_MS && !erdeBereit()) return true;
+  if (ms < VORHANG_MAX_MS && !bereit(id)) return true;
   useDemo.setState({ vorhang: ms > VORHANG_VERPASST_MS ? null : 'auf' });
-  hinweisZeigen('demo', HINWEIS_START_MS);
+  if (demoLaeuft()) hinweisZeigen('demo', HINWEIS_START_MS);
   return false;
 }
 
@@ -212,10 +218,13 @@ function fahrtTakt(dt: number): void {
   else zeige(flugLage(von, nach, sek / von.abflug!.dauerSek, jd, scale, bild), koerper(nach));
 }
 
-/** Ein Bild der Demo; außerhalb geschieht nichts. */
+/** Ein Bild der Demo; außerhalb öffnet es nur den Vorhang eines Starts ohne Demo. */
 export function demoTakt(dt: number): void {
   const schritt = Number.isFinite(dt) ? Math.min(Math.max(dt, 0), MAX_SCHRITT_SEK) : 0;
-  if (!demoLaeuft()) return;
+  if (!demoLaeuft()) {
+    wartetNoch(useStore.getState().camera.targetId);
+    return;
+  }
   fahrtTakt(schritt);
   const weg = bahnenSoll - bahnen;
   bahnen += Math.sign(weg) * Math.min(Math.abs(weg), schritt / BAHNEN_BLENDE_SEK);
@@ -303,7 +312,7 @@ export function demoZuruecksetzen(): void {
   nach = null;
   bahnen = 1;
   bahnenSoll = 1;
-  erdeBereit = () => true;
+  bereit = () => true;
   hinweisAus();
   bildmitteSperren(false);
   useDemo.setState({ laeuft: false, vorhang: null });

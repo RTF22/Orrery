@@ -206,6 +206,11 @@ dem eingestellten Datum. Eine Mausbewegung zeigt nur einen
 Hinweis. Klick, Tippen, Taste, Mausrad oder Controller beenden die Demo; diese
 erste Eingabe löst sonst nichts aus. Die Demo hält den Bildschirm nicht wach.
 
+**Vorhang ohne Demo:** Auch über einen Link oder mit gemerkter Ansicht bleibt
+das Bild dunkel, bis der gezeigte Körper geladen ist, höchstens sechs Sekunden.
+Das erste Bild steht schon am Ziel, ohne Anflug. Bei `prefers-reduced-motion`
+entfällt der Vorhang.
+
 **Danach:** Das Bild blendet in 0,5 s ab, die Fahrt läuft bis dahin weiter; im
 Dunkeln gilt in einem Zug wieder der Zustand von vorher: Kamera, Datum, Tempo,
 Pause, Anzeige und Thema. Ist sein erstes Bild gezeichnet, blenden Szene und
