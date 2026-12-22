@@ -822,8 +822,8 @@ Präsentationsmodus `ui=off` (`fc51703` bis `76162ab`), das Verzeichnis der
 Fremdmaterialien in zwei Sprachen, ein Hinweis für Browser ohne JavaScript sowie
 Impressum, Datenschutz und Fremdlizenzen. Den Schluss machte am 28.09.2026 eine
 Durchsicht des Codes; ihre Befunde wurden als nummerierte Issues festgehalten und
-zehn davon noch am selben Abend behoben. Die Tests stiegen von 5402 auf 5667, der
-Hauptchunk von 1 557,08 kB auf 1 569,20 kB.
+zehn davon noch am selben Abend ganz oder teilweise behoben. Die Tests stiegen von 5402
+auf 5667, der Hauptchunk von 1 557,08 kB auf 1 569,20 kB.
 
 **Fehler und Korrekturen:** Ein mit dem eigenen Knopf geteilter Link öffnete in der
 zweiten Hälfte jeder Minute nicht genau die geteilte Ansicht: Beim Schreiben wurde die
@@ -838,7 +838,7 @@ weil der Name eine geerbte Eigenschaft jedes JavaScript-Objekts trifft (Commit
 nach ihrem Startzeitpunkt, sodass die Kinoszene ein halbes Jahr weitersprang (Commit
 `4aef42d`).
 
-**Commits:** 84, von `da9cfc7` (25.09.2026, 20:52 Uhr) bis `8a9e0ec` (28.09.2026,
+**Commits:** 83, von `da9cfc7` (25.09.2026, 20:52 Uhr) bis `8a9e0ec` (28.09.2026,
 21:34 Uhr), dazu ein Nachzügler am 29.09.2026 (`55e4d00`).
 
 <a id="geozentrisch"></a>
@@ -881,7 +881,7 @@ Handprüfliste (Commit `5790731`).
 08:08 Uhr).
 
 <a id="finsternisse"></a>
-## Nach dem Start: Finsternisse (02.–03.10.2026, noch nicht veröffentlicht)
+## Nach dem Start: Finsternisse (02.–03.10.2026)
 
 **Ziel:** Aus dem All zeigen, wie der Mondschatten über die sich drehende Erde zieht, an der
 richtigen Stelle und zur richtigen Zeit. Als Ziel galten zwei Minuten und 50 km gegen den
@@ -893,18 +893,23 @@ aus dem All auf die Erde, nicht vom Standort eines Beobachters zum Himmel; den E
 bildet eine Liste, in der App und als eigene Webseite. Die fachgeprüften Lehrtexte durften
 ausnahmsweise geändert werden, weil sie die alten Näherungen beschrieben.
 
-**Ergebnis:** Erst wurde die Rechnung genauer. Die Erde folgt der Theorie VSOP87 und liegt
-höchstens 295 km neben JPL Horizons (vorher bis zu 12 381 km), der Mond weicht höchstens
-7,0 km in der Entfernung ab. Acht Sonnenfinsternisse treffen den Kanon auf 0,23 Minuten
-und 5,2 km, alle 143 Mondfinsternisse von 1951 bis 2050 auf 0,24 Minuten. Darauf setzt die
-Bedienung auf: 36 Finsternisse von 2026 bis 2035 stehen zur Wahl (Taste K), jede läuft in
-rund 60 Sekunden ab und hält dann an; der Kernschatten zieht seine Zentrallinie hinter sich
-her, das Finsternisgebiet ist abgedunkelt und umrandet. Die Tests stiegen von 5845 auf
-6149, der Hauptchunk von 1 592,53 kB auf 1 631,29 kB. Online ist davon noch nichts: Die
-Handprüfung steht aus, und Jens möchte die Ansicht der Sonnenfinsternisse neu
-gestalten.
+**Ergebnis:** Erst wurde die Rechnung genauer. Die Erde folgt der Theorie VSOP87: An fünf
+Stichtagen sank die größte Abweichung gegen JPL Horizons von 12 381 auf 214 km, an
+25 Zeitpunkten von 1900 bis 2044 bleibt sie unter 296 km. Der Mond weicht höchstens 7,0 km
+in der Entfernung ab. Acht Sonnenfinsternisse treffen den Kanon auf 0,23 Minuten und
+5,2 km, alle 143 Mondfinsternisse von 1951 bis 2050 auf 0,24 Minuten. Darauf setzt die
+Bedienung auf: 36 Finsternisse von 2026 bis 2035, 22 der Sonne und 14 des Mondes, stehen
+zur Wahl (Taste K); jede läuft in rund 60 Sekunden ab und hält dann an. Bei einer
+Sonnenfinsternis blickt die Kamera auf die Erde, das Finsternisgebiet ist abgedunkelt und
+umrandet, und wo die Schattenachse die Erde trifft, also bei totalen und ringförmigen
+Finsternissen, bleibt die Zentrallinie hinter dem Schatten stehen. Bei einer
+Mondfinsternis blickt sie auf den Mond, der sich im Erdschatten verdunkelt. Die Tests
+stiegen von 5845 auf 6149, der Hauptchunk von 1 592,53 kB auf 1 631,29 kB.
 
 ![Die totale Sonnenfinsternis vom 12.08.2026 um 17:25 Uhr UTC: Der Kernschatten liegt am Ende der Zentrallinie über dem Norden Grönlands, eine gelbe Linie umrandet das Finsternisgebiet.](bilder/entstehung/sonnenfinsternis.jpg)
+
+Das Bild entstand am 22.12.2026; Oberfläche und Erde zeigen deshalb schon den Stand der
+Etappe [Gestaltung](#gestaltung).
 
 **Fehler und Korrekturen:** Der lehrreichste Fall betraf die Prüfung selbst. Die
 Sichtprüfung hatte den Kernschatten bestätigt, allerdings an einer grau eingefärbten Erde
@@ -937,10 +942,10 @@ Gerät.
 
 **Ergebnis:** Ein Schalter wechselt zwischen Automatisch, Hell und Dunkel. Das Vorlesen
 hat eine eigene Leiste mit Pause, Tempo und Sprung von Absatz zu Absatz und markiert, was
-gerade gelesen wird; ohne passende lokale Stimme bleibt der Knopf verborgen. Die Tests
-stiegen von 5845 auf 5906, der Hauptchunk blieb bei 1 592,53 kB, weil sich nur die
-Doku-Seiten änderten. Jens lud den Stand am 10.10.2026 hoch und prüfte das Vorlesen mit
-Ton.
+gerade gelesen wird; ohne passende lokale Stimme bleibt der Knopf verborgen. Gemessen am
+veröffentlichten Stand, also ohne die Finsternisse, stiegen die Tests von 5845 auf 5906;
+der Hauptchunk blieb bei 1 592,53 kB, weil sich nur die Doku-Seiten änderten.
+Jens lud den Stand am 10.10.2026 hoch und prüfte das Vorlesen mit Ton.
 
 **Fehler und Korrekturen:** Ein neuer Test sollte die Gliederung der Texte bewachen und
 war grün, prüfte aber nichts: Im Suchmuster stand ein Steuerzeichen statt der Wortgrenze,
@@ -956,11 +961,11 @@ Ohne JavaScript scrollte das Inhaltsverzeichnis weg (`60c0822`), und am Handy la
 09:49 Uhr); eine auf zwei Zweigen gleichlautende Korrektur zählt einmal.
 
 <a id="gestaltung"></a>
-## Nach dem Start: Gestaltung (22.12.2026, noch nicht veröffentlicht)
+## Nach dem Start: Gestaltung (22.12.2026)
 
 **Ziel:** Das Sonnensystem in den Mittelpunkt rücken. Eine Sichtung mit den Augen eines
-Erstbesuchers hatte ein gutes Fundament ergeben, aber auch kantige Bahnen, eine flache
-Erde und eine linke Spalte mit 107 Bedienelementen, deren Inhalt mit 2559 Pixeln Höhe
+Erstbesuchers hatte ein gutes Fundament ergeben, aber auch kantige Bahnen, eine
+flach wirkende Erde ohne Wolken und eine linke Spalte mit 107 Bedienelementen, deren Inhalt mit 2559 Pixeln Höhe
 nicht auf den Bildschirm passte.
 
 **Entscheidungen:** Unter drei Wegen wählte Jens Fricke „Bühne frei“: Zeitleiste unten,
@@ -976,10 +981,11 @@ Jahr 2000. Die zweite gab der Erde Wolken, Stadtlichter und Sonnenglanz auf dem 
 einen Atmosphärenschimmer für Erde, Venus, Mars und Titan, und machte die Nachtseiten
 dunkler. Die dritte und vierte ersetzten die Spalte durch fünf Werkzeuge, eine Suche und
 eine Zeitleiste und brachten die Demo: eine Kamerafahrt von 164 Sekunden über sechs
-Stationen. In Ruhe verdeckt die Oberfläche noch 6,5 % des Bildes, vorher waren es rund ein
-Drittel; mit offenem Text sind es 27,8 %. Keine Funktion entfiel. Die Tests stiegen von
-6212 über 6315 und 6380 auf 6707, der Hauptchunk von 1 631,29 kB über 1 635,61 kB und
-1 644,00 kB auf 1 675,26 kB. Die Handprüfung steht noch aus.
+Stationen. In Ruhe verdeckt die Oberfläche noch 6,5 % des Bildes, vorher war es, in einem
+etwas größeren Fenster gemessen, rund ein Drittel; mit offenem Text sind es 27,8 %. Keine
+Funktion entfiel. Die Tests stiegen von 6212, dem Stand nach dem Zusammenführen von
+Finsternissen und Doku-Seiten, über 6315 und 6380 auf 6707, der Hauptchunk von 1 631,29 kB über 1 635,61 kB und
+1 644,00 kB auf 1 675,26 kB.
 
 ![Die neue Oberfläche am Desktop: fünf Werkzeuge links, Zeitleiste unten, rechts der Text zur ausgewählten Erde mit Wolken.](bilder/entstehung/buehne-frei.jpg)
 ![Dieselbe Oberfläche am Handy: Saturn in der oberen Bildhälfte, darunter der Text und die Werkzeuge am unteren Rand.](bilder/entstehung/buehne-frei-handy.jpg)

@@ -47,9 +47,9 @@ Meilenstein und Commit-Zahl je Tag; „Tag“ nennt die an diesem Tag gesetzte V
 | 22.09.2026 | Phase 4d, Saturn- und Uranussystem | — | 59 |
 | 23.09.2026 | Abschluss Phase 4d, Nachführung, Beginn Phase 5 | v0.5.0 | 64 |
 | 24.09.2026 | Phase 5, Mobile, Texturen, Musik | — | 33 |
-| 25.09.2026 | Abschluss Phase 5, Milchstraße, Info-Karte, Kleinigkeiten, Domain | v0.6.0–v0.7.2 | 46 |
+| 25.09.2026 | Abschluss Phase 5, Milchstraße, Info-Karte, Kleinigkeiten, Domain | v0.6.0–v0.7.2 | 41 |
 
-Nach dem Stichtag ging es in größeren Abständen weiter. Sechs der 13 Commits vom Abend des
+Nach dem Stichtag ging es in größeren Abständen weiter. Einen der 13 Commits vom Abend des
 25.09.2026 zählt schon die erste Tabelle mit.
 
 | Datum | Meilenstein | Tag | Commits |
@@ -160,7 +160,7 @@ Brainstorming, Entwurf, Plan und die subagentengesteuerte Umsetzung selbst.
 
 ## 5. Deterministisch mit einem nicht deterministischen Werkzeug
 
-Die durchgesehenen Protokolle verzeichnen bis zum 25.09.2026 37 Fälle, in denen ein Sprachmodell — als Umsetzer
+Bis zum 25.09.2026 verzeichnen die durchgesehenen Protokolle 37 Fälle, in denen ein Sprachmodell — als Umsetzer
 oder als Prüfer — etwas falsch lieferte und eine deterministische Prüfung das fing: Fachprüfungen
 fingen 25 davon, Build oder Typprüfung 2, eine Pixelmessung 1, die maschinelle Literaturprüfung
 1, eine grepbasierte Durchsicht 2, Jens' eigene Handprüfung 1, eine Gesamtabnahme 4 und ein
@@ -295,7 +295,7 @@ Drei kamen nach dem Start hinzu:
   mit normalen Einstellungen nicht zu erkennen war. Sichtprüfungen laufen seither immer auch mit
   Standardeinstellungen.
 - **Grün heißt nicht richtig.** Bei der Achsneigung des Mondes hielten die Tests einen falschen Wert
-  fest, ein anderer Test fand wegen eines Tippfehlers im Suchmuster nie etwas zu prüfen. Aufgefallen
+  fest, ein anderer Test fand wegen eines falschen Zeichens im Suchmuster nie etwas zu prüfen. Aufgefallen
   ist das der Fachprüfung und dem Lint.
 - **Wer eine Grundlage ändert, muss alle Nutzer prüfen.** Nach der Umstellung der Zeitskala rechneten
   die Bahnen neu, die Drehung der Körper noch alt; nach dem Wechsel des Startdatums passten Texte und
@@ -352,8 +352,8 @@ Planeten und einen dunklen Vollmond. Die Lösung war ein Grundsatz: Die Richtung
 
 Für Finsternisse reichte die bisherige Rechnung nicht. Jens entschied, selbst zu rechnen, statt eine
 fertige Tabelle abzuspielen; der Finsterniskanon der NASA blieb Prüfmaßstab. Die Zeiten treffen ihn
-nun auf Bruchteile einer Minute. Zu sehen ist, wie der Kernschatten über die Erde zieht und seine
-Bahn hinter sich lässt, für 36 Finsternisse bis 2035. Veröffentlicht ist das noch nicht.
+nun auf Bruchteile einer Minute. Zur Wahl stehen 36 Finsternisse bis 2035: Bei den 22 der Sonne
+zieht der Mondschatten über die Erde, bei den 14 des Mondes verdunkelt sich der Mond.
 
 ![Die totale Sonnenfinsternis vom 12.08.2026: Kernschatten, Zentrallinie und umrandetes Finsternisgebiet auf der Erde.](bilder/entstehung/sonnenfinsternis.jpg)
 
@@ -371,18 +371,16 @@ Seither trägt dessen Adresse eine Kennung des Inhalts. [Chronik](chronik.de.md#
 ### Bühne frei
 
 Die Bedienung war mit der Zeit gewachsen, auf 107 Elemente allein in der linken Spalte. Jens
-wählte unter drei Wegen „Bühne frei“ und nahm vor dem Umbau ein
-Klickmodell ab. Nun stehen fünf Werkzeuge am Rand, die Zeit liegt unten, und der Text kommt, wenn
-man einen Körper wählt. In Ruhe verdeckt die Oberfläche noch 6,5 % des Bildes statt rund eines
-Drittels; weggefallen ist keine Funktion. Die Erde bekam Wolken, Stadtlichter und Meeresglanz, und
-wer die Seite öffnet, sieht zuerst eine Kamerafahrt durch das Sonnensystem.
+wählte unter drei Wegen „Bühne frei“ und nahm vor dem Umbau ein Klickmodell ab. Nun stehen fünf
+Werkzeuge am Rand, die Zeit liegt unten, und der Text kommt, wenn man einen Körper wählt. In
+Ruhe verdeckt die Oberfläche noch 6,5 % des Bildes statt rund eines Drittels; weggefallen ist keine
+Funktion. Die Erde bekam Wolken, Stadtlichter und Meeresglanz, und wer die Seite öffnet, sieht zuerst eine Kamerafahrt durch das Sonnensystem.
 
 ![Die neue Oberfläche: Werkzeuge links, Zeitleiste unten, rechts der Text zur Erde.](bilder/entstehung/buehne-frei.jpg)
 ![Saturn in der Demo, ohne Oberfläche.](bilder/entstehung/demo-saturn.jpg)
 
 Auch Schöneres kann Fehler machen: Die geglätteten Kanten dunkelten die Asteroidengürtel um fast
-ein Drittel ab, was erst eine Helligkeitsmessung zeigte. Handprüfung und Veröffentlichung stehen
-noch aus, gemeinsam mit den Finsternissen. [Chronik](chronik.de.md#gestaltung)
+ein Drittel ab, was erst eine Helligkeitsmessung zeigte. [Chronik](chronik.de.md#gestaltung)
 
 ## 10. Kennzahlen
 
@@ -401,7 +399,7 @@ Stand 25.09.2026:
 
 Stand 22.12.2026, Finsternisse und Gestaltung eingeschlossen:
 
-- **277 weitere Commits** an elf Kalendertagen seit dem Stichtag, gezählt bis zur Abnahme der
+- **276 weitere Commits** an elf Kalendertagen, gezählt bis zur Abnahme der
   Gestaltung.
 - **6712 Tests** in 186 Testdateien, Hauptchunk 1 675,26 kB (gzip 471,87 kB).
 - **763 Fachpublikationen** im Literaturkatalog und 92 kuratierte Quellenkarten.
