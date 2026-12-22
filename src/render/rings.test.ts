@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {
   ringGeometrieDaten, ringAusrichtung, vorwaertsstreuung,
   ringHelligkeit, ERSATZ_RING_GRAU, createRingViews, RING_SCHATTEN_RESTLICHT,
+  schattenWinkel,
 } from './rings';
 import { poleVector } from '../sim/frames';
 import { pickRadiusUnits } from './bodies';
@@ -249,15 +250,27 @@ function ringeAktualisieren(
   );
 }
 
+describe('schattenWinkel', () => {
+  it('verbreitert den Halbschatten höchstens auf einen Bildpunkt', () => {
+    expect(schattenWinkel(0.0005, 0, 100)).toBe(0.0005);        // nah: echter Winkel
+    expect(schattenWinkel(0.0005, 1, 100)).toBeCloseTo(0.0075, 9); // fern: 0,75 · 1 / 100
+    expect(schattenWinkel(0.0005, 1, 0)).toBe(0.0005);          // Ring vor dem Planeten: unverändert
+    expect(schattenWinkel(0.0005, 1, -5)).toBe(0.0005);
+  });
+});
+
 describe('createRingViews — Planetenschatten auf dem Ring', () => {
   it('näht die Schattenrechnung in den Ring-Fragment-Shader', () => {
     const scene = new THREE.Scene();
     const ringe = createRingViews(scene);
     const { fragmentShader } = ringMaterial(scene, 'saturn');
     expect(fragmentShader).toContain('float sonnenAnteil(');
-    expect(fragmentShader).toContain(
-      'kugelSchatten(vWeltPos, uPlanetOkkluder, uSonnenRichtung, uSonnenWinkel)',
-    );
+    // Zwilling von schattenWinkel(): Pixelgröße auf der Ringfläche, Abstand
+    // längs der Sonnenrichtung, und der verbreiterte Winkel geht an den Schatten.
+    expect(fragmentShader).toContain('float pixel = max(length(dFdx(vWeltPos)), length(dFdy(vWeltPos)));');
+    expect(fragmentShader).toContain('float abstand = dot(uPlanetOkkluder.xyz - vWeltPos, uSonnenRichtung);');
+    expect(fragmentShader).toContain('abstand <= 0.0 ? uSonnenWinkel : max(uSonnenWinkel, 0.75 * pixel / abstand)');
+    expect(fragmentShader).toContain('kugelSchatten(vWeltPos, uPlanetOkkluder, uSonnenRichtung, winkel)');
     // Das Direktlicht verschwindet im Kernschatten vollständig, die
     // Nachtseitenfüllung nur bis auf das Restlicht (Planetenschein, siehe
     // RING_SCHATTEN_RESTLICHT); `streu` bleibt ganz unbeschattet, damit der

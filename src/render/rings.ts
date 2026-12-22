@@ -130,6 +130,27 @@ const RING_SCHAERFE = 6;
 export const RING_SCHATTEN_RESTLICHT = 0.3;
 
 /**
+ * Winkelradius der Sonne, mit dem der Planetenschatten auf dem Ring gerechnet
+ * wird. Der echte Halbschatten ist aus der Ferne schmaler als ein Bildpunkt,
+ * die Schattenkante zeigte dann Treppen: Die Kantenglättung des
+ * Zwischenpuffers erfasst nur Geometriekanten, nicht Kanten, die der Shader
+ * rechnet. Der Winkel wird deshalb so weit angehoben, dass der Halbschatten
+ * rund einen Bildpunkt breit ist, und bleibt nah am Ring der echte.
+ *
+ * `pixelEinheiten` ist die Ausdehnung eines Bildpunkts auf der Ringfläche,
+ * `abstandEinheiten` der Abstand des Ringpunkts hinter der Planetenmitte
+ * längs der Sonnenrichtung; der Halbschatten ist dort rund
+ * 2 · Winkel · Abstand breit. Bei Abstand ≤ 0 (Ring auf der Sonnenseite) fällt
+ * kein Schatten, der Winkel bleibt. Zwilling im RING_FRAGMENT_SHADER.
+ */
+export function schattenWinkel(
+  sonnenWinkel: number, pixelEinheiten: number, abstandEinheiten: number,
+): number {
+  if (abstandEinheiten <= 0) return sonnenWinkel;
+  return Math.max(sonnenWinkel, (0.75 * pixelEinheiten) / abstandEinheiten);
+}
+
+/**
  * Gesamthelligkeit eines Ringfragments (linear, vor Tonemapping) — das
  * Gegenstück zur letzten Zeile von RING_FRAGMENT_SHADER als reine Funktion:
  * albedo · (|N·L| · uTag/π + Füllung · uTag + Streuung · uTag/π).
@@ -260,8 +281,13 @@ const RING_FRAGMENT_SHADER = `
     vec3 L = normalize(uSonne - vWeltPos);
     vec3 V = normalize(-vWeltPos);            // Kamera sitzt im Ursprung
     vec3 N = normalize(vNormal);
+    // Zwilling von schattenWinkel(): Der Halbschatten wird mindestens rund
+    // einen Bildpunkt breit, damit die Schattenkante keine Treppen zeigt.
+    float pixel = max(length(dFdx(vWeltPos)), length(dFdy(vWeltPos)));
+    float abstand = dot(uPlanetOkkluder.xyz - vWeltPos, uSonnenRichtung);
+    float winkel = abstand <= 0.0 ? uSonnenWinkel : max(uSonnenWinkel, 0.75 * pixel / abstand);
     float f = uPlanetOkkluder.w > 0.0
-      ? kugelSchatten(vWeltPos, uPlanetOkkluder, uSonnenRichtung, uSonnenWinkel)
+      ? kugelSchatten(vWeltPos, uPlanetOkkluder, uSonnenRichtung, winkel)
       : 1.0;
     float direkt = abs(dot(N, L)) * uTag * RECIPROCAL_PI; // beidseitig: ein Ring hat keine Rückseite
     float streu = uStreuung * pow(max(0.0, -dot(V, L)), uSchaerfe) * uTag * RECIPROCAL_PI;
