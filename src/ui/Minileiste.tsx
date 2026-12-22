@@ -41,12 +41,16 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
   // `setTime({ paused: true })` wäre dann wirkungslos (Fix-Runde 1, C1).
   const kinoAktiv = useStore((s) => s.cinema.running || s.camera.mode === 'cinema');
   const karteOffen = useKarteOffen();
+  const eingebettet = useStore((s) => s.ui.eingebettet);
+  const ereignis = useStore((s) => s.ui.ereignis !== null);
+  // In einem schmalen iframe steht die Leiste über dem Knopf zurück, statt unter ihm zu liegen.
+  const ausweichen = !eingebettet ? '' : ereignis ? 'max-[54rem]:bottom-15' : 'max-[35rem]:bottom-15';
 
   if (!versteckt || untaetig) return null;
 
   return (
     <div
-      className="minileiste pointer-events-none fixed inset-x-0 bottom-3 flex justify-center"
+      className={`minileiste pointer-events-none fixed inset-x-0 bottom-3 ${ausweichen} flex justify-center`}
       inert={karteOffen}
     >
       <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center justify-center gap-1 glas px-2 py-1 text-xs text-schrift">

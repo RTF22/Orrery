@@ -214,6 +214,16 @@ describe('ansichtWechseln', () => {
     }
   });
 
+  it('nach R am Ende spult „Abspielen“ zurück, statt von vorn zu beginnen', () => {
+    starteEreignis(kennung);
+    bisEnde();
+    handleShortcut('r');
+    handleShortcut(' ');
+    blendeSofort();
+    expect(zeit()).toMatchObject({ jd: boden.stopJd, paused: false });
+    expect(zeit().rateDaysPerSec).toBeLessThan(0);
+  });
+
   it('auch am Ende einer Mondfinsternis; eine Pause mittendrin läuft nur weiter', () => {
     starteEreignis('mofi-2026-03-03');
     const start = zeit().jd;

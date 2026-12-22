@@ -143,10 +143,10 @@ export function starteEreignis(kennung: string, { ausLink = false } = {}): boole
   return true;
 }
 
-/** Ist der Ablauf durchgelaufen, und die Uhr steht noch an seinem Haltepunkt? */
+/** Ist der Ablauf durchgelaufen, und die Uhr steht noch vorwärts an seinem Haltepunkt? Rückwärts geht es von dort zurück. */
 function amEnde(): boolean {
   const { ui: { ereignis }, time } = useStore.getState();
-  const e = ereignis === null || ereignis.stopJd !== null || !time.paused ? undefined : ereignisZuKennung(ereignis.kennung);
+  const e = ereignis === null || ereignis.stopJd !== null || !time.paused || time.rateDaysPerSec <= 0 ? undefined : ereignisZuKennung(ereignis.kennung);
   return ereignis !== null && e !== undefined && time.jd === fenster(ereignis.kennung, ereignis.ansicht, planeEreignis(e)).stopJd;
 }
 
