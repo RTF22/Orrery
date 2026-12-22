@@ -192,8 +192,8 @@ Wolken, Atmosphäre und Nachtseite aus Etappe 2.
 - Prüfgerät 2560×1440 bei 59 Hz: Nahansicht der Erde und Systemschau halten nach jeder Etappe die Bildrate.
 - Sichtprüfung mit Pixelwerten, immer auch mit Standardeinstellungen; Handprüfung am Desktop und A55.
 - Je Etappe eigener Plan, Abnahmeprotokoll und Freigabe. Merge, Push, Tag und Deploy nur nach Jens' Ja.
-- Der Branch baut auf `finsternisse` auf. Eine Veröffentlichung enthält damit auch die Finsternisse (offene Frage
-  an Jens, siehe §10).
+- Der Branch baut auf `finsternisse` auf. Eine Veröffentlichung enthält damit auch die Finsternisse (entschieden,
+  siehe §10).
 - Das Promo-Video zeigt die bisherige Oberfläche. Etappen 1 und 2 ändern das Bild, Etappe 3 die Bedienung.
 
 ## 9. Freiheit der Umsetzung
@@ -201,8 +201,7 @@ Wolken, Atmosphäre und Nachtseite aus Etappe 2.
 Genaue Schwellen (Bahnen, Namen), Farbwerte, Symbolformen, Shader-Aufbau, Komponentenschnitt und Reihenfolge
 der Aufgaben innerhalb einer Etappe, solange die Ziele aus §1 und die Vorgaben oben gelten.
 
-## 10. Offene Frage an Jens
+## 10. Entscheidungen (Jens, 22.12.2026)
 
-Gehen Gestaltung und Finsternisse gemeinsam live, oder sollen die Etappen 1 und 2 vorab auf `master`
-erscheinen? Vorschlag: gemeinsam, weil beide dieselben Dateien ändern und die Ereignisansicht das neue Bild
-ohnehin braucht.
+1. Entwurf freigegeben.
+2. Gestaltung und Finsternisse gehen gemeinsam live. Der Branch `gestaltung` bleibt auf `finsternisse`.
