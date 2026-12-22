@@ -4,6 +4,8 @@ import { lesbarerLink } from '../store/deeplink';
 import { t } from './i18n';
 import { vollbildUmschalten } from './shortcuts/useShortcuts';
 import { stopCinema } from './cinemaControl';
+import { zeitlaufUmschalten } from './ereignisse/ablauf';
+import { Ansichtswahl } from './Bodenzeile';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
 
@@ -31,7 +33,6 @@ function useKarteOffen(): boolean {
 export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Element | null {
   const versteckt = useStore((s) => s.ui.hidden);
   const paused = useStore((s) => s.time.paused);
-  const setTime = useStore((s) => s.setTime);
   const setUi = useStore((s) => s.setUi);
   // Wie in CinemaPanel.tsx (dort als `aktiv`): läuft der Film oder steht er
   // nur durch eine Eingabe still (camera.mode noch 'cinema')? In beiden
@@ -48,7 +49,7 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
       className="minileiste pointer-events-none fixed inset-x-0 bottom-3 flex justify-center"
       inert={karteOffen}
     >
-      <div className="pointer-events-auto flex items-center gap-1 glas px-2 py-1 text-xs text-schrift">
+      <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center justify-center gap-1 glas px-2 py-1 text-xs text-schrift">
         <button
           type="button"
           className={KNOPF}
@@ -59,11 +60,12 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
             // von vor dem Start wieder her. Ohne Kino bleibt es beim reinen
             // Umschalten von time.paused.
             if (kinoAktiv) stopCinema();
-            else setTime({ paused: !paused });
+            else zeitlaufUmschalten();
           }}
         >
           {kinoAktiv ? t('cinema.stop') : (paused ? t('leiste.zeitStart') : t('leiste.zeitStopp'))}
         </button>
+        {kinoAktiv ? null : <Ansichtswahl />}
         <button type="button" className={KNOPF} onClick={() => { void vollbildUmschalten(); }}>
           {t('shortcuts.fullscreen')}
         </button>

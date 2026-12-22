@@ -489,9 +489,10 @@ describe('fahreZu und die Ereignisansicht', () => {
     }
   });
 
-  it.each([['sofi-2026-08-12', 'earth'], ['mofi-2026-03-03', 'moon']])('%s: Der Zielkörper %s bewegt nichts und öffnet später keinen Text', (kennung, id) => {
+  it.each([['sofi-2026-08-12', 'earth'], ['mofi-2026-03-03', 'moon']])('%s: Der Zielkörper %s bewegt aus dem All nichts und öffnet später keinen Text', (kennung, id) => {
     starteEreignis(kennung);
-    const { camera, time } = useStore.getState();
+    const { camera, time, ui, setUi } = useStore.getState();
+    setUi({ ereignis: { ...ui.ereignis!, ansicht: 'all' } });
     expect(camera.targetId).toBe(id);
     useInfoWahl.setState({ gewaehlt: false });
     fahreZu(id);

@@ -4,6 +4,7 @@ import { istSonnenfinsternis, maximumUtcMs, ereignisZuKennung } from '../../data
 import type { Ereignis } from '../../data/ereignisse';
 import { ELEVATION_GRENZE } from '../../render/camera/flug';
 import { bodenPlan, tempoZu } from '../../render/boden/regie';
+import { bildVergessen, bodenAngebot, bodenSperren } from '../../render/boden/blick';
 import { groessteFinsternis, halbschattenFenster, schattenachse } from '../../sim/sonnenfinsternis';
 import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { positionAt } from '../../sim/orbit';
@@ -123,10 +124,11 @@ export function starteEreignis(kennung: string, { ausLink = false } = {}): boole
   const e = ereignisZuKennung(kennung);
   if (!e) return false;
   const plan = planeEreignis(e);
-  const ansicht: Ansicht = bodenPlan(kennung) === null ? 'all' : 'boden';
+  const ansicht: Ansicht = bodenAngebot(kennung) === null ? 'all' : 'boden';
   const f = fenster(kennung, ansicht, plan);
   if (cinemaAktiv()) stopCinema();
   const tempoDavor = ausLink ? null : tempoVorEreignis();
+  bildVergessen();
   useStore.setState((s) => ({
     time: { ...s.time, jd: f.startJd, rateDaysPerSec: f.rateDaysPerSec, paused: false },
     camera: {
@@ -141,11 +143,46 @@ export function starteEreignis(kennung: string, { ausLink = false } = {}): boole
   return true;
 }
 
+/** Ist der Ablauf durchgelaufen, und die Uhr steht noch an seinem Haltepunkt? */
+function amEnde(): boolean {
+  const { ui: { ereignis }, time } = useStore.getState();
+  const e = ereignis === null || ereignis.stopJd !== null || !time.paused ? undefined : ereignisZuKennung(ereignis.kennung);
+  return ereignis !== null && e !== undefined && time.jd === fenster(ereignis.kennung, ereignis.ansicht, planeEreignis(e)).stopJd;
+}
+
+/** Beginnt den Ablauf der gezeigten Ansicht von vorn. */
+function vonVorn(): void {
+  const { ereignis } = useStore.getState().ui;
+  const e = ereignis === null ? undefined : ereignisZuKennung(ereignis.kennung);
+  if (ereignis === null || e === undefined) return;
+  const f = fenster(ereignis.kennung, ereignis.ansicht, planeEreignis(e));
+  bildVergessen();
+  useStore.setState((s) => ({
+    time: { jd: f.startJd, rateDaysPerSec: f.rateDaysPerSec, paused: false },
+    ui: { ...s.ui, ereignis: { ...ereignis, stopJd: f.stopJd, blick: null } },
+  }));
+}
+
+/** Pause und Weiter für Knöpfe und Leertaste; am Ende eines Ablaufs beginnt er über eine Blende von vorn. */
+export function zeitlaufUmschalten(): void {
+  if (amEnde()) { blenden(() => { if (amEnde()) vonVorn(); }); return; }
+  const { time, setTime } = useStore.getState();
+  setTime({ paused: !time.paused });
+}
+
+/** Das Bodenbild lässt sich hier nicht zeichnen: Die Finsternis läuft aus dem All, der Boden wird nicht mehr angeboten. */
+export function bodenRueckfall(): void {
+  bodenSperren();
+  const { ereignis } = useStore.getState().ui;
+  if (ereignis !== null) zeigeAnsicht(ereignis.kennung, 'all');
+}
+
 /**
  * Zeigt die laufende Sonnenfinsternis in der anderen Ansicht. Uhrzeit und
  * Pause bleiben. Lief der Ablauf von selbst, folgt er nun dem Fenster und dem
  * Tempo der neuen Ansicht, sonst bleibt das eigene Tempo. Liegt die Uhrzeit
- * außerhalb des Fensters am Ort, beginnt die Bodenansicht vorn.
+ * außerhalb des Fensters am Ort, beginnt die Bodenansicht vorn; nach dem Ende
+ * der einen Ansicht beginnt auch die andere vorn.
  */
 function zeigeAnsicht(kennung: string, ansicht: Ansicht): void {
   const { ui: { ereignis }, time } = useStore.getState();
@@ -154,10 +191,11 @@ function zeigeAnsicht(kennung: string, ansicht: Ansicht): void {
   const plan = planeEreignis(e);
   const f = fenster(kennung, ansicht, plan);
   const selbsttaetig = ereignis.stopJd !== null;
-  const vorn = ansicht === 'boden' && (time.jd < f.startJd || time.jd > f.stopJd);
+  const vorn = amEnde() || (ansicht === 'boden' && (time.jd < f.startJd || time.jd > f.stopJd));
   const jd = vorn ? f.startJd : time.jd;
   // Ist das Ende schon erreicht, gibt es nichts mehr anzuhalten.
   const laeuftMit = (selbsttaetig || vorn) && jd < f.stopJd;
+  bildVergessen();
   useStore.setState((s) => ({
     time: {
       jd,
@@ -175,7 +213,7 @@ function zeigeAnsicht(kennung: string, ansicht: Ansicht): void {
 /** Wechselt bei einer Sonnenfinsternis über eine Blende zwischen Boden und All. */
 export function ansichtWechseln(): void {
   const { ereignis } = useStore.getState().ui;
-  if (ereignis === null || bodenPlan(ereignis.kennung) === null) return;
+  if (ereignis === null || bodenAngebot(ereignis.kennung) === null) return;
   // Das Ziel steht beim Aufruf fest: Ein zweiter Klick vor dem Dunkel wechselt nicht zurück.
   const ziel: Ansicht = ereignis.ansicht === 'boden' ? 'all' : 'boden';
   blenden(() => { zeigeAnsicht(ereignis.kennung, ziel); });

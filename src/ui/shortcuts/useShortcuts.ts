@@ -9,9 +9,8 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
-import { bodenPlan } from '../../render/boden/regie';
-import { bodenGilt, bodenSchwenken } from '../../render/boden/blick';
-import { ansichtWechseln, ausEreignisBlenden, ereignisVerlassen } from '../ereignisse/ablauf';
+import { bodenAngebot, bodenGilt, bodenSchwenken, regieAufnehmen } from '../../render/boden/blick';
+import { ansichtWechseln, ausEreignisBlenden, ereignisVerlassen, zeitlaufUmschalten } from '../ereignisse/ablauf';
 
 /** Faktor je Tastendruck auf die Zeitraffung — multiplikativ, nie additiv. */
 const RATE_SCHRITT = 1.5;
@@ -50,6 +49,10 @@ export async function vollbildUmschalten(): Promise<void> {
   }
 }
 
+/** Infotext und Werkzeugfenster rollen mit den Pfeiltasten; dort schwenken sie nicht den Himmel. */
+const rolltMitPfeilen = (ziel: EventTarget | null): boolean =>
+  ziel instanceof Element && ziel.closest('.info-panel, .werkzeugfenster') !== null;
+
 /** Eine der beiden modalen Karten (Info, Steuerung) ist offen. */
 function kartenOffen(): boolean {
   return useInfoKarte.getState().offen || useSteuerKarte.getState().offen;
@@ -72,7 +75,7 @@ export function handleShortcut(taste: string): boolean {
   switch (taste) {
     case 'b':
       // Nur bei einer Sonnenfinsternis belegt.
-      if (s.ui.ereignis === null || bodenPlan(s.ui.ereignis.kennung) === null) return false;
+      if (s.ui.ereignis === null || bodenAngebot(s.ui.ereignis.kennung) === null) return false;
       ansichtWechseln();
       return true;
     case 'h':
@@ -82,7 +85,7 @@ export function handleShortcut(taste: string): boolean {
       void vollbildUmschalten();
       return true;
     case ' ':
-      s.setTime({ paused: !s.time.paused });
+      zeitlaufUmschalten();
       return true;
     case 'ArrowLeft':
       s.setTime({ rateDaysPerSec: s.time.rateDaysPerSec / RATE_SCHRITT });
@@ -92,6 +95,8 @@ export function handleShortcut(taste: string): boolean {
       return true;
     case 'r':
       s.setTime({ rateDaysPerSec: -s.time.rateDaysPerSec });
+      // Wieder vorwärts übernimmt vom Boden aus die Zeitachse der Regie.
+      if (s.time.rateDaysPerSec < 0) regieAufnehmen();
       return true;
     case 'c':
       toggleCinema();
@@ -179,6 +184,7 @@ export function useShortcuts(): void {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (istEingabefeld(e.target)) return;
       if (e.key === ' ' && nimmtLeertaste(e.target)) return;
+      if (e.key in PFEILE && bodenGilt() && rolltMitPfeilen(e.target)) return;
       if (handleShortcut(e.key)) e.preventDefault();
     };
     // Wer im Kino das Vollbild verlässt (Escape schluckt der Browser dort

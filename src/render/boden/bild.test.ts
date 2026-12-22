@@ -12,6 +12,18 @@ describe('himmelslicht', () => {
     expect(himmelslicht(0.2).tag).toBeGreaterThan(0.8);
     expect(himmelslicht(0)).toMatchObject({ tag: 0, nacht: 1, korona: 1, blendung: 0 });
   });
+  it('kennt die Nacht: unter dem Horizont kein Taghimmel, darüber unverändert', () => {
+    expect(himmelslicht(1, 0.5)).toEqual(himmelslicht(1));
+    expect(himmelslicht(1, -4).tag).toBeLessThan(0.8);
+    expect(himmelslicht(1, -9.3).tag).toBeLessThan(0.15);
+    expect(himmelslicht(1, -30).tag).toBe(0);
+    let vorher = himmelslicht(1, 2).tag;
+    for (let h = 2; h > -15; h -= 0.05) {
+      const { tag } = himmelslicht(1, h);
+      expect(Math.abs(tag - vorher)).toBeLessThan(0.02);
+      vorher = tag;
+    }
+  });
   it('ändert sich ohne Sprung und in einer Richtung', () => {
     let vorher = himmelslicht(0);
     for (let e = -10; e <= 0; e += 0.02) {

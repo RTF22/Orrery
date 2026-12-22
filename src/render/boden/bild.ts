@@ -68,10 +68,14 @@ export interface Himmelslicht {
   blendung: number;
 }
 
-export function himmelslicht(frei: number): Himmelslicht {
+export function himmelslicht(frei: number, sonneDeg = 90): Himmelslicht {
+  // Unter dem Horizont endet der Tag; bis −12° bleibt ein Dämmerschein, danach ein Rest Nachtblau.
+  const t = Math.min(1, Math.max(0, (sonneDeg + 12) / 12));
+  const oben = t * t * (3 - 2 * t);
+  const daemmerung = (1 - oben) * (0.05 + 0.3 * oben);
   return {
-    tag: (1.05 * frei) / (frei + 0.05),
-    nacht: 1 / (1 + frei / 0.005),
+    tag: ((1.05 * frei) / (frei + 0.05)) * oben,
+    nacht: Math.max(oben / (1 + frei / 0.005), daemmerung),
     korona: 1 / (1 + frei / 0.0006),
     strahler: 1 / (1 + frei / 9e-6),
     // Insgesamt frei^0,2: Auch das letzte Stück Sonne blendet noch, sein Hof wird dabei kleiner.
@@ -123,6 +127,8 @@ export interface BodenBildschirm {
   zeichne: (s: AppState, mitte: { x: number; y: number }, ohneFahrt: boolean) => void;
   /** Ist der Shader übersetzt und ein Bild damit gezeichnet? */
   bereit: () => boolean;
+  /** Läuft der Shader auf diesem Gerät nicht? */
+  gescheitert: () => boolean;
   /** Räumt die Namen weg, wenn wieder die Szene gilt. */
   verbergen: () => void;
   dispose: () => void;
@@ -182,9 +188,10 @@ export function erzeugeBodenBild(
 
   let uebersetzt = false;
   let gezeichnet = false;
+  let gescheitert = false;
   let weg = false;
   // Ohne Stocken: Bis der Shader übersetzt ist, bleibt das Bild hinter Vorhang oder Blende dunkel.
-  void renderer.compileAsync(szene, kamera).catch(() => undefined).then(() => { uebersetzt = true; });
+  void renderer.compileAsync(szene, kamera).catch(() => { gescheitert = true; }).then(() => { uebersetzt = true; });
 
   const puffer = new THREE.Vector2();
   const sonnenpol = polVon(bodyIndex, 'sun');
@@ -206,7 +213,7 @@ export function erzeugeBodenBild(
     uniforms.uSonneDrehung.value = winkelAnDerSonne(bodyIndex, plan.ort, jd, sonnenpol) * GRAD;
     const quellen = uniforms.uLicht.value;
     const frei = restlicht(mond, quellen);
-    const licht = himmelslicht(frei);
+    const licht = himmelslicht(frei, sonne.hoeheDeg);
     uniforms.uFrei.value = frei;
     // Strahlen gehen nur vom Diamanten aus: letztes Licht, auf eine Stelle vereint.
     let x = 0;
@@ -288,7 +295,8 @@ export function erzeugeBodenBild(
       el.style.transform = `translate(${ort.x.toFixed(1)}px, ${ort.y.toFixed(1)}px)${links ? ' translateX(calc(-100% - 1.2rem))' : ''}`;
       el.style.opacity = String(Math.round(hell * 65) / 100);
     }
-    namen.forEach(({ el }, i) => { if (!sichtbar.has(i)) el.style.opacity = '0'; });
+    // `visibility` nimmt den Namen auch Vorleseprogrammen.
+    namen.forEach(({ el }, i) => { el.style.visibility = sichtbar.has(i) ? '' : 'hidden'; });
   };
 
   return {
@@ -314,9 +322,15 @@ export function erzeugeBodenBild(
       stellePlaneten(plan, s, bild, licht.nacht, dichte, breite, hoehe, mitte);
       wurzel.hidden = false;
       renderer.render(szene, kamera);
+      if (!gezeichnet) {
+        // three meldet einen gescheiterten Shader nur in der Konsole und hier.
+        const { currentProgram } = renderer.properties.get(material) as { currentProgram?: { diagnostics?: { runnable: boolean } } };
+        if (currentProgram?.diagnostics?.runnable === false && !renderer.getContext().isContextLost()) gescheitert = true;
+      }
       gezeichnet = true;
     },
-    bereit: () => gezeichnet,
+    bereit: () => gezeichnet && !gescheitert,
+    gescheitert: () => gescheitert,
     verbergen: () => { wurzel.hidden = true; },
     dispose() {
       if (weg) return;

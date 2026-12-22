@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { startLoop, zeitSchritt } from './loop';
 import { useStore, DEFAULT_STATE } from '../store';
@@ -5,6 +6,7 @@ import { JD_MIN, JD_MAX } from '../sim/time';
 import { bodenPlan, jdZu, sekundeZu, tempoZu } from '../render/boden/regie';
 import { starteEreignis } from '../ui/ereignisse/ablauf';
 import { handleShortcut } from '../ui/shortcuts/useShortcuts';
+import { blendeSofort } from '../ui/blende';
 
 // Die Schleife fordert jedes Bild über requestAnimationFrame an. Der Test
 // sammelt die Rückrufe und führt sie von Hand aus, mit selbst gesetzter Zeit.
@@ -209,9 +211,10 @@ describe('Ablauf eines Ereignisses mit Pause', () => {
     return false;
   }
 
-  it('hält nach Leertaste und Weiterlaufen am Haltepunkt und läuft danach ungehindert weiter', () => {
+  it('hält nach Leertaste und Weiterlaufen am Haltepunkt; die nächste Leertaste beginnt von vorn', () => {
     starteEreignis('sofi-2027-08-02');
     const halt = useStore.getState().ui.ereignis!.stopJd!;
+    const start = useStore.getState().time.jd;
     expect(laufe(20)).toBe(false);
     handleShortcut(' ');
     expect(useStore.getState().time.paused).toBe(true);
@@ -219,8 +222,10 @@ describe('Ablauf eines Ereignisses mit Pause', () => {
     expect(laufe(60)).toBe(true);
     expect(useStore.getState().time.jd).toBe(halt);
     handleShortcut(' ');
+    blendeSofort();
+    expect(useStore.getState().time).toMatchObject({ jd: start, paused: false });
     expect(laufe(20)).toBe(false);
-    expect(useStore.getState().time.jd).toBeGreaterThan(halt);
+    expect(useStore.getState().time.jd).toBeLessThan(halt);
   });
 
   it('hält nicht an, wenn der Haltepunkt schon erreicht ist oder hinter der Uhr liegt', () => {

@@ -14,7 +14,7 @@ import { infoUmschalten } from './info/infoWahl';
 import { useFokusWunsch } from './info/useFokusWunsch';
 import { RAND_PX, useFensterbreite, useSchmal } from './fenster';
 import { nextScene, stopCinema } from './cinemaControl';
-import { ereignisVerlassen } from './ereignisse/ablauf';
+import { ereignisVerlassen, zeitlaufUmschalten } from './ereignisse/ablauf';
 import { useWerkzeug } from './werkzeug';
 import { Datumswahl, aufJetzt } from './Datumswahl';
 import { Laufrichtung } from './Laufrichtung';
@@ -114,7 +114,7 @@ function Pausenknopf(): React.JSX.Element {
       data-zeitlauf=""
       aria-label={name}
       title={`${name} (${t('key.space')})`}
-      onClick={() => { useStore.getState().setTime({ paused: !paused }); }}
+      onClick={zeitlaufUmschalten}
       className="grid h-10 w-11 flex-none place-items-center rounded-[10px] border border-transparent bg-sonne-matt text-sonne hover:brightness-125"
     >
       <Symbol name={paused ? 'abspielen' : 'anhalten'} />

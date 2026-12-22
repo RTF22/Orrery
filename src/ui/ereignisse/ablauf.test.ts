@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { planeEreignis, starteEreignis, ansichtWechseln, beendeEreignis, ABLAUF_SEKUNDEN, RAND_MINUTEN } from './ablauf';
 import { ereignisZuKennung, EREIGNISSE } from '../../data/ereignisse';
 import { useStore } from '../../store';
 import { DEFAULT_STATE } from '../../store/index';
 import { bodyIndex } from '../../data/index';
-import { bodenPlan, tempoZu } from '../../render/boden/regie';
+import { bodenPlan, sekundeZu, tempoZu } from '../../render/boden/regie';
 import { blendeSofort } from '../blende';
+import { fahreZu } from '../kamerafahrt';
+import { handleShortcut } from '../shortcuts/useShortcuts';
+import { zeitSchritt } from '../../app/loop';
 import { halbschattenFenster, groessteFinsternis, zentralpunkt } from '../../sim/sonnenfinsternis';
 import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { erdAchsenEkliptik } from '../../sim/erde';
@@ -178,6 +181,85 @@ describe('ansichtWechseln', () => {
       expect(zeit()).toEqual({ jd: boden.kontakte.max, rateDaysPerSec: -0.001, paused: false });
       expect(ereignis()).toMatchObject({ ansicht, stopJd: null });
     }
+  });
+
+  /** Lässt die Bildschleife bis zum Haltepunkt laufen. */
+  const bisEnde = (): void => {
+    for (let i = 0; i < 1000 && !zeit().paused; i++) {
+      const s = useStore.getState();
+      const r = zeitSchritt(s, 0.1);
+      useStore.setState({ time: r.time, ui: { ...s.ui, ereignis: r.ereignis ?? s.ui.ereignis } });
+    }
+  };
+
+  it('nach dem Ende vom Boden beginnt die Ansicht aus dem All vorn, mit ihrem Tempo und Haltepunkt', () => {
+    starteEreignis(kennung);
+    bisEnde();
+    expect(zeit()).toMatchObject({ jd: boden.stopJd, paused: true });
+    wechsle();
+    expect(zeit()).toEqual({ jd: all.startJd, rateDaysPerSec: all.rateDaysPerSec, paused: false });
+    expect(ereignis()).toMatchObject({ ansicht: 'all', stopJd: all.stopJd });
+  });
+
+  it('„Abspielen“ am Ende beginnt den Ablauf dieser Ansicht von vorn', () => {
+    for (const [ansicht, plan, tempo] of [['boden', boden, tempoZu(boden, 0)], ['all', all, all.rateDaysPerSec]] as const) {
+      starteEreignis(kennung);
+      if (ansicht === 'all') wechsle();
+      bisEnde();
+      expect(zeit()).toMatchObject({ jd: plan.stopJd, paused: true });
+      handleShortcut(' ');
+      blendeSofort();
+      expect(zeit()).toEqual({ jd: plan.startJd, rateDaysPerSec: tempo, paused: false });
+      expect(ereignis()).toMatchObject({ ansicht, stopJd: plan.stopJd, blick: null });
+    }
+  });
+
+  it('auch am Ende einer Mondfinsternis; eine Pause mittendrin läuft nur weiter', () => {
+    starteEreignis('mofi-2026-03-03');
+    const start = zeit().jd;
+    handleShortcut(' ');
+    handleShortcut(' ');
+    expect(zeit()).toMatchObject({ jd: start, paused: false });
+    bisEnde();
+    handleShortcut(' ');
+    blendeSofort();
+    expect(zeit()).toMatchObject({ jd: start, paused: false });
+    expect(ereignis().stopJd).not.toBeNull();
+  });
+
+  it('R spult zurück, noch einmal R lässt die Regie von der aktuellen Uhrzeit weiterlaufen', () => {
+    starteEreignis(kennung);
+    uhr({ jd: boden.kontakte.max });
+    handleShortcut('r');
+    expect(zeit().rateDaysPerSec).toBeLessThan(0);
+    uhr({ jd: boden.kontakte.c2! });
+    handleShortcut('r');
+    expect(ereignis().stopJd).toBe(boden.stopJd);
+    expect(zeit().jd).toBe(boden.kontakte.c2);
+    expect(zeit().rateDaysPerSec).toBeCloseTo(tempoZu(boden, sekundeZu(boden, boden.kontakte.c2!)), 9);
+  });
+
+  it('die Erde als Ziel führt vom Boden ins All', () => {
+    starteEreignis(kennung);
+    fahreZu('earth');
+    blendeSofort();
+    expect(ereignis()?.ansicht).toBe('all');
+    fahreZu('earth');
+    blendeSofort();
+    expect(ereignis()?.ansicht).toBe('all');
+  });
+
+  it('ohne Bodenbild fällt die Ansicht auf „aus dem All“ zurück und bietet den Boden nicht mehr an', async () => {
+    vi.resetModules();
+    const a = await import('./ablauf');
+    const { useStore: store } = await import('../../store');
+    a.starteEreignis(kennung);
+    a.bodenRueckfall();
+    expect(store.getState().ui.ereignis).toMatchObject({ ansicht: 'all', stopJd: expect.any(Number) as number });
+    a.ansichtWechseln();
+    expect(store.getState().ui.ereignis?.ansicht).toBe('all');
+    a.starteEreignis(kennung);
+    expect(store.getState().ui.ereignis?.ansicht).toBe('all');
   });
 
   it('zwei Klicks vor dem Dunkel wechseln einmal; ein beendetes Ereignis kehrt nicht zurück', () => {

@@ -126,7 +126,7 @@ vec3 korona(vec2 q, float pixel) {
   float hof = 0.022 * exp(-r / 2.4);
   float zeichnung = 1.0 + faser * smoothstep(0.02, 0.5, h);
   float licht = innen * (1.0 + 0.35 * faser) + mix(0.10, 1.0, uStrahler) * (0.80 * helm * zeichnung + 0.42 * bueschel + hof);
-  return vec3(0.95, 0.975, 1.0) * licht * smoothstep(12.0, 6.0, r);
+  return vec3(0.95, 0.975, 1.0) * licht * (1.0 - smoothstep(6.0, 12.0, r));
 }
 
 /** Chromosphäre und Protuberanzen am Sonnenrand. */
@@ -136,7 +136,7 @@ float saum(vec2 q) {
   if (h < -0.05 || h > 0.14) return 0.0;
   float w = atan(q.y, q.x) - uSonneDrehung;
   vec2 d = vec2(cos(w), sin(w));
-  float s = smoothstep(0.024 + 0.010 * rauschen(vec3(d * 60.0, 5.0)), 0.010, h);
+  float s = 1.0 - smoothstep(0.010, 0.024 + 0.010 * rauschen(vec3(d * 60.0, 5.0)), h);
   float bogen = 0.0;
   for (int i = 0; i < 6; i++) {
     float k = float(i);

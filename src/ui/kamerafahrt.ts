@@ -9,6 +9,8 @@ import { blenden } from './blende';
 import { easeInOutCubic } from './tween';
 import { cinemaAktiv, stopCinema } from './cinemaControl';
 import { himmelAusrichten } from './himmelsmodus';
+import { bodenGilt } from '../render/boden/blick';
+import { ansichtWechseln } from './ereignisse/ablauf';
 import { SYSTEM_THEMA } from '../data/themen';
 import { letztePose } from '../render/camera/controller';
 import { kugelUm } from '../render/camera/flug';
@@ -95,7 +97,7 @@ const ausEreignis = (optionen: FahrtOptionen): boolean =>
  * Sonnentext. Die Auswahl öffnet den Infotext (./info/infoWahl.ts).
  *
  * Die Ereignisansicht zeigt den echten Maßstab: Zu ihrem eigenen Körper bleibt
- * die Kamera dort stehen, und der Infotext bleibt zu, der sonst erst nach dem
+ * die Kamera dort stehen (vom Boden aus wechselt sie ins All), und der Infotext bleibt zu, der sonst erst nach dem
  * Beenden aufginge; zu einem anderen führt eine Blende.
  */
 export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
@@ -104,6 +106,7 @@ export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
   const { camera, ui } = useStore.getState();
   if (ui.ereignis !== null && camera.mode === 'attached' && camera.targetId === id) {
     useStore.getState().setInfo({ thema: null });
+    if (bodenGilt()) ansichtWechseln();
     return;
   }
   // Auch die Auswahl wechselt erst im Dunkeln, sonst ginge kurz der alte Text auf.

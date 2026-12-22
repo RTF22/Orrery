@@ -2,8 +2,9 @@ import { useStore } from '../../store';
 import type { BodenBlick } from '../../store/types';
 import { bodyIndex } from '../../data/index';
 import { richtungAmOrt } from '../../sim/beobachter';
-import { bodenPlan, BLICK_FOV_DEG, BLICK_HOEHE_DEG } from './regie';
-import type { BodenBild } from './regie';
+import { bodenPlan, BLICK_FOV_DEG, BLICK_HOEHE_DEG, sekundeZu, tempoZu } from './regie';
+import type { BodenBild, BodenPlan } from './regie';
+import type { AppState } from '../../store/types';
 
 /**
  * Eigener Blick in der Bodenansicht: Die erste Eingabe übernimmt das gezeigte
@@ -15,6 +16,15 @@ const GRAD = Math.PI / 180;
 /** Zuletzt gezeichnetes Bild; von dort aus übernimmt die erste Eingabe. */
 let gezeigt: { bild: BodenBild; jd: number } | null = null;
 export function bildMerken(bild: BodenBild, jd: number): void { gezeigt = { bild, jd }; }
+
+/** Vor dem ersten Bild einer Ansicht gibt es keines zu übernehmen. */
+export function bildVergessen(): void { gezeigt = null; }
+
+let gesperrt = false;
+/** Der Shader läuft auf diesem Gerät nicht. */
+export function bodenSperren(): void { gesperrt = true; }
+/** Ablauf vom Boden, wenn diese Finsternis dort gezeigt werden kann; sonst null. */
+export const bodenAngebot = (kennung: string): BodenPlan | null => (gesperrt ? null : bodenPlan(kennung));
 
 export const bodenGilt = (): boolean => useStore.getState().ui.ereignis?.ansicht === 'boden';
 
@@ -75,14 +85,47 @@ export function bodenZoomen(faktor: number): void {
   const b = blickJetzt();
   if (b === null || !Number.isFinite(faktor) || faktor <= 0) return;
   const fovDeg = Math.min(BLICK_FOV_DEG[1], Math.max(BLICK_FOV_DEG[0], b.fovDeg * faktor));
-  const imBild = Math.max(Math.abs(b.seitDeg), Math.abs(b.hochDeg)) < b.fovDeg / 2;
-  const mass = Math.tan((fovDeg / 2) * GRAD) / Math.tan((b.fovDeg / 2) * GRAD);
-  const naeher = (deg: number): number => (imBild ? Math.atan(Math.tan(deg * GRAD) * mass) / GRAD : deg);
-  setze({ seitDeg: naeher(b.seitDeg), hochDeg: naeher(b.hochDeg), fovDeg });
+  const h = (sonneBei(useStore.getState().time.jd)?.hoeheDeg ?? 0) * GRAD;
+  const neigung = h + b.hochDeg * GRAD;
+  const a = -b.seitDeg * GRAD;
+  // Sonne in Kamerakoordinaten (rechts, oben, voraus), dann auf der Bildebene.
+  const voraus = Math.sin(h) * Math.sin(neigung) + Math.cos(h) * Math.cos(a) * Math.cos(neigung);
+  const x = (Math.cos(h) * Math.sin(a)) / voraus;
+  const y = (Math.sin(h) * Math.cos(neigung) - Math.cos(h) * Math.cos(a) * Math.sin(neigung)) / voraus;
+  const rand = Math.tan((b.fovDeg / 2) * GRAD);
+  if (voraus <= 0 || Math.max(Math.abs(x), Math.abs(y)) >= rand) { setze({ ...b, fovDeg }); return; }
+  const mass = Math.tan((fovDeg / 2) * GRAD) / rand;
+  const nx = x * mass;
+  const ny = y * mass;
+  // Gesucht ist die Neigung, bei der die Sonne in ihrer Höhe auf (nx, ny) fällt; von beiden Lösungen die nähere.
+  const s = Math.asin(Math.min(1, (Math.hypot(nx, ny, 1) * Math.sin(h)) / Math.hypot(ny, 1)));
+  const [p, q] = [s - Math.atan(ny), Math.PI - s - Math.atan(ny)];
+  const neu = Math.abs(p - neigung) <= Math.abs(q - neigung) ? p : q;
+  const seit = -Math.atan2(nx, Math.cos(neu) - ny * Math.sin(neu));
+  setze({ seitDeg: seit / GRAD, hochDeg: (neu - h) / GRAD, fovDeg });
 }
 
-/** Der Blick folgt wieder der Regie. */
+/** Hat eine Eingabe die Zeitachse gelöst (Rückwärtslauf, eigenes Tempo), obwohl der Ablauf noch nicht zu Ende ist? */
+export function regieGeloest({ time, ui: { ereignis } }: Pick<AppState, 'time' | 'ui'>): boolean {
+  if (ereignis === null || ereignis.ansicht !== 'boden' || ereignis.stopJd !== null) return false;
+  const plan = bodenPlan(ereignis.kennung);
+  return plan !== null && time.jd < plan.stopJd;
+}
+
+/** Die Zeitachse der Regie gilt wieder, von der aktuellen Uhrzeit an. */
+export function regieAufnehmen(): void {
+  const s = useStore.getState();
+  const plan = s.ui.ereignis === null ? null : bodenPlan(s.ui.ereignis.kennung);
+  if (plan === null || !regieGeloest(s)) return;
+  useStore.setState({
+    time: { ...s.time, rateDaysPerSec: tempoZu(plan, sekundeZu(plan, s.time.jd)) },
+    ui: { ...s.ui, ereignis: { ...s.ui.ereignis!, stopJd: plan.stopJd } },
+  });
+}
+
+/** Blick und Zeit folgen wieder der Regie. */
 export function bodenFolgen(): void {
+  regieAufnehmen();
   const { ui, setUi } = useStore.getState();
   if (ui.ereignis !== null) setUi({ ereignis: { ...ui.ereignis, blick: null } });
 }

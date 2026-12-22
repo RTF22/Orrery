@@ -23,7 +23,7 @@ import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
 import { cinemaAktiv, starteSzene, stopCinema } from '../ui/cinemaControl';
-import { starteEreignis } from '../ui/ereignisse/ablauf';
+import { bodenRueckfall, starteEreignis } from '../ui/ereignisse/ablauf';
 import {
   demoBahnen, demoStarten, demoLaeuft, demoTakt, demoVerbinden, demoVerwerfen, sollDemoStarten,
   vorhangSchliessen,
@@ -180,8 +180,8 @@ function App(): React.JSX.Element {
         szeneAusSek = 0;
         szene.update(state.time.jd, dt, state);
       }
-      const schrift = amBoden ? '0' : '';
-      if (overlay.style.opacity !== schrift) overlay.style.opacity = schrift;
+      const schrift = amBoden ? 'hidden' : '';
+      if (overlay.style.visibility !== schrift) overlay.style.visibility = schrift;
 
       // Hebt das Fadenkreuz etwas hervor, bleibt die Form des Mauszeigers, wie sie ist.
       const zeigerForm = amBoden || szene.hervorgehoben() === null || kreuzSichtbar() ? '' : 'pointer';
@@ -202,7 +202,8 @@ function App(): React.JSX.Element {
       if (amBoden) {
         boden ??= erzeugeBodenBild(ctx.renderer, overlay, (key) => t(key));
         boden.zeichne(state, versatz, wenigerBewegung());
-        if (boden.bereit()) blendeBild();
+        if (boden.gescheitert()) bodenRueckfall();
+        else if (boden.bereit()) blendeBild();
       } else {
         boden?.verbergen();
         postfx.render();

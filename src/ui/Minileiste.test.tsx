@@ -2,11 +2,14 @@
 import {
   describe, it, expect, beforeEach, afterEach, vi,
 } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { Minileiste, KnopfZurueck } from './Minileiste';
 import { useStore, DEFAULT_STATE } from '../store';
 import { startCinema, stopCinema, noteUserInput } from './cinemaControl';
 import { tickCinema } from '../app/cinema';
+import { starteEreignis } from './ereignisse/ablauf';
+import { handleShortcut } from './shortcuts/useShortcuts';
+import { blendeSofort } from './blende';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
 
@@ -216,5 +219,21 @@ describe('KnopfZurueck', () => {
     expect(screen.getByRole('link').className).not.toContain('ueber-leiste');
     rerender(<KnopfZurueck ueberLeiste />);
     expect(screen.getByRole('link').className).toContain('ueber-leiste');
+  });
+});
+
+describe('Minileiste bei einer Sonnenfinsternis', () => {
+  it('bietet Ansichtswahl und „Kamera folgt“', () => {
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+    starteEreignis('sofi-2026-08-12');
+    useStore.getState().setUi({ hidden: true });
+    render(<Minileiste untaetig={false} />);
+    expect(screen.queryByRole('button', { name: 'Kamera folgt' })).toBeNull();
+    act(() => { handleShortcut('r'); });
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera folgt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aus dem All' }));
+    act(() => { blendeSofort(); });
+    expect(useStore.getState().ui.ereignis?.ansicht).toBe('all');
+    expect(screen.getByRole('button', { name: 'Vom Boden' }).getAttribute('aria-pressed')).toBe('false');
   });
 });
