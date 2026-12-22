@@ -9,7 +9,7 @@ import { cinemaAktiv, stopCinema } from './cinemaControl';
 import { himmelAusrichten } from './himmelsmodus';
 import { SYSTEM_THEMA } from '../data/themen';
 import { letztePose } from '../render/camera/controller';
-import { kugelUm } from '../render/camera/flug';
+import { begrenze, kugelUm } from '../render/camera/flug';
 import type { GezeigtePose } from '../render/camera/flug';
 
 // FOKUS_FAKTOR, FOKUS_MIN_KM und fokusAbstand stehen in sim/scale.ts (dort
@@ -23,6 +23,33 @@ export const FAHRT_MS = 1500;
 export const SYSTEM_RAND = 1.15;
 /** Blick senkrecht von oben, wie „Draufsicht" im Kamera-Panel. */
 export const DRAUFSICHT_ELEVATION = Math.PI / 2;
+
+/**
+ * Seitlicher Versatz zur Sonnenrichtung bei der Ankunft: Rund 85 % der Scheibe
+ * sind beleuchtet, der Rest gibt ihr Tiefe.
+ */
+export const ANKUNFT_VERSATZ_RAD = 0.7;
+export const ANKUNFT_ELEVATION_MIN = 0.12;
+export const ANKUNFT_ELEVATION_MAX = 0.4;
+
+/**
+ * Kamerawinkel auf der beleuchteten Seite eines Körpers. Die Sonne steht im
+ * Ursprung, ihre Richtung ist also die Gegenrichtung der dargestellten Lage.
+ * Bei der Sonne selbst gibt es keine solche Seite; Aufrufer lassen sie aus.
+ */
+export function ankunftsWinkel(
+  id: string, jd: number, scale: ScaleSettings, elevation: number,
+): { azimuth: number; elevation: number } {
+  const p = scaledPositionAt(id, bodyIndex, jd, scale);
+  return {
+    azimuth: Math.atan2(-p.y, -p.x) + ANKUNFT_VERSATZ_RAD,
+    elevation: begrenze(elevation, ANKUNFT_ELEVATION_MIN, ANKUNFT_ELEVATION_MAX),
+  };
+}
+
+/** Drehung von `von` nach `nach` auf dem kürzeren Weg, in −π bis π. */
+const kuerzesteDrehung = (von: number, nach: number): number =>
+  Math.atan2(Math.sin(nach - von), Math.cos(nach - von));
 
 /**
  * Abstand, aus dem die Bahn des äußersten Planeten samt Rand ganz ins Bild
@@ -62,7 +89,9 @@ export function fahrtAbbrechen(): void {
 /**
  * Fährt die Kamera in FAHRT_MS zum Körper: Das Ziel wird sofort gesetzt
  * (die Bahn führt sonst am Ziel vorbei), der Abstand gleitet logarithmisch
- * mit easeInOutCubic, Azimut und Elevation bleiben. Eine Nutzereingabe
+ * mit easeInOutCubic. Ein neues Ziel außer der Sonne erreicht sie auf der
+ * beleuchteten Seite (`ankunftsWinkel`), die Winkel drehen sich über die Fahrt
+ * hinein; beim schon gewählten Ziel bleibt der Blickwinkel. Eine Nutzereingabe
  * bricht ab, ein weiterer Aufruf ersetzt die laufende Fahrt, ein laufendes
  * Kino wird zuerst beendet. Der Objektbaum und die Verweise in den Texten
  * nutzen dieselbe Funktion (Entwurf 4c §5.3). Die Kamera wechselt in den
@@ -80,7 +109,13 @@ export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
     himmelAusrichten(id);
     return;
   }
-  fahre(id, (_jd, scale) => fokusAbstand(body, scale), null, null, optionen);
+  fahre(
+    id,
+    (_jd, scale) => fokusAbstand(body, scale),
+    (jd, scale, elevation, neuesZiel) => (neuesZiel && id !== 'sun' ? ankunftsWinkel(id, jd, scale, elevation) : {}),
+    null,
+    optionen,
+  );
 }
 
 /**
@@ -92,13 +127,18 @@ export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
 export function fahreZuSystem(optionen: FahrtOptionen = {}): void {
   // Die Canvas füllt das Fenster, ihr Seitenverhältnis ist das des Fensters.
   const seiten = typeof window === 'undefined' ? 1 : window.innerWidth / Math.max(window.innerHeight, 1);
-  fahre('sun', (jd, scale) => systemAbstand(jd, scale, seiten), DRAUFSICHT_ELEVATION, SYSTEM_THEMA, optionen);
+  fahre('sun', (jd, scale) => systemAbstand(jd, scale, seiten), () => ({ elevation: DRAUFSICHT_ELEVATION }), SYSTEM_THEMA, optionen);
 }
+
+/** Winkel, in die sich eine Fahrt dreht; ein fehlender Winkel bleibt, wie er ist. */
+type Zielwinkel = (
+  jd: number, scale: ScaleSettings, elevationVon: number, neuesZiel: boolean,
+) => { azimuth?: number; elevation?: number };
 
 function fahre(
   id: string,
   zielAbstand: (jd: number, scale: ScaleSettings) => number,
-  zielElevation: number | null,
+  zielWinkel: Zielwinkel,
   thema: string | null,
   optionen: FahrtOptionen,
 ): void {
@@ -133,7 +173,11 @@ function fahre(
     : kugelUm(pose.positionKm, scaledPositionAt(id, bodyIndex, pose.jd, scale));
   const von = start.distance;
   const nach = zielAbstand(time.jd, scale);
-  const elevationVon = start.elevation;
+  // Einmal beim Losfahren: Bei schneller Zeit wandert die Sonnenrichtung.
+  const { azimuth: azimutNach, elevation: elevationNach } =
+    zielWinkel(time.jd, scale, start.elevation, camera.targetId !== id);
+  const drehung = azimutNach === undefined ? 0 : kuerzesteDrehung(start.azimuth, azimutNach);
+  const hebung = elevationNach === undefined ? 0 : elevationNach - start.elevation;
   // Jede Fahrt endet geheftet: Im freien Modus zielte sie auf die eingefrorene
   // Stelle, von der der Körper bei laufender Uhr schon wegzog (Entwurf
   // Klickflächen §6, Entscheidung Jens 15.09.2026).
@@ -142,7 +186,7 @@ function fahre(
   useStore.setState((s) => ({
     camera: {
       ...s.camera, targetId: id, mode: 'attached', freezeJd: null,
-      distance: von, azimuth: start.azimuth, elevation: elevationVon,
+      distance: von, azimuth: start.azimuth, elevation: start.elevation,
     },
     // Anderes Ziel oder Modus beendet auch die Ereignisansicht (Store-Regel).
     ui: { ...s.ui, ...ereignisNachKamera(s, { targetId: id, mode: 'attached' }), info: { ...s.ui.info, thema } },
@@ -167,7 +211,8 @@ function fahre(
     const k = easeInOutCubic(t);
     useStore.getState().setCamera({
       distance: von * Math.pow(nach / von, k),
-      ...(zielElevation === null ? {} : { elevation: elevationVon + (zielElevation - elevationVon) * k }),
+      azimuth: start.azimuth + drehung * k,
+      elevation: start.elevation + hebung * k,
     });
     if (t < 1) kennung = anfordern(schritt);
     else beenden();

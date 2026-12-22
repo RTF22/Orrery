@@ -2,15 +2,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, fokusAbstand, systemAbstand, FAHRT_MS,
-  SYSTEM_RAND, DRAUFSICHT_ELEVATION,
+  SYSTEM_RAND, DRAUFSICHT_ELEVATION, ankunftsWinkel,
 } from './kamerafahrt';
 import { useStore, DEFAULT_STATE } from '../store';
 import { bodyIndex } from '../data';
 import { systemRadiusKm } from '../render/camera/cinema';
 import { KAMERA_FOV_GRAD } from '../render/renderer';
 import { noteUserInput, resumeIfIdle } from './cinemaControl';
-import { scaledPositionAt } from '../sim/scale';
-import { plus } from '../render/camera/flug';
+import { SCALE_PRESETS, scaledPositionAt } from '../sim/scale';
+import { laenge, minus, plus } from '../render/camera/flug';
+import { createCameraController, letztePose } from '../render/camera/controller';
+import { PerspectiveCamera } from 'three';
 import type { GezeigtePose } from '../render/camera/flug';
 
 /** Handgesteuerte Uhr und Bildplanung, damit die Fahrt ohne Timer prüfbar ist. */
@@ -90,15 +92,17 @@ describe('fahreZu', () => {
     expect(fahrtLaeuft()).toBe(false);
   });
 
-  it('lässt Azimut und Elevation stehen', () => {
-    const p = planer();
-    useStore.getState().setCamera({ azimuth: 1.1, elevation: 0.3 });
-    fahreZu('mars', p.optionen);
-    p.vor(FAHRT_MS / 2);
-    p.vor(FAHRT_MS);
-    expect(useStore.getState().camera.azimuth).toBe(1.1);
-    expect(useStore.getState().camera.elevation).toBe(0.3);
-  });
+  it.each([['zur Sonne', 'sun', 'earth'], ['zum schon gewählten Ziel', 'mars', 'mars']])(
+    'lässt Azimut und Elevation auf der Fahrt %s stehen', (_, id, vorher) => {
+      const p = planer();
+      useStore.getState().setCamera({ targetId: vorher, azimuth: 1.1, elevation: 1.3 });
+      fahreZu(id, p.optionen);
+      p.vor(FAHRT_MS / 2);
+      p.vor(FAHRT_MS);
+      expect(useStore.getState().camera.azimuth).toBe(1.1);
+      expect(useStore.getState().camera.elevation).toBe(1.3);
+    },
+  );
 
   it('heftet auch aus der Verfolgung an', () => {
     useStore.getState().setCamera({ mode: 'follow', freezeJd: 2451000 });
@@ -125,6 +129,103 @@ describe('fahreZu', () => {
     fahreZu('sun', planer().optionen);
     expect(useStore.getState().camera.targetId).toBe('sun');
     expect(useStore.getState().ui.info.thema).toBeNull();
+  });
+});
+
+describe('Ankunft auf der beleuchteten Seite', () => {
+  const ohneUmlauf = (w: number): number => Math.atan2(Math.sin(w), Math.cos(w));
+
+  it.each(Object.entries(SCALE_PRESETS))('ankunftsWinkel steht 0,7 rad neben der Sonnenrichtung (%s)', (_, scale) => {
+    const jd = 2461397.25;
+    for (const id of ['earth', 'saturn', 'titan', 'pluto']) {
+      const p = scaledPositionAt(id, bodyIndex, jd, scale);
+      const l = Math.hypot(p.x, p.y);
+      const { azimuth } = ankunftsWinkel(id, jd, scale, 0.2);
+      // Skalar- und Kreuzprodukt mit der Richtung zur Sonne (−p) in der Ebene.
+      const skalar = (-p.x * Math.cos(azimuth) - p.y * Math.sin(azimuth)) / l;
+      const quer = (-p.x * Math.sin(azimuth) + p.y * Math.cos(azimuth)) / l;
+      expect(Math.abs(skalar - Math.cos(0.7))).toBeLessThan(1e-9);
+      expect(Math.abs(quer - Math.sin(0.7))).toBeLessThan(1e-9);
+    }
+  });
+
+  it('begrenzt die Elevation auf 0,12 bis 0,4', () => {
+    const { time, scale } = useStore.getState();
+    const e = (elevation: number) => ankunftsWinkel('mars', time.jd, scale, elevation).elevation;
+    expect([e(-1), e(0.3), e(Math.PI / 2)]).toEqual([0.12, 0.3, 0.4]);
+  });
+
+  it('beginnt am alten Blickwinkel und dreht sich auf dem kürzeren Weg stetig hinein', () => {
+    const { time, scale } = useStore.getState();
+    const ziel = ankunftsWinkel('saturn', time.jd, scale, 1.2);
+    // Drei Umdrehungen weiter und 170° daneben: Der kurze Weg führt zurück.
+    const von = ziel.azimuth + 6 * Math.PI + 2.967;
+    useStore.getState().setCamera({ azimuth: von, elevation: 1.2 });
+    const p = planer();
+    fahreZu('saturn', p.optionen);
+    expect(useStore.getState().camera).toMatchObject({ azimuth: von, elevation: 1.2 });
+    let vorher = von;
+    for (let i = 0; i < 100; i += 1) {
+      p.vor(FAHRT_MS / 99);
+      const { azimuth } = useStore.getState().camera;
+      expect(azimuth).toBeLessThanOrEqual(vorher);
+      expect(vorher - azimuth).toBeLessThan(0.1);
+      vorher = azimuth;
+    }
+    expect(von - vorher).toBeCloseTo(2.967, 9);
+    expect(ohneUmlauf(vorher - ziel.azimuth)).toBeCloseTo(0, 9);
+    expect(useStore.getState().camera.elevation).toBeCloseTo(0.4, 9);
+  });
+
+  it('eine Eingabe bricht auch das Hineindrehen ab', () => {
+    const p = planer();
+    fahreZu('jupiter', p.optionen);
+    p.vor(FAHRT_MS / 2);
+    const { azimuth, elevation } = useStore.getState().camera;
+    window.dispatchEvent(new Event('pointerdown'));
+    p.vor(FAHRT_MS);
+    expect(useStore.getState().camera).toMatchObject({ azimuth, elevation });
+  });
+
+  it('behält den beim Losfahren bestimmten Winkel, auch wenn die Zeit rast', () => {
+    const p = planer();
+    const { time, scale } = useStore.getState();
+    const ziel = ankunftsWinkel('mercury', time.jd, scale, 0.3);
+    fahreZu('mercury', p.optionen);
+    useStore.getState().setTime({ jd: time.jd + 20 });
+    p.vor(FAHRT_MS + 1);
+    expect(ohneUmlauf(useStore.getState().camera.azimuth - ziel.azimuth)).toBeCloseTo(0, 9);
+  });
+
+  it('die gezeigte Kamera springt auch bei halber Drehung nicht und bleibt außerhalb des Körpers', () => {
+    const p = planer();
+    const { time, scale } = useStore.getState();
+    const ende = ankunftsWinkel('jupiter', time.jd, scale, 0.2);
+    const nah = fokusAbstand(bodyIndex.jupiter!, scale);
+    useStore.getState().setCamera({ targetId: 'io', mode: 'attached', distance: nah, azimuth: ende.azimuth + 3.1, elevation: 0.2 });
+    const regler = createCameraController(new PerspectiveCamera());
+    const bild = () => {
+      const s = useStore.getState();
+      return regler.update(s, s.time.jd, 1 / 60, s.scale);
+    };
+    // 10 s an der Ausgangslage, dann ist die Dämpfung abgeklungen.
+    for (let i = 0; i < 600; i += 1) bild();
+    let vorher = letztePose()!.positionKm;
+    fahreZu('jupiter', p.optionen);
+    const mitte = scaledPositionAt('jupiter', bodyIndex, time.jd, scale);
+    const schritte: number[] = [];
+    let naechster = Infinity;
+    for (let i = 0; i < 240; i += 1) {
+      p.vor(1000 / 60);
+      const lage = bild();
+      schritte.push(laenge(minus(lage, vorher)));
+      naechster = Math.min(naechster, laenge(minus(lage, mitte)));
+      vorher = lage;
+    }
+    const spruenge = schritte.map((s, i) => Math.abs(s - (schritte[i - 1] ?? 0)));
+    // Je Bild ändert sich der Schritt höchstens um 2 % des Endabstands.
+    expect(Math.max(...spruenge) / nah).toBeLessThan(0.02);
+    expect(naechster / nah).toBeGreaterThan(1.5 / 8);
   });
 });
 

@@ -80,10 +80,42 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 /* Lage der Oberfläche. Breit: Leiste links, Fenster daneben, Ecke oben rechts,
    darunter der Infotext, Zeit unten Mitte. */
 :root { --leistenhoehe: 62px; }
-.marke {
+.kopf {
   position: absolute;
-  top: calc(var(--spacing-rand) + 6px);
+  top: var(--spacing-rand);
   left: var(--spacing-rand);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 40px;
+}
+.suche {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 236px;
+  height: 40px;
+  padding-left: 13px;
+  border-radius: 22px;
+  color: var(--color-leise);
+}
+.suche:focus-within { outline: 2px solid var(--akzent); outline-offset: -1px; }
+.suche label { flex: none; }
+.suche svg { width: 17px; }
+.ui-ebene .suche input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-right: 13px;
+  border-radius: 0 21px 21px 0;
+  background: none;
+  color: var(--color-schrift);
+  color-scheme: dark;
+}
+/* Den Fokus zeigt der Rand des ganzen Felds. */
+.ui-ebene .suche input:focus-visible { outline: 0; }
+.suche input::placeholder { color: var(--color-leise); opacity: 1; }
+.marke {
   font-size: 19px;
   font-weight: 300;
   line-height: 28px;
@@ -210,7 +242,9 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
    Abfrage ist ein Zwilling von SCHMAL_ABFRAGE in src/ui/info/konstanten.ts —
    beide Stellen nur gemeinsam ändern. */
 @media (max-width: 899px), (max-height: 499px) {
-  .marke { top: 16px; left: 10px; font-size: 16px; }
+  .kopf { top: 10px; left: 10px; }
+  .marke { font-size: 16px; }
+  .suche { width: auto; }
   .ecke { top: 10px; right: 10px; }
   .werkzeugleiste {
     top: auto;
@@ -375,6 +409,10 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   }
   .ui-ebene input[type="range"] { min-height: 44px; }
   .tempo { height: 44px; }
+  /* 16 px: Darunter vergrößert Safari die Seite beim Antippen. */
+  .suche { height: 46px; font-size: 16px; }
+  /* Das eingebaute × ist zu klein zum Antippen; die Bildschirmtastatur löscht. */
+  .suche input::-webkit-search-cancel-button { display: none; }
   .ui-ebene summary { min-height: 44px; padding-block: 12px; }
   .werkzeugfenster a { display: flex; align-items: center; min-height: 44px; }
   .ui-ebene input[type="checkbox"] { width: 24px; height: 24px; }

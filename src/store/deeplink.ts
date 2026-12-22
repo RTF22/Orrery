@@ -144,8 +144,9 @@ function wirksamerMassstab(grundlage: Plain): ScaleSettings {
  * Kamerapatch für `body`: Ziel und Modus wie beim Klick in der Körperliste
  * (ui/kamerafahrt.ts, `fahreZu`) — geheftet, kein eingefrorener Zeitpunkt,
  * Abstand nach `fokusAbstand` (sim/scale.ts, derselbe Weg wie beim Klick).
- * Azimut und Elevation bleiben unangetastet, genau wie beim Klick. Ein
- * gewähltes Thema verfällt dabei wie beim Klick auch.
+ * Azimut und Elevation bleiben unangetastet: Anders als der Klick wählt ein
+ * Link die beleuchtete Seite nicht selbst. Ein gewähltes Thema verfällt dabei
+ * wie beim Klick auch.
  */
 function koerperPatch(koerper: Body, massstab: ScaleSettings): Plain {
   return {

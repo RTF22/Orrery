@@ -118,6 +118,11 @@ export function handleShortcut(taste: string): boolean {
     case '?':
       useSteuerKarte.getState().oeffnen();
       return true;
+    case '/':
+      // Ohne sichtbare Oberfläche gibt es kein Suchfeld.
+      if (!oberflaecheJetztSichtbar()) return false;
+      useWerkzeug.getState().zurSuche();
+      return true;
     case 'k':
       // Ist die Oberfläche nicht im Bild (H, Kino-Ruhe), kippte K ein
       // unsichtbares Fenster; dann blendet die Taste sie ein und öffnet.

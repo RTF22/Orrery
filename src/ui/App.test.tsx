@@ -226,7 +226,7 @@ describe('App', () => {
 /** Verbleib jeder Funktion der früheren Seitenspalte (Entwurf Gestaltung §6.1), je Werkzeug mit Beschriftung.
  * `fein` nennt, was einen dritten Klick braucht (Aufklappen); alles übrige steht nach dem Öffnen da. */
 const VERBLEIB: Readonly<Record<Werkzeug, { name: string; knoepfe?: string[]; schalter?: string[]; regler?: string[]; felder?: string[]; links?: string[]; fein?: string[] }>> = {
-  koerper: { name: 'Körper', knoepfe: ['Sonnensystem', 'Sonne', 'Saturn', 'Zwergplaneten', 'Jupiter aufklappen'], felder: ['Neptun anzeigen'] },
+  koerper: { name: 'Körper', knoepfe: ['Ganzes System', 'Sonne', 'Saturn', 'Zwergplaneten', 'Jupiter aufklappen'], schalter: ['Neptun anzeigen'] },
   kino: {
     name: 'Kino', knoepfe: ['Kino starten', 'Nächste Szene', 'Marsschleife', 'Nur Kino'],
     schalter: ['Szenen mischen', 'Bei Eingabe anhalten', 'Stumm (M)'], regler: ['Lautstärke'], felder: ['Zufallskeim'],
@@ -468,5 +468,87 @@ describe('Kino-Ruhe mit offenem Werkzeug', () => {
     ruhe();
     fireEvent.keyDown(document.body, { key: 'k' });
     expect(screen.getByRole('region', { name: 'Ereignisse' })).toBe(document.activeElement);
+  });
+});
+
+describe('Suche', () => {
+  const feld = () => screen.getByRole<HTMLInputElement>('searchbox', { name: 'Körper suchen' });
+  const druecke = (key: string) => fireEvent.keyDown(document.activeElement ?? document.body, { key });
+  const abschicken = () => { fireEvent.submit(screen.getByRole('search')); };
+
+  it('öffnet beim Fokus das Werkzeug und behält den Fokus im Feld', () => {
+    render(<App />);
+    act(() => { feld().focus(); });
+    expect(screen.getByRole('region', { name: 'Körper' })).toBeTruthy();
+    expect(document.activeElement).toBe(feld());
+    fireEvent.change(feld(), { target: { value: 'tit' } });
+    expect(screen.getByRole('button', { name: 'Titania' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mars' })).toBeNull();
+    expect(document.activeElement).toBe(feld());
+  });
+
+  it('Eingabetaste fliegt zum ersten Treffer, leert das Feld und gibt es frei', () => {
+    render(<App />);
+    act(() => { feld().focus(); });
+    fireEvent.change(feld(), { target: { value: 'tit' } });
+    abschicken();
+    expect(useStore.getState().camera.targetId).toBe('titan');
+    expect(feld().value).toBe('');
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Körper' }));
+  });
+
+  it('Eingabetaste ohne Treffer lässt Ziel und Eingabe stehen', () => {
+    render(<App />);
+    fireEvent.change(feld(), { target: { value: 'vulcan' } });
+    abschicken();
+    expect(useStore.getState().camera.targetId).toBe('sun');
+    expect(feld().value).toBe('vulcan');
+  });
+
+  it('Escape leert und schließt, der Fokus bleibt; danach gelten die üblichen Stufen', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch' });
+    render(<App />);
+    act(() => { feld().focus(); });
+    fireEvent.change(feld(), { target: { value: 'mars' } });
+    druecke('Escape');
+    expect(feld().value).toBe('');
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(document.activeElement).toBe(feld());
+    expect(useStore.getState().camera.mode).toBe('geozentrisch');
+    druecke('Escape');
+    expect(useStore.getState().camera.mode).toBe('attached');
+    fireEvent.change(feld(), { target: { value: 'm' } });
+    expect(useWerkzeug.getState().offen).toBe('koerper');
+  });
+
+  it.each([['breit', false], ['kompakt', true]])('„/“ springt hinein, ohne selbst getippt zu werden (%s)', (_, schmal) => {
+    if (schmal) kompakt();
+    render(<App />);
+    // false: Das Ereignis wurde verhindert.
+    expect(druecke('/')).toBe(false);
+    expect(document.activeElement).toBe(feld());
+    expect(useWerkzeug.getState().offen).toBe('koerper');
+    // Im Feld selbst ist „/“ ein gewöhnliches Zeichen.
+    expect(druecke('/')).toBe(true);
+  });
+
+  it('steht kompakt nur im Werkzeug „Körper“, das ohne „/“ den Fokus auf sich zieht', () => {
+    kompakt();
+    render(<App />);
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Körper' }));
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Körper' }));
+    act(() => { feld().focus(); });
+    druecke('Escape');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Körper' }));
+  });
+
+  it('eine andere Wahl in der Leiste verwirft die Eingabe', () => {
+    render(<App />);
+    fireEvent.change(feld(), { target: { value: 'mars' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
+    expect(feld().value).toBe('');
   });
 });

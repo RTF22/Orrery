@@ -3,6 +3,7 @@ import { useSprache } from './i18n/useSprache';
 import { t } from './i18n';
 import { Werkzeugleiste } from './Werkzeugleiste';
 import { Werkzeugfenster } from './Werkzeugfenster';
+import { Suchfeld } from './Suchfeld';
 import { Ecke } from './Ecke';
 import { useWerkzeug } from './werkzeug';
 import { useQuer, useSchmal } from './fenster';
@@ -60,7 +61,10 @@ export function App(): React.JSX.Element {
           className="ui-ebene pointer-events-none fixed inset-0 text-schrift"
           inert={karteOffen}
         >
-          <span aria-hidden="true" className="marke">{t('app.title')}</span>
+          <div className="kopf">
+            <span aria-hidden="true" className="marke">{t('app.title')}</span>
+            {schmal ? null : <Suchfeld />}
+          </div>
           <Werkzeugleiste />
           <div className="infospalte pointer-events-none">
             <InfoPanel />

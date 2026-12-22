@@ -46,6 +46,13 @@ const FORMEN = {
   anhalten: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
   vorwaerts: <path d="m6 6 6 6-6 6M13 6l6 6-6 6" />,
   rueckwaerts: <path d="m18 6-6 6 6 6M11 6l-6 6 6 6" />,
+  auge: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  augeZu: <path d="M3 10.5c2 2.8 5.2 4.5 9 4.5s7-1.7 9-4.5M12 15v3.5M6.5 13.7l-1.7 3M17.5 13.7l1.7 3" />,
   text: <path d="M5 6h14M5 11h14M5 16h9" />,
 } as const;
 

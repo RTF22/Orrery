@@ -2,8 +2,10 @@ import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import { t } from './i18n';
 import { Symbol } from './Symbol';
-import { useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
+import { SUCHFELD_ID, useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
 import type { Werkzeug } from './werkzeug';
+import { Suchfeld } from './Suchfeld';
+import { useSchmal } from './fenster';
 import { BodyTree } from './panels/BodyTree';
 import { CinemaPanel } from './panels/CinemaPanel';
 import { EreignisListe } from './ereignisse/EreignisListe';
@@ -28,16 +30,18 @@ const INHALT: Readonly<Record<Werkzeug, () => React.JSX.Element>> = {
 export function Werkzeugfenster(): React.JSX.Element | null {
   const offen = useWerkzeug((s) => s.offen);
   const schliessen = useWerkzeug((s) => s.schliessen);
+  const schmal = useSchmal();
   const titelId = useId();
 
   // Nach dem Schließen, gleich auf welchem Weg, steht der Fokus wieder auf der
   // Schaltfläche. Ein Wechsel zu einem anderen Werkzeug oder zum Infobogen
-  // behält ihn, wo er ist.
+  // behält ihn, wo er ist, ebenso das Suchfeld der Kopfzeile.
   const zuletzt = useRef<Werkzeug | null>(null);
   useEffect(() => {
     const vorher = zuletzt.current;
     zuletzt.current = offen;
     if (vorher === null || offen !== null || useWerkzeug.getState().infoBogen) return;
+    if (document.activeElement?.id === SUCHFELD_ID) return;
     document.getElementById(werkzeugKnopfId(vorher))?.focus({ preventScroll: true });
   }, [offen]);
 
@@ -46,7 +50,8 @@ export function Werkzeugfenster(): React.JSX.Element | null {
   const fenster = useRef<HTMLElement>(null);
   const fokusWunsch = useWerkzeug((s) => s.fokusWunsch);
   useEffect(() => {
-    if (!fokusWunsch || fenster.current === null) return;
+    // Den Wunsch „suche“ erfüllt das Suchfeld selbst.
+    if (fokusWunsch !== true || fenster.current === null) return;
     fenster.current.focus({ preventScroll: true });
     useWerkzeug.getState().fokusErfuellt();
   }, [fokusWunsch, offen]);
@@ -84,6 +89,7 @@ export function Werkzeugfenster(): React.JSX.Element | null {
           <Symbol name="schliessen" />
         </button>
       </header>
+      {offen === 'koerper' && schmal ? <div className="px-2.5 pb-2"><Suchfeld /></div> : null}
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-2.5 pb-3.5">
         {INHALT[offen]()}
       </div>

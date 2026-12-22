@@ -100,6 +100,20 @@ describe('handleShortcut', () => {
     expect(useWerkzeug.getState().offen).toBeNull();
   });
 
+  it('„/“ wirkt nur bei sichtbarer Oberfläche und ohne offene Karte', () => {
+    useWerkzeug.getState().schliessen();
+    useStore.getState().setUi({ hidden: true });
+    expect(handleShortcut('/')).toBe(false);
+    useStore.getState().setUi({ hidden: false });
+    useSteuerKarte.setState({ offen: true });
+    expect(handleShortcut('/')).toBe(false);
+    useSteuerKarte.setState({ offen: false });
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(handleShortcut('/')).toBe(true);
+    expect(useWerkzeug.getState()).toMatchObject({ offen: 'koerper', fokusWunsch: 'suche' });
+    useWerkzeug.getState().schliessen();
+  });
+
   it('blendet mit K eine ausgeblendete Oberfläche ein, statt unsichtbar zu öffnen', () => {
     useStore.getState().setUi({ hidden: true });
     useWerkzeug.getState().oeffnen('ereignisse');

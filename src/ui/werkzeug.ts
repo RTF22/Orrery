@@ -10,9 +10,11 @@ interface WerkzeugZustand {
   /**
    * Das Fenster soll beim nächsten Einhängen den Fokus übernehmen. Nur das
    * Öffnen setzt ihn; blendet die Oberfläche ein offenes Fenster wieder ein,
-   * bleibt der Fokus, wo er ist.
+   * bleibt der Fokus, wo er ist. „suche“ richtet ihn auf das Suchfeld.
    */
-  fokusWunsch: boolean;
+  fokusWunsch: boolean | 'suche';
+  /** Eingabe im Suchfeld; gilt nur, solange „Körper“ offen ist. */
+  suche: string;
   oeffnen(w: Werkzeug): void;
   /** Das Fenster hat den Fokus übernommen. */
   fokusErfuellt(): void;
@@ -20,6 +22,10 @@ interface WerkzeugZustand {
   kippen(w: Werkzeug): void;
   kippenInfo(): void;
   schliessen(): void;
+  /** Öffnet „Körper“ mit dieser Eingabe; der Fokus bleibt, wo er ist. */
+  suchen(eingabe: string): void;
+  /** Öffnet „Körper“ und setzt den Fokus ins Suchfeld (Taste /). */
+  zurSuche(): void;
 }
 
 /**
@@ -31,11 +37,16 @@ export const useWerkzeug = create<WerkzeugZustand>((set) => ({
   offen: null,
   infoBogen: false,
   fokusWunsch: false,
-  oeffnen: (offen) => { set({ offen, infoBogen: false, fokusWunsch: true }); },
+  suche: '',
+  oeffnen: (offen) => { set({ offen, infoBogen: false, fokusWunsch: true, suche: '' }); },
   fokusErfuellt: () => { set({ fokusWunsch: false }); },
-  kippen: (w) => { set((s) => ({ offen: s.offen === w ? null : w, infoBogen: false, fokusWunsch: s.offen !== w })); },
-  kippenInfo: () => { set((s) => ({ offen: null, infoBogen: !s.infoBogen, fokusWunsch: false })); },
-  schliessen: () => { set({ offen: null, infoBogen: false, fokusWunsch: false }); },
+  kippen: (w) => { set((s) => ({ offen: s.offen === w ? null : w, infoBogen: false, fokusWunsch: s.offen !== w, suche: '' })); },
+  kippenInfo: () => { set((s) => ({ offen: null, infoBogen: !s.infoBogen, fokusWunsch: false, suche: '' })); },
+  schliessen: () => { set({ offen: null, infoBogen: false, fokusWunsch: false, suche: '' }); },
+  suchen: (suche) => { set({ offen: 'koerper', infoBogen: false, fokusWunsch: false, suche }); },
+  zurSuche: () => {
+    set((s) => ({ offen: 'koerper', infoBogen: false, fokusWunsch: 'suche', suche: s.suche }));
+  },
 }));
 
 /** Kennung der Schaltfläche eines Werkzeugs; dorthin kehrt der Fokus zurück. */
@@ -43,3 +54,6 @@ export const werkzeugKnopfId = (w: Werkzeug): string => `werkzeug-${w}`;
 
 /** Kennung des Fensters für `aria-controls`. */
 export const WERKZEUGFENSTER_ID = 'werkzeugfenster';
+
+/** Kennung des Suchfelds; es steht je nach Breite in der Kopfzeile oder im Fenster. */
+export const SUCHFELD_ID = 'suchfeld';
