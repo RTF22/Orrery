@@ -10,8 +10,8 @@ fixedly, after the blend of the first 2 s (see below), in the direction in which
 drawn; the scale is "Realistic" so that directions and angular sizes are right. The vertical field
 of view is 30°, so 50.9° horizontally at 16:9. At opposition Mars measures 13.8″ and, at a picture
 height of 1440 pixels (75″ per pixel), is only a labelled marker. It leaves a trail of the last 365
-days, one point per day, with opacity fading towards the past (checkbox "Planet trails (1 year)");
-the ecliptic is added as a great circle (checkbox "Ecliptic"). Both checkboxes are on by default.
+days, one point per day, with opacity fading towards the past (switch "Planet trails (1 year)");
+the ecliptic is added as a great circle (switch "Ecliptic"). Both switches are on by default.
 
 At the start the clock jumps to 81 days before the next opposition after the set time, which is the
 30 s to the middle of the scene at 2.7 days per second. The search looks for the longitude

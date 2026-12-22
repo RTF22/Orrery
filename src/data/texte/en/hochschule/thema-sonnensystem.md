@@ -205,11 +205,11 @@ while the real size ratio of the solar to the Earth's radius (about 109.2 to 1) 
 [Limits of the Model](thema:modell)).
 
 This text is also the starting text of the university tab: without a link and without a
-remembered session, after a click on "Reset", and after a click on the root of the object tree,
+remembered session, after a click on "Reset", and after a click on "Whole system" in the body list,
 the code explicitly sets the topic to `sonnensystem` (`SYSTEM_THEMA` in `src/data/themen.ts`,
 used for the start and the reset in `src/app/persistenz.ts` and `src/store/persist.ts`, and for
-the click on the root in `src/ui/kamerafahrt.ts`) — whoever opens the program without bringing a
-specific target reads this text first. A moving overview is shown by
+"Whole system" in `src/ui/kamerafahrt.ts`) — as long as the start view applies, the info text shows
+this text. A moving overview is shown by
 [The Solar System from above](szene:systemblick).
 
 *As of October 2026*

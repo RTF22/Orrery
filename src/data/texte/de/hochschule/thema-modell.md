@@ -46,7 +46,7 @@ eine einfache Fortschreibung über Jahrtausende hinaus wäre deshalb nur eine gr
 Abschätzung, keine belegte Zahl. Orrerys Polynome sind nur bis 2015 belegt, danach bis 2150 Vorhersage
 nach Espenak und Meeus, und die Parabel außerhalb von −500 bis 2150 ist Fortschreibung; das Programm markiert außerdem
 den Zeitraum, für den seine Bahnelemente überhaupt geprüft sind: Außerhalb von 1800 bis 2050
-zeigen sowohl der Datenblock eines Körpers als auch das Zeit-Bedienfeld einen Warnhinweis auf
+zeigen sowohl der Datenblock eines Körpers als auch die Zeitleiste am Datum einen Warnhinweis auf
 das eingeschränkte Genauigkeits- beziehungsweise Gültigkeitsfenster — diese Warnung ist also,
 anders als man vermuten könnte, kein bloßer Programmtext, sondern an eine geprüfte Schwelle im
 Code gebunden. Die Erde dreht sich im Modell nach der mittleren Sternzeit Greenwich aus UT (Meeus, Gl. 12.4,

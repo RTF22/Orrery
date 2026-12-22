@@ -61,6 +61,8 @@ const TASTEN: readonly (readonly [string | { key: string }, string])[] = [
   [{ key: 'infokarte.bedienung.tastenLeer' }, 'shortcuts.pause'],
   ['← →', 'shortcuts.rate'],
   ['C', 'shortcuts.cinema'],
+  ['K', 'shortcuts.ereignisse'],
+  ['/', 'suche.feld'],
   ['I', 'shortcuts.info'],
   ['H', 'shortcuts.toggleUi'],
   ['F', 'shortcuts.fullscreen'],

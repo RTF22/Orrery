@@ -20,7 +20,7 @@ narrow strip of the Earth, whereas a lunar eclipse can be seen from the entire n
 side.
 
 Orrery computes both kinds; times agree with the NASA catalogue to a quarter of a
-minute. The “Events” card (key K) lists all solar and all total or partial lunar eclipses
+minute. The “Events” tool (key K) lists all solar and all total or partial lunar eclipses
 2026–2035; for central solar eclipses (total, annular, hybrid) the Earth shows the central
 line, for all of them the area in the penumbra.
 

@@ -242,8 +242,9 @@ Art aus `groessteFinsternis` (hybrid: total oder ringförmig), bei Mondfinsterni
     Kamera wie in der Szene `mondfinsternis` (Mond aus Richtung Erde).
   - Tempo so, dass der Ablauf rund 60 s dauert; die Zeit läuft (`paused: false`).
 - **Haltepunkt**: `app/loop.ts` klemmt beim Überschreiten von `stopJd` auf `stopJd`, setzt
-  `paused: true` und löscht `stopJd`. Jeder Eingriff in die Zeit (Tempo, Sprung, Pause, Zurückspulen)
-  löscht `stopJd`; die Ansicht bleibt.
+  `paused: true` und löscht `stopJd`. Jeder Eingriff in die Zeit (Tempo, Sprung, Zurückspulen)
+  löscht `stopJd`; die Ansicht bleibt. Reines Anhalten und Weiterlaufen behält den Haltepunkt
+  (Entscheidung vom 22.12.2026).
 - **Maßstab**: `dargestellterMassstab` überlagert bei aktivem `ereignis` „Realistisch“; der eingestellte
   Maßstab bleibt unberührt und kehrt beim Verlassen zurück. Der Maßstabsregler zeigt einen Hinweis wie
   in der Himmelsansicht.
@@ -380,6 +381,8 @@ Festgelegt im Plan `docs/superpowers/plans/2026-10-02-finsternisse-etappe3.md` (
    `ui.zentrallinie` (`FLUECHTIGE_PFADE`). Der Haltepunkt sitzt dort, `app/loop.ts` liest ihn.
 2. **Eingriffe in die Zeit:** `setTime` (die einzige Schreibstelle der Bedienung) löscht `stopJd`;
    Start der Ereignisansicht, Bildschleife und Kino schreiben die Zeit direkt und lassen ihn stehen.
+   Seit dem 22.12.2026 behält auch `setTime` den Haltepunkt, wenn es nur anhält oder weiterlaufen
+   lässt; er entfällt nur bei neuem Datum oder Tempo.
 3. **Verlassen:** `setCamera` mit anderem Modus oder anderem Ziel beendet die Ansicht (deckt Körperwahl,
    Kameramodus, Kino und Himmelsansicht), `ansichtAnwenden` beendet sie (schaltet auch `ui.zentrallinie`
    aus), Esc beendet sie (Vorrang: Kino, dann Ereignis, dann Himmelsansicht). Beim Beenden über Esc oder

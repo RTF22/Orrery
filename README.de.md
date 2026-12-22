@@ -76,7 +76,7 @@ der Planeten.
 - Schatten: Mondschatten auf Planeten, Ringschatten, Blutmond; die Kinoszene *Mondfinsternis*
   springt zur nächsten echten Finsternis.
 - Finsternisse: alle Sonnenfinsternisse (Halbschattengebiet auf der Erde, bei zentralen auch die Zentrallinie) und die
-  totalen und partiellen Mondfinsternisse 2026–2035 in der Karte *Ereignisse* (Taste K) mit
+  totalen und partiellen Mondfinsternisse 2026–2035 im Werkzeug *Ereignisse* (Taste K) mit
   Zeitraffer-Ablauf und einer Webseite unter <https://orrery3d.de/ereignisse/>; Links wie
   `https://orrery3d.de/#event=sofi-2027-08-02`.
 - Blick von der Erde: der Himmel aus dem Erdmittelpunkt (Taste G) mit den Planetenspuren eines Jahres,
@@ -86,10 +86,12 @@ der Planeten.
   Rückwärtslauf, Datumssprung.
 - Getrennte Maßstabsregler für Größe und Abstand.
 - Kino-Modus: Vollbild, automatische Kamerafahrten durch 20 kuratierte Szenen.
+- Demo: direkt nach dem Start und nach zwei Minuten ohne Eingabe läuft eine Kamerafahrt ohne Oberfläche;
+  Klick, Tippen oder Taste geben die Steuerung zurück.
 - Installierbare Web-App; läuft auf dem Handy, mit Tastatur, Maus und Controller.
 - Teilbare Links zu jedem Datum und Körper, etwa `https://orrery3d.de/#date=1990-05-17&body=mars`;
-  der Teilen-Knopf kopiert die genaue Ansicht.
-- Einbettbar per iframe in fremde Seiten (Knopf „Einbetten“ kopiert den Code); `ui=off` startet ohne
+  „Link kopieren“ im Menü „Teilen und speichern“ kopiert die genaue Ansicht.
+- Einbettbar per iframe in fremde Seiten („Einbetten“ im Menü „Teilen und speichern“ kopiert den Code); `ui=off` startet ohne
   Oberfläche, etwa für Präsentationen am Beamer: `https://orrery3d.de/#scene=mondfinsternis&ui=off`.
 
 ## Wie es entstand

@@ -26,7 +26,7 @@ export const BESCHRIFTUNGEN: readonly Beschriftung[] = [
   { schluessel: 'steuerkarte.pad.rb', seite: 'rechts', y: 80, ziel: [560, 84] },
   { schluessel: 'steuerkarte.pad.menue', seite: 'rechts', y: 110, ziel: [505, 150] },
   { schluessel: 'steuerkarte.pad.y', seite: 'rechts', y: 145, ziel: [565, 150] },
-  { schluessel: 'steuerkarte.pad.b', seite: 'rechts', y: 180, ziel: [587, 172] },
+  { schluessel: 'steuerkarte.pad.b', zusatz: 'steuerkarte.pad.bZusatz', seite: 'rechts', y: 180, ziel: [587, 172] },
   { schluessel: 'steuerkarte.pad.a', seite: 'rechts', y: 212, ziel: [565, 194] },
   { schluessel: 'steuerkarte.pad.rechterStick', zusatz: 'steuerkarte.pad.rechterStickZusatz', seite: 'rechts', y: 250, ziel: [525, 237] },
 ];

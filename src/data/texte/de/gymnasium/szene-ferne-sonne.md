@@ -11,7 +11,7 @@ praktisch ein Punkt. Mit einer scheinbaren Helligkeit von etwa −19 mag wäre s
 gut 400-mal so hell wie der Vollmond an unserem Himmel.
 
 Die Voreinstellung „Schaubild" vergrößert die Körper und staucht die Abstände; die Sonne
-erscheint deshalb als deutliche Scheibe. Mit „Realistisch" im Panel Maßstab schrumpft sie
+erscheint deshalb als deutliche Scheibe. Mit „Realistisch" unter „Darstellung“ schrumpft sie
 zu einem Lichtpunkt, und die Bahnen der inneren Planeten rücken eng an sie heran. Die
 Belichtung der Simulation richtet sich nach dem Kameraziel, damit auch ferne Körper
 erkennbar bleiben. Bisher hat nur Voyager 2 Neptun besucht, 1989

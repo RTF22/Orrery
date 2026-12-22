@@ -10,8 +10,8 @@ der Maßstab ist „Realistisch“, damit Richtungen und Winkelgrößen stimmen.
 Bildwinkel beträgt 30°, bei 16:9 also waagerecht 50,9°. Der Mars misst bei der Opposition 13,8″
 und ist bei 1440 Pixel Bildhöhe (75″ je Pixel) nur eine beschriftete Markierung. Er hinterlässt
 eine Spur der letzten 365 Tage, einen Stützpunkt je Tag, mit nach hinten auslaufender Deckkraft
-(Kästchen „Planetenspuren (1 Jahr)“); dazu kommt die Ekliptik als Großkreis (Kästchen
-„Ekliptik“). Beide Kästchen sind standardmäßig an.
+(Schalter „Planetenspuren (1 Jahr)“); dazu kommt die Ekliptik als Großkreis (Schalter
+„Ekliptik“). Beide Schalter sind standardmäßig an.
 
 Zu Beginn springt die Uhr auf 81 Tage vor die nächste Opposition nach der eingestellten Zeit, das
 sind die 30 s bis zur Szenenmitte bei 2,7 Tagen je Sekunde. Gesucht wird die Längenopposition, also

@@ -358,10 +358,10 @@ Tagundnachtgleichen häufen.
   Achse sie trifft (eine rein partielle Finsternis hat keine); das
   Halbschattengebiet, also was bis zur Uhrzeit bei Tag im Halbschatten lag, ist auf 80 %
   abgedunkelt und trägt eine Randlinie.
-- **Ereignisse:** Die Karte „Ereignisse" (Taste K, Knopf ◐) führt die 22 Sonnenfinsternisse und die
+- **Ereignisse:** Das Werkzeug „Ereignisse" (Taste K) führt die 22 Sonnenfinsternisse und die
   14 totalen und partiellen Mondfinsternisse von 2026 bis 2035 nach dem Kanon auf, Halbschattenfinsternisse
-  fehlen. „Ansehen" lässt eine Finsternis in rund 60 s ablaufen und hält am Ende an; Esc beendet die
-  Ansicht, und dieselbe Liste steht als Webseite unter orrery3d.de/ereignisse/.
+  fehlen. Ein Klick auf eine Finsternis lässt sie in rund 60 s ablaufen und hält am Ende an;
+  „Beenden" in der Zeitleiste oder Esc beendet die Ansicht, und dieselbe Liste steht als Webseite unter orrery3d.de/ereignisse/.
 - **Zeit:** Die Uhr zeigt UTC, die Bahnen rechnen in TT $= \mathrm{UTC} + \Delta T$ (UT1 und UTC
   gelten als gleich), mit ΔT nach den Polynomen von Espenak und Meeus von −500 bis 2150, außerhalb
   davon nach der Parabel $-20 + 32\,u^2$ mit $u = (y - 1820)/100$ und dem Jahr $y$

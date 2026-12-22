@@ -209,11 +209,11 @@ rund 38,2 zu 1 beziehungsweise 21,8 zu 1 sinkt (eigene Nachrechnung mit der Form
 `src/sim/scale.ts`; Einzelheiten unter [Grenzen des Modells](thema:modell)).
 
 Dieser Text ist zugleich der Starttext des Hochschul-Tabs: Ohne einen Link und ohne eine
-gemerkte Sitzung, nach einem Klick auf „Zurücksetzen" und nach einem Klick auf die Wurzel des
-Objektbaums setzt der Code das Thema ausdrücklich auf `sonnensystem` (`SYSTEM_THEMA` in
+gemerkte Sitzung, nach einem Klick auf „Zurücksetzen" und nach einem Klick auf „Ganzes System" in
+der Körperliste setzt der Code das Thema ausdrücklich auf `sonnensystem` (`SYSTEM_THEMA` in
 `src/data/themen.ts`, verwendet für Start und Zurücksetzen in `src/app/persistenz.ts` und
-`src/store/persist.ts`, für den Wurzelklick in `src/ui/kamerafahrt.ts`) — wer das Programm
-öffnet, ohne ein bestimmtes Ziel mitzubringen, liest zuerst diesen Text. Eine Draufsicht
+`src/store/persist.ts`, für „Ganzes System" in `src/ui/kamerafahrt.ts`) — solange die Startansicht
+gilt, zeigt der Infotext diesen Text. Eine Draufsicht
 in Bewegung zeigt [Das System von oben](szene:systemblick).
 
 *Stand: Oktober 2026*

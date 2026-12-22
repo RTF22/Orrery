@@ -74,7 +74,7 @@ planets.
 - Shadows: moon shadows on planets, ring shadows, the blood moon; the cinema scene *Lunar eclipse*
   jumps to the next real eclipse.
 - Eclipses: all solar eclipses (penumbra region on the Earth, for central ones also the central line) and the total and
-  partial lunar eclipses of 2026–2035 in the *Events* card (key K) with a timed playback and a
+  partial lunar eclipses of 2026–2035 in the *Events* tool (key K) with a timed playback and a
   page at <https://orrery3d.de/ereignisse/>; links such as `https://orrery3d.de/#event=sofi-2027-08-02`.
 - View from Earth: the sky as seen from the centre of the Earth (key G), with the planets' tracks over one year,
   the ecliptic and the celestial equator; the field of view acts as zoom, and the cinema scene *Mars loop* shows
@@ -82,10 +82,12 @@ planets.
 - Time control from 1 January of year 1 to 31 December 9999: pause, speed, reverse, date jump.
 - Separate scale sliders for size and distance.
 - Cinema mode: full screen, automatic camera flights through 20 curated scenes.
+- Demo: right after loading and after two minutes without input, a camera flight runs without the interface; a
+  click, tap or key press hands control back.
 - Installable web app; works on phones, with keyboard, mouse and game controller.
 - Shareable links to any date and body, e.g. `https://orrery3d.de/#date=1990-05-17&body=mars`;
-  the share button copies the exact view.
-- Embeddable in other pages via iframe (the Embed button copies the code); `ui=off` starts without
+  *Copy link* in the *Share and save* menu copies the exact view.
+- Embeddable in other pages via iframe (*Embed* in the *Share and save* menu copies the code); `ui=off` starts without
   the interface, e.g. for presentations on a projector: `https://orrery3d.de/#scene=mondfinsternis&ui=off`.
 
 ## How it was built

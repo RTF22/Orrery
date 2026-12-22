@@ -44,7 +44,7 @@ per century against +2.3 ± 0.1 ms from tidal friction alone, [Stephenson et al.
 therefore be only a rough estimate of our own, not a documented figure. Orrery's polynomials are
 documented only up to 2015, forecast after that up to 2150 according to Espenak and Meeus, and
 the parabola outside −500 to 2150 is extrapolation; the program also flags the period for which its orbital elements are
-actually checked: outside 1800 to 2050, both a body's data panel and the time control show a
+actually checked: outside 1800 to 2050, both a body's data panel and, at the date, the time bar show a
 warning about the reduced accuracy or validity window — this warning is, contrary to
 what one might expect, not mere program text but tied to a tested threshold in the code.
 In the model, Earth rotates according to the mean sidereal time at Greenwich from UT (Meeus,

@@ -221,3 +221,7 @@ der Aufgaben innerhalb einer Etappe, solange die Ziele aus §1 und die Vorgaben 
 4. Das Promo-Video wird mit dem neuen Bild neu aufgenommen.
 5. Vorschaubilder (`docs/bilder`, Linkvorschau, jensfricke.com) werden vor der Veröffentlichung erneuert.
 6. Demo ohne Oberfläche direkt nach dem Start und bei Inaktivität (§7); Einzelheiten nach Abnahme des Klickmodells.
+7. Klickmodell und Demo abgenommen (22.12.2026). Dabei festgelegt:
+   - „Ereignisse“ ist ein Werkzeug wie die übrigen und keine eigene Karte (abweichend von §6.1).
+   - Die Kamera kommt an einem neu gewählten Körper auf der beleuchteten Seite an.
+   - Die Bildmitte liegt in der Mitte der wirklich freien Fläche.

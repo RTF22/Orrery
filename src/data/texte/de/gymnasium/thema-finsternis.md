@@ -21,7 +21,7 @@ Kernschatten des Mondes streicht nur über einen schmalen Streifen der Erde; ein
 Mondfinsternis ist dagegen von der ganzen Nachtseite aus zu sehen.
 
 Orrery berechnet beide Arten; die Zeiten stimmen mit dem NASA-Katalog auf rund eine
-Viertelminute überein. Die Karte „Ereignisse“ (Taste K) listet alle Sonnen- sowie totalen
+Viertelminute überein. Das Werkzeug „Ereignisse“ (Taste K) listet alle Sonnen- sowie totalen
 und partiellen Mondfinsternisse 2026–2035; bei zentralen Sonnenfinsternissen (total, ringförmig, hybrid)
 zeigt die Erde die Zentrallinie, bei allen das Gebiet im Halbschatten.
 

@@ -19,7 +19,7 @@ npm run build      # tsc -b && vite build, Ergebnis in dist/
 
 Im Entwicklungslauf liegen `window.store`, `window.renderer` und `window.scene`
 bereit, damit sich Szenen und Uniforms für Sichtprüfungen ohne Klickweg setzen und
-ablesen lassen.
+ablesen lassen. `window.demoRuheSek` verkürzt dort die Ruhefrist der Demo.
 
 Nach dem Vite-Bau führt `npm run build` zusätzlich `scripts/doku-bauen.ts` aus: Das
 Skript wandelt die Making-of-Texte (Überblick und Chronik, je Deutsch und Englisch)
@@ -76,8 +76,8 @@ Orrery bringt keine Musik mit. Wer die Seite betreibt, kann eigene Stücke hinte
    erscheinen, wenn vorhanden, in der Zeile zum laufenden Stück.
 
 Ohne Liste oder mit leerer Liste zeigt Orrery keine Musikbedienung und bleibt still.
-Mit Liste steht im Kino-Abschnitt „Aus / Nur Kino / Immer", ein Lautstärkeregler und
-„Stumm (M)". Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
+Mit Liste steht im Werkzeug „Kino“ unter „Mehr“ die Wahl „Aus / Nur Kino / Immer“, ein
+Lautstärkeregler und „Stumm (M)“. Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
 gleicht Orrery nicht an.
 
 **Rechte:** Für die hinterlegten Stücke ist allein der Betreiber der Seite
@@ -103,10 +103,10 @@ ignoriert:
 - `ui`: `off` startet mit ausgeblendeter Oberfläche (`ui.hidden = true`) und
   überschreibt `p`; andere Werte werden ignoriert. Ein Fragment nur mit
   `ui=off` gilt bereits als gültiger Link.
-- `p`: der vollständige, kodierte Zustand, wie ihn der Teilen-Knopf erzeugt. Er
+- `p`: der vollständige, kodierte Zustand, wie ihn „Link kopieren“ erzeugt. Er
   ist die Grundlage; `date` und `body` überschreiben ihre Felder nur, wenn sie
   vom Zeitpunkt bzw. Körper in `p` abweichen. Stimmen sie überein — der
-  Teilen-Knopf legt `date`/`body` immer neben dem passenden `p` ab —, bleibt `p`
+  Knopf legt `date`/`body` immer neben dem passenden `p` ab —, bleibt `p`
   maßgeblich, und Kamera, Abstand, Winkel sowie der Uhrstand samt Pause bleiben
   genau erhalten. `lang` überschreibt dagegen immer.
 
@@ -126,8 +126,8 @@ gespeichert und erscheint nicht im Fragment eines Links.
 Im iframe startet die Oberfläche ausgeblendet (`ui.hidden = true`), die
 Demo läuft nie von selbst an, eine gemerkte Sitzung wird weder
 gelesen noch geschrieben, und es spielt keine Musik (`src/app/main.tsx`);
-der Schalter „Sitzung merken“ im Anzeige-Panel fehlt dann ganz
-(`src/ui/panels/DisplayPanel.tsx`).
+der Schalter „Sitzung merken“ im Menü „Teilen und speichern“ fehlt
+dann ganz (`src/ui/TeilenMenue.tsx`).
 
 Solange die Oberfläche ausgeblendet ist — im iframe wie im
 Präsentationsmodus (`ui=off`) —, zeigt eine kleine Leiste unten mittig
@@ -148,8 +148,8 @@ die Kamera stattdessen bewegen lässt. Auf orrery3d.de selbst
 (`ui.eingebettet === false`) ändert sich nichts. Die Entscheidung steht
 als reine Funktion in `src/render/camera/geste.ts`.
 
-Der Knopf „Einbetten“ in der Kopfzeile (fehlt an Touchgeräten und wenn
-Orrery selbst schon in einem iframe läuft) kopiert den iframe-Code der
+„Einbetten“ im Menü „Teilen und speichern“ (oben rechts; fehlt an
+Touchgeräten und wenn Orrery selbst schon in einem iframe läuft) kopiert den iframe-Code der
 aktuellen Ansicht in die Zwischenablage (`einbettCode` in
 `src/store/deeplink.ts`), zum Beispiel:
 
@@ -160,6 +160,44 @@ aktuellen Ansicht in die Zwischenablage (`einbettCode` in
   title="Orrery – Sonnensystem in 3D"></iframe>
 ```
 
+## Demo
+
+Eine endlose Kamerafahrt ohne Bedienoberfläche (`src/ui/demo/`, Stationen in
+`src/data/demo.ts`, Bahnrechnung in `src/render/camera/demofahrt.ts`).
+
+**Start nach dem Laden:** nicht bei einem gültigen Link (auch nur `lang` oder
+`ui=off`, siehe „Links“), im iframe, bei ausgeblendeter Oberfläche,
+bei `prefers-reduced-motion`, während Kino oder Ereignisansicht und wenn
+`ui.demoBeiRuhe` aus ist.
+
+**Start bei Ruhe:** nach zwei Minuten ohne Eingabe, mit offenem Infotext nach
+fünf. Zusätzlich nicht im Flug, in der Himmelsansicht, im Hintergrund-Tab, bei
+offener Info- oder Steuerungskarte, offenem Menü „Teilen und speichern“ oder
+offener Datumswahl und während jemand in ein Feld tippt. „Demo ansehen“ in der
+Info-Karte („?“, Reiter „Bedienung“) startet sie von Hand.
+
+**Ablauf:** Beim Laden bleibt das Bild dunkel, bis die Erde bereit ist, höchstens
+sechs Sekunden. Danach folgen die Stationen ohne Schnitt. Namen und Marker sind
+aus, die Zeit läuft ab dem eingestellten Datum. Eine Mausbewegung zeigt nur einen
+Hinweis. Klick, Tippen, Taste, Mausrad oder Controller beenden die Demo; diese
+erste Eingabe löst sonst nichts aus. Die Demo hält den Bildschirm nicht wach.
+
+**Danach:** Beim Start ohne gemerkte Sitzung bleibt man beim gezeigten Körper,
+und das Datum gleitet auf das vorherige zurück.
+Sonst, und nach einer Demo aus Ruhe oder von Hand, fliegt die Kamera zur
+vorherigen Ansicht zurück; Datum, Tempo und Pause stehen wieder wie zuvor.
+Kreiste diese Ansicht nicht um einen Körper (etwa Flug, Verfolgung,
+Himmelsansicht oder Kino), gibt es keinen Rückflug.
+
+**Sitzung, Links, Aufnahmen:** `ui.demoBeiRuhe` (Standard an, Schalter „Demo beim
+Start und bei Ruhe“ im Werkzeug „Kino“ unter „Mehr“) liegt in der gemerkten
+Sitzung. Es reist weder im Link noch in Ansichten und bleibt bei „Zurücksetzen“
+erhalten. Während der Demo sichert die Sitzung den Zustand davor; beim Start ohne
+Sitzung schreibt sie nichts. Messungen und Bildaufnahmen öffnen die App am besten
+mit einem Link (etwa `#ui=off`) in einem frischen Kontext: So läuft beim Laden
+keine Demo. Dauert die Aufnahme länger als zwei Minuten ohne Eingabe, vorher
+`ui.demoBeiRuhe` auf `false` setzen oder die Oberfläche ausgeblendet lassen.
+
 ## Aufbau
 
 Vier Schichten mit streng einseitiger Abhängigkeit, jede kennt nur die unter ihr
@@ -167,7 +205,7 @@ liegenden:
 
 | Verzeichnis   | Inhalt |
 |---------------|--------|
-| `src/ui/`     | React-Komponenten, Panels, Tastenkürzel, Sprachdateien |
+| `src/ui/`     | React-Komponenten (Werkzeuge, Zeitleiste, Infotext), Demo, Tastenkürzel, Sprachdateien |
 | `src/store/`  | Zustand-Store, einzige Wahrheitsquelle, serialisierbar |
 | `src/render/` | Three.js-Szene, Körper, Ringe, Gürtel, Schatten, Kamera, Nachbearbeitung |
 | `src/sim/`    | Kepler-Bahnen, Bezugssysteme, Zeit, Maßstab, Finsternissuche, Director |
