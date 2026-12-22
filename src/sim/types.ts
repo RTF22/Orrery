@@ -81,8 +81,10 @@ export interface Appearance {
    * (Entwurf docs/superpowers/specs/2026-09-13-schatten-design.md, §2
    * „Blutmond" und §5 „Datenkatalog"); Körper ohne Eintrag färben ihren
    * Kernschatten neutral (render/shadows.ts, kernschattenFarbeLinear).
+   * `staerke` vervielfacht darin das Fülllicht der Nachtseite: Das durch die
+   * Atmosphäre gebrochene Sonnenlicht hellt den Kernschatten eigens auf.
    */
-  umbra?: { color: string };
+  umbra?: { color: string; staerke: number };
 }
 
 /**

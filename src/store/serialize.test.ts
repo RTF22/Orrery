@@ -203,6 +203,14 @@ describe('decodeState — Prüfung (Pflichtpunkt 4b)', () => {
     expect(s.time.rateDaysPerSec).toBe(7);
   });
 
+  it('hat eine dunkle Nachtseite als Standard; alte Stände ohne eigenen Wert übernehmen ihn', () => {
+    expect(DEFAULT_STATE.display.nightFill).toBe(0.12);
+    expect(decodeState(encodePatch({ display: { belts: false } })).display.nightFill).toBe(0.12);
+    for (const eigener of [0, 0.25, 0.4]) {
+      expect(decodeState(encodePatch({ display: { nightFill: eigener } })).display.nightFill).toBe(eigener);
+    }
+  });
+
   it('ergänzt display.wolken bei alten Ständen als an und behält ein gespeichertes Aus', () => {
     expect(decodeState(encodePatch({ display: { belts: false } })).display.wolken).toBe(true);
     expect(decodeState(encodePatch({ display: { wolken: 1 } })).display.wolken).toBe(true);

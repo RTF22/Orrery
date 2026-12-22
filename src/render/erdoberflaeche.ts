@@ -53,6 +53,15 @@ const GLANZ_GRENZE = 0.8;
  */
 const WOLKEN_AUSGLEICH = 0.72;
 
+/**
+ * Anteil der Erde am Fülllicht der Nachtseite. Ihre Karte wird stark
+ * aufgehellt; mit dem vollen Fülllicht aller Körper lägen die Meere nachts bei
+ * 20 von 255 und die Stadtlichter gingen im hellen Boden unter. Umgekehrt
+ * bräuchten dunkle Monde für ihren Umriss mehr Fülllicht, als der Erde guttut.
+ * An Pixeln eingestellt: Ozean ohne Wolken 11 bis 12 (Leuchtdichte der Pixelwerte).
+ */
+export const ERD_FUELLUNG = 0.55;
+
 function smoothstep(a: number, b: number, x: number): number {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);

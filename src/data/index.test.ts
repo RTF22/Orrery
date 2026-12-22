@@ -312,7 +312,7 @@ describe('Katalog-Invarianten', () => {
   });
 
   it('trägt bei der Erde die Kernschattenfarbe des Blutmonds, sonst kein Umbra-Feld', () => {
-    // Task 2: Appearance.umbra?: { color: string } in sim/types.ts, nur bei
+    // Task 2: Appearance.umbra?: { color, staerke } in sim/types.ts, nur bei
     // der Erde befüllt (Entwurf §5) — alle übrigen Körper bleiben ohne
     // Eintrag, weil es für sie keine belastbare Kernschattenfarbe gibt.
     expect(bodyIndex['earth']?.appearance.umbra?.color).toBe('#ff9a5c');

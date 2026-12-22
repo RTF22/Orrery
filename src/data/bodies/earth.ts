@@ -46,7 +46,9 @@ export const earth: Body = {
     // Farbtemperatur von 2500 K, wie sie das durch die Erdatmosphäre
     // gebrochene Sonnenuntergangslicht hat (Danjon-Skala L2–L3, „dunkelrot
     // bis ziegelrot"). Linear ≈ 1,00 / 0,32 / 0,11 (Entwurf §2, §5).
-    umbra: { color: '#ff9a5c' },
+    // Stärke 2: Mit dem bloßen Fülllicht (0,12) versänke das Kupferrot des
+    // verfinsterten Mondes fast im Schwarz; Gestaltungswert.
+    umbra: { color: '#ff9a5c', staerke: 2 },
   },
   info: { nameKey: 'body.earth.name' },
 };

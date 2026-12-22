@@ -224,10 +224,12 @@ describe('Kopfzeile: Link kopieren und Zurücksetzen', () => {
     useStore.setState({ quality: { tier: 'high' } });
     useStore.getState().setUi({ language: 'en' });
     useStore.getState().setScale({ sizeScale: 3 });
+    useStore.getState().setDisplay({ nightFill: 0.4 });
     useStore.getState().toggleVisible('mars');
     render(<Kopfzeile />);
     fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
     const s = useStore.getState();
+    expect(s.display.nightFill).toBe(0.12);
     expect(s.scale.sizeScale).toBe(DEFAULT_STATE.scale.sizeScale);
     expect(s.visible).toEqual({});
     expect(s.ui.language).toBe('en');

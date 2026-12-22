@@ -14,8 +14,10 @@ export const DEFAULT_STATE: AppState = {
     // Körpers bei absolut null und die äußeren Planeten bei rund einem
     // Prozent des Erdniveaus — im Dauerlauf sichtbar als schwarze Scheiben.
     // Beide Werte sind an Pixelmessungen kalibriert, nicht geschätzt.
-    // nightFill 0,25: Die Nachtseite der Erde liegt im Mittel bei 16 statt 4
-    // von 255 — Umrisse sind erkennbar, der Terminator bleibt deutlich.
+    // nightFill 0,12: Der Terminator ist deutlich, und vor schwarzem Himmel
+    // hebt sich auch der dunkelste Umriss (Phobos) noch um 4 von 255 ab; bei
+    // 0,08 wären es 2. Die Erde trägt davon nur einen Teil (ERD_FUELLUNG in
+    // render/erdoberflaeche.ts), damit ihre Meere nachts dunkel sind.
     // lightCompensation 0,7: Seit die Kamera auf ihr Ziel belichtet
     // (render/lighting.ts, targetExposure), bestimmt der Ausgleich nur noch
     // die Staffelung der übrigen Körper im selben Bild, nicht die Helligkeit
@@ -23,7 +25,7 @@ export const DEFAULT_STATE: AppState = {
     // Uranus mit 108 (Maximum) bzw. 74,5 (Median) von 255, weit über dem
     // Kriterium 40/12 des Entwurfs, bei physikalischerer Abstufung als 0,85
     // (docs/phase3a-abnahme.md, Nachtrag 13.09.2026).
-    nightFill: 0.25, lightCompensation: 0.7,
+    nightFill: 0.12, lightCompensation: 0.7,
   },
   camera: {
     mode: 'free', targetId: 'sun', distance: 8e8,

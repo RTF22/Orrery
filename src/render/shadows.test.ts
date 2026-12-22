@@ -241,15 +241,15 @@ describe('waehleOkkluder — Okkluderauswahl aus dargestellten Positionen/Radien
 });
 
 describe('kernschattenFarbeLinear — Blutmond-Farbe', () => {
-  it('Erde aus dem Katalog (#ff9a5c) ≈ linear [1, 0,323, 0,107]', () => {
+  it('Erde aus dem Katalog (#ff9a5c, Stärke 2) ≈ linear [2, 0,646, 0,214]', () => {
     // Seit Task 2 trägt der Datenkatalog selbst appearance.umbra
     // (sim/types.ts, data/bodies/earth.ts) — kein lokal angehängtes
     // Testfeld mehr nötig, kernschattenFarbeLinear liest bodyIndex['earth']
     // direkt.
     const farbe = kernschattenFarbeLinear(bodyIndex['earth']!);
-    expect(farbe[0]).toBeCloseTo(1, 2);
-    expect(farbe[1]).toBeCloseTo(0.323, 2);
-    expect(farbe[2]).toBeCloseTo(0.107, 2);
+    expect(farbe[0]).toBeCloseTo(2, 2);
+    expect(farbe[1]).toBeCloseTo(0.646, 2);
+    expect(farbe[2]).toBeCloseTo(0.214, 2);
   });
 
   it('Mars ohne Umbra-Feld → neutral [1, 1, 1]', () => {

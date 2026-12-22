@@ -143,20 +143,21 @@ function srgbKanalZuLinear(kanal: number): number {
 }
 
 /**
- * Lineares RGB aus appearance.umbra.color (Blutmond-Färbung, Entwurf §2).
+ * Lineares RGB aus appearance.umbra, Farbe mal Stärke (Blutmond-Färbung, Entwurf §2);
+ * Werte über 1 heben das Fülllicht an.
  * Die Farbe skaliert das Fülllicht der Nachtseite im Kernschatten; Schwarz
  * heißt: dunkel wie das direkte Licht. Ohne Eintrag neutral [1, 1, 1], nur
  * Monde (keine Atmosphäre, kein Streulicht) werfen einen schwarzen Kernschatten.
  */
 export function kernschattenFarbeLinear(body: Body): readonly [number, number, number] {
-  const hex = body.appearance.umbra?.color;
-  if (!hex) return body.kind === 'moon' ? [0, 0, 0] : [1, 1, 1];
+  const umbra = body.appearance.umbra;
+  if (umbra === undefined) return body.kind === 'moon' ? [0, 0, 0] : [1, 1, 1];
 
-  const n = parseInt(hex.replace('#', ''), 16);
+  const n = parseInt(umbra.color.replace('#', ''), 16);
   return [
-    srgbKanalZuLinear(((n >> 16) & 255) / 255),
-    srgbKanalZuLinear(((n >> 8) & 255) / 255),
-    srgbKanalZuLinear((n & 255) / 255),
+    umbra.staerke * srgbKanalZuLinear(((n >> 16) & 255) / 255),
+    umbra.staerke * srgbKanalZuLinear(((n >> 8) & 255) / 255),
+    umbra.staerke * srgbKanalZuLinear((n & 255) / 255),
   ];
 }
 

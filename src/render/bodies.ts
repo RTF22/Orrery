@@ -19,7 +19,7 @@ import {
 } from './shadows';
 import { TEXTUREN } from '../data/texturen';
 import type { GebietUniforms } from './finsternisgebiet';
-import { baueErdoberflaecheEin, erdMaterialfaktor, type ErdUniforms } from './erdoberflaeche';
+import { baueErdoberflaecheEin, ERD_FUELLUNG, erdMaterialfaktor, type ErdUniforms } from './erdoberflaeche';
 import { apparentRadiusPixels } from './labels';
 
 /** Untergrenze, damit Geometrie nie auf null kollabiert. */
@@ -429,7 +429,8 @@ ${GEBIET_GLSL_ANWENDUNG}`,
           eintrag.material.color.copy(eintrag.basisFarbe)
             .multiplyScalar(l.colorGain * eintrag.albedoFaktor);
           if (eintrag.material instanceof THREE.MeshStandardMaterial) {
-            eintrag.material.emissiveIntensity = l.emissiveIntensity * eintrag.albedoFaktor;
+            eintrag.material.emissiveIntensity = l.emissiveIntensity * eintrag.albedoFaktor
+              * (body.id === 'earth' ? ERD_FUELLUNG : 1);
           }
           mesh.userData['albedoFaktor'] = eintrag.albedoFaktor;
         }

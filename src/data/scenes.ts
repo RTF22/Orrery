@@ -147,7 +147,7 @@ export const SCENES: readonly Scene[] = [
     // sonnenabgewandte Seite; der Restversatz von 12° bis 20° setzt die Sonne
     // neben die Neptunscheibe, sodass beide im Bild stehen und Neptun von
     // hinten die schmale beleuchtete Sichel über der Nachtseite zeigt, die
-    // das Fülllicht (nightFill im Store) auf ein Viertel des Tagniveaus
+    // das Fülllicht (nightFill im Store) auf gut ein Zehntel des Tagniveaus
     // anhebt. Die Elevation addiert sichtlinie auf die Elevation der
     // Sonnenrichtung statt auf deren Gegenwert; bei Neptuns Bahnneigung von
     // 1,77° verschiebt das den Versatz um höchstens rund 3,6° (Test in

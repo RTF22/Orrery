@@ -11,13 +11,14 @@ import { getBody, bodyIndex } from '../data/index';
 import { SCALE_PRESETS, scaledPositionAt } from '../sim/scale';
 import { kmToUnits, worldToRender } from './units';
 import { poleVector } from '../sim/frames';
+import { bodyLighting } from './lighting';
 import type { LightingSettings } from './lighting';
 import { J2000, lichtlaufzeitTage } from '../sim/time';
 import { positionAt } from '../sim/orbit';
 import { albedoFaktor } from './albedo';
 import { TEXTUREN } from '../data/texturen';
 import { erzeugeFinsternisgebiet } from './finsternisgebiet';
-import { erdMaterialfaktor, erzeugeErdoberflaeche } from './erdoberflaeche';
+import { ERD_FUELLUNG, erdMaterialfaktor, erzeugeErdoberflaeche } from './erdoberflaeche';
 
 describe('pickRadiusUnits', () => {
   it('rechnet den skalierten Radius in Render-Einheiten um', () => {
@@ -371,6 +372,24 @@ describe('Erdoberfläche im Erd-Shader', () => {
     expect(faktor()).toBeCloseTo(erdMaterialfaktor(1), 12);
     erde.uniforms.uWolken.value = 0.3;
     expect(faktor()).toBeCloseTo(erdMaterialfaktor(0.3), 12);
+  });
+});
+
+describe('Fülllicht der Nachtseite', () => {
+  it('ist bei der Erde um ERD_FUELLUNG schwächer als bei den übrigen Körpern', () => {
+    const views = createBodyViews(new THREE.Scene());
+    views.update(J2000, SCALE_PRESETS.realistisch, new THREE.Vector3(0, 0, 0), {}, LICHT, false);
+    // Fülllicht je Tagniveau: Emissiv mal π gegen Farbverstärkung mal Bestrahlung.
+    const anteil = (id: string): number => {
+      const mesh = views.meshes.get(id)!;
+      const p = positionAt(id, bodyIndex, J2000);
+      const l = bodyLighting(Math.hypot(p.x, p.y, p.z), LICHT);
+      return (standardMaterial(views, id).emissiveIntensity * Math.PI)
+        / (l.dayLevel * (mesh.userData['albedoFaktor'] as number));
+    };
+    expect(anteil('mars')).toBeCloseTo(LICHT.nightFill, 10);
+    expect(anteil('moon')).toBeCloseTo(LICHT.nightFill, 10);
+    expect(anteil('earth')).toBeCloseTo(LICHT.nightFill * ERD_FUELLUNG, 10);
   });
 });
 
