@@ -11,6 +11,8 @@ export const FREMD_AB_PX = 24;
 /** … und ab dem sie nur noch mit FREMD_REST gezeichnet werden. */
 export const FREMD_VOLL_PX = 120;
 export const FREMD_REST = 0.15;
+/** Unterhalb dieser Stärke ist eine Bahn zu blass, um noch auf den Zeiger zu reagieren. */
+export const FREMD_TREFFER_AB = 0.5;
 
 /** Anteil 0 bis 1 auf dem Segment i, an dem p am nächsten liegt. */
 function anteilImSegment(zug: Float64Array, i: number, p: Vec3): number {

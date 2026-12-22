@@ -333,6 +333,56 @@ describe('buildScene — Zeiger und Treffer', () => {
   });
 });
 
+describe('buildScene — zurückgetretene Bahnen', () => {
+  const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
+  afterEach(() => { testMeshes = new Map(); testLinien = new Map(); });
+
+  /**
+   * Szene mit Jupiter im gewünschten scheinbaren Radius und genau einer Bahn
+   * durch die Bildmitte. Liefert den Treffer dort, per Klick und per Hover.
+   */
+  function trefferMitte(bahn: string, radiusPx: number, camera: Partial<typeof DEFAULT_STATE.camera> = {}) {
+    const ctx = fakeContext();
+    const jupiter = new THREE.Mesh();
+    const halb = Math.tan((ctx.camera.fov * Math.PI) / 360);
+    jupiter.scale.setScalar(1);
+    jupiter.position.set(0, 0, 300 / (radiusPx * halb));
+    testMeshes = new Map([['jupiter', jupiter]]);
+    const geometrie = new THREE.BufferGeometry();
+    geometrie.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    testLinien = new Map([[bahn, new THREE.Line(geometrie)]]);
+    const state = { ...DEFAULT_STATE, camera: { ...DEFAULT_STATE.camera, ...camera } };
+    const szene = buildScene(ctx, overlay, (k) => k);
+    szene.update(2451545.0, 5, state);
+    szene.update(2451545.0, 5, state);
+    // Zwei Punkte beiderseits der Blickachse: Die Bahn läuft durch die Bildmitte.
+    const mitte = ctx.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(100);
+    const quer = new THREE.Vector3(1, 0, 0).applyQuaternion(ctx.camera.quaternion).multiplyScalar(5);
+    const attr = geometrie.getAttribute('position') as THREE.BufferAttribute;
+    attr.setXYZ(0, mitte.x - quer.x, mitte.y - quer.y, mitte.z - quer.z);
+    attr.setXYZ(1, mitte.x + quer.x, mitte.y + quer.y, mitte.z + quer.z);
+    szene.setZeiger({ x: 400, y: 300, art: 'maus' });
+    szene.update(2451545.0, 0, state);
+    const klick = szene.trefferBei(400, 300, 'maus');
+    expect(szene.hervorgehoben()).toBe(klick);
+    return klick;
+  }
+
+  it('vor einem großen Jupiter trifft die Marsbahn nicht mehr, die Iobahn schon', () => {
+    expect(trefferMitte('mars', 200)).toBeNull();
+    expect(trefferMitte('io', 200)).toBe('io');
+    expect(trefferMitte('jupiter', 200)).toBe('jupiter');
+  });
+
+  it('ohne großen Körper treffen alle Bahnen', () => {
+    for (const id of ['mars', 'io', 'jupiter']) expect(trefferMitte(id, 5), id).toBe(id);
+  });
+
+  it('in der Himmelsansicht trifft die Mondbahn auch vor großen Körpern', () => {
+    expect(trefferMitte('moon', 200, { mode: 'geozentrisch', targetId: 'jupiter' })).toBe('moon');
+  });
+});
+
 describe('buildScene — Kantenglättung der Punkte', () => {
   it.each([['high', 4], ['low', 0]] as const)('gibt den Gürteln auf Stufe %s die Probenzahl %i', (tier, proben) => {
     buildScene(fakeContext(), fakeOverlay, (k) => k)

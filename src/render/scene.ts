@@ -5,7 +5,8 @@ import { createBodyViews } from './bodies';
 import { createRingViews } from './rings';
 import { createBeltViews } from './belts';
 import { createOrbitLines } from './orbits';
-import { erzeugeSystemradien } from './bahnverlauf';
+import { erzeugeSystemradien, fremdFaktor, FREMD_TREFFER_AB } from './bahnverlauf';
+import type { Systemradien } from './bahnverlauf';
 import { createStarfield, sternfeldPixeldichte } from './starfield';
 import { msaaProbenFuer } from './postfx';
 import { createHimmelsLinien } from './himmelslinien';
@@ -135,12 +136,19 @@ export function buildScene(
   const blick = new THREE.Matrix4();
   const bahnPuffer = new Map<string, Float64Array>();
 
-  /** Kandidaten des zuletzt berechneten Bildes; Bahnen aus den gezeichneten Puffern. */
+  /** Radien, nach denen die Bahnen zuletzt zurücktraten; null in der Himmelsansicht (alle voll). */
+  let bahnradien: Systemradien | null = null;
+
+  /**
+   * Kandidaten des zuletzt berechneten Bildes; Bahnen aus den gezeichneten
+   * Puffern, ohne die vor einem großen Körper weit zurückgetretenen.
+   */
   const kandidaten = (): Kandidaten => {
     blick.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse);
     const zuege: Bahnzug[] = [];
     for (const [id, linie] of bahnen.lines) {
       if (!linie.visible) continue;
+      if (bahnradien !== null && fremdFaktor(bahnradien.fremdRadius(id)) < FREMD_TREFFER_AB) continue;
       const attr = linie.geometry.getAttribute('position');
       let ziel = bahnPuffer.get(id);
       if (ziel === undefined) {
@@ -202,9 +210,10 @@ export function buildScene(
       // Größe der Körper in diesem Bild, nicht am gewählten Ziel — so bleibt die
       // Stärke bei Zielwechsel und Flugbeginn stetig.
       messeSystemradien();
+      bahnradien = himmel ? null : systemradien;
       bahnen.update(
         cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null,
-        himmel ? null : systemradien,
+        bahnradien,
       );
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
       zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));
