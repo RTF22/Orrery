@@ -5,11 +5,11 @@ import { Werkzeugleiste } from './Werkzeugleiste';
 import { Werkzeugfenster } from './Werkzeugfenster';
 import { Ecke } from './Ecke';
 import { useWerkzeug } from './werkzeug';
-import { useSchmal } from './fenster';
+import { useQuer, useSchmal } from './fenster';
 import { TimePanel } from './panels/TimePanel';
 import { InfoPanel } from './info/InfoPanel';
 import { useShortcuts } from './shortcuts/useShortcuts';
-import { useIdleHide } from './idle';
+import { oberflaecheSichtbar, useIdleHide } from './idle';
 import { Minileiste, KnopfZurueck } from './Minileiste';
 import { LupenHinweis } from './LupenHinweis';
 import { EreignisHinweis } from './EreignisHinweis';
@@ -31,6 +31,7 @@ export function App(): React.JSX.Element {
   useShortcuts();
   const untaetig = useIdleHide();
   const schmal = useSchmal();
+  const quer = useQuer();
   const versteckt = useStore((s) => s.ui.hidden);
   const laeuftKino = useStore((s) => s.cinema.running);
   const infoOffen = useInfoKarte((s) => s.offen);
@@ -38,6 +39,7 @@ export function App(): React.JSX.Element {
   const karteOffen = infoOffen || steuerOffen;
   // Im Kompaktmodus gehört die Fläche über der Leiste dem offenen Bogen.
   const bogenOffen = useWerkzeug((s) => s.infoBogen || (s.offen !== null && s.offen !== 'teilen'));
+  const teilenOffen = useWerkzeug((s) => s.offen === 'teilen');
   // Solange der Film läuft, darf der Bildschirm nicht abschalten.
   useWakeLock(laeuftKino);
 
@@ -47,7 +49,10 @@ export function App(): React.JSX.Element {
   // wenn die Ebene selbst verschwindet: Sonst hängt React `InfoKarte` beim
   // Wechsel neu ein, und die Fokusrückgabe beim Schließen (InfoKarte.tsx)
   // verliert ihr Ziel, weil `ausloeser` dann aus `document.body` gelesen wird.
-  const sichtbar = !(versteckt || (laeuftKino && untaetig));
+  const sichtbar = oberflaecheSichtbar(versteckt, laeuftKino, untaetig);
+  // Im Kompaktmodus lägen die Hinweiszeilen auf dem Teilen-Menü, im
+  // Querformat auch auf dem Bogen links, und verdeckten dessen „Schließen“.
+  const hinweisVerdeckt = sichtbar && schmal && (teilenOffen || (quer && bogenOffen));
 
   return (
     <>
@@ -78,8 +83,8 @@ export function App(): React.JSX.Element {
           aufzurufen. Im Kompaktmodus liegt am unteren Rand die
           Werkzeugleiste — der Knopf zurück rückt dann darüber. */}
       <Minileiste untaetig={untaetig} />
-      <LupenHinweis />
-      <EreignisHinweis />
+      <LupenHinweis verdeckt={hinweisVerdeckt} />
+      <EreignisHinweis verdeckt={hinweisVerdeckt} />
       <KnopfZurueck ueberLeiste={sichtbar && schmal} />
       <InfoKarte />
       <SteuerKarte />

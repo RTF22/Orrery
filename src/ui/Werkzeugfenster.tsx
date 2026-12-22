@@ -41,6 +41,16 @@ export function Werkzeugfenster(): React.JSX.Element | null {
     document.getElementById(werkzeugKnopfId(vorher))?.focus({ preventScroll: true });
   }, [offen]);
 
+  // Das Fenster steht im DOM zuletzt; ohne den Fokus führte Tab erst durch
+  // Infopanel, Zeit und Ecke.
+  const fenster = useRef<HTMLElement>(null);
+  const fokusWunsch = useWerkzeug((s) => s.fokusWunsch);
+  useEffect(() => {
+    if (!fokusWunsch || fenster.current === null) return;
+    fenster.current.focus({ preventScroll: true });
+    useWerkzeug.getState().fokusErfuellt();
+  }, [fokusWunsch, offen]);
+
   if (offen === null) return null;
 
   // Eingabefelder und Regler erreichen die globalen Kürzel nicht
@@ -54,6 +64,8 @@ export function Werkzeugfenster(): React.JSX.Element | null {
   return (
     <section
       key={offen}
+      ref={fenster}
+      tabIndex={-1}
       id={WERKZEUGFENSTER_ID}
       aria-labelledby={titelId}
       onKeyDown={taste}

@@ -67,7 +67,9 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
     return () => {
       if (laufend.size === 0) return;
       for (const id of laufend.values()) clearTimeout(id);
-      ansichtenSchreiben(ablage, listeRef.current.filter((a) => !laufend.has(a.name)));
+      // Ein noch laufender Import liest den Ref nach dem Aushängen.
+      listeRef.current = listeRef.current.filter((a) => !laufend.has(a.name));
+      ansichtenSchreiben(ablage, listeRef.current);
       laufend.clear();
     };
     // Nur beim Aushängen: Die Ablage steht für die Lebensdauer des Menüs fest.

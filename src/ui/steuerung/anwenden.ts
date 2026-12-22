@@ -13,10 +13,11 @@ import { fahreZu, fahreZuSystem, fahrtAbbrechen } from '../kamerafahrt';
 import { himmelSchwenken } from '../himmelsmodus';
 import { dargestellterMassstab, himmelsansicht } from '../../store/himmelsansicht';
 import { blickzielVon } from '../../render/camera/cinema';
-import { eingabeMelden, zeigerAusgeblendet } from '../idle';
+import { eingabeMelden, oberflaecheJetztSichtbar, zeigerAusgeblendet } from '../idle';
 import { handleShortcut } from '../shortcuts/useShortcuts';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useWerkzeug } from '../werkzeug';
 import { padAuswerten, PAD } from './gamepad';
 import type { PadAbsicht, PadBild, PadRoh, Stick } from './gamepad';
 import { tastenAbsicht } from './tastatur';
@@ -404,9 +405,10 @@ const KUERZEL_TASTEN: Readonly<Partial<Record<number, string>>> = {
  * Tasten eines Bildes, nach Bewegung und Fadenkreuz (§5.3): A fährt zum
  * Körper unter dem Kreuz (ohne Treffer nichts), B in die Draufsicht auf das
  * System, die übrigen belegten Tasten rufen ihr Tastenkürzel. R3 wirkt im
- * Fadenkreuz-Takt; X, L3 und die Xbox-Taste bleiben frei.
+ * Fadenkreuz-Takt; X, L3 und die Xbox-Taste bleiben frei. War beim Druck ein
+ * Werkzeug zu sehen (`sichtbar`), schließt B zuerst dieses.
  */
-function padTasten(bild: PadBild, u: SteuerungUmgebung): void {
+function padTasten(bild: PadBild, u: SteuerungUmgebung, sichtbar: boolean): void {
   for (const t of bild.flanken) {
     if (t === PAD.A) {
       const leinwand = u.leinwand?.();
@@ -415,7 +417,8 @@ function padTasten(bild: PadBild, u: SteuerungUmgebung): void {
       const id = u.trefferBei?.(x, y) ?? null;
       if (id !== null) fahreZu(id);
     } else if (t === PAD.B) {
-      fahreZuSystem();
+      if (sichtbar && useWerkzeug.getState().offen !== null) useWerkzeug.getState().schliessen();
+      else fahreZuSystem();
     } else {
       const taste = KUERZEL_TASTEN[t];
       if (taste !== undefined) handleShortcut(taste);
@@ -475,8 +478,10 @@ export function steuerungTakt(jd: number, dt: number, u: SteuerungUmgebung): voi
     if (leinwand !== undefined) kreuzZeichnen(leinwand);
     return;
   }
+  // Vor padTakt gefragt: Die Eingabe selbst weckt die Oberfläche aus der Ruhe.
+  const sichtbar = oberflaecheJetztSichtbar();
   const pad = padTakt(u);
   bewegen(jd, dt, u, pad.bild);
   kreuzTakt(dt, u, pad);
-  if (pad.bild !== null) padTasten(pad.bild, u);
+  if (pad.bild !== null) padTasten(pad.bild, u, sichtbar);
 }

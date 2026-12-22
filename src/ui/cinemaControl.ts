@@ -2,6 +2,7 @@ import { useStore, kameraOhneEreignis } from '../store';
 import type { AppState } from '../store/types';
 import { SCENES } from '../data/scenes';
 import { sceneIndexFor } from '../sim/director';
+import { useWerkzeug } from './werkzeug';
 
 /**
  * Der Kino-Modus wurde durch eine Nutzereingabe angehalten und darf nach
@@ -31,6 +32,9 @@ let vollbildVomKino = false;
 
 export function startCinema(): void {
   pausiertSeitMs = null;
+  // Der Film soll nicht hinter einem Fenster laufen. Der Infobogen bleibt: Aus
+  // seinem Text lässt sich eine Szene starten.
+  if (useWerkzeug.getState().offen !== null) useWerkzeug.getState().schliessen();
   const zustand = useStore.getState();
   const { setCinema, setCamera, camera, time } = zustand;
   // Nur ein echter Start merkt sich den Zustand; ein Wiederanlauf aus der

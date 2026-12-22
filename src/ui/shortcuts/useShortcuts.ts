@@ -3,6 +3,7 @@ import { useStore, DEFAULT_STATE } from '../../store';
 import { toggleCinema, nextScene, stopCinema, cinemaAktiv } from '../cinemaControl';
 import { INFO_PANEL, infoOffen, istSchmal } from '../info/konstanten';
 import { useWerkzeug } from '../werkzeug';
+import { oberflaecheJetztSichtbar } from '../idle';
 import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
@@ -75,7 +76,7 @@ export function handleShortcut(taste: string): boolean {
       return true;
     case 'Escape':
       // Zuerst das offene Werkzeug, sofern es zu sehen ist.
-      if (!s.ui.hidden && useWerkzeug.getState().offen !== null) {
+      if (oberflaecheJetztSichtbar() && useWerkzeug.getState().offen !== null) {
         useWerkzeug.getState().schliessen();
         return true;
       }
@@ -118,8 +119,9 @@ export function handleShortcut(taste: string): boolean {
       useSteuerKarte.getState().oeffnen();
       return true;
     case 'k':
-      // Bei ausgeblendeter Oberfläche öffnete sich das Werkzeug unsichtbar.
-      if (s.ui.hidden) {
+      // Ist die Oberfläche nicht im Bild (H, Kino-Ruhe), kippte K ein
+      // unsichtbares Fenster; dann blendet die Taste sie ein und öffnet.
+      if (!oberflaecheJetztSichtbar()) {
         s.setUi({ hidden: false });
         useWerkzeug.getState().oeffnen('ereignisse');
         return true;

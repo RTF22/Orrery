@@ -6,7 +6,8 @@ import { useStore, DEFAULT_STATE } from '../store';
 import { useWerkzeug, type Werkzeug } from './werkzeug';
 import { starteEreignis } from './ereignisse/ablauf';
 import { stopCinema } from './cinemaControl';
-import { GROB_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
+import { GROB_ABFRAGE, QUER_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
+import { IDLE_HIDE_SEC } from './idle';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
@@ -23,10 +24,10 @@ function fenster(schmal: boolean): (schmal: boolean) => void {
   return (neu) => { jetzt = neu; act(() => { for (const f of hoerer) f(); }); };
 }
 
-/** Kompaktmodus an: nur SCHMAL_ABFRAGE trifft zu. */
-function kompakt(): void {
+/** Kompaktmodus an, auf Wunsch im Querformat. */
+function kompakt(quer = false): void {
   vi.stubGlobal('matchMedia', (abfrage: string) => ({
-    matches: abfrage === SCHMAL_ABFRAGE, media: abfrage,
+    matches: abfrage === SCHMAL_ABFRAGE || (quer && abfrage === QUER_ABFRAGE), media: abfrage,
     addEventListener: () => {}, removeEventListener: () => {},
   }));
 }
@@ -222,12 +223,14 @@ describe('App', () => {
   });
 });
 
-/** Verbleib jeder Funktion der früheren Seitenspalte (Entwurf Gestaltung §6.1), je Werkzeug mit Beschriftung. */
-const VERBLEIB: Readonly<Record<Werkzeug, { name: string; knoepfe?: string[]; schalter?: string[]; regler?: string[]; felder?: string[]; links?: string[] }>> = {
+/** Verbleib jeder Funktion der früheren Seitenspalte (Entwurf Gestaltung §6.1), je Werkzeug mit Beschriftung.
+ * `fein` nennt, was einen dritten Klick braucht (Aufklappen); alles übrige steht nach dem Öffnen da. */
+const VERBLEIB: Readonly<Record<Werkzeug, { name: string; knoepfe?: string[]; schalter?: string[]; regler?: string[]; felder?: string[]; links?: string[]; fein?: string[] }>> = {
   koerper: { name: 'Körper', knoepfe: ['Sonnensystem', 'Sonne', 'Saturn', 'Zwergplaneten', 'Jupiter aufklappen'], felder: ['Neptun anzeigen'] },
   kino: {
     name: 'Kino', knoepfe: ['Kino starten', 'Nächste Szene', 'Marsschleife', 'Nur Kino'],
     schalter: ['Szenen mischen', 'Bei Eingabe anhalten', 'Stumm (M)'], regler: ['Lautstärke'], felder: ['Zufallskeim'],
+    fein: ['Nur Kino', 'Szenen mischen', 'Bei Eingabe anhalten', 'Stumm (M)', 'Lautstärke', 'Zufallskeim'],
   },
   ereignisse: { name: 'Ereignisse', links: ['Liste als Webseite'] },
   kamera: {
@@ -238,6 +241,7 @@ const VERBLEIB: Readonly<Record<Werkzeug, { name: string; knoepfe?: string[]; sc
     name: 'Darstellung', knoepfe: ['Realistisch', 'Schaubild', 'Kompakt'],
     schalter: ['Bahnlinien', 'Beschriftungen', 'Marker', 'Gürtel', 'Milchstraße', 'Wolken', 'Schatten', 'Leuchten'],
     regler: ['Körpergröße', 'Bahnabstände', 'Sonne dämpfen', 'Helligkeit', 'Lichtabfall', 'Nachtseite', 'Distanzausgleich'],
+    fein: ['Körpergröße', 'Bahnabstände', 'Sonne dämpfen', 'Helligkeit', 'Lichtabfall', 'Nachtseite', 'Distanzausgleich'],
   },
   teilen: {
     name: 'Teilen und speichern', schalter: ['Sitzung merken'], felder: ['Name der Ansicht'],
@@ -252,12 +256,15 @@ describe('jede Funktion ist erreichbar', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: w.name }));
     const f = within(screen.getByRole('region', { name: w.name }));
+    const pruefe = (n: string, e: HTMLElement): void => {
+      expect([n, e.closest('details') !== null]).toEqual([n, w.fein?.includes(n) ?? false]);
+    };
     // hidden: Zugeklapptes unter „Feineinstellung“ und „Mehr“ gehört dazu.
-    for (const n of w.knoepfe ?? []) expect(f.getByRole('button', { name: n, hidden: true })).toBeTruthy();
-    for (const n of w.schalter ?? []) expect(f.getByRole('switch', { name: n, hidden: true })).toBeTruthy();
-    for (const n of w.regler ?? []) expect(f.getByRole('slider', { name: n, hidden: true })).toBeTruthy();
-    for (const n of w.felder ?? []) expect(f.getByLabelText(n)).toBeTruthy();
-    for (const n of w.links ?? []) expect(f.getByRole('link', { name: n })).toBeTruthy();
+    for (const n of w.knoepfe ?? []) pruefe(n, f.getByRole('button', { name: n, hidden: true }));
+    for (const n of w.schalter ?? []) pruefe(n, f.getByRole('switch', { name: n, hidden: true }));
+    for (const n of w.regler ?? []) pruefe(n, f.getByRole('slider', { name: n, hidden: true }));
+    for (const n of w.felder ?? []) pruefe(n, f.getByLabelText(n));
+    for (const n of w.links ?? []) pruefe(n, f.getByRole('link', { name: n }));
   });
 
   it('außerhalb der Werkzeuge: Zeit, Sprache, Hilfe und Infopanel', () => {
@@ -325,5 +332,116 @@ describe('Tasten bei offenem Werkzeug', () => {
     expect(stand()).toEqual([false, false, false, true]);
     druecke('Escape');
     expect(stand()).toEqual([false, false, false, false]);
+  });
+});
+
+describe('Fokus beim Öffnen', () => {
+  const druecke = (key: string) => { fireEvent.keyDown(document.activeElement ?? document.body, { key }); };
+  const offenesFenster = () => document.querySelector('.werkzeugfenster');
+
+  it('liegt nach Klick, Wechsel und K auf dem Fenster', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Kamera' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kino' }));
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Kino' }));
+    druecke('k');
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Ereignisse' }));
+  });
+
+  it('lässt die Kürzel wirken; Escape schließt und gibt den Fokus zurück', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
+    druecke(' ');
+    expect(useStore.getState().time.paused).toBe(true);
+    druecke('Escape');
+    expect(offenesFenster()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Kamera' }));
+  });
+
+  it('bleibt beim Wiedereinblenden der Oberfläche, wo er ist, folgt aber K', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ereignisse' }));
+    act(() => { useStore.getState().setUi({ hidden: true }); });
+    act(() => { useStore.getState().setUi({ hidden: false }); });
+    expect(offenesFenster()).not.toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    act(() => { useStore.getState().setUi({ hidden: true }); });
+    druecke('k');
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Ereignisse' }));
+  });
+});
+
+describe('Hinweiszeilen im Kompaktmodus', () => {
+  const hinweis = () => screen.queryByRole('button', { name: 'Beenden (Esc)' });
+  const lupe = () => screen.queryByText(/Größen überhöht/);
+  const oeffne = (w: Werkzeug) => { act(() => { useWerkzeug.getState().oeffnen(w); }); };
+
+  it('hochkant weicht der Ereignishinweis nur dem Teilen-Menü', () => {
+    kompakt();
+    starteEreignis('sofi-2027-08-02');
+    render(<App />);
+    expect(hinweis()).not.toBeNull();
+    oeffne('kamera');
+    expect(hinweis()).not.toBeNull();
+    oeffne('teilen');
+    expect(hinweis()).toBeNull();
+    act(() => { useWerkzeug.getState().schliessen(); });
+    expect(hinweis()).not.toBeNull();
+  });
+
+  it('quer weicht er auch den Bögen, Infobogen eingeschlossen', () => {
+    kompakt(true);
+    starteEreignis('sofi-2027-08-02');
+    render(<App />);
+    oeffne('kamera');
+    expect(hinweis()).toBeNull();
+    act(() => { useWerkzeug.getState().kippenInfo(); });
+    expect(hinweis()).toBeNull();
+    act(() => { useWerkzeug.getState().kippenInfo(); });
+    expect(hinweis()).not.toBeNull();
+  });
+
+  it('gilt ebenso für den Lupenhinweis, aber nicht bei ausgeblendeter Oberfläche', () => {
+    kompakt();
+    useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 12 } });
+    render(<App />);
+    oeffne('teilen');
+    expect(lupe()).toBeNull();
+    act(() => { useStore.getState().setUi({ hidden: true }); });
+    expect(lupe()).not.toBeNull();
+  });
+
+  it('breit bleiben beide stehen', () => {
+    starteEreignis('sofi-2027-08-02');
+    render(<App />);
+    oeffne('teilen');
+    expect(hinweis()).not.toBeNull();
+  });
+});
+
+describe('Kino-Ruhe mit offenem Werkzeug', () => {
+  afterEach(() => { vi.useRealTimers(); stopCinema(); });
+
+  function ruhe(): void {
+    vi.useFakeTimers();
+    useStore.getState().setCinema({ running: true, pauseOnInput: false });
+    render(<App />);
+    act(() => { useWerkzeug.getState().oeffnen('ereignisse'); });
+    act(() => { vi.advanceTimersByTime((IDLE_HIDE_SEC + 1) * 1000); });
+    expect(document.querySelector('.ui-ebene')).toBeNull();
+  }
+
+  it('Escape beendet den Film statt eines unsichtbaren Fensters', () => {
+    ruhe();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(useStore.getState().cinema.running).toBe(false);
+    expect(useWerkzeug.getState().offen).toBe('ereignisse');
+  });
+
+  it('K zeigt das unsichtbare Fenster, statt es zu schließen', () => {
+    ruhe();
+    fireEvent.keyDown(document.body, { key: 'k' });
+    expect(screen.getByRole('region', { name: 'Ereignisse' })).toBe(document.activeElement);
   });
 });

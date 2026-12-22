@@ -833,6 +833,46 @@ describe('steuerungTakt: Kartensperre', () => {
     useWerkzeug.getState().schliessen();
   });
 
+  it('schließt mit Pad-B zuerst ein sichtbares Werkzeug, erst danach folgt die Draufsicht', () => {
+    useStore.getState().setCamera({ targetId: 'mars' });
+    useWerkzeug.getState().oeffnen('kamera');
+    const b = padAttrappe({ gedrueckt: [PAD.B] });
+    const takt = (p: PadRoh): void => { steuerungTakt(jd, 0, { ...umgebung([], null), pad: () => p, leinwand: () => l }); };
+    takt(padAttrappe());
+    takt(b);
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(useStore.getState().camera.targetId).toBe('mars');
+    takt(padAttrappe());
+    takt(b);
+    expect(useStore.getState().camera.targetId).toBe('sun');
+  });
+
+  it('übergeht mit Pad-B ein Werkzeug, das ausgeblendet oder in der Kino-Ruhe unsichtbar ist', () => {
+    const b = (): void => {
+      const takt = (p: PadRoh): void => { steuerungTakt(jd, 0, { ...umgebung([], null), pad: () => p, leinwand: () => l }); };
+      takt(padAttrappe());
+      takt(padAttrappe({ gedrueckt: [PAD.B] }));
+    };
+    useWerkzeug.getState().oeffnen('kamera');
+    useStore.getState().setUi({ hidden: true });
+    b();
+    expect(useWerkzeug.getState().offen).toBe('kamera');
+    useStore.getState().setUi({ hidden: false });
+    vi.useFakeTimers();
+    const hook = renderHook(() => useIdleHide());
+    try {
+      startCinema();
+      useWerkzeug.getState().oeffnen('kamera');
+      act(() => { vi.advanceTimersByTime((IDLE_HIDE_SEC + 1) * 1000); });
+      act(() => { b(); });
+      expect(useWerkzeug.getState().offen).toBe('kamera');
+    } finally {
+      hook.unmount();
+      vi.useRealTimers();
+      useWerkzeug.getState().schliessen();
+    }
+  });
+
   it('wirkt ohne offene Karte wie bisher: B fährt in die Draufsicht', () => {
     useStore.getState().setCamera({ targetId: 'mars' });
     const mit = (p: PadRoh | null): SteuerungUmgebung => ({ ...umgebung([], null), pad: () => p, leinwand: () => l });

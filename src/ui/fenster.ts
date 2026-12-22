@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SCHMAL_ABFRAGE, GROB_ABFRAGE } from './info/konstanten';
+import { SCHMAL_ABFRAGE, GROB_ABFRAGE, QUER_ABFRAGE } from './info/konstanten';
 
 /**
  * Fensterhelfer der Oberfläche: rem, Fensterbreite, Kompaktmodus und
@@ -44,6 +44,9 @@ export function useMedienabfrage(abfrage: string): boolean {
 
 /** Kompaktmodus (SCHMAL_ABFRAGE, Entwurf Phase 5 §4.1). */
 export const useSchmal = (): boolean => useMedienabfrage(SCHMAL_ABFRAGE);
+
+/** Querformat (QUER_ABFRAGE). */
+export const useQuer = (): boolean => useMedienabfrage(QUER_ABFRAGE);
 
 /** Grober Zeiger (GROB_ABFRAGE, Entwurf Phase 5 §4.2). */
 export const useGrob = (): boolean => useMedienabfrage(GROB_ABFRAGE);

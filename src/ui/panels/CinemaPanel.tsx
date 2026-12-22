@@ -5,7 +5,6 @@ import { SCENES } from '../../data/scenes';
 import { sceneIndexFor } from '../../sim/director';
 import { startCinema, stopCinema, nextScene, starteSzene } from '../cinemaControl';
 import { MusikSteuerung } from './MusikSteuerung';
-import { useWerkzeug } from '../werkzeug';
 import { Symbol } from '../Symbol';
 import { Schalter } from '../Schalter';
 import { Feineinstellung } from '../Feineinstellung';
@@ -20,7 +19,6 @@ export function CinemaPanel(): React.JSX.Element {
   // beide Felder reagiert.
   const aktiv = useStore((s) => s.cinema.running || s.camera.mode === 'cinema');
   const keimId = useId();
-  const schliessen = useWerkzeug((s) => s.schliessen);
 
   // Die laufende Szene (Kino läuft) bzw. die des nächsten Starts (Kino steht).
   const markiert = sceneIndexFor(cinema.nummer, SCENES.length, cinema.seed, cinema.shuffle);
@@ -35,10 +33,8 @@ export function CinemaPanel(): React.JSX.Element {
           title={`${aktiv ? t('cinema.stop') : t('cinema.start')} (C)`}
           className={HAUPTKNOPF}
           onClick={() => {
-            if (aktiv) { stopCinema(); return; }
-            // Der Film soll nicht hinter dem Fenster laufen.
-            schliessen();
-            startCinema();
+            if (aktiv) stopCinema();
+            else startCinema();
           }}
         >
           <Symbol name={aktiv ? 'schliessen' : 'abspielen'} />
@@ -60,7 +56,7 @@ export function CinemaPanel(): React.JSX.Element {
                   type="button"
                   title={t('cinema.szeneStarten')}
                   aria-current={aktuell ? 'true' : undefined}
-                  onClick={() => { schliessen(); starteSzene(index); }}
+                  onClick={() => { starteSzene(index); }}
                   className={listenZeile(aktuell)}
                 >
                   <span aria-hidden="true" className="inline-block w-3 shrink-0 text-center text-xs">

@@ -24,4 +24,9 @@ describe('LupenHinweis', () => {
     rerender(<LupenHinweis />);
     expect(container.textContent).toBe('');
   });
+  it('weicht einem Fenster, das er überdecken würde', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 12 } });
+    const { container } = render(<LupenHinweis verdeckt />);
+    expect(container.textContent).toBe('');
+  });
 });

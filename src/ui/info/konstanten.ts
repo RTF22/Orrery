@@ -18,6 +18,9 @@ export const INFO_PANEL = 'info';
  */
 export const SCHMAL_ABFRAGE = '(max-width: 899px), (max-height: 499px)';
 
+/** Querformat: Dann steht der Bogen links statt unten — Zwilling der Medienabfrage in `src/index.css`. */
+export const QUER_ABFRAGE = '(orientation: landscape)';
+
 /**
  * Gilt der Bildschirm als schmal? Ohne `window`/`matchMedia` (serverseitig,
  * ältere Testumgebungen) gilt „nicht schmal" als sicherer Rückfall.

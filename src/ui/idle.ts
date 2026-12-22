@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useStore } from '../store';
 import { noteUserInput, resumeIfIdle } from './cinemaControl';
 
 /** Nach so vielen Sekunden ohne Eingabe verschwinden UI und Mauszeiger. */
@@ -57,6 +58,16 @@ let zeigerAus = false;
 
 /** Ist der Mauszeiger gerade wegen Untätigkeit ausgeblendet? */
 export const zeigerAusgeblendet = (): boolean => zeigerAus;
+
+/** Steht die Bedienoberfläche im Bild? H blendet sie aus, im laufenden Film auch die Ruhe. */
+export const oberflaecheSichtbar = (versteckt: boolean, laeuftKino: boolean, untaetig: boolean): boolean =>
+  !(versteckt || (laeuftKino && untaetig));
+
+/** Dieselbe Frage außerhalb von React, für Tasten und Controller. */
+export function oberflaecheJetztSichtbar(): boolean {
+  const { ui, cinema } = useStore.getState();
+  return oberflaecheSichtbar(ui.hidden, cinema.running, zeigerAus);
+}
 
 /** Weckt den eingehängten Wächter; null, solange useIdleHide nicht läuft. */
 let melden: ((jetztMs: number) => void) | null = null;

@@ -207,6 +207,19 @@ describe('AnsichtenPanel: löschen mit Rückgängig', () => {
     expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus']);
   });
 
+  it('schreibt beim Aushängen mitten im Import den gelöschten Eintrag nicht zurück', async () => {
+    const ablage = mitAnsichten([{ name: 'Saturn', state: {} }, { name: 'Venus', state: {} }]);
+    const { unmount, container } = render(<AnsichtenPanel ablage={ablage} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    let fertig: (text: string) => void = () => {};
+    const datei = { name: 'a.json', size: 10, text: () => new Promise<string>((r) => { fertig = r; }) };
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [datei] } });
+    unmount();
+    fertig(JSON.stringify({ format: EXPORT_FORMAT, version: 1, ansichten: [{ name: 'Mars', state: {} }] }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus', 'Mars']);
+  });
+
   it('Rückgängig stellt die Zeile wieder her', () => {
     const ablage = mitAnsichten([{ name: 'Saturn', state: {} }]);
     render(<AnsichtenPanel ablage={ablage} />);

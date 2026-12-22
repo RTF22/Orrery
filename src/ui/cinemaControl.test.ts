@@ -4,6 +4,7 @@ import {
   naechsteNummerFuer, starteSzene,
 } from './cinemaControl';
 import { useStore, DEFAULT_STATE } from '../store';
+import { useWerkzeug } from './werkzeug';
 import { SCENES } from '../data/scenes';
 import { sceneIndexFor } from '../sim/director';
 
@@ -12,6 +13,27 @@ import { sceneIndexFor } from '../sim/director';
 beforeEach(() => {
   stopCinema();
   useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+});
+
+describe('Kino-Steuerung: offenes Fenster', () => {
+  it('schließt es auf jedem Startweg, nicht beim Beenden', () => {
+    for (const start of [startCinema, toggleCinema, () => { starteSzene(2); }]) {
+      useWerkzeug.getState().oeffnen('darstellung');
+      start();
+      expect(useWerkzeug.getState().offen).toBeNull();
+      useWerkzeug.getState().oeffnen('kino');
+      stopCinema();
+      expect(useWerkzeug.getState().offen).toBe('kino');
+      useWerkzeug.getState().schliessen();
+    }
+  });
+
+  it('lässt den Infobogen offen, aus dem eine Szene gestartet wurde', () => {
+    useWerkzeug.getState().kippenInfo();
+    startCinema();
+    expect(useWerkzeug.getState().infoBogen).toBe(true);
+    useWerkzeug.getState().schliessen();
+  });
 });
 
 describe('Kino-Steuerung: Rückkehr zum Zustand vor dem Start', () => {

@@ -7,7 +7,15 @@ interface WerkzeugZustand {
   offen: Werkzeug | null;
   /** Infotext als Bogen; gilt nur im Kompaktmodus. */
   infoBogen: boolean;
+  /**
+   * Das Fenster soll beim nächsten Einhängen den Fokus übernehmen. Nur das
+   * Öffnen setzt ihn; blendet die Oberfläche ein offenes Fenster wieder ein,
+   * bleibt der Fokus, wo er ist.
+   */
+  fokusWunsch: boolean;
   oeffnen(w: Werkzeug): void;
+  /** Das Fenster hat den Fokus übernommen. */
+  fokusErfuellt(): void;
   /** Öffnet `w`, schließt es, falls es schon offen ist, und ersetzt ein anderes. */
   kippen(w: Werkzeug): void;
   kippenInfo(): void;
@@ -22,10 +30,12 @@ interface WerkzeugZustand {
 export const useWerkzeug = create<WerkzeugZustand>((set) => ({
   offen: null,
   infoBogen: false,
-  oeffnen: (offen) => { set({ offen, infoBogen: false }); },
-  kippen: (w) => { set((s) => ({ offen: s.offen === w ? null : w, infoBogen: false })); },
-  kippenInfo: () => { set((s) => ({ offen: null, infoBogen: !s.infoBogen })); },
-  schliessen: () => { set({ offen: null, infoBogen: false }); },
+  fokusWunsch: false,
+  oeffnen: (offen) => { set({ offen, infoBogen: false, fokusWunsch: true }); },
+  fokusErfuellt: () => { set({ fokusWunsch: false }); },
+  kippen: (w) => { set((s) => ({ offen: s.offen === w ? null : w, infoBogen: false, fokusWunsch: s.offen !== w })); },
+  kippenInfo: () => { set((s) => ({ offen: null, infoBogen: !s.infoBogen, fokusWunsch: false })); },
+  schliessen: () => { set({ offen: null, infoBogen: false, fokusWunsch: false }); },
 }));
 
 /** Kennung der Schaltfläche eines Werkzeugs; dorthin kehrt der Fokus zurück. */
