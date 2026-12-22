@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import {
   ablageHolen, ansichtAnwenden, ansichtErstellen, ansichtenExportieren, ansichtenImportieren,
-  ansichtenLesen, ansichtenSchreiben, nameBereinigen, EXPORT_DATEINAME, NAME_MAX,
+  ansichtenLesen, ansichtenSchreiben, nameBereinigen, nenntZiel, EXPORT_DATEINAME, NAME_MAX,
 } from '../../store/persist';
 import type { Ablage, Ansicht } from '../../store/persist';
 import { flugWiederherstellungMelden } from '../../render/camera/controller';
 import { cinemaAktiv, stopCinema } from '../cinemaControl';
+import { useInfoWahl } from '../info/infoWahl';
 import type { Key } from '../i18n';
 import { t } from '../i18n';
 import { ABSCHNITT_TITEL, FELD, KNOPF } from '../stil';
@@ -121,6 +122,7 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
     // die das Kino im selben Zug wieder überschriebe.
     if (cinemaAktiv()) stopCinema();
     replaceAll(ansichtAnwenden(useStore.getState(), ansicht));
+    if (nenntZiel(ansicht.state)) useInfoWahl.setState({ gewaehlt: true });
     // Im laufenden Flug gleitet die Kamera sonst mit 0,15 s über den ganzen Weg.
     flugWiederherstellungMelden();
   };

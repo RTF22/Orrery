@@ -12,10 +12,10 @@ import { t } from '../ui/i18n';
 import { App as Bedienoberflaeche } from '../ui/App';
 import type { QualityTier } from '../store/types';
 import { QUALITY_SETTINGS } from './quality';
-import { ablageHolen, sitzungLesen, sitzungMerkenLesen } from '../store/persist';
+import { ablageHolen, nenntZiel, sitzungLesen, sitzungMerkenLesen, startJd } from '../store/persist';
 import { fragmentAuswerten } from '../store/deeplink';
 import { dateToJd } from '../sim/time';
-import { linkMitZiel, sicherungStarten, startZustand } from './persistenz';
+import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
 import { starteSzene } from '../ui/cinemaControl';
@@ -256,7 +256,7 @@ startzustand.ui.eingebettet = eingebettet;
 const mitSitzung = !eingebettet && sitzungMerkenLesen(ablage) && sitzungLesen(ablage) !== null;
 if (eingebettet) startzustand.ui.hidden = true;
 useStore.getState().replaceAll(startzustand);
-if (linkMitZiel(fragmentErgebnis?.patch ?? null)) useInfoWahl.setState({ gewaehlt: true });
+if (nenntZiel(fragmentErgebnis?.patch ?? null)) useInfoWahl.setState({ gewaehlt: true });
 if (!eingebettet) sicherungStarten(useStore, { ablage, ziel: window });
 themaVerfallStarten();
 if (szeneId !== null) {
@@ -278,7 +278,8 @@ if (sollDemoStarten({
   wenigerBewegung: wenigerBewegung(),
   vorstellung: vorstellungLaeuft(useStore.getState()),
 })) {
-  demoStarten({ merken: mitSitzung });
+  // Auch mit gemerkter Sitzung zeigt die Fahrt den heutigen Himmel.
+  demoStarten({ merken: mitSitzung, abJd: startJd(jetztJd) });
 }
 
 // Musik des Betreibers (Entwurf Phase 5 §6): ohne musik/stuecke.json bleibt es

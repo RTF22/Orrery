@@ -50,7 +50,9 @@ function spracheAus(patch: Plain): Sprache | null {
  * der Start aus dem Standard setzt das Thema Sonnensystem. Ohne Ablage
  * (`u.ablage: null`, etwa beim eingebetteten Start) bleibt die Sitzung
  * ungelesen, ganz gleich, ob „Sitzung merken" an ist — der Zustand kommt
- * dann nur aus dem Fragment oder dem Standard. Die Uhr beginnt bei
+ * dann nur aus dem Fragment oder dem Standard. Auch ein gültiges Fragment
+ * übernimmt aus der Sitzung `ui.demoBeiRuhe`, das kein Link trägt: Sonst
+ * schaltete jeder Link die abgestellte Demo wieder ein. Die Uhr beginnt bei
  * `u.jetztJd`, wenn weder Fragment noch Sitzung den Zustand bestimmen; ein
  * Fragment ohne `p` erhält die Zeit über `fragmentAuswerten`.
  */
@@ -61,20 +63,19 @@ export function startZustand(u: StartUmgebung): AppState {
     dekodiert = ergebnis.patch;
     u.fragmentEntfernen();
   }
-  const sitzung = dekodiert === null && sitzungMerkenLesen(u.ablage) ? sitzungLesen(u.ablage) : null;
+  const gemerkt = sitzungMerkenLesen(u.ablage) ? sitzungLesen(u.ablage) : null;
+  const sitzung = dekodiert === null ? gemerkt : null;
   const patch = dekodiert ?? sitzung ?? { time: { jd: startJd(u.jetztJd) } };
   const state = fromShareable(patch);
+  if (dekodiert !== null && istPlain(gemerkt?.ui) && typeof gemerkt.ui.demoBeiRuhe === 'boolean') {
+    state.ui.demoBeiRuhe = gemerkt.ui.demoBeiRuhe;
+  }
   state.ui.language = startSprache(u.navigatorLanguage, spracheAus(patch));
   // Ohne Link und ohne gemerkte Sitzung beginnt die Anwendung mit der
   // Übersicht: Das Infopanel erklärt das Sonnensystem (Jens, 16.09.2026).
   // Ein Link führt kein Thema (Entwurf §4.6) und zeigt deshalb sein Ziel.
   if (dekodiert === null && sitzung === null) state.ui.info.thema = SYSTEM_THEMA;
   return state;
-}
-
-/** Nennt der Link ein Ziel? Dann gilt es als ausgewählt (ui/info/infoWahl.ts). */
-export function linkMitZiel(patch: Plain | null): boolean {
-  return patch !== null && istPlain(patch.camera) && typeof patch.camera.targetId === 'string';
 }
 
 export interface EreignisZiel {

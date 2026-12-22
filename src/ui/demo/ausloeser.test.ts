@@ -4,7 +4,7 @@ import { ausloeserAnhaengen, demoBeiRuheErlaubt, RUHE_LESEN_SEK, RUHE_SEK, weckt
 import { demoSofort, demoStarten, demoTakt, demoWecken, demoZuruecksetzen, useDemo } from './ablauf';
 import { useDemoHinweis } from './hinweis';
 import { DEFAULT_STATE, useStore } from '../../store';
-import { stopCinema } from '../cinemaControl';
+import { startCinema, stopCinema } from '../cinemaControl';
 import { eingabeMelden } from '../idle';
 import { INFO_PANEL } from '../info/konstanten';
 import { useInfoWahl } from '../info/infoWahl';
@@ -252,6 +252,23 @@ describe('Ruhe', () => {
     vi.advanceTimersByTime((RUHE_LESEN_SEK - 1) * 1000);
     expect(laeuft()).toBe(false);
     vi.advanceTimersByTime(2000);
+    expect(laeuft()).toBe(true);
+  });
+
+  it.each<[string, () => void, () => void]>([
+    ['langen Kino, dessen Vollbild endet', () => { startCinema(); }, () => {
+      stopCinema();
+      document.dispatchEvent(new Event('fullscreenchange'));
+    }],
+    ['lange offenen Karte', () => { useInfoKarte.setState({ offen: true }); }, () => { useInfoKarte.setState({ offen: false }); }],
+    ['Ereignis', () => { s().setUi({ ereignis: { kennung: 'x', stopJd: null } as never }); }, () => { s().setUi({ ereignis: null }); }],
+  ])('beginnt nach einem %s von vorn', (_, sperren, freigeben) => {
+    sperren();
+    vi.advanceTimersByTime(600_000);
+    freigeben();
+    vi.advanceTimersByTime((RUHE_SEK - 2) * 1000);
+    expect(laeuft()).toBe(false);
+    vi.advanceTimersByTime(3000);
     expect(laeuft()).toBe(true);
   });
 

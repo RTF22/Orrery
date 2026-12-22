@@ -14,17 +14,20 @@ interface IdleOptionen {
   onTick: (jetztMs: number) => void;
 }
 
+/** Zeitpunkt der letzten Eingabe, für den Ruhewächter und die Ruhefrist der Demo. */
+let letzteEingabeMs = Date.now();
+
 /**
- * Zählt die Zeit seit der letzten Eingabe. Bewusst ohne eigene Zeitquelle:
- * Der Aufrufer übergibt den Zeitstempel, wodurch der Wächter ohne Timer
- * prüfbar ist.
+ * Meldet Ruhe und Rückkehr anhand der letzten Eingabe. Bewusst ohne eigene
+ * Zeitquelle: Der Aufrufer übergibt den Zeitstempel, wodurch der Wächter ohne
+ * Timer prüfbar ist.
  */
 export function createIdleWatcher(optionen: IdleOptionen): {
   handleInput(jetztMs: number): void;
   tick(jetztMs: number): void;
   dispose(): void;
 } {
-  let letzteEingabeMs = Date.now();
+  letzteEingabeMs = Date.now();
   let untaetig = false;
 
   return {
@@ -78,13 +81,11 @@ let melden: ((jetztMs: number) => void) | null = null;
  * Fadenkreuz sichtbar. Ohne eingehängten Wächter geschieht nichts.
  */
 export function eingabeMelden(): void {
-  letzteEingabeMs = Date.now();
+  eingabeVermerken();
   melden?.(letzteEingabeMs);
 }
 
-let letzteEingabeMs = Date.now();
-
-/** Vermerkt eine Eingabe nur für die Ruhefrist der Demo (ui/demo/ausloeser.ts). */
+/** Vermerkt eine Eingabe, ohne die ausgeblendete Oberfläche zu wecken (ui/demo/ausloeser.ts). */
 export function eingabeVermerken(): void {
   letzteEingabeMs = Date.now();
 }

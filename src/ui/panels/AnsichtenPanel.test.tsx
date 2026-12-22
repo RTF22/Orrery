@@ -10,6 +10,7 @@ import { setSprache } from '../i18n';
 import { ablageFake } from '../../test/ablageFake';
 import { flugWiederherstellungMelden } from '../../render/camera/controller';
 import { startCinema } from '../cinemaControl';
+import { useInfoWahl } from '../info/infoWahl';
 
 vi.mock('../../render/camera/controller', async (original) => ({
   ...(await original<typeof import('../../render/camera/controller')>()),
@@ -74,6 +75,7 @@ describe('AnsichtenPanel: speichern und laden', () => {
     const ablage = mitAnsichten([
       { name: 'Saturn', state: { scale: { sizeScale: 7, preset: null }, camera: { targetId: 'saturn', mode: 'attached' } } },
     ]);
+    useInfoWahl.setState({ gewaehlt: false });
     const s = useStore.getState();
     s.setTime({ jd: 2461294.5, paused: true });
     s.setDisplay({ orbits: false });
@@ -90,6 +92,7 @@ describe('AnsichtenPanel: speichern und laden', () => {
     expect(z.time.paused).toBe(true);
     expect(z.quality.tier).toBe('high');
     expect(z.ui.language).toBe('en');
+    expect(useInfoWahl.getState().gewaehlt).toBe(true);
   });
 
   it('meldet der Kamera beim Laden eine Wiederherstellung, damit ein laufender Flug ruhig hinübergleitet (Abnahme Flug Etappe 2, §7 Frage 4)', () => {
@@ -99,9 +102,11 @@ describe('AnsichtenPanel: speichern und laden', () => {
     ]);
     useStore.getState().setCamera({ mode: 'fly' });
     render(<AnsichtenPanel ablage={ablage} />);
+    useInfoWahl.setState({ gewaehlt: false });
     expect(flugWiederherstellungMelden).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Ansicht laden: Flug' }));
     expect(useStore.getState().camera.fly.x).toBe(4e7);
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
     expect(flugWiederherstellungMelden).toHaveBeenCalledTimes(1);
   });
 

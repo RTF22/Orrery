@@ -83,8 +83,25 @@ describe('handleShortcut', () => {
 
   it('setzt die Kamera auf die Standardwerte zurück', () => {
     useStore.getState().setCamera({ distance: 42, azimuth: 3 });
+    useInfoWahl.setState({ gewaehlt: true });
     handleShortcut('Home');
     expect(useStore.getState().camera).toEqual(DEFAULT_STATE.camera);
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
+  });
+
+  it.each([
+    ['einem Schalter', '<button role="switch"><span id="z"></span></button>', false],
+    ['einem Aufklapper', '<details><summary id="z">Mehr</summary></details>', false],
+    ['einem gewöhnlichen Knopf', '<button id="z"></button>', true],
+  ])('die Leertaste auf %s hält die Zeit an: %s', (_, html, haelt) => {
+    const hook = renderHook(() => { useShortcuts(); });
+    document.body.innerHTML = html;
+    const e = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    document.querySelector('#z')!.dispatchEvent(e);
+    expect(useStore.getState().time.paused).toBe(haelt);
+    expect(e.defaultPrevented).toBe(haelt);
+    document.body.innerHTML = '';
+    hook.unmount();
   });
 
   it('öffnet mit ? die Steuerungskarte', () => {
@@ -192,6 +209,22 @@ describe('handleShortcut', () => {
       expect(useStore.getState().ui.panels.info).toBeUndefined();
       expect(handleShortcut('i')).toBe(true);
       expect(useWerkzeug.getState().infoBogen).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+      useWerkzeug.getState().schliessen();
+    }
+  });
+
+  it('Escape schließt im Kompaktmodus den Infobogen vor Kino und Ereignis', () => {
+    vi.stubGlobal('matchMedia', vi.fn((abfrage: string) => ({ abfrage, matches: true })));
+    try {
+      handleShortcut('c');
+      useWerkzeug.getState().kippenInfo();
+      expect(handleShortcut('Escape')).toBe(true);
+      expect(useWerkzeug.getState().infoBogen).toBe(false);
+      expect(cinemaAktiv()).toBe(true);
+      expect(handleShortcut('Escape')).toBe(true);
+      expect(cinemaAktiv()).toBe(false);
     } finally {
       vi.unstubAllGlobals();
       useWerkzeug.getState().schliessen();

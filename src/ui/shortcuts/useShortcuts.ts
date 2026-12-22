@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { toggleCinema, nextScene, stopCinema, cinemaAktiv } from '../cinemaControl';
-import { infoUmschalten } from '../info/infoWahl';
+import { infoOffenJetzt, infoSchliessen, infoUmschalten, useInfoWahl } from '../info/infoWahl';
+import { istSchmal } from '../info/konstanten';
 import { useWerkzeug } from '../werkzeug';
 import { oberflaecheJetztSichtbar } from '../idle';
 import { useMusikStand } from '../musikStand';
@@ -19,6 +20,10 @@ export function istEingabefeld(ziel: EventTarget | null): boolean {
   const tag = ziel.tagName;
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
+
+/** Schalter und Aufklapper bedient der Browser mit der Leertaste; sie hält dort nicht die Zeit an. */
+const nimmtLeertaste = (ziel: EventTarget | null): boolean =>
+  ziel instanceof Element && ziel.closest('[role="switch"], summary') !== null;
 
 /**
  * Auch vom Vollbild-Knopf der Minileiste genutzt (Feature Einbettung, Schritt 2).
@@ -80,6 +85,11 @@ export function handleShortcut(taste: string): boolean {
         useWerkzeug.getState().schliessen();
         return true;
       }
+      // Im Kompaktmodus liegt auch der Infotext als Bogen über dem Bild.
+      if (oberflaecheJetztSichtbar() && istSchmal() && infoOffenJetzt()) {
+        infoSchliessen();
+        return true;
+      }
       // Beendet den Film (auch einen nur angehaltenen) und fällt auf den
       // Zustand von vor dem Start zurück; sonst beendet sie die Ereignisansicht,
       // danach verlässt sie den Himmelsmodus. Ohne alles bleibt die Taste frei.
@@ -106,6 +116,7 @@ export function handleShortcut(taste: string): boolean {
       infoUmschalten();
       return true;
     case 'Home':
+      useInfoWahl.setState({ gewaehlt: false });
       s.setCamera({ ...DEFAULT_STATE.camera });
       return true;
     case '?':
@@ -145,6 +156,7 @@ export function useShortcuts(): void {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (istEingabefeld(e.target)) return;
+      if (e.key === ' ' && nimmtLeertaste(e.target)) return;
       if (handleShortcut(e.key)) e.preventDefault();
     };
     // Wer im Kino das Vollbild verlässt (Escape schluckt der Browser dort

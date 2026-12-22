@@ -25,6 +25,8 @@ import { HINWEIS_MAUS_MS, hinweisZeigen } from './hinweis';
 export const RUHE_SEK = 120;
 export const RUHE_LESEN_SEK = 300;
 const PRUEF_MS = 1000;
+/** Zuletzt durfte die Demo nicht anlaufen (Kino, offene Karte …); erst danach beginnt die Frist. */
+let gesperrtMs = Number.NEGATIVE_INFINITY;
 
 /** So lange nach dem Loslassen folgen Klick und nachgestellte Mausereignisse. */
 const KLICK_FRIST_MS = 600;
@@ -223,6 +225,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     demoSofort();
   };
   bewegung?.addEventListener('change', bewegungGewechselt);
+  gesperrtMs = Number.NEGATIVE_INFINITY;
   const uhr = setInterval(ruhePruefen, PRUEF_MS);
 
   return () => {
@@ -264,5 +267,7 @@ function fristSek(): number {
 }
 
 export function ruhePruefen(): void {
-  if (ruheMs() >= fristSek() * 1000 && demoBeiRuheErlaubt()) demoStarten({ merken: true });
+  const jetzt = Date.now();
+  if (!demoBeiRuheErlaubt()) { gesperrtMs = jetzt; return; }
+  if (Math.min(ruheMs(), jetzt - gesperrtMs) >= fristSek() * 1000) demoStarten({ merken: true });
 }

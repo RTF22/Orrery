@@ -241,6 +241,7 @@ describe('BodyTree mit Suche', () => {
     act(() => { useWerkzeug.getState().suchen('tit'); });
     expect(zeilen()).toEqual(['Titan anzeigen', 'Titania anzeigen']);
     expect(screen.queryByRole('button', { name: 'Ganzes System' })).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('2 Körper gefunden');
     act(() => { useWerkzeug.getState().suchen(''); });
     expect(screen.getByRole('button', { name: 'Europa' })).toBeTruthy();
   });

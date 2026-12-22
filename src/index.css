@@ -108,6 +108,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 }
 .demo-hinweis.an { opacity: .92; visibility: visible; transition: opacity 1s; }
 .demo-hinweis.ueber-zeit { bottom: 142px; }
+.demo-hinweis.sofort { transition: none; }
 .ui-ebene.geht { opacity: 0; transition: opacity .5s; }
 .ui-ebene.kommt { animation: ebene-auf .5s; }
 @keyframes ebene-auf { from { opacity: 0; } }

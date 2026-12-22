@@ -148,9 +148,12 @@ function zeige(lage: DemoLage, zielId: string): void {
  * Startet die Demo. `merken`: Nach dem Aufwachen fliegt die Kamera zur jetzigen
  * Ansicht zurück; sonst übernimmt der Nutzer am gezeigten Körper. Beim Laden
  * der Seite, vor dem ersten Bild, beginnt sie hinter dem Vorhang an der Erde,
- * später an der gezeigten Lage. `vonHand`: ausdrücklich verlangt.
+ * später an der gezeigten Lage. `vonHand`: ausdrücklich verlangt. `abJd`:
+ * Datum, ab dem die Fahrt läuft, sonst das eingestellte.
  */
-export function demoStarten({ merken, vonHand = false }: { merken: boolean; vonHand?: boolean }): void {
+export function demoStarten(
+  { merken, vonHand = false, abJd }: { merken: boolean; vonHand?: boolean; abJd?: number },
+): void {
   if (useDemo.getState().laeuft) return;
   demoSofort();
   // Gleitet das Datum noch, gilt schon sein Ende.
@@ -164,11 +167,13 @@ export function demoStarten({ merken, vonHand = false }: { merken: boolean; vonH
   if (useInfoKarte.getState().offen) useInfoKarte.getState().schliessen();
   if (useSteuerKarte.getState().offen) useSteuerKarte.getState().schliessen();
 
-  const s = useStore.getState();
+  const davor = useStore.getState();
   vorher = {
-    camera: structuredClone(s.camera), time: { ...s.time }, display: { ...s.display },
-    visible: { ...s.visible }, thema: s.ui.info.thema,
+    camera: structuredClone(davor.camera), time: { ...davor.time }, display: { ...davor.display },
+    visible: { ...davor.visible }, thema: davor.ui.info.thema,
   };
+  if (abJd !== undefined) useStore.setState({ time: { ...davor.time, jd: abJd } });
+  const s = useStore.getState();
   zurueck = merken;
   handstart = vonHand;
   jdStart = s.time.jd;
@@ -299,6 +304,9 @@ export function demoWecken(): void {
     const v = vorher;
     // Mitten im Flug gilt der Körper, bei dem die Kamera gerade ist; sein Bogen gibt die Ansicht vor.
     const halt = nach === null ? null : koerper(von) === refId ? von : nach;
+    // Das ruhige Tempo der Station bleibt: Mit einem Tag je Sekunde drehte sich der Körper unter der Kamera weg.
+    const bleibt = halt ?? von;
+    if (bleibt.art === 'station') v.time = { ...v.time, rateDaysPerSec: bleibt.station.tageProSek };
     if (halt === null) {
       v.camera = umlauf(v, refId, kugelUm(pose.positionKm, scaledPositionAt(refId, bodyIndex, pose.jd, scale)));
     } else {

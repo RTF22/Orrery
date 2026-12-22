@@ -183,6 +183,11 @@ export function sitzungMerkenSchreiben(ablage: Ablage | null, an: boolean): void
 /** Eine benannte Einstellung; `state` ist ein Patch im Profil `ansicht`. */
 export interface Ansicht { name: string; state: Plain }
 
+/** Nennt ein Link oder eine Ansicht ein Ziel? Dann gilt es als ausgewählt (ui/info/infoWahl.ts). */
+export function nenntZiel(patch: Plain | null): boolean {
+  return patch !== null && istPlain(patch.camera) && typeof patch.camera.targetId === 'string';
+}
+
 export type ImportFehler = 'umschlag' | 'leer';
 
 export interface ImportErgebnis {

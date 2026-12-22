@@ -214,6 +214,9 @@ export function BodyTree(): React.JSX.Element {
       {/* Steht immer da, damit Vorlesehilfen den späteren Inhalt melden. */}
       <p role="status" className="m-0 px-2 text-leise">
         {gefiltert && treffer.length === 0 ? t('suche.keinTreffer') : null}
+        {gefiltert && treffer.length > 0 ? (
+          <span className="sr-only">{`${treffer.length} ${t(treffer.length === 1 ? 'suche.treffer1' : 'suche.treffer')}`}</span>
+        ) : null}
       </p>
       {gefiltert ? (
         <ul className="m-0 flex list-none flex-col p-0">

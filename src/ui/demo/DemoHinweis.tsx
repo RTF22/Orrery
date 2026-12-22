@@ -2,11 +2,12 @@ import { useEffect } from 'react';
 import { ablageHolen } from '../../store/persist';
 import { t } from '../i18n';
 import { useGrob } from '../fenster';
+import { useInfoSpalte } from '../info/spalte';
 import { gesehenMerken, useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { useWerkzeug } from '../werkzeug';
 import { useDemo, vorhangWeg } from './ablauf';
-import { HINWEIS_GESEHEN_MS, useDemoHinweis } from './hinweis';
+import { HINWEIS_GESEHEN_MS, steuerhinweisWeicht, useDemoHinweis } from './hinweis';
 import type { HinweisArt } from './hinweis';
 
 const text = (art: HinweisArt, grob: boolean): string => {
@@ -20,10 +21,15 @@ const text = (art: HinweisArt, grob: boolean): string => {
  * bekommen den Text getrennt davon genau einmal.
  */
 export function DemoHinweis(): React.JSX.Element {
-  const { art, an, ansage } = useDemoHinweis();
+  const { art, an, ansage, sofort } = useDemoHinweis();
   const grob = useGrob();
   const karteOffen = [useInfoKarte((s) => s.offen), useSteuerKarte((s) => s.offen)].includes(true);
-  // Am Handy läge er sonst auf dem Bogen.
+  const werkzeug = useWerkzeug((s) => s.offen);
+  const { offen: infoOffen } = useInfoSpalte();
+  useEffect(() => {
+    if (werkzeug !== null || infoOffen || karteOffen) steuerhinweisWeicht();
+  }, [werkzeug, infoOffen, karteOffen]);
+  // Am Handy läge er sonst auf einem Bogen, der schon vor der Demo offen war.
   const bogenOffen = useWerkzeug((s) => s.infoBogen || s.offen !== null) && grob;
   const sichtbar = an && (art === 'demo' || (!karteOffen && !bogenOffen));
   const steuernSichtbar = sichtbar && art === 'steuern';
@@ -36,7 +42,7 @@ export function DemoHinweis(): React.JSX.Element {
   }, [steuernSichtbar]);
   return (
     <>
-      <div aria-hidden="true" className={`demo-hinweis ${art === 'demo' ? '' : 'ueber-zeit'} ${sichtbar ? 'an' : ''}`}>
+      <div aria-hidden="true" className={`demo-hinweis ${art === 'demo' ? '' : 'ueber-zeit'} ${sichtbar ? 'an' : ''} ${sofort ? 'sofort' : ''}`}>
         {text(art, grob)}
       </div>
       <div role="status" className="sr-only">{ansage === null || !sichtbar ? '' : text(ansage, grob)}</div>

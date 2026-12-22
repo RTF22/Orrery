@@ -481,7 +481,9 @@ function demoTaktSteuerung(u: SteuerungUmgebung): boolean {
   const { bild, gedrueckt } = roh === null ? { bild: null, gedrueckt: null } : padAuswerten(roh, padVorher ?? []);
   const imFlug = useDemo.getState().rueckflug;
   if (bild?.eingabe === true && imFlug) {
-    // Der Vorzustand bleibt: Die Auswertung danach sieht dieselbe Flanke.
+    // Der Vorzustand bleibt: Die Auswertung danach sieht dieselbe Flanke, auch
+    // wenn der Controller mit diesem Druck erst auftaucht.
+    padVorher ??= [];
     demoSofort();
     return false;
   }
