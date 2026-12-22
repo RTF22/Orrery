@@ -13,7 +13,7 @@ Commits auf `gestaltung`: `0041aba` (Rechnung am Ort), `d5815bb` (Regie), `dd339
 | Prüfung | Ergebnis |
 |---|---|
 | Lint, Typen | ohne Befund |
-| Tests | 6966 bestanden |
+| Tests | 6967 bestanden |
 | Build | erfolgreich; Hauptchunk 1 713,83 kB (gzip 486,72 kB), Frageschwelle 1 725 kB |
 
 ## 3. Messungen
