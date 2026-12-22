@@ -203,8 +203,6 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
 
 ## 7. Unschärfen
 
-- Am Touchgerät sind Verweise im Fließtext 44 px hoch; Zeilen mit Verweis stehen dadurch sichtbar weiter auseinander
-  (schon vor der Umgestaltung so).
 - Ereignisansicht hochkant mit offenem Text: die Erde ragt aus der freien Fläche (gehört zur Neugestaltung der
   Sonnenfinsternis-Ansicht).
 - Der Hinweis kann am Handy den Körpernamen überdecken.
@@ -225,5 +223,13 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
    eigener kleiner Schritt nach der Handprüfung; der Hauptchunk läge dann bei rund 1 450 kB.)
 2. **Datenschutztext** im Homepage-Projekt prüfen und nachziehen (§4)? (Empfehlung: ja, vor der Veröffentlichung.)
 3. **Handprüfung** nach §5.
-4. **Danach Making-of-Seiten** nachführen, damit Bilder und Zahlen den fertigen Stand zeigen? (Empfehlung: ja.) Merge,
-   Push, Tag und Deploy bleiben bis zu deinem Ja offen.
+4. **Freigabe:** Merge, Push, Tag und Deploy bleiben bis zu deinem Ja offen.
+
+## Nachtrag (22.12.2026)
+
+- Verweise im Fließtext halten am Touchgerät jetzt den Zeilenabstand (22,7 px je Zeile, 412×915 gemessen); ihre
+  Trefferfläche ist 39 px hoch.
+- Ein Link mit `body=` zeigt den Körper wie ein Klick von der beleuchteten Seite. Winkel aus `p=` bleiben unverändert.
+- Die drei Korrekturen der Doku-Seiten von `master` sind eingemischt, die Ereignisseite bindet ihr Stylesheet ebenso
+  mit Inhaltskennung ein. Die Making-of-Seiten sind nachgeführt (`docs/entstehung-abnahme.md`).
+- Endstand: 6713 Tests, Typprüfung und Lint ohne Befund, Hauptchunk 1 675,40 kB (gzip 471,92 kB).
