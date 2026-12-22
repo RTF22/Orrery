@@ -9,7 +9,7 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
-import { ereignisVerlassen } from '../ereignisse/ablauf';
+import { ausEreignisBlenden, ereignisVerlassen } from '../ereignisse/ablauf';
 
 /** Faktor je Tastendruck auf die Zeitraffung — multiplikativ, nie additiv. */
 const RATE_SCHRITT = 1.5;
@@ -107,7 +107,7 @@ export function handleShortcut(taste: string): boolean {
       }
       return false;
     case 'g':
-      himmelUmschalten();
+      ausEreignisBlenden(himmelUmschalten);
       return true;
     case 'l':
       s.setUi({ language: s.ui.language === 'de' ? 'en' : 'de' });
@@ -116,8 +116,10 @@ export function handleShortcut(taste: string): boolean {
       infoUmschalten();
       return true;
     case 'Home':
-      useInfoWahl.setState({ gewaehlt: false });
-      s.setCamera({ ...DEFAULT_STATE.camera });
+      ausEreignisBlenden(() => {
+        useInfoWahl.setState({ gewaehlt: false });
+        s.setCamera({ ...DEFAULT_STATE.camera });
+      });
       return true;
     case '?':
       useSteuerKarte.getState().oeffnen();

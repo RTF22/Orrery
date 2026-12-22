@@ -253,6 +253,17 @@ Ereignisansicht. Der Klick auf deren Körper bewegt die Kamera nicht mehr. Ein g
   nicht. Während der Demo gesichert war die Ansicht davor (Jupiter).
 - **Ohne Bildschleife** steht die Fläche nach 3,5 s wieder offen; mit weniger Bewegung wechselt alles sofort.
 
+**Ergänzt:**
+
+- Auch Pos1, G und ein anderer Kameramodus im Werkzeug „Kamera“ verlassen das Ereignis über die Blende, ebenso führt sie
+  von Ereignis und Himmelsansicht in die Demo. Flugtasten und Kino (C) wechseln direkt. Im Browser gemessen (Pos1, G,
+  „Demo ansehen“ aus beiden): Der Zustand wechselt bei Deckkraft 1, sie ändert sich je Bild um höchstens 0,05.
+- Eine gehaltene Eingabetaste löst nach der Blende bis zum Loslassen nichts mehr aus.
+- Der Klick auf den gezeigten Körper merkt keine Auswahl mehr; sonst ging der Infotext erst nach dem Beenden auf. Über ≡
+  bleibt er erreichbar.
+
+Endstand: 6727 Tests, Hauptchunk 1 674,70 kB.
+
 ## Entscheidungen (22.12.2026)
 
 - **Handprüfung:** Jens: „ok“, ohne Einzelbefunde.

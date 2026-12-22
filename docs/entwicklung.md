@@ -120,10 +120,12 @@ ungültiges Fragment bleibt ohne Wirkung.
 ## Ereignisansicht
 
 Sie zeigt eine Finsternis im echten Maßstab (`src/ui/ereignisse/ablauf.ts`).
-Betreten aus der Liste, Beenden (Knopf, Esc) und die Wahl eines anderen Körpers
-wechseln Maßstab, Datum und Kamera im Dunkeln einer Blende (`src/ui/blende.ts`);
-beim Laden mit einem Link steht die Ansicht sofort. Wählt man den Körper, den sie
-zeigt, bleibt die Kamera stehen; der Infotext öffnet sich nach dem Beenden.
+Betreten aus der Liste, Beenden (Knopf, Esc), die Wahl eines anderen Körpers,
+Pos1, G und ein anderer Kameramodus im Werkzeug „Kamera“ wechseln Maßstab, Datum
+und Kamera im Dunkeln einer Blende (`src/ui/blende.ts`); Flugtasten und Kino (C)
+wechseln direkt. Beim Laden mit einem Link steht die Ansicht sofort. Wählt man
+den Körper, den sie zeigt, geschieht nichts; sein Infotext bleibt über ≡
+erreichbar.
 
 ## Einbettung
 
@@ -188,7 +190,8 @@ Hintergrund-Tab, bei offener Info- oder Steuerungskarte, offenem Menü „Teilen
 und speichern“ oder offener Datumswahl, während ein Textfeld den Fokus hat und
 wenn `ui.demoBeiRuhe` aus ist. Solange eines davon gilt, zählt die Ruhe nicht:
 Die Frist beginnt danach von vorn. „Demo ansehen“ in der
-Info-Karte („?“, Reiter „Bedienung“) startet sie von Hand.
+Info-Karte („?“, Reiter „Bedienung“) startet sie von Hand, aus Ereignis- und
+Himmelsansicht über eine Blende.
 
 **Ablauf:** Beim Laden bleibt das Bild dunkel, bis die Erde bereit ist, höchstens
 sechs Sekunden. Danach folgen die Stationen ohne Schnitt. Namen und Marker sind

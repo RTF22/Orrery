@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { CameraPanel } from './CameraPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ import { createCameraController, letztePose } from '../../render/camera/controll
 import { laenge } from '../../render/camera/flug';
 import { formatZahl } from '../format';
 import { t } from '../i18n';
+import { blendeSofort, useBlende } from '../blende';
 import { starteEreignis } from '../ereignisse/ablauf';
 import { fokusAbstand } from '../../sim/scale';
 import { bodyIndex } from '../../data';
@@ -39,7 +40,11 @@ describe('CameraPanel', () => {
   it('Moduswechsel aus der Ereignisansicht setzt den Abstand des eigenen Maßstabs', () => {
     starteEreignis('sofi-2027-08-02');
     render(<CameraPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Geheftet' }));
+    expect(useBlende.getState().phase).toBe('aus');
     fireEvent.click(screen.getByRole('button', { name: 'Verfolgung' }));
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    act(() => { blendeSofort(); });
     const s = useStore.getState();
     expect(s.ui.ereignis).toBeNull();
     expect(s.camera.mode).toBe('follow');

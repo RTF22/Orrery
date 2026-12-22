@@ -171,6 +171,9 @@ describe('Aufwachen', () => {
     });
     bilder(R);
     demoStarten({ merken: true });
+    // Aus dem Himmel beginnt sie über eine Blende.
+    blendeSofort();
+    expect(demoLaeuft()).toBe(true);
     bilder(5);
     aufwachen();
     expect(demoLaeuft()).toBe(false);
@@ -240,7 +243,11 @@ describe('Aufwachen', () => {
     starteEreignis('sofi-2027-08-02');
     bilder(R);
     demoStarten({ merken: true });
-    expect(useDemo.getState()).toEqual({ laeuft: true, vorhang: 'auf' });
+    expect(demoLaeuft()).toBe(false);
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    blendeGeschlossen();
+    expect(useDemo.getState()).toEqual({ laeuft: true, vorhang: null });
+    expect(useStore.getState().ui.ereignis).toBeNull();
     const { fly } = useStore.getState().camera;
     expect(Math.hypot(fly.x, fly.y, fly.z)).toBeGreaterThan(scaledRadius(bodyIndex.earth!, useStore.getState().scale));
   });

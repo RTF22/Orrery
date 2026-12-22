@@ -95,14 +95,14 @@ const ausEreignis = (optionen: FahrtOptionen): boolean =>
  * Sonnentext. Die Auswahl öffnet den Infotext (./info/infoWahl.ts).
  *
  * Die Ereignisansicht zeigt den echten Maßstab: Zu ihrem eigenen Körper bleibt
- * die Kamera dort stehen, zu einem anderen führt eine Blende.
+ * die Kamera dort stehen, und der Infotext bleibt zu, der sonst erst nach dem
+ * Beenden aufginge; zu einem anderen führt eine Blende.
  */
 export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
   const body = bodyIndex[id];
   if (body === undefined) return;
   const { camera, ui } = useStore.getState();
   if (ui.ereignis !== null && camera.mode === 'attached' && camera.targetId === id) {
-    useInfoWahl.setState({ gewaehlt: true });
     useStore.getState().setInfo({ thema: null });
     return;
   }

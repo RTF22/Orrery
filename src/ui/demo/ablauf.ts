@@ -121,26 +121,33 @@ function zeige(lage: DemoLage, zielId: string): void {
   }));
 }
 
+interface DemoStart { merken: boolean; vonHand?: boolean; abJd?: number }
+
 /**
  * Startet die Demo. `merken`: Das Aufwachen führt zur jetzigen Ansicht zurück;
  * sonst übernimmt der Nutzer am gezeigten Körper. Beim Laden
  * der Seite, vor dem ersten Bild, beginnt sie hinter dem Vorhang an der Erde,
- * später an der gezeigten Lage. `vonHand`: ausdrücklich verlangt. `abJd`:
+ * später an der gezeigten Lage. Aus Ereignis- und Himmelsansicht führt eine
+ * Blende zur ersten Station: Ihre Lage gilt nur im echten Maßstab. `vonHand`: ausdrücklich verlangt. `abJd`:
  * Datum, ab dem die Fahrt läuft, sonst das eingestellte.
  */
-export function demoStarten(
-  { merken, vonHand = false, abJd }: { merken: boolean; vonHand?: boolean; abJd?: number },
-): void {
+export function demoStarten(optionen: DemoStart): void {
   if (demoLaeuft()) return;
   hinweisAus();
   fahrtAbbrechen();
   // Auch ohne laufenden Film: Ein nur angehaltener liefe sonst nach seiner Ruhefrist in der Demo an.
   stopCinema();
-  const ausEreignis = useStore.getState().ui.ereignis !== null;
-  beendeEreignis();
   if (useInfoKarte.getState().offen) useInfoKarte.getState().schliessen();
   if (useSteuerKarte.getState().offen) useSteuerKarte.getState().schliessen();
+  const { camera, ui } = useStore.getState();
+  const neuAnsetzen = ui.ereignis !== null || camera.mode === 'geozentrisch';
+  if (neuAnsetzen && letztePose() !== null) blenden(() => { beginnen(optionen, true); });
+  else beginnen(optionen, neuAnsetzen);
+}
 
+function beginnen({ merken, vonHand = false, abJd }: DemoStart, neuAnsetzen: boolean): void {
+  if (demoLaeuft()) return;
+  beendeEreignis();
   const davor = useStore.getState();
   vorher = {
     camera: structuredClone(davor.camera), time: { ...davor.time }, display: { ...davor.display },
@@ -156,8 +163,6 @@ export function demoStarten(
   bildmitteSperren(true);
 
   const pose = letztePose();
-  // Himmel und Ereignis zeigen den echten Maßstab: Ihre Lage gilt in dem der Fahrt nicht.
-  const neuAnsetzen = ausEreignis || s.camera.mode === 'geozentrisch';
   const beimLaden = pose === null;
   oberflaecheWeg = beimLaden;
   startMs = performance.now();
@@ -173,9 +178,7 @@ export function demoStarten(
     von = abflug(von, nach, s.time.jd, s.scale, seitenverhaeltnis());
     zeige(flugLage(von, nach, 0, s.time.jd, s.scale, seitenverhaeltnis()), koerper(nach));
   }
-  // Den Sprung an den Beginn der Fahrt deckt das Aufblenden.
-  if (neuAnsetzen) kameraSchnittMelden();
-  useDemo.setState({ laeuft: true, vorhang: beimLaden ? 'zu' : neuAnsetzen ? 'auf' : null });
+  useDemo.setState({ laeuft: true, vorhang: beimLaden ? 'zu' : null });
   if (!beimLaden) hinweisZeigen('demo', HINWEIS_START_MS);
 }
 

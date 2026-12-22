@@ -6,6 +6,7 @@ import { scaledPositionAt } from '../../sim/scale';
 import { letztePose } from '../../render/camera/controller';
 import { laenge, minus } from '../../render/camera/flug';
 import { flugStarten, heftenUm } from '../steuerung/anwenden';
+import { ausEreignisBlenden } from '../ereignisse/ablauf';
 import { himmelStarten, himmelVerlassen } from '../himmelsmodus';
 import { t } from '../i18n';
 import { ReglerZeile } from '../ReglerZeile';
@@ -115,7 +116,11 @@ export function CameraPanel(): React.JSX.Element {
               type="button"
               aria-pressed={camera.mode === modus}
               title={modus === 'geozentrisch' ? `${t('camera.mode.geozentrisch')} (G)` : undefined}
-              onClick={() => { waehleModus(modus); }}
+              onClick={() => {
+                // Der schon gewählte Modus verlässt eine Ereignisansicht nicht.
+                if (camera.mode === modus) waehleModus(modus);
+                else ausEreignisBlenden(() => { waehleModus(modus); });
+              }}
               className={wahlKnopf(camera.mode === modus)}
             >
               {t(`camera.mode.${modus}`)}

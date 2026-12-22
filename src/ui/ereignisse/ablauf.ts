@@ -134,6 +134,12 @@ export function ereignisZeigen(kennung: string): void {
   if (ereignisZuKennung(kennung) !== undefined) blenden(() => { starteEreignis(kennung); });
 }
 
+/** Führt einen Wechsel aus, der die Ereignisansicht verlässt: bei offener über eine Blende, sonst sofort. */
+export function ausEreignisBlenden(tu: () => void): void {
+  if (useStore.getState().ui.ereignis !== null) blenden(tu);
+  else tu();
+}
+
 /** Verlässt die Ereignisansicht über eine Blende. */
 export function ereignisVerlassen(): void {
   if (useStore.getState().ui.ereignis !== null) blenden(beendeEreignis);

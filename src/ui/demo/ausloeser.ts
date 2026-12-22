@@ -74,6 +74,9 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
   let folgenBisMs = 0;
   let weckDruck: { ms: number; x: number; y: number } | null = null;
   const tasten = new Set<string>();
+  /** Gedrückte Tasten, die gewirkt haben, und die, deren Wiederholungen seit Beginn einer Blende stumm sind. */
+  const gehalten = new Set<string>();
+  const stumm = new Set<string>();
   let radSeitMs = Number.NEGATIVE_INFINITY;
   let radZuletztMs = Number.NEGATIVE_INFINITY;
   let anker: { x: number; y: number } | null = null;
@@ -151,6 +154,8 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     eingabeVermerken();
     const kennung = e.code !== '' ? e.code : e.key;
     if (e.type === 'keyup') {
+      gehalten.delete(kennung);
+      stumm.delete(kennung);
       if (tasten.delete(kennung)) schlucken(e);
       return;
     }
@@ -159,10 +164,13 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
       // Neuer Druck: Das Loslassen kam nie an.
       tasten.delete(kennung);
     }
-    if (e.type !== 'keydown' || !wecktTaste(e) || !gesperrt()) return;
+    if (e.type !== 'keydown') return;
+    // Eine gehaltene Eingabetaste löste ihren Knopf nach der Blende sonst immer wieder aus.
+    if (e.repeat && stumm.has(kennung)) { schlucken(e); return; }
+    if (!wecktTaste(e) || !gesperrt()) { gehalten.add(kennung); return; }
     schlucken(e);
-    // Wiederholungen stammen von der Taste, die die Demo gestartet hat.
-    if (e.repeat) return;
+    // Wiederholungen stammen von der Taste, die Demo oder Blende ausgelöst hat.
+    if (e.repeat) { stumm.add(kennung); return; }
     tasten.add(kennung);
     wecken();
   };
@@ -183,7 +191,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     }
   };
 
-  const vergessen = (): void => { zeiger.clear(); tasten.clear(); };
+  const vergessen = (): void => { for (const m of [zeiger, tasten, gehalten, stumm]) m.clear(); };
   const onSichtbar = (): void => { eingabeVermerken(); };
 
   // Nur solange nötig nicht passiv: Sonst wartete jedes Scrollen in der Oberfläche auf diesen Hörer.
@@ -213,7 +221,10 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
   fenster.document.addEventListener('visibilitychange', onSichtbar);
   const abbestellen = [
     useDemo.subscribe((neu, alt) => { if (neu.laeuft !== alt.laeuft) sperreGewechselt(); }),
-    useBlende.subscribe(sperreGewechselt),
+    useBlende.subscribe(() => {
+      if (blendeSchliesst()) for (const k of gehalten) stumm.add(k);
+      sperreGewechselt();
+    }),
   ];
   sperreGewechselt();
   // Wird Bewegungsarmut eingeschaltet, endet eine von selbst gestartete Demo ohne Blende.

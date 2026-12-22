@@ -489,7 +489,7 @@ describe('fahreZu und die Ereignisansicht', () => {
     }
   });
 
-  it.each([['sofi-2026-08-12', 'earth'], ['mofi-2026-03-03', 'moon']])('%s: Der Zielkörper %s wird nur ausgewählt', (kennung, id) => {
+  it.each([['sofi-2026-08-12', 'earth'], ['mofi-2026-03-03', 'moon']])('%s: Der Zielkörper %s bewegt nichts und öffnet später keinen Text', (kennung, id) => {
     starteEreignis(kennung);
     const { camera, time } = useStore.getState();
     expect(camera.targetId).toBe(id);
@@ -499,7 +499,7 @@ describe('fahreZu und die Ereignisansicht', () => {
     expect(useStore.getState().camera).toBe(camera);
     expect(useStore.getState().time).toBe(time);
     expect(useStore.getState().ui.ereignis?.kennung).toBe(kennung);
-    expect(useInfoWahl.getState().gewaehlt).toBe(true);
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
   });
 
   it('lässt sie bei gleichem Ziel und Modus stehen', () => {

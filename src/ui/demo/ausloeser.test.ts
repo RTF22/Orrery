@@ -211,6 +211,23 @@ describe('im Abblenden', () => {
   });
 });
 
+it('eine gehaltene Taste, die eine Blende auslöst, wiederholt sich bis zum Loslassen nicht', () => {
+  const wechsel = vi.fn();
+  const ausloesen = (e: Event): void => { if ((e as KeyboardEvent).key === 'Enter') blenden(wechsel); };
+  document.body.addEventListener('keydown', ausloesen);
+  taste('keydown', 'Enter');
+  // Die erste Wiederholung kommt je nach Einstellung erst im Dunkeln.
+  blendeSofort();
+  for (let i = 0; i < 5; i++) expect(taste('keydown', 'Enter', { repeat: true }).defaultPrevented).toBe(true);
+  expect(useBlende.getState().phase).toBe('aus');
+  taste('keyup', 'Enter');
+  expect(gesehen).toEqual(['keydown', 'keyup']);
+  taste('keydown', 'Enter');
+  blendeSofort();
+  expect(wechsel).toHaveBeenCalledTimes(2);
+  document.body.removeEventListener('keydown', ausloesen);
+});
+
 it('auch ohne Demo bewirken Eingaben nichts, solange eine Blende abdunkelt', () => {
   const wechsel = vi.fn();
   blenden(wechsel);

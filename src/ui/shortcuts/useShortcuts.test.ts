@@ -291,6 +291,17 @@ describe('handleShortcut — Ereignisansicht', () => {
     expect(handleShortcut('Escape')).toBe(false);
   });
 
+  it.each([['Home', 'attached'], ['g', 'geozentrisch']])('%s verlässt sie über eine Blende', (taste, modus) => {
+    starteEreignis('sofi-2027-08-02');
+    const { camera } = useStore.getState();
+    expect(handleShortcut(taste)).toBe(true);
+    expect(useStore.getState().camera).toBe(camera);
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    blendeSofort();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().camera.mode).toBe(modus === 'attached' ? DEFAULT_STATE.camera.mode : modus);
+  });
+
   it('Escape beendet zuerst den Film, dann das Ereignis, dann den Himmelsmodus', () => {
     starteEreignis('sofi-2027-08-02');
     useStore.getState().setCinema({ running: true });
