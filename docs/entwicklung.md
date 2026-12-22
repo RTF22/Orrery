@@ -32,10 +32,10 @@ lädt sie mit dem übrigen `dist/` hoch.
 
 ## Veröffentlichung
 
-Die Seite ist rein statisch und liegt unter `https://orrery3d.de` und
-`https://www.jensfricke.com/Orrery/`. Der Build nutzt relative Pfade (Vite-Basis `./`),
-damit dieselben Dateien an beiden Adressen laufen; der Entwicklungsserver bleibt unter
-`/Orrery/`. Hochgeladen wird per FTPS auf den Webspace:
+Die Seite ist rein statisch und liegt unter `https://orrery3d.de`; die ältere Adresse
+`https://www.jensfricke.com/Orrery/` leitet dorthin weiter. Der Build nutzt relative Pfade
+(Vite-Basis `./`), damit dieselben Dateien im Stamm der Domain und in einem Unterordner
+laufen; der Entwicklungsserver bleibt unter `/Orrery/`. Hochgeladen wird per FTPS auf den Webspace:
 
 ```
 cp .env.example .env.local   # Zugangsdaten eintragen (git-ignoriert)

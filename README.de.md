@@ -59,10 +59,10 @@ der Planeten.
 
 ## Quellen und Literatur
 
-- **91 Quellenkarten** verbinden die Texte mit öffentlichem Referenzmaterial: NASA (50),
-  Wikipedia (23), JPL (11), ESA (4), IAU (1) und zwei weitere. Sie öffnen in einem neuen Tab
+- **92 Quellenkarten** verbinden die Texte mit öffentlichem Referenzmaterial: NASA (50),
+  Wikipedia (23), JPL (11), ESA (4), IAU (1) und drei weitere. Sie öffnen in einem neuen Tab
   und werden nie eingebettet.
-- **761 Fachpublikationen** bilden den Literaturkatalog der Hochschultexte, 737 davon mit DOI.
+- **763 Fachpublikationen** bilden den Literaturkatalog der Hochschultexte, 737 davon mit DOI.
   Jeder Eintrag wird automatisch gegen Crossref oder arXiv geprüft
   (`npm run literatur:pruefen`).
 - **69 Belegdateien** in [`docs/belege/hochschule/`](docs/belege/hochschule/) halten für jeden

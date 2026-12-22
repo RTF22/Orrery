@@ -58,9 +58,9 @@ planets.
 
 ## Sources and literature
 
-- **91 source cards** link each text to public reference material: NASA (50), Wikipedia (23),
-  JPL (11), ESA (4), IAU (1) and two others. They open in a new tab and are never embedded.
-- **761 publications** form the literature catalogue of the university texts, 737 of them
+- **92 source cards** link each text to public reference material: NASA (50), Wikipedia (23),
+  JPL (11), ESA (4), IAU (1) and three others. They open in a new tab and are never embedded.
+- **763 publications** form the literature catalogue of the university texts, 737 of them
   with a DOI. Each entry is checked automatically against Crossref or arXiv
   (`npm run literatur:pruefen`).
 - **69 evidence files** in [`docs/belege/hochschule/`](docs/belege/hochschule/) record, for
