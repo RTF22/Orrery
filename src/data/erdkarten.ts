@@ -9,9 +9,12 @@ export const ERDKARTEN: readonly { readonly breite: number; readonly pfad: strin
   { breite: 4096, pfad: 'textures/earth/zusatz-4096.ktx2' },
 ];
 
+/** Lineare Reflexion einer geschlossenen Wolkendecke; Begründung in scripts/erdkarten.py. */
+export const WOLKEN_REFLEXION = 0.8;
+
 /**
  * Flächengewichtete lineare Mittel: `mitWolken` der Tageskarte unter den Wolken
- * (Wolkenreflexion 0,8), `wolkenAnteil` der Deckung.
+ * (mit WOLKEN_REFLEXION), `wolkenAnteil` der Deckung.
  */
 export const ERD_MITTEL: { readonly mitWolken: number; readonly wolkenAnteil: number } = {
   mitWolken: 0.2845,

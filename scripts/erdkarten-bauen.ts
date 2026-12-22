@@ -22,7 +22,7 @@ export const HOECHSTABWEICHUNG = 4;
 const KANAELE = ['Wolken', 'Stadtlicht', 'Wasser'] as const;
 
 interface Stufe { breite: number; pfad: string }
-export interface ErdMittel { mitWolken: number; wolkenAnteil: number }
+export interface ErdMittel { mitWolken: number; wolkenAnteil: number; wolkenReflexion: number }
 interface Quellen { wolken: Hochquelle; nacht: Hochquelle; wasser: Hochquelle }
 
 export function zusatzPfad(breite: number): string {
@@ -51,9 +51,12 @@ export function datenlisteText(stufen: readonly Stufe[], mittel: ErdMittel): str
       .map((s) => `  { breite: ${s.breite}, pfad: '${s.pfad}' },`),
     '];',
     '',
+    '/** Lineare Reflexion einer geschlossenen Wolkendecke; Begründung in scripts/erdkarten.py. */',
+    `export const WOLKEN_REFLEXION = ${mittel.wolkenReflexion};`,
+    '',
     '/**',
     ' * Flächengewichtete lineare Mittel: `mitWolken` der Tageskarte unter den Wolken',
-    ' * (Wolkenreflexion 0,8), `wolkenAnteil` der Deckung.',
+    ' * (mit WOLKEN_REFLEXION), `wolkenAnteil` der Deckung.',
     ' */',
     'export const ERD_MITTEL: { readonly mitWolken: number; readonly wolkenAnteil: number } = {',
     `  mitWolken: ${mittel.mitWolken},`,

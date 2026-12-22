@@ -24,7 +24,7 @@ _spec.loader.exec_module(textur_mittel)
 # Lineare Reflexion einer dichten Wolkendecke. Dicke Wolken werfen 70 bis 90 %
 # des Lichts zurück, dünne weniger; die Abstufung trägt schon die Deckung.
 # 0,8 liegt in diesem Bereich und lässt unter dem ACES-Tonemapping noch
-# Zeichnung, wo 1,0 in Weiß überginge. Der Shader muss denselben Wert nehmen.
+# Zeichnung, wo 1,0 in Weiß überginge. Der Shader liest den Wert aus src/data/erdkarten.ts.
 WOLKEN_REFLEXION = 0.8
 
 
@@ -67,6 +67,7 @@ def mittel(tag, wolken):
     return {
         "mitWolken": round(float((gemischt * gewicht)[zaehlt].sum() / gewicht[zaehlt].sum()), 4),
         "wolkenAnteil": round(float((deckung * gewicht).sum() / gewicht.sum()), 4),
+        "wolkenReflexion": WOLKEN_REFLEXION,
     }
 
 

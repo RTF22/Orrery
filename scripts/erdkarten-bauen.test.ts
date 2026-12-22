@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   abweichungFehler, BREITEN, datenlisteText, groesseFehler, HOECHSTGROESSE, zusatzPfad,
 } from './erdkarten-bauen.ts';
-import { ERD_MITTEL, ERDKARTEN } from '../src/data/erdkarten';
+import { ERD_MITTEL, ERDKARTEN, WOLKEN_REFLEXION } from '../src/data/erdkarten';
 
 describe('zusatzPfad', () => {
   it('legt jede Stufe neben die Albedokarten der Erde', () => {
@@ -37,13 +37,14 @@ describe('datenlisteText', () => {
   it('schreibt die Stufen aufsteigend und die Mittelwerte', () => {
     const text = datenlisteText(
       [{ breite: 2048, pfad: zusatzPfad(2048) }, { breite: 1024, pfad: zusatzPfad(1024) }],
-      { mitWolken: 0.4321, wolkenAnteil: 0.3456 },
+      { mitWolken: 0.4321, wolkenAnteil: 0.3456, wolkenReflexion: 0.75 },
     );
     expect(text).toContain('Erzeugt von scripts/erdkarten-bauen.ts');
     expect(text.indexOf('zusatz-1024')).toBeLessThan(text.indexOf('zusatz-2048'));
     expect(text).toContain("{ breite: 1024, pfad: 'textures/earth/zusatz-1024.ktx2' },");
     expect(text).toContain('mitWolken: 0.4321,');
     expect(text).toContain('wolkenAnteil: 0.3456,');
+    expect(text).toContain('export const WOLKEN_REFLEXION = 0.75;');
     expect(text.endsWith('};\n')).toBe(true);
   });
 });
@@ -71,7 +72,7 @@ describe('erzeugte Datenliste und Dateien', () => {
     expect(wolkenAnteil).toBeGreaterThan(0.1);
     expect(wolkenAnteil).toBeLessThan(0.7);
     expect(mitWolken).toBeGreaterThan(tag);
-    expect(mitWolken).toBeLessThan(0.8);
+    expect(mitWolken).toBeLessThan(WOLKEN_REFLEXION);
   });
 
   it('führt je Quelle Adresse und SHA-256', () => {
