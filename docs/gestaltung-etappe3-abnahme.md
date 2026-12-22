@@ -276,6 +276,9 @@ Ereignisansicht. Der Klick auf deren Körper bewegt die Kamera nicht mehr. Ein g
 - **Zweites Laden in Firefox** (vierter Befund: „lädt immer noch 2x“), in Firefox 162 mit 3D nachgestellt. Der
   Entwicklungsserver staute ein „Seite neu laden“ auf, weil ein Test Seiten im Projektordner anlegt, und schickte es der
   nächsten geöffneten Anwendung; diese Dateien beobachtet er nicht mehr. Der Build war davon nicht betroffen.
+- **Offen, von Jens vertagt:** In seinem laufenden Firefox lädt ein Link in einem neuen Tab weiterhin zweimal, nachdem die
+  Adresse auf `/Orrery/` gewechselt ist. In einem frischen Firefox-Profil lädt er genau einmal. Ursache unbekannt;
+  Vermutung: eine Erweiterung (NoScript). Am Ziel kommt man in beiden Fällen an.
 - **Links im offenen Tab ohne Neuladen:** Sie wirken jetzt über die Blende. Gemessen in Firefox aus Demo, Ereignis und mit
   neuem Ziel: Helligkeit 22 → 7,5 → 26,8 ohne Sprung, kein Ladevorgang; in Chromium zusätzlich Szene, Sprache, Datum und
   Himmelsansicht.
