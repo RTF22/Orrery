@@ -242,6 +242,32 @@ describe('createOrbitLines — Stärke', () => {
     }
   });
 
+  it('vervielfacht jede Deckkraft mit der eingestellten Stärke', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    const jupiter = radienAus({ jupiter: 200 });
+    const messe = (faktor: number, nurId: string | null = null) => {
+      linien.setStaerke(faktor);
+      linien.update(k, {}, true, J2000, s, 'venus', nurId, jupiter);
+      return new Map([...linien.lines.keys()].map((id) => [id, staerke(linien, id)]));
+    };
+    const voll = messe(1);
+    expect(voll.get('venus')).toBe(BAHN_DECKKRAFT_HERVOR);
+    for (const [id, wert] of messe(0.25)) expect(wert, id).toBe(voll.get(id)! * 0.25);
+    expect(messe(0.5, 'moon').get('moon')).toBe(BAHN_DECKKRAFT_HIMMEL * 0.5);
+    // Ohne Aufsummieren: zurück auf 1 ist wieder der alte Stand.
+    expect(messe(1)).toEqual(voll);
+  });
+
+  it('blendet bei Stärke 0 alle Bahnen aus und danach wieder ein', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    linien.setStaerke(0);
+    linien.update(k, {}, true, J2000, s, 'mars');
+    expect([...linien.lines.values()].some((l) => l.visible)).toBe(false);
+    linien.setStaerke(1);
+    linien.update(k, {}, true, J2000, s);
+    expect([...linien.lines.values()].every((l) => l.visible)).toBe(true);
+  });
+
   it('nimmt bei zwei großen Körpern beide Bahnen zurück', () => {
     const linien = createOrbitLines(new THREE.Scene());
     linien.update(k, {}, true, J2000, s, null, null, radienAus({ earth: 200, mars: 150 }));

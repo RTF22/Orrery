@@ -56,6 +56,8 @@ export interface SceneHandle {
   hervorgehoben: () => string | null;
   /** Trefferprüfung gegen die Kandidaten des zuletzt berechneten Bildes, für Tippen/Klick. */
   trefferBei: (x: number, y: number, art: Zeigerart) => string | null;
+  /** Faktor 0 bis 1 auf die Deckkraft der Bahnlinien; flüchtig, nicht im Store. Bei 0 sind sie weder zu sehen noch zu treffen. */
+  setBahnstaerke: (faktor: number) => void;
   /** Geladene Texturbreite je Körper, für Messungen (window.texturStand im DEV-Build). */
   texturStand: () => Record<string, number>;
   /** Geladene Breite der Himmelskarte, 0 = noch keine (window.himmelStand im DEV-Build). */
@@ -361,6 +363,7 @@ export function buildScene(
     },
     hervorgehoben: () => hover,
     trefferBei: (x, y, art) => findeTreffer({ x, y }, kandidaten(), FANG_PX[art]),
+    setBahnstaerke: (faktor) => bahnen.setStaerke(faktor),
     texturStand: () => texturen.stand(),
     himmelStand: () => milchstrasse.stand(),
     erdkartenStand: () => erdoberflaeche.stand(),

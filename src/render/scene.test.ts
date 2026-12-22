@@ -60,6 +60,7 @@ vi.mock('./labels', async (original) => ({
 }));
 
 const updateSpion = vi.fn();
+const staerkeSpion = vi.fn();
 /**
  * Bahnlinien, wie sie die reale orbits.ts in `lines` hielte (Entwurf
  * Klickflächen §4.4: kandidaten() liest Sichtbarkeit und Puffer daraus).
@@ -68,7 +69,7 @@ const updateSpion = vi.fn();
  */
 let testLinien = new Map<string, THREE.Line>();
 vi.mock('./orbits', () => ({
-  createOrbitLines: () => ({ update: updateSpion, lines: testLinien }),
+  createOrbitLines: () => ({ update: updateSpion, setStaerke: staerkeSpion, lines: testLinien }),
 }));
 
 const { buildScene } = await import('./scene');
@@ -111,6 +112,11 @@ describe('buildScene — Bahnlinien', () => {
       expect.any(THREE.Vector3), DEFAULT_STATE.visible, DEFAULT_STATE.display.orbits,
       2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null, expect.anything(),
     );
+  });
+
+  it('reicht die Bahnstärke an die Linien weiter', () => {
+    buildScene(fakeContext(), fakeOverlay, (k) => k).setBahnstaerke(0.4);
+    expect(staerkeSpion).toHaveBeenLastCalledWith(0.4);
   });
 
   describe('Körper im Bild', () => {

@@ -93,6 +93,11 @@ export interface OrbitLines {
     /** Scheinbare Radien dieses Bildes: Vor großen Körpern treten fremde Bahnen zurück. */
     radien?: Systemradien | null,
   ): void;
+  /**
+   * Faktor 0 bis 1 auf die Deckkraft aller Bahnen ab dem nächsten Bild; 1 lässt
+   * sie unverändert, 0 blendet sie aus, dann reagieren sie auch nicht auf den Zeiger.
+   */
+  setStaerke(faktor: number): void;
   /** Die Linien je Körper-Id — für Tests und spätere Auswertung. */
   lines: Map<string, THREE.Line>;
 }
@@ -110,6 +115,7 @@ export function createOrbitLines(scene: THREE.Scene): OrbitLines {
   // Ein Rechenpuffer für alle Linien: Die Punkte gehen sofort in das
   // Float32-Attribut der jeweiligen Linie, je Bild entstehen keine Objekte.
   const relativKm = new Float64Array((ORBIT_SEGMENTS + 1) * 3);
+  let staerke = 1;
   // Zwei Hilfsvektoren für Lage und Geschwindigkeit zum Mutterkörper.
   const lage: Vec3 = { x: 0, y: 0, z: 0 };
   const tempo: Vec3 = { x: 0, y: 0, z: 0 };
@@ -149,6 +155,7 @@ export function createOrbitLines(scene: THREE.Scene): OrbitLines {
 
   return {
     lines: linien,
+    setStaerke(faktor) { staerke = Math.min(Math.max(faktor, 0), 1); },
     // Läuft jeden Frame: Die Linie ist die momentane Bahnellipse zum
     // Zeitpunkt jd (bahnellipseRelativKm in sim/orbit.ts). Eine einmal über
     // einen Umlauf abgetastete Form blieb bei laufender Uhr und nach
@@ -156,7 +163,7 @@ export function createOrbitLines(scene: THREE.Scene): OrbitLines {
     // Erdmond löste sich nach zehn Jahren um 14 % des Bahnradius von ihr.
     update(cameraKm, sichtbar, an, jd, s, hervorgehoben = null, nurId = null, radien = null) {
       for (const [id, linie] of linien) {
-        linie.visible = an && sichtbar[id] !== false && (nurId === null || id === nurId);
+        linie.visible = an && staerke > 0 && sichtbar[id] !== false && (nurId === null || id === nurId);
         if (!linie.visible) continue;
         if (!bahnellipseRelativKm(id, bodyIndex, jd, STUETZEN, relativKm)) continue;
 
@@ -172,6 +179,7 @@ export function createOrbitLines(scene: THREE.Scene): OrbitLines {
           material.opacity = radien === null ? 1 : fremdFaktor(radien.fremdRadius(id));
           setzeVerlauf(id, body.parent ?? 'sun', jd, verlauf);
         }
+        material.opacity *= staerke;
 
         // Dieselbe Regel wie scaledPositionAt, nur für die ganze Ellipse:
         // Satelliten hängen mit sizeScale-skaliertem Relativvektor an ihrem
