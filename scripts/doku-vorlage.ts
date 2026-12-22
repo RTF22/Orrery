@@ -6,16 +6,9 @@
  * ohne Seiteneffekt; `baue()` in doku-bauen.ts ruft `seite()` je Seite auf und
  * schreibt die übrigen drei Ausgaben einmal.
  *
- * Farben: aus den Tailwind-Klassen der Panels in src/ui/ abgeleitet (kein
- * eigenes Tailwind-Theme im Projekt, daher die Standardpalette) —
- * Hintergrund `bg-slate-900` (#0f172a) und Text `text-slate-100` (#f1f5f9)
- * aus src/ui/karte/Kartendialog.tsx (Zeile mit `bg-slate-900 text-sm
- * text-slate-100`, der einzige *deckende* Panel-Hintergrund der App — die
- * übrigen Panels legen `bg-slate-900/70` über die 3D-Szene, für eine
- * eigenständige Seite ohne Szene passt die deckende Fassung), gedämpfter Text
- * `text-slate-300` (#cbd5e1) aus src/ui/Kopfzeile.tsx (Statuszeile), Akzent
- * `border-sky-300`/`bg-sky-400` (#7dd3fc/#38bdf8) aus den aktiven Reitern in
- * src/ui/info/InfoPanel.tsx und src/ui/ueberschrift.ts.
+ * Farben: eigene Palette der Doku-Seiten, unabhängig von der Bedienoberfläche
+ * in src/ui/: Hintergrund #0f172a, Text #f1f5f9, gedämpfter Text #cbd5e1,
+ * Akzent #7dd3fc/#38bdf8.
  * Die helle Palette (Entwurf 2026-10-10) steht in doku-farbschema.ts.
  */
 import { FARBSCHEMA_CSS, FARBSCHEMA_SKRIPT, farbschemaKnopf, farbschemaKopf } from './doku-farbschema.ts';

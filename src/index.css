@@ -221,3 +221,11 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   .ui-ebene [role="separator"][aria-orientation="vertical"] { width: 24px; }
   .ui-ebene [role="separator"][aria-orientation="horizontal"] { height: 24px; }
 }
+
+/* Weniger Bewegung: Übergänge und Einblendungen enden sofort. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0.01s !important;
+    animation-duration: 0.01s !important;
+  }
+}

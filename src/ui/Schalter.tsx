@@ -25,7 +25,7 @@ export function Schalter({ an, onAendern, children, id }: SchalterProps): React.
       <span>{children}</span>
       <span
         aria-hidden="true"
-        className={`relative h-5 w-9 flex-none rounded-full border border-transparent transition-colors motion-reduce:transition-none ${an ? 'bg-sonne' : 'bg-linie'}`}
+        className={`relative h-5 w-9 flex-none rounded-full border transition-colors motion-reduce:transition-none ${an ? 'border-transparent bg-sonne' : 'border-(--spur) bg-linie'}`}
       >
         <span
           className={`absolute top-0.5 left-0.5 h-3.5 w-3.5 rounded-full border border-transparent transition-transform motion-reduce:transition-none ${an ? 'translate-x-4 bg-[#2a1a00]' : 'bg-[#cdd6e8]'}`}
