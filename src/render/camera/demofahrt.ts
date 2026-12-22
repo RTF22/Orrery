@@ -6,7 +6,7 @@ import { scaledPositionAt, scaledRadius } from '../../sim/scale';
 import { poleVector } from '../../sim/frames';
 import { AU_KM } from '../../sim/orbit';
 import { bodies, bodyIndex } from '../../data/index';
-import { ELEVATION_GRENZE, begrenze, blickAus, laenge, minus } from './flug';
+import { ELEVATION_GRENZE, begrenze, blickAus, laenge, minus, plus } from './flug';
 import type { GezeigtePose } from './flug';
 
 /**
@@ -26,6 +26,8 @@ export interface Abflug {
   dauerSek: number;
   /** Drehung des Azimuts von hier zum Ziel in Grad, mit Vorzeichen des Drehsinns. */
   drehung: number;
+  /** So viele Grad steigt der Flug in seiner Mitte über die Ekliptik; ohne Angabe FLUGHOEHE_GRAD. */
+  steigenGrad?: number;
 }
 
 /**
@@ -48,6 +50,17 @@ export interface DemoLage { fly: AppState['camera']['fly']; zielId: string; bahn
 export const FLUG_MIN_SEK = 7;
 export const FLUG_MAX_SEK = 15;
 const SEK_JE_WEG = 1.35;
+/** Dauer des Rückflugs; nur wenn ein Körper im Weg liegt, darf er länger dauern. */
+export const RUECKFLUG_SEK = 3.5;
+export const RUECKFLUG_MAX_SEK = 6;
+/**
+ * Größter Ruck eines Rückflugs: Änderung des Schritts zweier Bilder bei 60
+ * Bildern/s in Anteilen des Bezugsabstands. So viel erreichen im Schaubild
+ * auch Rückflüge auf freiem Weg (zu den Zwergplaneten).
+ */
+export const RUECKFLUG_RUCK = 0.06;
+/** Bis zu diesem Teil des Rückflugs gleitet das Datum zurück; die Ankunft gilt dann einem ruhenden Ziel. */
+const DATUM_ANTEIL = 0.6;
 /** Verhältnis von Schwenken zu Zoomen auf der Bahn (ρ bei van Wijk und Nuij). */
 const RHO = 1.35;
 /** So viele Grad steigt ein Flug in seiner Mitte über die Ekliptik: freie Sicht, kein Weg durch die Sonne. */
@@ -94,9 +107,29 @@ const koerperVon = (h: Halt): string => (h.art === 'fest' ? h.refId : h.station.
 const tempoVon = (h: Halt): number => (h.art === 'fest' ? FEST_TAGE_PRO_SEK : h.station.tageProSek);
 const bahnenVon = (h: Halt): number => (h.art === 'fest' ? FEST_BAHNEN : h.station.bahnen);
 
+/** Der Planet eines Mondes; Planeten und Sonne bleiben sie selbst. */
+const planetVon = (id: string): string => {
+  const parent = bodyIndex[id]?.parent ?? null;
+  return parent === null || parent === 'sun' ? id : parent;
+};
+
+/**
+ * Ort eines Körpers zum Zeitpunkt jd, ein Mond aber mit seiner Lage zum
+ * Planeten von `jdLage`: Gleitet das Datum um Wochen, liefe er sonst in
+ * Sekunden viele Male um und risse die Kamera mit.
+ */
+function ortMitLage(id: string, jd: number, jdLage: number, m: ScaleSettings): Vec3 {
+  const planet = planetVon(id);
+  if (jd === jdLage || planet === id) return scaledPositionAt(id, bodyIndex, jd, m);
+  const mond = minus(scaledPositionAt(id, bodyIndex, jdLage, m), scaledPositionAt(planet, bodyIndex, jdLage, m));
+  return plus(scaledPositionAt(planet, bodyIndex, jd, m), mond);
+}
+
 /** Bogen eines Halts `x` Sekunden nach dessen Zeitpunkt; vor Beginn und nach Ende läuft er gleichmäßig weiter. */
-function berechneBogen(h: Halt, x: number, jd: number, m: ScaleSettings, bild: number, aus: Bogen): void {
-  aus.p = scaledPositionAt(koerperVon(h), bodyIndex, jd, m);
+function berechneBogen(
+  h: Halt, x: number, jd: number, m: ScaleSettings, bild: number, aus: Bogen, jdLage: number = jd,
+): void {
+  aus.p = ortMitLage(koerperVon(h), jd, jdLage, m);
   if (h.art === 'fest') {
     aus.lnD = Math.log(h.abstandKm);
     aus.hoehe = h.hoehe; aus.azimut = h.azimut; aus.seite = h.seite; aus.neigung = h.neigung;
@@ -143,7 +176,9 @@ function berechneBahn(weg: number, w0: number, w1: number, k: number): void {
 
 /**
  * Abstand zu Körpern im Flug, in Radien: Unter `ab` lenkt die Bahn aus und
- * bleibt über `mindest`. Alle Stationen liegen samt Auslauf weiter draußen.
+ * bleibt über `mindest`. Die Stationen liegen weiter draußen, nur drei Bögen
+ * reichen knapp hinein: Der am Saturn endet deshalb bei 2,7524 statt 2,75
+ * Radien, die an Mars und Jupiter lenken erst im Auslauf nach dem Abflug aus.
  */
 const FREIRAUM = { mindest: 1.3, ab: 1.7 };
 /** Bei Ringträgern zählt der Außenrand der Ringe, so führt kein Weg durch sie hindurch. */
@@ -173,8 +208,10 @@ const SYSTEME = bodies.filter((b) => b.parent === null || b.parent === 'sun').ma
  * Schiebt `ort` von einem nahen Körper weg und liefert den Abstand davor. Die
  * Kennlinie geht bei `ab` ohne Knick in den ungestörten Weg über.
  */
-function weicheKoerper(ort: Vec3, h: Hindernis, jd: number, m: ScaleSettings, staerke: number): number {
-  const p = scaledPositionAt(h.body.id, bodyIndex, jd, m);
+function weicheKoerper(
+  ort: Vec3, h: Hindernis, jd: number, jdLage: number, m: ScaleSettings, staerke: number,
+): number {
+  const p = ortMitLage(h.body.id, jd, jdLage, m);
   const x = ort.x - p.x;
   const y = ort.y - p.y;
   const z = ort.z - p.z;
@@ -192,13 +229,13 @@ function weicheKoerper(ort: Vec3, h: Hindernis, jd: number, m: ScaleSettings, st
 /** Stärke des Ausweichens an der Stelle e, gezählt ab diesem Ende des Flugs. */
 const einsatz = (h: Halt, e: number): number => (h.art === 'fest' ? weich(Math.min(1, e / EINSATZ)) : 1);
 
-/** Hält `ort` von allen Körpern frei; Monde nur in Reichweite ihres Planeten. */
-function weicheAus(ort: Vec3, jd: number, m: ScaleSettings, staerke: number): void {
+/** Hält `ort` von allen Körpern frei; Monde nur in Reichweite ihres Planeten, an ihrer Lage von `jdLage`. */
+function weicheAus(ort: Vec3, jd: number, jdLage: number, m: ScaleSettings, staerke: number): void {
   if (staerke <= 0) return;
   for (const s of SYSTEME) {
-    const d = weicheKoerper(ort, s.kopf, jd, m, staerke);
+    const d = weicheKoerper(ort, s.kopf, jd, jdLage, m, staerke);
     if (d > s.reichweiteKm * m.sizeScale) continue;
-    for (const mond of s.monde) weicheKoerper(ort, mond, jd, m, staerke);
+    for (const mond of s.monde) weicheKoerper(ort, mond, jd, jdLage, m, staerke);
   }
 }
 
@@ -229,7 +266,7 @@ export function stationsLage(s: Halt, x: number, jd: number, m: ScaleSettings, b
   ort.x = a.p.x; ort.y = a.p.y; ort.z = a.p.z;
   zurKamera(ort, Math.exp(a.lnD), a);
   // Im Maßstab „kompakt“ reichen Mondbahnen bis zu den Nachbarplaneten.
-  weicheAus(ort, jd, m, einsatz(s, 0));
+  weicheAus(ort, jd, jd, m, einsatz(s, 0));
   return lageAus(a, a.p, koerperVon(s), bahnenVon(s), tempoVon(s));
 }
 
@@ -259,16 +296,26 @@ export function abflug(
 /**
  * Lage im Flug an der Stelle x in 0 … 1 seiner Dauer. Die Bögen beider Halte
  * laufen weiter, deshalb gibt es an den Nahtstellen keinen Ruck: x = 0 ist
- * stationsLage(von, 0), x = 1 ist stationsLage(nach, 0).
+ * stationsLage(von, 0), x = 1 ist stationsLage(nach, 0). Gleitet das Datum im
+ * Rückflug, nennt `jdZiel` sein Ende: Ein Mond als Ziel wird dann schon an
+ * seiner Lage von diesem Tag angeflogen.
  */
-export function flugLage(von: Halt, nach: Halt, x: number, jd: number, m: ScaleSettings, bild: number): DemoLage {
+export function flugLage(
+  von: Halt, nach: Halt, x: number, jd: number, m: ScaleSettings, bild: number, jdZiel: number = jd,
+): DemoLage {
+  return fliege(von, nach, x, jd, m, bild, jdZiel, true);
+}
+
+function fliege(
+  von: Halt, nach: Halt, x: number, jd: number, m: ScaleSettings, bild: number, jdZiel: number, ausweichen: boolean,
+): DemoLage {
   const dauer = von.abflug?.dauerSek ?? flugDauer(von, nach, jd, m, bild);
   const t = begrenze(x, 0, 1);
   const e = weich(t);
   const a = bogenA;
   const b = bogenB;
   berechneBogen(von, auslauf(t * dauer), jd, m, bild, a);
-  berechneBogen(nach, -auslauf((1 - t) * dauer), jd, m, bild, b);
+  berechneBogen(nach, -auslauf((1 - t) * dauer), jd, m, bild, b, jdZiel);
   const wx = b.p.x - a.p.x;
   const wy = b.p.y - a.p.y;
   const wz = b.p.z - a.p.z;
@@ -277,33 +324,90 @@ export function flugLage(von: Halt, nach: Halt, x: number, jd: number, m: ScaleS
   ort.x = a.p.x + wx * u;
   ort.y = a.p.y + wy * u;
   ort.z = a.p.z + wz * u;
-  const ref = u < 0.5 ? a.p : b.p;
-  const refId = koerperVon(u < 0.5 ? von : nach);
+  // Solange der Mond noch nicht an seiner Ziellage steht, zählt die Kamera ab dem Planeten.
+  const zielId = jd === jdZiel ? koerperVon(nach) : planetVon(koerperVon(nach));
+  const refId = u < 0.5 ? koerperVon(von) : zielId;
+  const ref = u < 0.5 ? a.p : zielId === koerperVon(nach) ? b.p : scaledPositionAt(zielId, bodyIndex, jd, m);
 
   const vorgabe = von.abflug?.drehung ?? 0;
   const drehung = vorgabe + wickle(b.azimut - a.azimut - vorgabe);
   const hoehe = misch(a.hoehe, b.hoehe, e);
   // Nahe dem Pol entfällt der Anstieg, sonst kippte die Kamera darüber hinweg.
-  const steigen = FLUGHOEHE_GRAD * Math.sin(Math.PI * e) * begrenze((85 - hoehe) / 30, 0, 1);
+  const steigen = (von.abflug?.steigenGrad ?? FLUGHOEHE_GRAD) * Math.sin(Math.PI * e) * begrenze((85 - hoehe) / 30, 0, 1);
   a.azimut += drehung * e;
   a.hoehe = hoehe + steigen;
   a.seite = misch(a.seite, b.seite, e);
   a.neigung = misch(a.neigung, b.neigung, e);
   zurKamera(ort, bahn.weite, a);
-  weicheAus(ort, jd, m, einsatz(von, e) * einsatz(nach, 1 - e));
+  if (ausweichen) weicheAus(ort, jd, jdZiel, m, einsatz(von, e) * einsatz(nach, 1 - e));
   return lageAus(
     a, ref, refId, misch(bahnenVon(von), bahnenVon(nach), e),
     Math.exp(misch(Math.log(tempoVon(von)), Math.log(tempoVon(nach)), e)),
   );
 }
 
+/** Größter Ruck eines Rückflugs in RUECKFLUG_SEK, wie bei RUECKFLUG_RUCK gezählt. */
+function groessterRuck(
+  von: Halt, nach: Halt, jd: number, m: ScaleSettings, bild: number, ausweichen: boolean,
+): number {
+  const n = Math.round(RUECKFLUG_SEK * 60);
+  let ruck = 0;
+  let vor1: DemoLage['fly'] | null = null;
+  let vor2: DemoLage['fly'] | null = null;
+  for (let k = 0; k <= n; k++) {
+    const { fly } = fliege(von, nach, k / n, jd, m, bild, jd, ausweichen);
+    // Über den Wechsel des Bezugskörpers hinweg sind die Lagen nicht vergleichbar.
+    if (vor1 !== null && vor2 !== null && vor2.refId === fly.refId) {
+      ruck = Math.max(ruck, Math.hypot(
+        fly.x - 2 * vor1.x + vor2.x, fly.y - 2 * vor1.y + vor2.y, fly.z - 2 * vor1.z + vor2.z,
+      ) / laenge(fly));
+    }
+    vor2 = vor1;
+    vor1 = fly;
+  }
+  return ruck;
+}
+
+/** Flughöhen, die ein Rückflug der Reihe nach versucht, wenn ein Körper im Weg liegt. */
+const AUSWEICHHOEHEN = [32, 48, -20];
+
 /**
- * Fester Halt an der Umlaufansicht des Nutzers, dem Ziel des Rückflugs. Nur der
- * Modus `attached` hängt mit festem Abstand und Winkel an seinem Körper; alle
- * anderen Modi ergeben null, der Aufrufer stellt sie ohne Flug wieder her.
+ * Abflug für den Rückflug: RUECKFLUG_SEK auf freiem Weg. Liegt ein Körper im
+ * Weg, etwa der Planet vor seinem Mond, lenkte die Kamera in dieser Zeit
+ * ruckartig aus. Dann führt der Flug höher oder tiefer vorbei und dauert so
+ * lange, wie der verbleibende Ruck verlangt, höchstens RUECKFLUG_MAX_SEK.
+ */
+export function rueckflug(von: Halt, nach: Halt, jd: number, m: ScaleSettings, bild: number): Halt {
+  const start = abflug(von, nach, jd, m, bild, RUECKFLUG_SEK);
+  let ruck = groessterRuck(start, nach, jd, m, bild, true);
+  if (ruck <= RUECKFLUG_RUCK) return start;
+  // In echten Größen ist schon der freie Weg bewegter; nur das Ausweichen zählt.
+  const grenze = Math.max(RUECKFLUG_RUCK, 1.05 * groessterRuck(start, nach, jd, m, bild, false));
+  let steigenGrad = FLUGHOEHE_GRAD;
+  for (const hoehe of AUSWEICHHOEHEN) {
+    if (ruck <= grenze) break;
+    const neu = groessterRuck({ ...start, abflug: { ...start.abflug!, steigenGrad: hoehe } }, nach, jd, m, bild, true);
+    if (neu < ruck) { ruck = neu; steigenGrad = hoehe; }
+  }
+  // Bei gleicher Bahn fällt der Ruck mit dem Quadrat der Dauer.
+  const dauerSek = begrenze(RUECKFLUG_SEK * Math.sqrt(ruck / grenze), RUECKFLUG_SEK, RUECKFLUG_MAX_SEK);
+  return { ...start, abflug: { ...abflug(von, nach, jd, m, bild, dauerSek).abflug!, steigenGrad } };
+}
+
+/** Datum an der Stelle x des Rückflugs: gleitet weich und steht vor der Ankunft genau auf `jdNach`. */
+export function rueckflugDatum(jdVon: number, jdNach: number, x: number): number {
+  return x >= DATUM_ANTEIL ? jdNach : misch(jdVon, jdNach, weich(Math.max(0, x) / DATUM_ANTEIL));
+}
+
+/**
+ * Fester Halt an der Umlaufansicht des Nutzers, dem Ziel des Rückflugs: der
+ * Modus `attached` und die Übersicht im Modus `free` um die Sonne, die im
+ * Ursprung ruht. Alle anderen Ansichten hängen nicht mit festem Abstand und
+ * Winkel an einem Körper und ergeben null; der Aufrufer stellt sie ohne Flug
+ * wieder her.
  */
 export function haltAusKamera(k: AppState['camera']): Halt | null {
-  if (k.mode !== 'attached') return null;
+  if (k.mode !== 'attached' && !(k.mode === 'free' && k.targetId === 'sun')) return null;
   return {
     art: 'fest', refId: k.targetId, abstandKm: k.distance,
     // Dieselbe Grenze wie in targetFor (controller.ts).

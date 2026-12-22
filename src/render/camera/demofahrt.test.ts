@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  FLUG_MAX_SEK, FLUG_MIN_SEK, abflug, flugDauer, flugLage, haltAusKamera, haltAusPose, stationsLage,
+  FLUG_MAX_SEK, FLUG_MIN_SEK, RUECKFLUG_MAX_SEK, RUECKFLUG_RUCK, RUECKFLUG_SEK, abflug, flugDauer, flugLage, haltAusKamera,
+  haltAusPose, rueckflug, rueckflugDatum, stationsLage,
 } from './demofahrt';
 import type { DemoLage, FesterHalt, Halt } from './demofahrt';
 import { targetFor } from './controller';
@@ -8,7 +9,7 @@ import { blickVektor, kreuz, laenge, minus, normiert, plus, punkt } from './flug
 import type { GezeigtePose } from './flug';
 import { DEMO_STATIONEN } from '../../data/demo';
 import { bodies, bodyIndex } from '../../data/index';
-import { SCALE_PRESETS, scaledPositionAt, scaledRadius } from '../../sim/scale';
+import { SCALE_PRESETS, fokusAbstand, scaledPositionAt, scaledRadius } from '../../sim/scale';
 import type { ScaleSettings } from '../../sim/scale';
 import { poleVector } from '../../sim/frames';
 import type { Vec3 } from '../../sim/types';
@@ -32,7 +33,7 @@ function erwarteEndlich(l: DemoLage): void {
 
 interface Bild { l: DemoLage; jd: number; flug: boolean; name: string }
 
-/** Ein ganzer Umlauf Bild für Bild, wie ihn der Ablauf mit laufender Uhr zeigt. */
+/** Ein ganzer Umlauf Bild für Bild, wie ihn der Ablauf mit laufender Uhr zeigt, bis kurz nach der Rückkehr zur Erde. */
 function* umlauf(jd0: number, m: ScaleSettings, bild: number, dt: number): Generator<Bild> {
   let jd = jd0;
   for (let i = 0; i < DEMO_STATIONEN.length; i++) {
@@ -50,6 +51,11 @@ function* umlauf(jd0: number, m: ScaleSettings, bild: number, dt: number): Gener
       yield { l, jd, flug: true, name: `${id} → ${DEMO_STATIONEN[(i + 1) % DEMO_STATIONEN.length]!.id} ${(k / n).toFixed(2)}` };
       jd += l.tageProSek * dt;
     }
+  }
+  for (let k = 0; k < 4; k++) {
+    const l = stationsLage(halt(0), k * dt, jd, m, bild);
+    yield { l, jd, flug: false, name: 'zurück an der Erde' };
+    jd += l.tageProSek * dt;
   }
 }
 
@@ -140,16 +146,18 @@ describe('Stetigkeit', () => {
     return { naht, ueberall };
   }
 
-  it('hat weder an den Nahtstellen noch unterwegs einen Ruck', () => {
-    for (const jd of [STARTDATEN[0]!, STARTDATEN[2]!]) {
-      const { naht, ueberall } = groessterRuck(umlauf(jd, M, BREIT, 1 / 60), M);
+  it('hat weder an den Nahtstellen noch unterwegs einen Ruck, in jedem Maßstab', () => {
+    for (const [m, jd] of [
+      [M, STARTDATEN[0]!], [M, STARTDATEN[2]!], [SCALE_PRESETS.kompakt, STARTDATEN[2]!], [SCALE_PRESETS.realistisch, STARTDATEN[2]!],
+    ] as const) {
+      const { naht, ueberall } = groessterRuck(umlauf(jd, m, BREIT, 1 / 60), m);
       // Gefordert ist unter 1 % des Abstands je Bild; die Bahn liegt weit darunter.
       expect(naht.lage, naht.name).toBeLessThan(1e-4);
       expect(naht.blick).toBeLessThan(0.01);
       expect(ueberall.lage, ueberall.name).toBeLessThan(1e-2);
       expect(ueberall.blick).toBeLessThan(0.1);
     }
-  });
+  }, 20000);
 
   it('weicht Hindernissen ohne Sprung aus', () => {
     const { ueberall } = groessterRuck(umlauf(2451545 + 20 * 743.37, SCALE_PRESETS.kompakt, BREIT, 1 / 60), SCALE_PRESETS.kompakt);
@@ -284,6 +292,14 @@ describe('Halte aus der Kamera', () => {
     expect(winkel(blickVektor(l.fly), minus(soll.lookAtKm, soll.positionKm))).toBeLessThan(1e-6);
   });
 
+  it('nimmt auch die freie Übersicht um die Sonne als Umlauf', () => {
+    const frei = { ...DEFAULT_STATE.camera, distance: 5e8 };
+    const ziel = haltAusKamera(frei)!;
+    const l = stationsLage(ziel, 0, jd, M, BREIT);
+    const soll = targetFor({ ...DEFAULT_STATE, camera: frei }, jd, M);
+    expect(laenge(minus(weltOrt(l, jd, M), soll.positionKm)) / 5e8).toBeLessThan(1e-9);
+  });
+
   it('gibt für andere Modi null zurück', () => {
     for (const mode of ['free', 'follow', 'cinema', 'fly', 'geozentrisch'] as const) {
       expect(haltAusKamera({ ...kamera, mode })).toBeNull();
@@ -330,6 +346,72 @@ describe('Halte aus der Kamera', () => {
   it('verträgt eine Kamera im Mittelpunkt des Körpers', () => {
     const start = haltAusPose({ positionKm: ort('earth', jd, M), blick: { x: 1, y: 0, z: 0 }, jd }, 'earth', M);
     erwarteEndlich(flugLage(start, halt(1), 0.3, jd, M, BREIT));
+  });
+});
+
+describe('Rückflug', () => {
+  /**
+   * Größter Ruck je Bild bei 60 Bildern/s, gezählt relativ zum Bezugskörper in Anteilen
+   * des Abstands zu ihm, beim Planeten eines Zielmonds zu diesem; das Datum gleitet über `tage`.
+   */
+  function ruckVon(von: Halt, nach: Halt, jd: number, m: ScaleSettings, tage: number): number {
+    const n = Math.round(von.abflug!.dauerSek * 60);
+    let max = 0;
+    const zielId = (nach as FesterHalt).refId;
+    const { parent } = bodyIndex[zielId]!;
+    const mond = parent === null || parent === 'sun' ? null : minus(ort(zielId, jd, m), ort(parent, jd, m));
+    const vorher: { p: Vec3; ref: string }[] = [];
+    for (let k = 0; k <= n; k++) {
+      const t = rueckflugDatum(jd + tage, jd, k / n);
+      const l = flugLage(von, nach, k / n, t, m, BREIT, jd);
+      erwarteEndlich(l);
+      vorher.push({ p: l.fly, ref: l.fly.refId });
+      if (vorher.length < 3) continue;
+      const [c, b, a] = vorher.splice(-3) as [typeof vorher[0], typeof vorher[0], typeof vorher[0]];
+      vorher.push(b, a);
+      if (a.ref !== c.ref) continue;
+      max = Math.max(max, laenge(plus(minus(a.p, b.p), minus(c.p, b.p))) / laenge(mond !== null && a.ref === parent ? minus(a.p, mond) : a.p));
+    }
+    return max;
+  }
+  const zu = (id: string, azimut: number, m: ScaleSettings): Halt => ({
+    art: 'fest', refId: id, abstandKm: fokusAbstand(bodyIndex[id]!, m), hoehe: 20, azimut, seite: 0, neigung: 0,
+  });
+
+  it('dauert auf freiem Weg 3,5 s, mit einem Körper im Weg höchstens 6 s', () => {
+    const jd = STARTDATEN[2]!;
+    for (const id of ['earth', 'mars', 'jupiter', 'sun']) {
+      expect(rueckflug(halt(3, 10), zu(id, 130, M), jd, M, BREIT).abflug!.dauerSek, id).toBe(RUECKFLUG_SEK);
+    }
+    // Enceladus, gesehen durch den Saturn hindurch.
+    const { dauerSek, steigenGrad } = rueckflug(halt(1, 10), zu('enceladus', 300, M), 2460676.7, M, BREIT).abflug!;
+    expect(dauerSek).toBeLessThanOrEqual(RUECKFLUG_MAX_SEK);
+    expect(dauerSek > RUECKFLUG_SEK || steigenGrad !== 16).toBe(true);
+  });
+
+  it('ruckt zu keinem Körper stärker als auf freiem Weg, auch wenn das Datum um einen Monat gleitet', () => {
+    const verstoesse: string[] = [];
+    for (const b of bodies) {
+      for (const i of [1, 3]) {
+        for (const az of [0, 180, 300]) {
+          const nach = zu(b.id, az, M);
+          for (const jd of [2460676.7]) {
+            const von = rueckflug(halt(i, 10), nach, jd, M, BREIT);
+            for (const tage of [0, 31]) {
+              const r = ruckVon(von, nach, jd, M, tage);
+              if (r > 1.1 * RUECKFLUG_RUCK) verstoesse.push(`${DEMO_STATIONEN[i]!.id} → ${b.id} ${az}° ${tage} d: ${r.toFixed(3)} in ${von.abflug!.dauerSek.toFixed(1)} s`);
+            }
+          }
+        }
+      }
+    }
+    expect(verstoesse).toEqual([]);
+  }, 120000);
+
+  it('führt das Datum weich zurück und steht vor der Ankunft genau darauf', () => {
+    expect(rueckflugDatum(100, 40, 0)).toBe(100);
+    expect(rueckflugDatum(100, 40, 0.3)).toBeCloseTo(70, 9);
+    for (const x of [0.6, 0.9, 1, 2]) expect(rueckflugDatum(100, 40, x)).toBe(40);
   });
 });
 

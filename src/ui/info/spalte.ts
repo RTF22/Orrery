@@ -13,11 +13,11 @@ const BREITE_MAX_ANTEIL = 0.6;
 /** Abstand der Zeitleiste zum Infotext in px. */
 const ABSTAND_PX = 10;
 
-/** Maße des Bogens im Kompaktmodus — Zwillinge von `.bogen` und --leistenhoehe in `src/index.css`. */
-const BOGEN_HOEHE_ANTEIL = 0.46;
-const BOGEN_BREITE_REM = 24;
-const BOGEN_BREITE_ANTEIL = 0.52;
-const LEISTENHOEHE_PX = 62;
+/** Maße des Bogens im Kompaktmodus — Zwillinge von `.bogen` und --leistenhoehe in `src/index.css` (konstanten.test.ts prüft das). */
+export const BOGEN_HOEHE_ANTEIL = 0.46;
+export const BOGEN_BREITE_REM = 24;
+export const BOGEN_BREITE_ANTEIL = 0.52;
+export const LEISTENHOEHE_PX = 62;
 
 const spalte = (gespeichert: number, fensterbreite: number | null): { breite: number; obergrenze: number } =>
   spaltenBreite(gespeichert, INFO_BREITE_MIN_REM, INFO_BREITE_MAX_REM, BREITE_MAX_ANTEIL, fensterbreite);
