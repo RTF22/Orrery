@@ -238,7 +238,7 @@ ${seitenKopf({
   adresseDe,
   adresseEn,
   wurzel: '../../../',
-  stylesheet: `../doku.css?v=${stylesheetKennung()}`,
+  stylesheet: `../doku.css?v=${stylesheetKennung(DOKU_CSS)}`,
   extra: NOSCRIPT_STIL,
 })}
 <body>
@@ -399,10 +399,10 @@ export function dokuWurzelSeite(): string {
  * Kennung des Stylesheets aus seinem Inhalt (8 Hex-Zeichen), angehängt als `doku.css?v=…`.
  * `doku.css` hat keinen eigenen Cache-Header; Firefox nahm nach dem Deploy vom 10.10.2026
  * das alte Stylesheet aus dem Cache (Farbschalter ohne Wirkung). Neuer Inhalt ergibt eine
- * neue Adresse, die Seiten selbst werden nicht gecacht.
+ * neue Adresse, die Seiten selbst werden nicht gecacht. Ebenso für `ereignisse.css`.
  */
-function stylesheetKennung(): string {
-  return createHash('sha256').update(DOKU_CSS).digest('hex').slice(0, 8);
+export function stylesheetKennung(inhalt: string): string {
+  return createHash('sha256').update(inhalt).digest('hex').slice(0, 8);
 }
 
 /**

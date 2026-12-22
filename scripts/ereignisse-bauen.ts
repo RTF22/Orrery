@@ -22,7 +22,7 @@ import { EREIGNISSE, ereignisFragment, maximumUtcMs } from '../src/data/ereignis
 import type { Ereignis } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
-import { DOKU_CSS, ereignisAdresse, fussZeile, maskieren, seitenKopf, sprachLabel, sprachwahlLinks } from './doku-vorlage.ts';
+import { DOKU_CSS, ereignisAdresse, fussZeile, maskieren, seitenKopf, sprachLabel, sprachwahlLinks, stylesheetKennung } from './doku-vorlage.ts';
 import { FARBSCHEMA_SKRIPT, farbschemaKnopf } from './doku-farbschema.ts';
 import { VORLESEN_SKRIPT, vorlesenKnopf, vorlesenLeiste } from './doku-vorlesen.ts';
 import { pruefeVerweise } from './doku-bauen.ts';
@@ -138,7 +138,7 @@ ${seitenKopf({
   adresseDe: ereignisAdresse('de'),
   adresseEn: ereignisAdresse('en'),
   wurzel: '../../',
-  stylesheet: '../ereignisse.css',
+  stylesheet: `../ereignisse.css?v=${stylesheetKennung(EREIGNISSE_CSS)}`,
 })}
 <body class="ohne-nav">
 <header class="kopf">

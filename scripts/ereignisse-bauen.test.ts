@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
+import { createHash } from 'node:crypto';
 import { EREIGNISSE, ereignisFragment, ereignisZuKennung } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
-import { ereignisSeite, ereignisSprachwahl, zeitText } from './ereignisse-bauen.ts';
+import { EREIGNISSE_CSS, ereignisSeite, ereignisSprachwahl, zeitText } from './ereignisse-bauen.ts';
 
 describe('ereignisSeite', () => {
   const seiteDe = ereignisSeite('de');
@@ -15,6 +16,11 @@ describe('ereignisSeite', () => {
       expect(seiteEn).toContain(`href="../../#event=${e.kennung}&lang=en"`);
       expect(seiteDe).toContain(ereignisFragment(e.kennung, 'de'));
     }
+  });
+
+  it('bindet das Stylesheet mit einer Kennung aus seinem Inhalt ein', () => {
+    const kennung = createHash('sha256').update(EREIGNISSE_CSS).digest('hex').slice(0, 8);
+    expect(seiteDe).toContain(`<link rel="stylesheet" href="../ereignisse.css?v=${kennung}">`);
   });
 
   it('trägt Überschrift, Canonical, hreflang und Sprache (deutsch)', () => {
