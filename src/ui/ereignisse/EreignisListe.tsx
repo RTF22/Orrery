@@ -5,7 +5,7 @@ import { dateToJd } from '../../sim/time';
 import { t } from '../i18n';
 import type { Key } from '../i18n';
 import { formatJd } from '../format';
-import { starteEreignis } from './ablauf';
+import { ereignisZeigen } from './ablauf';
 import { useWerkzeug } from '../werkzeug';
 import { istSchmal } from '../info/konstanten';
 import { ABSCHNITT_TITEL } from '../stil';
@@ -57,7 +57,7 @@ export function EreignisListe(): React.JSX.Element {
                     onClick={() => {
                       // Am Handy verdeckte der Bogen das Bild.
                       if (istSchmal()) useWerkzeug.getState().schliessen();
-                      starteEreignis(e.kennung);
+                      ereignisZeigen(e.kennung);
                     }}
                     className={`block w-full rounded-lg border px-2 py-1.5 text-left ${
                       istNaechste ? 'border-sonne/60' : 'border-transparent'

@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import {
-  demoBahnen, demoFuehrt, demoSofort, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen,
+  demoBahnen, demoLaeuft, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen,
   oberflaecheWegMelden, sollDemoStarten, useDemo, VORHANG_MAX_MS, zuSichern,
 } from './ablauf';
 import { createElement } from 'react';
@@ -10,7 +10,7 @@ import { act, render } from '@testing-library/react';
 import { DemoHinweis } from './DemoHinweis';
 import { HINWEIS_GESEHEN_MS, HINWEIS_START_MS, HINWEIS_STEUERN_MS, HINWEIS_STEUERN_NACH_MS, useDemoHinweis } from './hinweis';
 import { zeitSchritt } from '../../app/loop';
-import { createCameraController, letztePose } from '../../render/camera/controller';
+import { createCameraController, letztePose, targetFor } from '../../render/camera/controller';
 import { DEMO_STATIONEN } from '../../data/demo';
 import { SYSTEM_THEMA } from '../../data/themen';
 import { DEFAULT_STATE, useStore } from '../../store';
@@ -22,6 +22,10 @@ import { useWerkzeug } from '../werkzeug';
 import { themaVerfallStarten } from '../info/themaVerfall';
 import { SCHLUESSEL_INFOKARTE, useInfoKarte } from '../infokarte/zustand';
 import { cinemaAktiv, startCinema, stopCinema } from '../cinemaControl';
+import { bodyIndex } from '../../data';
+import { scaledRadius } from '../../sim/scale';
+import { blendeGeschlossen, blendeSofort, useBlende } from '../blende';
+import { starteEreignis } from '../ereignisse/ablauf';
 import { bildmitteMelden, bildmitteZiel, bildmitteZuruecksetzen } from '../bildmitte';
 
 const R = 1 / 60;
@@ -47,6 +51,11 @@ function setze(aendern: (s: AppState) => void): AppState {
   useStore.getState().replaceAll(s);
   return daten(useStore.getState());
 }
+/** Weckt und überspringt die Blende. */
+function aufwachen(): void {
+  demoWecken();
+  blendeSofort();
+}
 const marsAnsicht = (s: AppState): void => {
   s.camera = { ...s.camera, mode: 'attached', targetId: 'mars', distance: 4e7, azimuth: 1, elevation: 0.3 };
   s.time = { ...s.time, jd: 2461397, rateDaysPerSec: 3, paused: true };
@@ -59,6 +68,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] });
   localStorage.clear();
   stopCinema();
+  blendeSofort();
   demoZuruecksetzen();
   bildmitteZuruecksetzen();
   useInfoKarte.setState({ offen: false });
@@ -92,7 +102,7 @@ describe('Vorhang', () => {
     let da = false;
     demoVerbinden(() => da);
     demoStarten({ merken: false });
-    expect(useDemo.getState()).toEqual({ laeuft: true, rueckflug: false, vorhang: 'zu' });
+    expect(useDemo.getState()).toEqual({ laeuft: true, vorhang: 'zu' });
     const { fly } = useStore.getState().camera;
     expect(fly.refId).toBe('earth');
     bilder(1);
@@ -123,110 +133,80 @@ describe('Vorhang', () => {
 });
 
 describe('Aufwachen', () => {
-  it('stellt nach dem Rückflug genau den Zustand davor her', () => {
+  it('läuft bis zum Dunkel weiter und stellt dort in einem Zug den Zustand davor her', () => {
     const davor = setze(marsAnsicht);
+    bilder(R);
     demoStarten({ merken: true });
     bilder(40);
     expect(daten(useStore.getState())).not.toEqual(davor);
     expect(useStore.getState().display).toMatchObject({ labels: false, markers: false });
     demoWecken();
-    expect(useDemo.getState()).toMatchObject({ laeuft: false, rueckflug: true });
-    // Anzeige, Tempo und Pause gelten sofort, Kamera und Datum gleiten.
-    const mitten = useStore.getState();
-    expect(mitten.display).toEqual(davor.display);
-    expect(mitten.visible).toEqual(davor.visible);
-    expect(mitten.time).toMatchObject({ rateDaysPerSec: 3, paused: true });
-    expect(mitten.camera).toMatchObject({ mode: 'fly', targetId: 'mars' });
-    bilder(6.1);
-    expect(demoFuehrt()).toBe(false);
-    expect(daten(useStore.getState())).toEqual(davor);
-  });
-
-  it('kehrt aus der Ruhe zurück, auch zur freien Übersicht', () => {
-    const davor = setze((s) => { s.time.paused = true; s.ui.info.thema = SYSTEM_THEMA; });
-    bilder(1);
-    demoStarten({ merken: true });
-    bilder(12);
+    expect(useBlende.getState().phase).toBe('zu');
+    const { jd } = useStore.getState().time;
+    bilder(0.4);
+    expect(demoLaeuft()).toBe(true);
+    expect(useStore.getState().time.jd).toBeGreaterThan(jd);
     demoWecken();
-    expect(useDemo.getState().rueckflug).toBe(true);
-    bilder(6.1);
+    const zuege = vi.fn();
+    const ab = useStore.subscribe(zuege);
+    blendeGeschlossen();
+    ab();
+    expect(zuege).toHaveBeenCalledTimes(1);
+    expect(useDemo.getState()).toEqual({ laeuft: false, vorhang: null });
+    expect(useBlende.getState().phase).toBe('dunkel');
     expect(daten(useStore.getState())).toEqual(davor);
+    bilder(R);
+    expect(daten(useStore.getState())).toEqual(davor);
+    // Die Kamera steht im ersten Bild genau dort, ohne Gleiten.
+    const soll = targetFor(useStore.getState(), davor.time.jd, davor.scale).positionKm;
+    const ist = letztePose()!.positionKm;
+    expect(Math.hypot(ist.x - soll.x, ist.y - soll.y, ist.z - soll.z) / davor.camera.distance).toBeLessThan(1e-6);
   });
 
-  it.each(['follow', 'geozentrisch', 'fly', 'free'] as const)('stellt den Modus %s ohne Flug wieder her', (mode) => {
-    const davor = setze((s) => { s.camera = { ...s.camera, mode, targetId: 'jupiter', freezeJd: 2461000 }; s.time.paused = true; });
+  it.each(['attached', 'follow', 'geozentrisch', 'fly', 'free'] as const)('stellt den Modus %s wieder her', (mode) => {
+    const davor = setze((s) => {
+      s.camera = { ...s.camera, mode, targetId: 'jupiter', freezeJd: 2461000 };
+      s.time.paused = true;
+      s.ui.info.thema = SYSTEM_THEMA;
+    });
     bilder(R);
     demoStarten({ merken: true });
     bilder(5);
-    demoWecken();
-    expect(demoFuehrt()).toBe(false);
+    aufwachen();
+    expect(demoLaeuft()).toBe(false);
     expect(daten(useStore.getState())).toEqual(davor);
   });
 
-  it('eine Eingabe beendet den Rückflug sofort', () => {
-    const davor = setze(marsAnsicht);
-    demoStarten({ merken: true });
-    bilder(5);
-    demoWecken();
-    bilder(1);
-    demoSofort();
-    expect(demoFuehrt()).toBe(false);
-    expect(daten(useStore.getState())).toEqual(davor);
-    bilder(1);
-    expect(daten(useStore.getState())).toEqual(davor);
-  });
-
-  it('übergibt ohne Sitzung am gezeigten Körper ohne Sprung, das Datum gleitet zurück', () => {
+  it('bleibt ohne Sitzung am gezeigten Körper, wie er zu sehen war; das Datum springt zurück', () => {
     const davor = setze((s) => { s.time.jd = 2461397; s.ui.info.thema = SYSTEM_THEMA; });
     demoStarten({ merken: false });
     bilder(20);
-    const vorher = letztePose()!;
-    const jdDemo = useStore.getState().time.jd;
-    expect(jdDemo).toBeGreaterThan(2461397.05);
-    demoWecken();
+    expect(useStore.getState().time.jd).toBeGreaterThan(2461397.05);
+    const { fly } = useStore.getState().camera;
+    aufwachen();
     const s = useStore.getState();
     expect(s.camera).toMatchObject({ mode: 'attached', targetId: 'earth' });
+    expect(s.camera.distance / Math.hypot(fly.x, fly.y, fly.z)).toBeCloseTo(1, 3);
+    expect(s.camera.elevation).toBeCloseTo(Math.asin(fly.z / Math.hypot(fly.x, fly.y, fly.z)), 3);
+    expect(Math.abs(s.camera.azimuth - Math.atan2(fly.y, fly.x))).toBeLessThan(0.02);
     expect(s.ui.info.thema).toBeNull();
-    const { tageProSek } = DEMO_STATIONEN[0]!;
-    expect(s.time).toEqual({ ...davor.time, jd: jdDemo, rateDaysPerSec: tageProSek });
-    expect(demoFuehrt()).toBe(false);
-    kamera.update(s, s.time.jd, R, s.scale);
-    const p = letztePose()!.positionKm;
-    const abstand = Math.hypot(p.x - vorher.positionKm.x, p.y - vorher.positionKm.y, p.z - vorher.positionKm.z);
-    expect(abstand / s.camera.distance).toBeLessThan(0.02);
-    bilder(4);
-    expect(useStore.getState().time.jd).toBeCloseTo(2461397 + 4 * tageProSek, 3);
+    expect(s.time).toEqual({ ...davor.time, rateDaysPerSec: DEMO_STATIONEN[0]!.tageProSek });
   });
 
-  it('lässt ein selbst gewähltes Datum stehen', () => {
-    demoStarten({ merken: false });
-    bilder(20);
-    demoWecken();
-    bilder(1);
-    useStore.getState().setTime({ jd: 2470000, paused: true });
-    bilder(4);
-    expect(useStore.getState().time.jd).toBe(2470000);
-  });
-
-  it('fliegt ohne Sitzung mitten im Flug zum näheren Körper', () => {
-    demoStarten({ merken: false });
-    bilder(DEMO_STATIONEN[0]!.dauerSek + 0.3);
-    demoWecken();
-    expect(useDemo.getState().rueckflug).toBe(true);
-    bilder(6.1);
-    expect(useStore.getState().camera).toMatchObject({ mode: 'attached', targetId: 'earth' });
-    expect(useStore.getState().time.rateDaysPerSec).toBe(DEMO_STATIONEN[0]!.tageProSek);
-  });
-
-  it('übernimmt ohne Sitzung im Flug das Tempo der Station, zu der die Kamera fliegt', () => {
+  it('bleibt ohne Sitzung mitten im Flug am näheren Körper, mit dessen Tempo', () => {
     demoStarten({ merken: false });
     const [erde, mars] = DEMO_STATIONEN;
-    bilder(erde!.dauerSek + 1);
+    bilder(erde!.dauerSek + 0.3);
+    aufwachen();
+    expect(useStore.getState()).toMatchObject({
+      camera: { mode: 'attached', targetId: 'earth' }, time: { rateDaysPerSec: erde!.tageProSek },
+    });
+    demoStarten({ merken: false });
     while (useStore.getState().camera.fly.refId === 'earth') bilder(0.1);
-    demoWecken();
-    expect(useStore.getState().time.rateDaysPerSec).toBe(mars!.tageProSek);
-    demoSofort();
-    expect(useStore.getState()).toMatchObject({ camera: { targetId: 'mars' }, time: { rateDaysPerSec: mars!.tageProSek } });
+    aufwachen();
+    expect(useStore.getState()).toMatchObject({
+      camera: { mode: 'attached', targetId: 'mars' }, time: { rateDaysPerSec: mars!.tageProSek },
+    });
   });
 
   it('behält ohne Sitzung am ganzen System dessen Tempo', () => {
@@ -238,7 +218,7 @@ describe('Aufwachen', () => {
     };
     for (let i = 0; i < 3000 && !amSystem(); i++) bilder(0.1, 0.1);
     bilder(1);
-    demoWecken();
+    aufwachen();
     expect(useStore.getState()).toMatchObject({
       camera: { mode: 'attached', targetId: 'sun' }, time: { rateDaysPerSec: system.tageProSek },
     });
@@ -252,17 +232,25 @@ describe('Aufwachen', () => {
     expect(zuSichern(useStore.getState()).time).toEqual(davor.time);
     bilder(5);
     expect(useStore.getState().time.jd).toBeCloseTo(heute + 5 * DEMO_STATIONEN[0]!.tageProSek, 3);
-    demoWecken();
-    expect(useStore.getState().time.jd).toBeGreaterThan(heute);
-    bilder(8);
+    aufwachen();
     expect(daten(useStore.getState())).toEqual(davor);
   });
 
-  it('ein Vorhang, der noch zu ist, blendet auf', () => {
+  it('beginnt aus der Ereignisansicht neu an der Erde statt an einer Lage im echten Maßstab', () => {
+    starteEreignis('sofi-2027-08-02');
+    bilder(R);
+    demoStarten({ merken: true });
+    expect(useDemo.getState()).toEqual({ laeuft: true, vorhang: 'auf' });
+    const { fly } = useStore.getState().camera;
+    expect(Math.hypot(fly.x, fly.y, fly.z)).toBeGreaterThan(scaledRadius(bodyIndex.earth!, useStore.getState().scale));
+  });
+
+  it('ein Vorhang, der noch zu ist, blendet auf, ohne weitere Blende', () => {
     demoVerbinden(() => false);
     demoStarten({ merken: false });
     demoWecken();
-    expect(useDemo.getState().vorhang).toBe('auf');
+    expect(useDemo.getState()).toEqual({ laeuft: false, vorhang: 'auf' });
+    expect(useBlende.getState().phase).toBe('aus');
   });
 });
 
@@ -309,19 +297,15 @@ describe('Fahrt', () => {
     expect(cinemaAktiv()).toBe(false);
     expect(useInfoKarte.getState().offen).toBe(false);
     expect(bildmitteZiel()).toEqual({ x: 0, y: 0 });
-    demoWecken();
+    aufwachen();
     expect(bildmitteZiel()).toEqual({ x: -200, y: 0 });
   });
 
-  it('blendet die Bahnlinien weich und gibt sie danach zurück', () => {
+  it('blendet die Bahnlinien aus und zeigt sie nach dem Aufwachen wieder ganz', () => {
     demoStarten({ merken: false });
     bilder(3);
     expect(demoBahnen()).toBe(0);
-    demoWecken();
-    demoTakt(R);
-    expect(demoBahnen()).toBeGreaterThan(0);
-    expect(demoBahnen()).toBeLessThan(0.05);
-    bilder(2);
+    aufwachen();
     expect(demoBahnen()).toBe(1);
   });
 });
@@ -333,8 +317,7 @@ describe('Hinweise', () => {
     bilder(R);
     vi.advanceTimersByTime(HINWEIS_START_MS);
     expect(useDemoHinweis.getState()).toMatchObject({ an: false, ansage: null });
-    demoWecken();
-    demoSofort();
+    aufwachen();
     expect(localStorage.getItem(SCHLUESSEL_INFOKARTE)).toBeNull();
     act(() => { vi.advanceTimersByTime(HINWEIS_STEUERN_NACH_MS); });
     expect(useDemoHinweis.getState()).toMatchObject({ art: 'steuern', an: true, ansage: 'steuern' });
@@ -344,7 +327,7 @@ describe('Hinweise', () => {
     vi.advanceTimersByTime(HINWEIS_STEUERN_MS);
     expect(useDemoHinweis.getState().an).toBe(false);
     demoStarten({ merken: true });
-    demoWecken();
+    aufwachen();
     vi.advanceTimersByTime(HINWEIS_STEUERN_NACH_MS);
     expect(useDemoHinweis.getState().an).toBe(false);
   });
@@ -358,8 +341,7 @@ describe('Der Hinweis zur Steuerung weicht sofort', () => {
     useWerkzeug.getState().schliessen();
     render(createElement(DemoHinweis));
     demoStarten({ merken: true });
-    demoWecken();
-    demoSofort();
+    aufwachen();
   });
   afterEach(() => {
     useInfoWahl.setState({ gewaehlt: false });
@@ -388,7 +370,7 @@ describe('Der Hinweis zur Steuerung weicht sofort', () => {
 it('merkt den Hinweis nicht, solange ihn eine Karte verdeckt', () => {
   render(createElement(DemoHinweis));
   demoStarten({ merken: true });
-  demoWecken();
+  aufwachen();
   act(() => { useInfoKarte.setState({ offen: true }); });
   act(() => { vi.advanceTimersByTime(HINWEIS_STEUERN_NACH_MS); });
   act(() => { vi.advanceTimersByTime(HINWEIS_STEUERN_MS); });
@@ -417,12 +399,16 @@ describe('Sicherung', () => {
     window.dispatchEvent(new Event('pagehide'));
     expect(localStorage.getItem(SCHLUESSEL_SITZUNG)).toBeNull();
     demoWecken();
+    vi.advanceTimersByTime(100);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(localStorage.getItem(SCHLUESSEL_SITZUNG)).toBeNull();
+    blendeSofort();
     vi.advanceTimersByTime(1500);
     expect(JSON.parse(localStorage.getItem(SCHLUESSEL_SITZUNG)!)).toMatchObject({ camera: { targetId: 'earth' } });
     stop();
   });
 
-  it('sichert während Demo und Rückflug den Zustand davor, auch beim Schließen der Seite', () => {
+  it('sichert während Demo und Abblenden den Zustand davor, auch beim Schließen der Seite', () => {
     localStorage.setItem(SCHLUESSEL_MERKEN, '1');
     const davor = setze(marsAnsicht);
     const stop = sicherungStarten(useStore, { ablage: localStorage, ziel: window });
@@ -438,7 +424,10 @@ describe('Sicherung', () => {
     expect(gesichert()).toEqual(soll);
     expect(daten(zuSichern(useStore.getState()))).toEqual(davor);
     demoWecken();
-    bilder(1);
+    bilder(0.2);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(gesichert()).toEqual(soll);
+    blendeSofort();
     window.dispatchEvent(new Event('pagehide'));
     expect(gesichert()).toEqual(soll);
     stop();

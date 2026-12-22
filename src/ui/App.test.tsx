@@ -13,8 +13,9 @@ import { useInfoWahl } from './info/infoWahl';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
-import { demoSofort, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen, VORHANG_MAX_MS } from './demo/ablauf';
-import { BLENDE_MS } from './demo/useDemoBlende';
+import { blendeSofort } from './blende';
+import { demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen, VORHANG_MAX_MS } from './demo/ablauf';
+import { GEHT_MS, KOMMT_MS } from './demo/useDemoBlende';
 import { HINWEIS_START_MS } from './demo/hinweis';
 import css from '../index.css?raw';
 import * as THREE from 'three';
@@ -346,6 +347,7 @@ describe('Tasten bei offenem Werkzeug', () => {
     druecke('Escape');
     expect(stand()).toEqual([false, false, true, true]);
     druecke('Escape');
+    act(() => { blendeSofort(); });
     expect(stand()).toEqual([false, false, false, true]);
     druecke('Escape');
     expect(stand()).toEqual([false, false, false, false]);
@@ -606,15 +608,15 @@ describe('Demo', () => {
     act(() => { demoStarten({ merken: true }); });
     expect(vorher.className).toContain('geht');
     expect(vorher.hasAttribute('inert')).toBe(true);
-    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    act(() => { vi.advanceTimersByTime(GEHT_MS + 10); });
     expect(vorher.style.display).toBe('none');
-    act(() => { demoWecken(); });
+    act(() => { demoWecken(); blendeSofort(); });
     expect(ebene()).toBe(vorher);
     expect(vorher.style.display).not.toBe('none');
     expect(vorher.hasAttribute('inert')).toBe(false);
     expect(vorher.className).toContain('kommt');
     expect(useWerkzeug.getState().offen).toBe('kino');
-    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    act(() => { vi.advanceTimersByTime(KOMMT_MS + 10); });
     expect(vorher.className).not.toContain('kommt');
   });
 
@@ -644,13 +646,12 @@ describe('Demo', () => {
     const s = useStore.getState();
     createCameraController(new THREE.PerspectiveCamera(50, 16 / 9, 0.001, 1e12)).update(s, s.time.jd, 0.016, s.scale);
     act(() => { demoStarten({ merken: true }); });
-    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    act(() => { vi.advanceTimersByTime(GEHT_MS + 10); });
     act(() => { demoTakt(0.01); });
     // Der Ruhewächter zeichnet die versteckte Oberfläche neu, nun mit dem Ziel der Demo.
     act(() => { vi.advanceTimersByTime((IDLE_HIDE_SEC + 1) * 1000); });
-    act(() => { demoWecken(); });
-    act(() => { demoSofort(); });
-    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    act(() => { demoWecken(); blendeSofort(); });
+    act(() => { vi.advanceTimersByTime(KOMMT_MS + 10); });
   };
 
   it('Infotext behält Stelle und aufgeklappte Quellen, ein neuer Text beginnt oben', () => {
@@ -693,8 +694,8 @@ describe('Demo', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Demo ansehen' }));
     // Der Browser nimmt einem Element in inerter Umgebung den Fokus, jsdom nicht.
     act(() => { (document.activeElement as HTMLElement).blur(); });
-    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
-    act(() => { demoWecken(); });
+    act(() => { vi.advanceTimersByTime(GEHT_MS + 10); });
+    act(() => { demoWecken(); blendeSofort(); });
     expect(document.activeElement).toBe(knopf);
   });
 

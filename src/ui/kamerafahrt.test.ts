@@ -2,6 +2,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { QUER_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
 import { useWerkzeug } from './werkzeug';
+import { blendeSofort, useBlende } from './blende';
+import { starteEreignis } from './ereignisse/ablauf';
+import { useInfoWahl } from './info/infoWahl';
 import {
   fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, fokusAbstand, systemAbstand, FAHRT_MS,
   SYSTEM_RAND, DRAUFSICHT_ELEVATION,
@@ -462,12 +465,41 @@ describe('Fahrt aus dem Flug', () => {
 });
 
 describe('fahreZu und die Ereignisansicht', () => {
-  it('beendet sie bei neuem Ziel samt Zentrallinie', () => {
-    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null }, zentrallinie: true });
-    fahreZu('mars', planer().optionen);
-    expect(useStore.getState().ui.ereignis).toBeNull();
-    expect(useStore.getState().ui.zentrallinie).toBe(false);
-    fahrtAbbrechen();
+  it.each<[string, () => void, string]>([
+    ['neuer Körper', () => { fahreZu('mars'); }, 'mars'],
+    ['ganzes System', () => { fahreZuSystem(); }, 'sun'],
+  ])('%s: beendet sie im Dunkeln samt Zentrallinie, die Kamera ist schon da', (_, tu, ziel) => {
+    starteEreignis('sofi-2027-08-02');
+    const vorher = useStore.getState();
+    useInfoWahl.setState({ gewaehlt: false });
+    tu();
+    expect(useStore.getState()).toBe(vorher);
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
+    blendeSofort();
+    const { camera, ui, scale, time } = useStore.getState();
+    expect(ui).toMatchObject({ ereignis: null, zentrallinie: false });
+    expect(camera).toMatchObject({ mode: 'attached', targetId: ziel });
+    expect(useInfoWahl.getState().gewaehlt).toBe(ziel === 'mars');
+    if (ziel === 'mars') {
+      expect(camera.distance).toBeCloseTo(fokusAbstand(bodyIndex.mars!, scale), 0);
+      const { azimuth, elevation } = ankunftsWinkel('mars', time.jd, scale, vorher.camera.elevation);
+      const quer = Math.cos(camera.azimuth - azimuth);
+      expect(quer).toBeCloseTo(1, 9);
+      if (elevation !== undefined) expect(camera.elevation).toBeCloseTo(elevation, 9);
+    }
+  });
+
+  it.each([['sofi-2026-08-12', 'earth'], ['mofi-2026-03-03', 'moon']])('%s: Der Zielkörper %s wird nur ausgewählt', (kennung, id) => {
+    starteEreignis(kennung);
+    const { camera, time } = useStore.getState();
+    expect(camera.targetId).toBe(id);
+    useInfoWahl.setState({ gewaehlt: false });
+    fahreZu(id);
+    expect(useBlende.getState().phase).toBe('aus');
+    expect(useStore.getState().camera).toBe(camera);
+    expect(useStore.getState().time).toBe(time);
+    expect(useStore.getState().ui.ereignis?.kennung).toBe(kennung);
+    expect(useInfoWahl.getState().gewaehlt).toBe(true);
   });
 
   it('lässt sie bei gleichem Ziel und Modus stehen', () => {

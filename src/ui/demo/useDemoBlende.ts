@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { oberflaecheWegMelden, useDemo } from './ablauf';
 
-/** Etwas länger als die Blenden `.geht` und `.kommt` in index.css. */
-export const BLENDE_MS = 600;
+/** Etwas länger als die Übergänge `.geht` und `.kommt` in index.css. */
+export const GEHT_MS = 600;
+export const KOMMT_MS = 1000;
 
 /** Bekommt nach der Demo den Fokus. */
 let fokusZiel: Element | null = null;
@@ -47,7 +48,7 @@ export function useDemoBlende(): 'steht' | 'geht' | 'weg' | 'kommt' {
     const uhr = setTimeout(() => {
       if (laeuft) rollstaendeMerken();
       setWeg(laeuft);
-    }, BLENDE_MS);
+    }, laeuft ? GEHT_MS : KOMMT_MS);
     return () => { clearTimeout(uhr); };
   }, [laeuft]);
 

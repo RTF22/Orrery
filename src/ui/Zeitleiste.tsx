@@ -14,7 +14,7 @@ import { infoUmschalten } from './info/infoWahl';
 import { useFokusWunsch } from './info/useFokusWunsch';
 import { RAND_PX, useFensterbreite, useSchmal } from './fenster';
 import { nextScene, stopCinema } from './cinemaControl';
-import { beendeEreignis } from './ereignisse/ablauf';
+import { ereignisVerlassen } from './ereignisse/ablauf';
 import { useWerkzeug } from './werkzeug';
 import { Datumswahl, aufJetzt } from './Datumswahl';
 import { Laufrichtung } from './Laufrichtung';
@@ -235,7 +235,7 @@ export function Zeitleiste(): React.JSX.Element | null {
   const beenden = (): void => {
     fokusWunsch.current = true;
     if (kino) stopCinema();
-    else beendeEreignis();
+    else ereignisVerlassen();
   };
 
   return (

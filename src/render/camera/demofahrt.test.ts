@@ -1,19 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import {
-  FLUG_MAX_SEK, FLUG_MIN_SEK, RUECKFLUG_MAX_SEK, RUECKFLUG_RUCK, RUECKFLUG_SEK, abflug, flugDauer, flugLage, haltAusKamera,
-  haltAusPose, rueckflug, rueckflugDatum, stationsLage,
+  FLUG_MAX_SEK, FLUG_MIN_SEK, abflug, flugDauer, flugLage, haltAusPose, stationsLage,
 } from './demofahrt';
 import type { DemoLage, FesterHalt, Halt } from './demofahrt';
-import { targetFor } from './controller';
 import { blickVektor, kreuz, laenge, minus, normiert, plus, punkt } from './flug';
 import type { GezeigtePose } from './flug';
 import { DEMO_STATIONEN } from '../../data/demo';
 import { bodies, bodyIndex } from '../../data/index';
-import { SCALE_PRESETS, fokusAbstand, scaledPositionAt, scaledRadius } from '../../sim/scale';
+import { SCALE_PRESETS, scaledPositionAt, scaledRadius } from '../../sim/scale';
 import type { ScaleSettings } from '../../sim/scale';
 import { poleVector } from '../../sim/frames';
 import type { Vec3 } from '../../sim/types';
-import { DEFAULT_STATE } from '../../store/index';
 
 const GRAD = Math.PI / 180;
 const M = SCALE_PRESETS.schaubild;
@@ -103,20 +100,18 @@ describe('Abstand zu Körpern und Ringen', () => {
     }
   }, 20000);
 
-  it('hält Abstand auf dem Weg von und zu Ansichten des Nutzers', () => {
+  it('hält Abstand auf dem Weg aus Ansichten des Nutzers', () => {
     const jd = STARTDATEN[2]!;
     for (const b of bodies) {
       const ansicht: Halt = {
         art: 'fest', refId: b.id, abstandKm: 8 * scaledRadius(b, M), hoehe: 10, azimut: 130, seite: 0, neigung: 0,
       };
-      for (const [a, z, dauer] of [[ansicht, halt(1), undefined], [halt(3), ansicht, 3.5]] as const) {
-        const waechter = abstandsWaechter(M);
-        const von = abflug(a, z, jd, M, BREIT, dauer);
-        for (let k = 0; k <= 80; k++) {
-          waechter.pruefe({ l: flugLage(von, z, k / 80, jd, M, BREIT), jd, flug: true, name: `Ansicht ${b.id}` });
-        }
-        expect(waechter.verstoesse).toEqual([]);
+      const waechter = abstandsWaechter(M);
+      const von = abflug(ansicht, halt(1), jd, M, BREIT);
+      for (let k = 0; k <= 80; k++) {
+        waechter.pruefe({ l: flugLage(von, halt(1), k / 80, jd, M, BREIT), jd, flug: true, name: `Ansicht ${b.id}` });
       }
+      expect(waechter.verstoesse).toEqual([]);
     }
   }, 20000);
 });
@@ -272,39 +267,15 @@ describe('flugDauer', () => {
     }
   });
 
-  it('gilt im Abflug, sofern keine Dauer vorgegeben ist', () => {
+  it('gilt im Abflug', () => {
     const jd = STARTDATEN[1]!;
     expect(abflug(halt(0, 24), halt(1), jd, M, BREIT).abflug!.dauerSek)
       .toBe(flugDauer(halt(0, 24), halt(1), jd, M, BREIT));
-    expect(abflug(halt(0, 24), halt(1), jd, M, BREIT, 3.5).abflug!.dauerSek).toBe(3.5);
   });
 });
 
-describe('Halte aus der Kamera', () => {
+describe('Halt aus der gezeigten Lage', () => {
   const jd = STARTDATEN[2]!;
-  const kamera = { ...DEFAULT_STATE.camera, mode: 'attached' as const, targetId: 'jupiter', distance: 3e7, azimuth: 2.1, elevation: -0.4 };
-
-  it('endet genau in der Umlaufansicht des Nutzers', () => {
-    const ziel = haltAusKamera(kamera)!;
-    const l = flugLage(abflug(halt(0), ziel, jd, M, 0.46, 3.5), ziel, 1, jd, M, 0.46);
-    const soll = targetFor({ ...DEFAULT_STATE, camera: kamera }, jd, M);
-    expect(laenge(minus(weltOrt(l, jd, M), soll.positionKm)) / kamera.distance).toBeLessThan(1e-9);
-    expect(winkel(blickVektor(l.fly), minus(soll.lookAtKm, soll.positionKm))).toBeLessThan(1e-6);
-  });
-
-  it('nimmt auch die freie Übersicht um die Sonne als Umlauf', () => {
-    const frei = { ...DEFAULT_STATE.camera, distance: 5e8 };
-    const ziel = haltAusKamera(frei)!;
-    const l = stationsLage(ziel, 0, jd, M, BREIT);
-    const soll = targetFor({ ...DEFAULT_STATE, camera: frei }, jd, M);
-    expect(laenge(minus(weltOrt(l, jd, M), soll.positionKm)) / 5e8).toBeLessThan(1e-9);
-  });
-
-  it('gibt für andere Modi null zurück', () => {
-    for (const mode of ['free', 'follow', 'cinema', 'fly', 'geozentrisch'] as const) {
-      expect(haltAusKamera({ ...kamera, mode })).toBeNull();
-    }
-  });
 
   it('beginnt ohne Sprung an jeder gezeigten Lage', () => {
     const erde = ort('earth', jd, M);
@@ -346,72 +317,6 @@ describe('Halte aus der Kamera', () => {
   it('verträgt eine Kamera im Mittelpunkt des Körpers', () => {
     const start = haltAusPose({ positionKm: ort('earth', jd, M), blick: { x: 1, y: 0, z: 0 }, jd }, 'earth', M);
     erwarteEndlich(flugLage(start, halt(1), 0.3, jd, M, BREIT));
-  });
-});
-
-describe('Rückflug', () => {
-  /**
-   * Größter Ruck je Bild bei 60 Bildern/s, gezählt relativ zum Bezugskörper in Anteilen
-   * des Abstands zu ihm, beim Planeten eines Zielmonds zu diesem; das Datum gleitet über `tage`.
-   */
-  function ruckVon(von: Halt, nach: Halt, jd: number, m: ScaleSettings, tage: number): number {
-    const n = Math.round(von.abflug!.dauerSek * 60);
-    let max = 0;
-    const zielId = (nach as FesterHalt).refId;
-    const { parent } = bodyIndex[zielId]!;
-    const mond = parent === null || parent === 'sun' ? null : minus(ort(zielId, jd, m), ort(parent, jd, m));
-    const vorher: { p: Vec3; ref: string }[] = [];
-    for (let k = 0; k <= n; k++) {
-      const t = rueckflugDatum(jd + tage, jd, k / n);
-      const l = flugLage(von, nach, k / n, t, m, BREIT, jd);
-      erwarteEndlich(l);
-      vorher.push({ p: l.fly, ref: l.fly.refId });
-      if (vorher.length < 3) continue;
-      const [c, b, a] = vorher.splice(-3) as [typeof vorher[0], typeof vorher[0], typeof vorher[0]];
-      vorher.push(b, a);
-      if (a.ref !== c.ref) continue;
-      max = Math.max(max, laenge(plus(minus(a.p, b.p), minus(c.p, b.p))) / laenge(mond !== null && a.ref === parent ? minus(a.p, mond) : a.p));
-    }
-    return max;
-  }
-  const zu = (id: string, azimut: number, m: ScaleSettings): Halt => ({
-    art: 'fest', refId: id, abstandKm: fokusAbstand(bodyIndex[id]!, m), hoehe: 20, azimut, seite: 0, neigung: 0,
-  });
-
-  it('dauert auf freiem Weg 3,5 s, mit einem Körper im Weg höchstens 6 s', () => {
-    const jd = STARTDATEN[2]!;
-    for (const id of ['earth', 'mars', 'jupiter', 'sun']) {
-      expect(rueckflug(halt(3, 10), zu(id, 130, M), jd, M, BREIT).abflug!.dauerSek, id).toBe(RUECKFLUG_SEK);
-    }
-    // Enceladus, gesehen durch den Saturn hindurch.
-    const { dauerSek, steigenGrad } = rueckflug(halt(1, 10), zu('enceladus', 300, M), 2460676.7, M, BREIT).abflug!;
-    expect(dauerSek).toBeLessThanOrEqual(RUECKFLUG_MAX_SEK);
-    expect(dauerSek > RUECKFLUG_SEK || steigenGrad !== 16).toBe(true);
-  });
-
-  it('ruckt zu keinem Körper stärker als auf freiem Weg, auch wenn das Datum um einen Monat gleitet', () => {
-    const verstoesse: string[] = [];
-    for (const b of bodies) {
-      for (const i of [1, 3]) {
-        for (const az of [0, 180, 300]) {
-          const nach = zu(b.id, az, M);
-          for (const jd of [2460676.7]) {
-            const von = rueckflug(halt(i, 10), nach, jd, M, BREIT);
-            for (const tage of [0, 31]) {
-              const r = ruckVon(von, nach, jd, M, tage);
-              if (r > 1.1 * RUECKFLUG_RUCK) verstoesse.push(`${DEMO_STATIONEN[i]!.id} → ${b.id} ${az}° ${tage} d: ${r.toFixed(3)} in ${von.abflug!.dauerSek.toFixed(1)} s`);
-            }
-          }
-        }
-      }
-    }
-    expect(verstoesse).toEqual([]);
-  }, 120000);
-
-  it('führt das Datum weich zurück und steht vor der Ankunft genau darauf', () => {
-    expect(rueckflugDatum(100, 40, 0)).toBe(100);
-    expect(rueckflugDatum(100, 40, 0.3)).toBeCloseTo(70, 9);
-    for (const x of [0.6, 0.9, 1, 2]) expect(rueckflugDatum(100, 40, x)).toBe(40);
   });
 });
 

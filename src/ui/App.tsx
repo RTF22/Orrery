@@ -22,6 +22,7 @@ import { InfoKarte } from './infokarte/InfoKarte';
 import { useInfoKarte } from './infokarte/zustand';
 import { SteuerKarte } from './steuerkarte/SteuerKarte';
 import { useSteuerKarte } from './steuerkarte/zustand';
+import { Blende } from './BlendeFlaeche';
 import { DemoHinweis, DemoVorhang } from './demo/DemoHinweis';
 import { useDemoBlende } from './demo/useDemoBlende';
 
@@ -67,6 +68,7 @@ export function App(): React.JSX.Element {
   return (
     <>
       <DemoVorhang />
+      <Blende />
       {sichtbar ? (
         // In der Demo bleibt die Oberfläche eingehängt, aber versteckt: Fenster
         // und Eingaben überdauern sie, ihre Abonnements ruhen. Rollstände sichert

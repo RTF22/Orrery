@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ausloeserAnhaengen, demoBeiRuheErlaubt, RUHE_LESEN_SEK, RUHE_SEK, wecktTaste } from './ausloeser';
-import { demoSofort, demoStarten, demoTakt, demoWecken, demoZuruecksetzen, useDemo } from './ablauf';
+import { PerspectiveCamera } from 'three';
+import { createCameraController } from '../../render/camera/controller';
+import { BLENDE_ZU_MS, BLENDE_ZUGABE_MS, blenden, blendeSofort, useBlende } from '../blende';
+import { demoStarten, demoTakt, demoZuruecksetzen, useDemo } from './ablauf';
 import { useDemoHinweis } from './hinweis';
 import { DEFAULT_STATE, useStore } from '../../store';
 import { startCinema, stopCinema } from '../cinemaControl';
@@ -84,7 +87,7 @@ describe('die erste Eingabe weckt und bewirkt sonst nichts', () => {
     klick();
     maus('dblclick');
     expect(gesehen).toEqual([]);
-    expect(useDemo.getState().rueckflug).toBe(true);
+    expect(laeuft()).toBe(false);
   });
 
   it('Tippen mit nachgestellten Mausereignissen', () => {
@@ -166,28 +169,61 @@ describe('die erste Eingabe weckt und bewirkt sonst nichts', () => {
   });
 });
 
-describe('im Rückflug', () => {
+describe('im Abblenden', () => {
   beforeEach(() => {
+    // Nach einem gezeigten Bild beginnt die Demo ohne Vorhang.
+    const s = useStore.getState();
+    createCameraController(new PerspectiveCamera(50, 1.5, 0.001, 1e12)).update(s, s.time.jd, 0.016, s.scale);
     demoStarten({ merken: true });
-    demoWecken();
-    expect(useDemo.getState().rueckflug).toBe(true);
   });
+  // Ein neuer Controller vergisst die gezeigte Lage.
+  afterEach(() => { blendeSofort(); createCameraController(new PerspectiveCamera()); });
+
   it.each([
-    ['Druck', () => { zeiger('pointerdown'); }, 'pointerdown'],
-    ['Taste', () => { taste('keydown', 'c'); }, 'keydown'],
-    ['Mausrad', () => { rad(); }, 'wheel'],
-    ['Klick eines Hilfsmittels', () => { maus('click'); }, 'click'],
-  ])('%s beendet ihn und wirkt', (_, tu, typ) => {
+    ['Druck', () => { klick(); }],
+    ['Taste', () => { taste('keydown', 'c'); taste('keyup', 'c'); }],
+    ['Mausrad', () => { rad(); }],
+    ['Klick eines Hilfsmittels', () => { maus('click'); }],
+  ])('%s: Die erste weckt, die zweite bewirkt nichts, danach wirkt sie', (_, tu) => {
     tu();
-    expect(useDemo.getState().rueckflug).toBe(false);
-    expect(gesehen).toEqual([typ]);
+    expect(useBlende.getState().phase).toBe('zu');
+    expect(laeuft()).toBe(true);
+    vi.advanceTimersByTime(200);
+    tu();
+    expect(gesehen).toEqual([]);
+    vi.advanceTimersByTime(BLENDE_ZU_MS + BLENDE_ZUGABE_MS - 200);
+    expect(useBlende.getState().phase).toBe('dunkel');
+    expect(laeuft()).toBe(false);
+    vi.advanceTimersByTime(700);
+    tu();
+    expect(gesehen).not.toEqual([]);
   });
-  it('Mausbewegung und Umschalttaste stören ihn nicht', () => {
-    zeiger('pointermove', { clientX: 200 });
-    taste('keydown', 'Shift', { shiftKey: true });
-    expect(useDemo.getState().rueckflug).toBe(true);
-    expect(gesehen).toEqual(['pointermove', 'keydown']);
+
+  it('Doppelklick weckt nur', () => {
+    klick();
+    vi.advanceTimersByTime(150);
+    klick();
+    maus('dblclick');
+    vi.advanceTimersByTime(5000);
+    expect(gesehen).toEqual([]);
+    expect(laeuft()).toBe(false);
+    expect(useBlende.getState().phase).toBe('aus');
   });
+});
+
+it('auch ohne Demo bewirken Eingaben nichts, solange eine Blende abdunkelt', () => {
+  const wechsel = vi.fn();
+  blenden(wechsel);
+  klick();
+  taste('keydown', 'c');
+  taste('keyup', 'c');
+  rad();
+  maus('click');
+  expect(gesehen).toEqual([]);
+  blendeSofort();
+  expect(wechsel).toHaveBeenCalledTimes(1);
+  taste('keydown', 'c');
+  expect(gesehen).toEqual(['keydown']);
 });
 
 it('ohne Demo bleibt jede Eingabe unberührt', () => {
@@ -196,17 +232,6 @@ it('ohne Demo bleibt jede Eingabe unberührt', () => {
   expect(taste('keydown', 'c').defaultPrevented).toBe(false);
   taste('keyup', 'c');
   expect(gesehen).toEqual(['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'wheel', 'keydown', 'keyup']);
-});
-
-it('ein Klick ohne Zeiger im Rückflug behält seine Wirkung', () => {
-  const knopf = document.createElement('button');
-  knopf.addEventListener('click', () => { useStore.getState().setTime({ paused: true }); });
-  document.body.append(knopf);
-  demoStarten({ merken: true });
-  demoWecken();
-  knopf.click();
-  for (let i = 0; i < 400; i++) demoTakt(1 / 60);
-  expect(useStore.getState().time.paused).toBe(true);
 });
 
 it('ein Doppelklick auf „Demo ansehen“ startet sie nur', () => {
@@ -233,7 +258,8 @@ it.each([[false, false], [true, true]])('Bewegungsarmut zur Laufzeit (von Hand g
   demoStarten({ merken: true, vonHand });
   an = true;
   for (const f of hoerer) f();
-  expect(useDemo.getState()).toMatchObject({ laeuft: weiter, rueckflug: false });
+  expect(useDemo.getState()).toMatchObject({ laeuft: weiter });
+  expect(useBlende.getState().phase).toBe('aus');
 });
 
 describe('Ruhe', () => {
@@ -318,5 +344,4 @@ it('hält das Aufwachen auch nach mehreren Bildern zusammen', () => {
   zeiger('pointerup');
   maus('click');
   expect(gesehen).toEqual([]);
-  demoSofort();
 });

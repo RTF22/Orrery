@@ -140,6 +140,16 @@ export function flugWiederherstellungMelden(): void {
   wiederherstellungGemeldet = true;
 }
 
+let schnittGemeldet = false;
+
+/**
+ * Meldet einen Schnitt (ui/blende.ts): Das nächste Bild zeigt genau die Lage
+ * aus dem Store, wie das allererste, ohne Dämpfung aus der alten.
+ */
+export function kameraSchnittMelden(): void {
+  schnittGemeldet = true;
+}
+
 /**
  * Gezeigte Kameralage des zuletzt gerechneten Bildes samt jd des Bildes
  * (Entwurf Flug und Controller §6.1). Flug, Drehen mit Shift und Kamerafahrt
@@ -151,11 +161,12 @@ export function letztePose(): GezeigtePose | null {
 }
 
 export function createCameraController(camera: THREE.PerspectiveCamera): CameraController {
-  // Die beiden Merker liegen auf Modulebene, weil andere Module sie ohne
-  // Controller lesen bzw. setzen. Ein neuer Controller (Remount, Hot Reload)
-  // beginnt trotzdem ohne die Lage und die Meldung des alten.
+  // Die Merker liegen auf Modulebene, weil andere Module sie ohne Controller
+  // lesen bzw. setzen. Ein neuer Controller (Remount, Hot Reload) beginnt
+  // trotzdem ohne die Lage und die Meldungen des alten.
   zuletztGezeigt = null;
   wiederherstellungGemeldet = false;
+  schnittGemeldet = false;
   // Gedämpft wird der Versatz **zum Anker**, nicht die absolute Position:
   // Bei hoher Zeitraffung legt die Erde je Sekunde Millionen Kilometer
   // zurück; eine gedämpfte Absolutposition bliebe dauerhaft hinterher und
@@ -278,6 +289,17 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
 
   return {
     update(state, jd, dt, s) {
+      const schnitt = schnittGemeldet;
+      schnittGemeldet = false;
+      if (schnitt) {
+        pose = null;
+        imFlug = false;
+        imHimmel = false;
+        letzterAnker = null;
+        versatz = { x: 0, y: 0, z: 0 };
+        nullen(vOffset);
+        nullen(vVersatz);
+      }
       if (himmelsansicht(state)) return himmel(state, jd, dt, s);
       // Jeder andere Modus zeigt den festen Bildwinkel; ausrichten erneuert die Projektion.
       camera.fov = KAMERA_FOV_GRAD;
@@ -296,6 +318,8 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
         y: ziel.positionKm.y - anker.y,
         z: ziel.positionKm.z - anker.z,
       };
+
+      if (schnitt) istOffset = zielOffset;
 
       if (imFlug || imHimmel) {
         imFlug = false;

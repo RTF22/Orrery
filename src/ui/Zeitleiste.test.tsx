@@ -6,6 +6,7 @@ import { Zeitleiste } from './Zeitleiste';
 import { useWerkzeug } from './werkzeug';
 import { useIdleHide } from './idle';
 import { startCinema, stopCinema } from './cinemaControl';
+import { blendeSofort } from './blende';
 import { starteEreignis } from './ereignisse/ablauf';
 import { SCHMAL_ABFRAGE } from './info/konstanten';
 import { useStore, DEFAULT_STATE } from '../store';
@@ -366,6 +367,8 @@ describe('Zeitleiste in der Ereignisansicht', () => {
     expect(screen.queryByRole('button', { name: 'Nächste' })).toBeNull();
     expect(knopf('Beenden').title).toBe('Beenden (Esc)');
     fireEvent.click(knopf('Beenden'));
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    act(() => { blendeSofort(); });
     expect(useStore.getState().ui.ereignis).toBeNull();
     expect(knopf('Pause')).toBeTruthy();
   });

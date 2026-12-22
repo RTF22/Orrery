@@ -9,7 +9,7 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
-import { beendeEreignis } from '../ereignisse/ablauf';
+import { ereignisVerlassen } from '../ereignisse/ablauf';
 
 /** Faktor je Tastendruck auf die Zeitraffung — multiplikativ, nie additiv. */
 const RATE_SCHRITT = 1.5;
@@ -98,7 +98,7 @@ export function handleShortcut(taste: string): boolean {
         return true;
       }
       if (s.ui.ereignis !== null) {
-        beendeEreignis();
+        ereignisVerlassen();
         return true;
       }
       if (s.camera.mode === 'geozentrisch') {

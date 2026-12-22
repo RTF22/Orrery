@@ -9,6 +9,7 @@ import { positionAt } from '../../sim/orbit';
 import { SCALE_PRESETS, scaledRadius } from '../../sim/scale';
 import { dateToJd } from '../../sim/time';
 import type { BodyIndex, Vec3 } from '../../sim/types';
+import { blenden } from '../blende';
 import { cinemaAktiv, stopCinema } from '../cinemaControl';
 
 /** Dauer des Ablaufs von Beginn bis Ende des Fensters, in Sekunden Wanduhr. */
@@ -95,7 +96,8 @@ export function planeEreignis(e: Ereignis, index: BodyIndex = bodyIndex): Ereign
 }
 
 /**
- * Startet die Ereignisansicht; false bei unbekannter Kennung. Schreibt Zeit,
+ * Startet die Ereignisansicht ohne Übergang, etwa beim Laden mit einem Link;
+ * false bei unbekannter Kennung. Schreibt Zeit,
  * Kamera und Ereigniszustand in einem einzigen setState, damit die
  * Verlassen-Regeln von setTime/setCamera nicht greifen.
  */
@@ -125,4 +127,14 @@ export function beendeEreignis(): void {
     camera: kameraOhneEreignis(s),
     ui: { ...s.ui, ereignis: null, zentrallinie: false },
   }));
+}
+
+/** Betritt die Ereignisansicht über eine Blende: Maßstab, Datum und Kamera wechseln im Dunkeln. */
+export function ereignisZeigen(kennung: string): void {
+  if (ereignisZuKennung(kennung) !== undefined) blenden(() => { starteEreignis(kennung); });
+}
+
+/** Verlässt die Ereignisansicht über eine Blende. */
+export function ereignisVerlassen(): void {
+  if (useStore.getState().ui.ereignis !== null) blenden(beendeEreignis);
 }

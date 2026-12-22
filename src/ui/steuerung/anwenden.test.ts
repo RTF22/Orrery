@@ -30,7 +30,8 @@ import { INFO_PANEL } from '../info/konstanten';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { useWerkzeug } from '../werkzeug';
-import { demoFuehrt, demoSofort, demoStarten, demoWecken, demoZuruecksetzen, useDemo } from '../demo/ablauf';
+import { blenden, blendeSofort, useBlende } from '../blende';
+import { demoLaeuft, demoStarten, demoZuruecksetzen } from '../demo/ablauf';
 
 const jd = DEFAULT_STATE.time.jd;
 const s = DEFAULT_STATE.scale;
@@ -980,43 +981,40 @@ describe('Controller und Demo', () => {
     steuerungTakt(jd, 0, mit(ruhe));
     demoStarten({ merken: true });
   });
-  afterEach(() => { demoZuruecksetzen(); padSperreLoesen(); });
+  afterEach(() => { blendeSofort(); demoZuruecksetzen(); padSperreLoesen(); });
 
   it('weckt mit einer Taste, die sonst nichts bewirkt, bis sie losgelassen ist', () => {
-    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
-    expect(useDemo.getState()).toMatchObject({ laeuft: false, rueckflug: true });
-    for (let i = 0; i < 5; i++) steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
-    expect(useStore.getState().cinema.running).toBe(false);
-    expect(useDemo.getState().rueckflug).toBe(true);
-    demoSofort();
-    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
+    const menue = mit(padAttrappe({ gedrueckt: [PAD.MENUE] }));
+    for (let i = 0; i < 5; i++) steuerungTakt(jd, 0.016, menue);
+    expect(useBlende.getState().phase).toBe('zu');
+    blendeSofort();
+    expect(demoLaeuft()).toBe(false);
+    steuerungTakt(jd, 0.016, menue);
     expect(useStore.getState().cinema.running).toBe(false);
     steuerungTakt(jd, 0.016, mit(ruhe));
-    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
+    steuerungTakt(jd, 0.016, menue);
     expect(useStore.getState().cinema.running).toBe(true);
   });
 
   it('weckt schon mit dem Druck, mit dem der Controller auftaucht', () => {
     steuerungTakt(jd, 0.016, mit(null));
-    expect(useDemo.getState().laeuft).toBe(true);
+    expect(useBlende.getState().phase).toBe('aus');
     steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.A] })));
-    expect(useDemo.getState().laeuft).toBe(false);
+    expect(useBlende.getState().phase).toBe('zu');
   });
 
-  it('wirkt im Rückflug schon mit dem Druck, mit dem der Controller auftaucht', () => {
-    steuerungTakt(jd, 0.016, mit(null));
-    demoWecken();
-    steuerungTakt(jd, 0.016, mit(null));
-    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
-    expect(demoFuehrt()).toBe(false);
+  it('ein Druck im Abblenden wirkt auch danach nicht, erst der nächste', () => {
+    blendeSofort();
+    demoZuruecksetzen();
+    blenden(() => undefined);
+    const menue = mit(padAttrappe({ gedrueckt: [PAD.MENUE] }));
+    steuerungTakt(jd, 0.016, menue);
+    blendeSofort();
+    steuerungTakt(jd, 0.016, menue);
+    expect(useStore.getState().cinema.running).toBe(false);
+    steuerungTakt(jd, 0.016, mit(ruhe));
+    steuerungTakt(jd, 0.016, menue);
     expect(useStore.getState().cinema.running).toBe(true);
-  });
-
-  it('beendet mit dem Stick den Rückflug und fliegt los', () => {
-    demoWecken();
-    steuerungTakt(jd, 0.016, mit(padAttrappe({ axes: [0, -1, 0, 0] })));
-    expect(demoFuehrt()).toBe(false);
-    expect(useStore.getState().camera.mode).toBe('fly');
   });
 
   it('lässt die Kamera der Fahrt in Ruhe', () => {

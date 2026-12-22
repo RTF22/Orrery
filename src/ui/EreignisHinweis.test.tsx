@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { EreignisHinweis } from './EreignisHinweis';
+import { blendeSchliesst, blendeSofort } from './blende';
 import { starteEreignis } from './ereignisse/ablauf';
 import { useStore, DEFAULT_STATE } from '../store';
 
@@ -24,6 +25,8 @@ describe('EreignisHinweis', () => {
     starteEreignis('mofi-2026-03-03');
     render(<EreignisHinweis />);
     fireEvent.click(screen.getByRole('button', { name: 'Beenden (Esc)' }));
+    expect(blendeSchliesst()).toBe(true);
+    act(() => { blendeSofort(); });
     expect(useStore.getState().ui.ereignis).toBeNull();
   });
 });

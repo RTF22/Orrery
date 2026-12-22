@@ -5,6 +5,7 @@ import type { ScaleSettings } from '../sim/scale';
 import { ankunftsWinkel } from '../store/ankunft';
 import { systemRadiusKm } from '../render/camera/cinema';
 import { KAMERA_FOV_GRAD } from '../render/renderer';
+import { blenden } from './blende';
 import { easeInOutCubic } from './tween';
 import { cinemaAktiv, stopCinema } from './cinemaControl';
 import { himmelAusrichten } from './himmelsmodus';
@@ -45,6 +46,7 @@ export function systemAbstand(jd: number, scale: ScaleSettings, seitenverhaeltni
 
 /** Zeitquelle und Bildplanung sind austauschbar, damit die Fahrt ohne Timer prüfbar ist. */
 export interface FahrtOptionen {
+  /** Standard FAHRT_MS; 0 setzt die Kamera sofort ans Ziel. */
   dauerMs?: number;
   jetzt?: () => number;
   anfordern?: (schritt: () => void) => number;
@@ -74,6 +76,10 @@ export function fahrtAbbrechen(): void {
   laufend?.();
 }
 
+/** Führt die Fahrt aus der Ereignisansicht hinaus? Dann ersetzt sie eine Blende. */
+const ausEreignis = (optionen: FahrtOptionen): boolean =>
+  optionen.dauerMs !== 0 && useStore.getState().ui.ereignis !== null;
+
 /**
  * Fährt die Kamera in FAHRT_MS zum Körper: Das Ziel wird sofort gesetzt
  * (die Bahn führt sonst am Ziel vorbei), der Abstand gleitet logarithmisch
@@ -87,14 +93,28 @@ export function fahrtAbbrechen(): void {
  * Modus Geheftet. Ein gewähltes Thema verfällt, auch wenn das Ziel gleich
  * bleibt: Der Klick auf die Sonne nach der Systemansicht zeigt den
  * Sonnentext. Die Auswahl öffnet den Infotext (./info/infoWahl.ts).
+ *
+ * Die Ereignisansicht zeigt den echten Maßstab: Zu ihrem eigenen Körper bleibt
+ * die Kamera dort stehen, zu einem anderen führt eine Blende.
  */
 export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
   const body = bodyIndex[id];
   if (body === undefined) return;
+  const { camera, ui } = useStore.getState();
+  if (ui.ereignis !== null && camera.mode === 'attached' && camera.targetId === id) {
+    useInfoWahl.setState({ gewaehlt: true });
+    useStore.getState().setInfo({ thema: null });
+    return;
+  }
+  // Auch die Auswahl wechselt erst im Dunkeln, sonst ginge kurz der alte Text auf.
+  if (ausEreignis(optionen) && camera.mode !== 'geozentrisch') {
+    blenden(() => { fahreZu(id, { ...optionen, dauerMs: 0 }); });
+    return;
+  }
   useInfoWahl.setState({ gewaehlt: true });
   // Im Himmelsmodus richtet ein Klick den Blick aus, statt zu fahren; nur die
   // Erde selbst ist von innen nicht zu sehen und führt hinaus.
-  if (useStore.getState().camera.mode === 'geozentrisch' && id !== 'earth') {
+  if (camera.mode === 'geozentrisch' && id !== 'earth') {
     fahrtAbbrechen();
     himmelAusrichten(id);
     return;
@@ -130,6 +150,10 @@ function freiesSeitenverhaeltnis(): number {
  * Fläche.
  */
 export function fahreZuSystem(optionen: FahrtOptionen = {}): void {
+  if (ausEreignis(optionen)) {
+    blenden(() => { fahreZuSystem({ ...optionen, dauerMs: 0 }); });
+    return;
+  }
   useInfoWahl.setState({ gewaehlt: false });
   // `fahre` fragt den Abstand erst, wenn ein laufendes Kino beendet ist.
   fahre('sun', (jd, scale) => systemAbstand(jd, scale, freiesSeitenverhaeltnis()), () => ({ elevation: DRAUFSICHT_ELEVATION }), SYSTEM_THEMA, optionen);
@@ -148,7 +172,6 @@ function fahre(
   optionen: FahrtOptionen,
 ): void {
   fahrtAbbrechen();
-
   const dauer = optionen.dauerMs ?? FAHRT_MS;
   const jetzt = optionen.jetzt ?? (() => performance.now());
   // Rückfall auf setTimeout für Umgebungen ohne requestAnimationFrame (jsdom
@@ -221,7 +244,7 @@ function fahre(
 
   const schritt = (): void => {
     if (!aktiv) return;
-    const t = Math.min((jetzt() - startZeit) / dauer, 1);
+    const t = dauer > 0 ? Math.min((jetzt() - startZeit) / dauer, 1) : 1;
     const k = easeInOutCubic(t);
     geschrieben = { azimuth: start.azimuth + drehung * k, elevation: start.elevation + hebung * k };
     useStore.getState().setCamera({ distance: von * Math.pow(nach / von, k), ...geschrieben });
@@ -234,5 +257,6 @@ function fahre(
   if (typeof window !== 'undefined') {
     for (const name of ABBRUCH_EREIGNISSE) window.addEventListener(name, beenden, { passive: true });
   }
-  kennung = anfordern(schritt);
+  if (dauer > 0) kennung = anfordern(schritt);
+  else schritt();
 }

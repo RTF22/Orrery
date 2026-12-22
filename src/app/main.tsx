@@ -15,16 +15,18 @@ import { QUALITY_SETTINGS } from './quality';
 import { ablageHolen, nenntZiel, sitzungLesen, sitzungMerkenLesen, startJd } from '../store/persist';
 import { fragmentAuswerten } from '../store/deeplink';
 import { dateToJd } from '../sim/time';
+import { istLink, linkWechselAnhaengen } from './linkwechsel';
 import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
 import { starteSzene } from '../ui/cinemaControl';
 import { starteEreignis } from '../ui/ereignisse/ablauf';
 import {
-  demoBahnen, demoStarten, demoTakt, demoVerbinden, sollDemoStarten, useDemo,
+  demoBahnen, demoStarten, demoLaeuft, demoTakt, demoVerbinden, sollDemoStarten,
 } from '../ui/demo/ablauf';
 import { ausloeserAnhaengen } from '../ui/demo/ausloeser';
 import { wenigerBewegung } from '../ui/bewegung';
+import { blendeBild } from '../ui/blende';
 import { fahreZu } from '../ui/kamerafahrt';
 import { erstelleTippZiel } from '../ui/tippZiel';
 import { zeigerAusgeblendet } from '../ui/idle';
@@ -153,7 +155,7 @@ function App(): React.JSX.Element {
       // Unter dem ausgeblendeten Mauszeiger ruht der Hover (Entwurf Klickflächen
       // §7): Sonst höben im Kino vorbeiziehende Bahnen und Monde sich hervor. Die
       // nächste Mausbewegung meldet den Zeiger über onZeiger neu.
-      if (zeigerAusgeblendet() || useDemo.getState().laeuft) szene.setZeiger(null);
+      if (zeigerAusgeblendet() || demoLaeuft()) szene.setZeiger(null);
       const versatz = bildmitteBei(performance.now());
       ctx.setBildmitte(versatz.x, versatz.y);
       // Kino und Demo können das Datum dieses Bildes gerade gesetzt haben.
@@ -176,6 +178,7 @@ function App(): React.JSX.Element {
         );
       }
       postfx.render();
+      blendeBild();
     });
 
     return () => {
@@ -221,13 +224,9 @@ const hashBeimStart = window.location.hash;
 const jetztJd = dateToJd(new Date());
 // Dieselbe Auswertung wie in startZustand, vor dem Entfernen des Fragments
 // gelesen. Ein geteilter Link zeigt sofort seinen Inhalt, ohne Demo.
-// Als Link gilt jedes Fragment mit mindestens einem gültigen Schlüssel (p,
-// date, body, scene, event, view, lang, ui) — nicht nur die alte Schreibweise
-// mit p allein.
 const fragmentErgebnis = fragmentAuswerten(hashBeimStart, jetztJd);
-const mitLink = fragmentErgebnis !== null
-  && (fragmentErgebnis.patch !== null || fragmentErgebnis.szeneId !== null
-    || fragmentErgebnis.ereignisId !== null);
+const mitLink = istLink(fragmentErgebnis);
+linkWechselAnhaengen(window, jetztJd);
 // Gültige Szenen-Kennung aus dem Fragment (Parameter `scene`).
 const szeneId = fragmentErgebnis?.szeneId ?? null;
 // Gültige Ereignis-Kennung (Parameter `event`); ein gültiges `scene` geht vor.

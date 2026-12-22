@@ -4,6 +4,7 @@ import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { EreignisListe } from './EreignisListe';
 import { useWerkzeug } from '../werkzeug';
 import { SCHMAL_ABFRAGE } from '../info/konstanten';
+import { blendeSofort } from '../blende';
 import { starteEreignis } from './ablauf';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { setSprache } from '../i18n';
@@ -55,6 +56,8 @@ describe('EreignisListe', () => {
     const zeile = screen.getByText(e.sichtbar.de).closest('button')!;
     expect(zeile.getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(zeile);
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    act(() => { blendeSofort(); });
     expect(useStore.getState().ui.ereignis?.kennung).toBe('sofi-2027-08-02');
     expect(zeile.getAttribute('aria-pressed')).toBe('true');
     expect(useWerkzeug.getState().offen).toBe('ereignisse');

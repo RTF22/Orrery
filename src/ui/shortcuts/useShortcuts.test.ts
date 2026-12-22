@@ -10,6 +10,7 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelsansicht } from '../../store/himmelsansicht';
+import { blendeSofort } from '../blende';
 import { starteEreignis } from '../ereignisse/ablauf';
 
 describe('handleShortcut', () => {
@@ -284,6 +285,7 @@ describe('handleShortcut — Ereignisansicht', () => {
   it('beendet die Ereignisansicht mit Escape, danach bleibt Escape frei', () => {
     starteEreignis('sofi-2027-08-02');
     expect(handleShortcut('Escape')).toBe(true);
+    blendeSofort();
     expect(useStore.getState().ui.ereignis).toBeNull();
     expect(useStore.getState().ui.zentrallinie).toBe(false);
     expect(handleShortcut('Escape')).toBe(false);
@@ -296,6 +298,7 @@ describe('handleShortcut — Ereignisansicht', () => {
     expect(useStore.getState().cinema.running).toBe(false);
     expect(useStore.getState().ui.ereignis).not.toBeNull();
     expect(handleShortcut('Escape')).toBe(true);
+    blendeSofort();
     expect(useStore.getState().ui.ereignis).toBeNull();
   });
 
@@ -303,6 +306,7 @@ describe('handleShortcut — Ereignisansicht', () => {
     starteEreignis('sofi-2027-08-02');
     useStore.setState((s) => ({ camera: { ...s.camera, mode: 'geozentrisch' } }));
     expect(handleShortcut('Escape')).toBe(true);
+    blendeSofort();
     expect(useStore.getState().ui.ereignis).toBeNull();
     expect(useStore.getState().camera.mode).toBe('geozentrisch');
   });

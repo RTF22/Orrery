@@ -14,7 +14,8 @@ import { himmelSchwenken } from '../himmelsmodus';
 import { dargestellterMassstab, himmelsansicht } from '../../store/himmelsansicht';
 import { blickzielVon } from '../../render/camera/cinema';
 import { eingabeMelden, oberflaecheJetztSichtbar, zeigerAusgeblendet } from '../idle';
-import { demoFuehrt, demoSofort, demoWecken, useDemo } from '../demo/ablauf';
+import { blendeSchliesst } from '../blende';
+import { demoLaeuft, demoWecken } from '../demo/ablauf';
 import { handleShortcut } from '../shortcuts/useShortcuts';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
@@ -265,7 +266,7 @@ let padVorher: boolean[] | null = null;
 let lbVorher = false;
 /** LB wurde losgelassen, während Stick oder Trigger lenkten (Nachtrag §13.3). */
 let padGesperrt = false;
-/** Die Eingabe hat die Demo beendet; der Controller wirkt erst wieder, wenn er einmal ganz ruht. */
+/** Eine Eingabe hat die Demo beendet oder fiel in eine Blende; der Controller wirkt erst wieder, wenn er einmal ganz ruht. */
 let padBisRuhe = false;
 
 /** Vergisst den Controller: beim Trennen und für Tests. Das nächste Auftauchen gilt wieder als erstes. */
@@ -470,30 +471,25 @@ function kreuzWeg(u: SteuerungUmgebung): void {
 }
 
 /**
- * Demo und Rückflug führen die Kamera selbst (ui/demo/ablauf.ts). In der Demo
- * weckt die erste Eingabe am Controller nur; im Rückflug beendet sie ihn und
- * wirkt. Taucht er erst jetzt auf, geschah das durch einen Druck; der zählt schon.
+ * In der Demo weckt die erste Eingabe am Controller nur, und solange eine
+ * Blende das Bild abdunkelt, bewirkt keine etwas (wie ui/demo/ausloeser.ts).
+ * Taucht er erst jetzt auf, geschah das durch einen Druck; der zählt schon.
  * Liefert, ob das Bild damit erledigt ist.
  */
-function demoTaktSteuerung(u: SteuerungUmgebung): boolean {
-  if (!demoFuehrt()) return false;
+function sperrTakt(u: SteuerungUmgebung): boolean {
+  const demo = demoLaeuft();
+  if (!demo && !blendeSchliesst()) return false;
   const roh = u.pad?.() ?? null;
   const { bild, gedrueckt } = roh === null ? { bild: null, gedrueckt: null } : padAuswerten(roh, padVorher ?? []);
-  const imFlug = useDemo.getState().rueckflug;
-  if (bild?.eingabe === true && imFlug) {
-    // Der Vorzustand bleibt: Die Auswertung danach sieht dieselbe Flanke, auch
-    // wenn der Controller mit diesem Druck erst auftaucht.
-    padVorher ??= [];
-    demoSofort();
-    return false;
-  }
   padVorher = gedrueckt;
   if (bild?.eingabe === true) {
-    eingabeMelden();
-    demoWecken();
     padBisRuhe = true;
+    if (demo) {
+      eingabeMelden();
+      demoWecken();
+    }
   }
-  if (!imFlug) kreuzWeg(u);
+  if (demo) kreuzWeg(u);
   return true;
 }
 
@@ -519,7 +515,7 @@ export function steuerungTakt(jd: number, dt: number, umgebung: SteuerungUmgebun
     if (roh === null || !padAuswerten(roh, []).bild.eingabe) padBisRuhe = false;
     else u = { ...umgebung, pad: () => null };
   }
-  if (demoTaktSteuerung(u)) return;
+  if (sperrTakt(u)) return;
   if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) {
     padTaktKarteGesperrt(u);
     // Meldete zuletzt das Kreuz den Zeiger, bliebe dessen Körper sonst

@@ -9,16 +9,16 @@ import { istEingabefeld } from '../shortcuts/useShortcuts';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { DOPPELTIPP_MS } from '../tippZiel';
 import { useWerkzeug } from '../werkzeug';
-import {
-  demoFuehrt, demoSeitMs, demoSofort, demoStarten, demoVonHand, demoWecken, useDemo,
-} from './ablauf';
+import { blendeSchliesst, useBlende } from '../blende';
+import { demoLaeuft, demoSeitMs, demoStarten, demoVonHand, demoWecken, useDemo } from './ablauf';
 import { HINWEIS_MAUS_MS, hinweisZeigen } from './hinweis';
 
 /**
  * Auslöser der Demo: Ruhe startet sie, die erste Eingabe beendet sie. Diese
  * Eingabe soll sonst nichts bewirken, deshalb fängt das Fenster sie samt allem
  * ab, was der Browser ihr folgen lässt (Loslassen, Klick, Mausereignisse nach
- * einer Berührung, das Nachlaufen des Mausrads).
+ * einer Berührung, das Nachlaufen des Mausrads). Solange eine Blende das Bild
+ * abdunkelt (ui/blende.ts), bewirken Eingaben ebenso nichts.
  */
 
 /** Ruhe bis zum Start der Demo; mit offenem Infotext länger, dort wird gelesen. */
@@ -54,6 +54,9 @@ const WECKTASTEN = new Set([
 export const wecktTaste = (e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKey'>): boolean =>
   !e.ctrlKey && !e.altKey && !e.metaKey && (e.key.length === 1 || WECKTASTEN.has(e.key));
 
+/** Bewirken Eingaben gerade nichts? */
+const gesperrt = (): boolean => demoLaeuft() || blendeSchliesst();
+
 function schlucken(e: Event): void {
   e.stopImmediatePropagation();
   // Bei Zeigerdruck und Berührung unterbliebe sonst der Klick, den die Frist erwartet.
@@ -75,6 +78,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
   let radZuletztMs = Number.NEGATIVE_INFINITY;
   let anker: { x: number; y: number } | null = null;
 
+  /** Während einer Blende ohne Wirkung. */
   const wecken = (): void => {
     eingabeMelden();
     demoWecken();
@@ -87,14 +91,14 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     if (e.type === 'pointerdown') {
       // Derselbe Zeiger noch einmal: Sein Loslassen geschah außerhalb des Fensters.
       zeiger.delete(e.pointerId);
-      if (useDemo.getState().laeuft && demoVonHand() && demoSeitMs() <= DOPPELTIPP_MS) {
+      if (demoLaeuft() && demoVonHand() && demoSeitMs() <= DOPPELTIPP_MS) {
         // Zweiter Druck eines Doppelklicks auf „Demo ansehen“.
         zeiger.add(e.pointerId);
         schlucken(e);
         return;
       }
-      if (useDemo.getState().laeuft) {
-        weckDruck = { ms: jetzt, x: e.clientX, y: e.clientY };
+      if (gesperrt()) {
+        if (!blendeSchliesst()) weckDruck = { ms: jetzt, x: e.clientX, y: e.clientY };
         zeiger.add(e.pointerId);
         schlucken(e);
         wecken();
@@ -109,17 +113,16 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
       }
       weckDruck = null;
       folgenBisMs = 0;
-      demoSofort();
       return;
     }
     if (e.type === 'pointermove') {
       if (zeiger.has(e.pointerId)) { schlucken(e); return; }
-      if (!useDemo.getState().laeuft) return;
+      if (!demoLaeuft()) return;
       schlucken(e);
       if (anker !== null && Math.hypot(e.clientX - anker.x, e.clientY - anker.y) > MAUS_PX) {
         anker = null;
         eingabeMelden();
-        if (useDemo.getState().vorhang !== 'zu') hinweisZeigen('demo', HINWEIS_MAUS_MS, false);
+        if (useDemo.getState().vorhang !== 'zu' && !blendeSchliesst()) hinweisZeigen('demo', HINWEIS_MAUS_MS, false);
       }
       anker ??= { x: e.clientX, y: e.clientY };
       return;
@@ -135,14 +138,12 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     const folge = zeiger.size > 0 || performance.now() < folgenBisMs;
     // Ein Klick ohne Zeiger kommt von einer Taste oder einem Hilfsmittel.
     const ohneZeiger = e.type === 'click' && !folge;
-    if (useDemo.getState().laeuft) {
+    if (demoLaeuft()) {
       schlucken(e);
       if (ohneZeiger) wecken();
       return;
     }
-    if (folge) schlucken(e);
-    // Vor der Wirkung des Klicks, sonst überschriebe der Rückflug sie.
-    else if (ohneZeiger) demoSofort();
+    if (folge || (ohneZeiger && blendeSchliesst())) schlucken(e);
   };
 
   const onTaste = (roh: Event): void => {
@@ -158,8 +159,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
       // Neuer Druck: Das Loslassen kam nie an.
       tasten.delete(kennung);
     }
-    if (e.type !== 'keydown' || !wecktTaste(e) || !demoFuehrt()) return;
-    if (!useDemo.getState().laeuft) { demoSofort(); return; }
+    if (e.type !== 'keydown' || !wecktTaste(e) || !gesperrt()) return;
     schlucken(e);
     // Wiederholungen stammen von der Taste, die die Demo gestartet hat.
     if (e.repeat) return;
@@ -170,7 +170,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
   const onRad = (e: Event): void => {
     eingabeVermerken();
     const jetzt = performance.now();
-    if (useDemo.getState().laeuft) {
+    if (gesperrt()) {
       radSeitMs = jetzt;
       radZuletztMs = jetzt;
       schlucken(e);
@@ -180,9 +180,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     if (jetzt - radZuletztMs <= RAD_PAUSE_MS && jetzt - radSeitMs <= RAD_MAX_MS) {
       radZuletztMs = jetzt;
       schlucken(e);
-      return;
     }
-    demoSofort();
   };
 
   const vergessen = (): void => { zeiger.clear(); tasten.clear(); };
@@ -198,10 +196,10 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     fenster.removeEventListener('wheel', onRad, { capture: true });
     fenster.addEventListener('wheel', onRad, { capture: true, passive: !aktiv });
   };
-  const demoGewechselt = (): void => {
+  const sperreGewechselt = (): void => {
     clearTimeout(radUhr);
     anker = null;
-    if (demoFuehrt()) radHoerer(true);
+    if (gesperrt()) radHoerer(true);
     else radUhr = setTimeout(() => { radHoerer(false); }, RAD_MAX_MS + RAD_PAUSE_MS);
   };
 
@@ -213,16 +211,15 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
   fenster.addEventListener('scroll', eingabeVermerken, fang);
   fenster.addEventListener('blur', vergessen);
   fenster.document.addEventListener('visibilitychange', onSichtbar);
-  const abbestellen = useDemo.subscribe((neu, alt) => {
-    if (neu.laeuft !== alt.laeuft || neu.rueckflug !== alt.rueckflug) demoGewechselt();
-  });
-  demoGewechselt();
-  // Wird Bewegungsarmut eingeschaltet, endet eine von selbst gestartete Demo ohne Rückflug.
+  const abbestellen = [
+    useDemo.subscribe((neu, alt) => { if (neu.laeuft !== alt.laeuft) sperreGewechselt(); }),
+    useBlende.subscribe(sperreGewechselt),
+  ];
+  sperreGewechselt();
+  // Wird Bewegungsarmut eingeschaltet, endet eine von selbst gestartete Demo ohne Blende.
   const bewegung = typeof fenster.matchMedia === 'function' ? fenster.matchMedia(WENIGER_BEWEGUNG) : null;
   const bewegungGewechselt = (): void => {
-    if (!wenigerBewegung() || !demoFuehrt() || demoVonHand()) return;
-    demoWecken();
-    demoSofort();
+    if (wenigerBewegung() && !demoVonHand()) demoWecken();
   };
   bewegung?.addEventListener('change', bewegungGewechselt);
   gesperrtMs = Number.NEGATIVE_INFINITY;
@@ -236,7 +233,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     fenster.removeEventListener('scroll', eingabeVermerken, fang);
     fenster.removeEventListener('blur', vergessen);
     fenster.document.removeEventListener('visibilitychange', onSichtbar);
-    abbestellen();
+    for (const ab of abbestellen) ab();
     bewegung?.removeEventListener('change', bewegungGewechselt);
     clearTimeout(radUhr);
     clearInterval(uhr);
@@ -246,7 +243,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
 /** Darf die Demo bei Ruhe jetzt anlaufen? Die Ruhefrist prüft ruhePruefen. */
 export function demoBeiRuheErlaubt(): boolean {
   const s = useStore.getState();
-  if (!s.ui.demoBeiRuhe || s.ui.hidden || s.ui.eingebettet || demoFuehrt()) return false;
+  if (!s.ui.demoBeiRuhe || s.ui.hidden || s.ui.eingebettet || demoLaeuft()) return false;
   if (document.visibilityState === 'hidden' || wenigerBewegung()) return false;
   if (cinemaAktiv() || vorstellungLaeuft(s) || s.camera.mode === 'geozentrisch' || s.camera.mode === 'fly') return false;
   if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) return false;

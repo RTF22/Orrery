@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
 import { easeInOutCubic } from './tween';
 import { wenigerBewegung } from './bewegung';
+import { blendeDunkel } from './blende';
 
 /**
  * Bildmitte: Der offene Infotext verdeckt einen Teil des Bildes; das Bild
@@ -44,10 +45,11 @@ let startMs = Number.NEGATIVE_INFINITY;
 function fuehre(jetztMs: number): void {
   const lage = gesperrt ? null : gemeldet.lage;
   // Nur Öffnen, Schließen und ein Wechsel der Seite gleiten. Ändert der offene
-  // Infotext seine Größe (Griff, Fenster), folgt das Bild sofort.
+  // Infotext seine Größe (Griff, Fenster), folgt das Bild sofort; ebenso im
+  // Dunkel einer Blende.
   if (lage !== zielLage) {
     von = bildmitteBei(jetztMs);
-    startMs = !geladen || wenigerBewegung() ? Number.NEGATIVE_INFINITY : jetztMs;
+    startMs = !geladen || wenigerBewegung() || blendeDunkel() ? Number.NEGATIVE_INFINITY : jetztMs;
     zielLage = lage;
   }
   ziel = lage === null ? NULL : gemeldet.versatz;

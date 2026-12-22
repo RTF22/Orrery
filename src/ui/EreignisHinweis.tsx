@@ -4,7 +4,7 @@ import { dateToJd } from '../sim/time';
 import { t } from './i18n';
 import type { Key } from './i18n';
 import { formatJd } from './format';
-import { beendeEreignis } from './ereignisse/ablauf';
+import { ereignisVerlassen } from './ereignisse/ablauf';
 
 /**
  * Hinweiszeile der Ereignisansicht bei ausgeblendeter Oberfläche: Art und Zeit
@@ -21,7 +21,7 @@ export function EreignisHinweis(): React.JSX.Element | null {
       <span>{t(`ereignis.art.${e.art}` as Key)} · {datum} {t('time.zone')}</span>
       <button
         type="button"
-        onClick={beendeEreignis}
+        onClick={ereignisVerlassen}
         className="pointer-events-auto rounded border border-(--spur) px-2 py-0.5 hover:bg-white/10 pointer-coarse:min-h-11"
       >
         {t('ereignis.beenden')}
