@@ -3,6 +3,7 @@ import { useStore } from '../../store';
 import type { AppState } from '../../store/types';
 import { himmelsansicht } from '../../store/himmelsansicht';
 import { t } from '../i18n';
+import { Regler } from '../Regler';
 import { formatZahl } from '../format';
 import { useSitzungMerken } from '../useSitzungMerken';
 import { Panel } from './Panel';
@@ -73,12 +74,11 @@ export function DisplayPanel(): React.JSX.Element {
             <span>{t('display.brightness')}</span>
             <span className="font-mono tabular-nums">{formatZahl(display.brightness)}</span>
           </span>
-          <input
+          <Regler
             id={helligkeitId}
-            type="range"
             min={0.1} max={20} step={0.1}
             value={display.brightness}
-            onChange={(e) => { setDisplay({ brightness: Number(e.target.value) }); }}
+            onChange={(wert) => { setDisplay({ brightness: wert }); }}
           />
         </label>
 
@@ -89,12 +89,11 @@ export function DisplayPanel(): React.JSX.Element {
           </span>
           {/* 2 ist der physikalische Wert; kleinere Exponenten heben die
               äußeren Planeten an, ohne die inneren auszubrennen. */}
-          <input
+          <Regler
             id={abfallId}
-            type="range"
             min={0} max={2} step={0.05}
             value={display.lightFalloff}
-            onChange={(e) => { setDisplay({ lightFalloff: Number(e.target.value) }); }}
+            onChange={(wert) => { setDisplay({ lightFalloff: wert }); }}
           />
         </label>
         <label htmlFor={nachtId} className="flex flex-col gap-1">
@@ -104,12 +103,11 @@ export function DisplayPanel(): React.JSX.Element {
           </span>
           {/* 0 ist der physikalisch korrekte Wert — und genau der, bei dem
               die abgewandte Hälfte jedes Körpers absolut schwarz bleibt. */}
-          <input
+          <Regler
             id={nachtId}
-            type="range"
             min={0} max={0.5} step={0.01}
             value={display.nightFill}
-            onChange={(e) => { setDisplay({ nightFill: Number(e.target.value) }); }}
+            onChange={(wert) => { setDisplay({ nightFill: wert }); }}
           />
         </label>
 
@@ -120,12 +118,11 @@ export function DisplayPanel(): React.JSX.Element {
           </span>
           {/* 0 lässt den Abstandsabfall unangetastet (Neptun rund ein Prozent
               des Erdniveaus), 1 macht alle Körper gleich hell. */}
-          <input
+          <Regler
             id={ausgleichId}
-            type="range"
             min={0} max={1} step={0.05}
             value={display.lightCompensation}
-            onChange={(e) => { setDisplay({ lightCompensation: Number(e.target.value) }); }}
+            onChange={(wert) => { setDisplay({ lightCompensation: wert }); }}
           />
         </label>
 

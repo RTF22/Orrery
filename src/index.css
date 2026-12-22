@@ -91,6 +91,94 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
   .bogenreiter[data-offen="true"] { bottom: 0.75rem; }
 }
 
+/* Eigene Bedienelemente. --spur (ungefüllte Spur, Rand der Kästchen) hebt sich
+   vom dunklen Panelgrund mit mindestens 3 : 1 ab. */
+:root {
+  --akzent: #38bdf8;
+  --spur: #64748b;
+}
+
+/* Bildlaufleisten: schmal, dunkel, ohne Grund. Wo die beiden Standard-
+   eigenschaften gelten, bleiben die WebKit-Regeln ohne Wirkung. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(100 116 139 / 0.55) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(100 116 139 / 0.55); border-radius: 4px; }
+
+/* Regler (ui/Regler.tsx): --anteil ist der gefüllte Teil der Spur. */
+input[type="range"] {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--akzent) var(--anteil, 0%), var(--spur) var(--anteil, 0%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  /* Mittig auf der 4 px hohen Spur: (4 − 14) / 2. */
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--akzent);
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--spur); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--akzent); }
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--akzent);
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--spur);
+  border-radius: 3px;
+  background: #0f172a center / 100% no-repeat;
+  cursor: pointer;
+}
+input[type="checkbox"]:checked {
+  border-color: var(--akzent);
+  background-color: var(--akzent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7 9.5 3.5' fill='none' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cursor: default; }
+
+/* Tastaturfokus. Die Griffe (role="separator") zeigen ihren eigenen Ring. */
+:is(.ui-ebene, .karte, .minileiste) :focus-visible:not([role="separator"]) {
+  outline: 2px solid var(--akzent);
+  outline-offset: 1px;
+}
+/* Abschnittsköpfe füllen die rollende Spalte; ein Umriss außen würde beschnitten. */
+.ui-ebene section > button[aria-expanded]:focus-visible { outline-offset: -2px; }
+
+/* Grober Zeiger: größerer Knopf am Regler. */
+@media (pointer: coarse) {
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+}
+
+/* Hochkontrast: die Elemente des Systems. */
+@media (forced-colors: active) {
+  input[type="range"], input[type="checkbox"] { appearance: auto; }
+  input[type="range"]::-webkit-slider-runnable-track,
+  input[type="range"]::-webkit-slider-thumb { appearance: auto; }
+}
+
 /* Grober Zeiger (Entwurf Phase 5 §4.2): Bedienziele mindestens 44 × 44 px.
    Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Kästchen 24 px und
    Griffe 24 px (Plan 5-2, Ruling); ihre Zeilen werden über die Knöpfe hoch genug. */

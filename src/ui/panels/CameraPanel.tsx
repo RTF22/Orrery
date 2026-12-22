@@ -9,6 +9,7 @@ import { laenge, minus } from '../../render/camera/flug';
 import { flugStarten, heftenUm } from '../steuerung/anwenden';
 import { himmelStarten, himmelVerlassen } from '../himmelsmodus';
 import { t } from '../i18n';
+import { Regler } from '../Regler';
 import { formatZahl } from '../format';
 import { Panel } from './Panel';
 
@@ -121,14 +122,13 @@ export function CameraPanel(): React.JSX.Element {
               <span>{t('camera.fov')}</span>
               <span className="font-mono tabular-nums">{formatZahl(camera.geo.fovDeg, 1)}°</span>
             </span>
-            <input
+            <Regler
               id={fovId}
-              type="range"
               min={0} max={1} step={0.001}
               value={fovZuRegler(camera.geo.fovDeg)}
-              onChange={(e) => {
+              onChange={(wert) => {
                 const { camera: aktuell, setCamera } = useStore.getState();
-                setCamera({ geo: { ...aktuell.geo, fovDeg: reglerZuFov(Number(e.target.value)) } });
+                setCamera({ geo: { ...aktuell.geo, fovDeg: reglerZuFov(wert) } });
               }}
             />
           </label>
@@ -139,12 +139,11 @@ export function CameraPanel(): React.JSX.Element {
               <span>{t('camera.distance')}</span>
               <span className="font-mono tabular-nums">{abstandText(abstand)}</span>
             </span>
-            <input
+            <Regler
               id={abstandId}
-              type="range"
               min={0} max={1} step={0.001}
               value={abstandZuRegler(abstand)}
-              onChange={(e) => { setzeUmlauf({ distance: reglerZuAbstand(Number(e.target.value)) }); }}
+              onChange={(wert) => { setzeUmlauf({ distance: reglerZuAbstand(wert) }); }}
             />
           </label>
 

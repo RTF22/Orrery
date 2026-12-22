@@ -5,6 +5,7 @@ import type { ScaleSettings } from '../../sim/scale';
 import { himmelsansicht } from '../../store/himmelsansicht';
 import { HIMMEL_LUPE_MAX, HIMMEL_LUPE_MIN } from '../../store/types';
 import { t } from '../i18n';
+import { Regler } from '../Regler';
 import { formatZahl } from '../format';
 import { Panel } from './Panel';
 import { tweenScale } from '../tween';
@@ -92,15 +93,14 @@ export function ScalePanel(): React.JSX.Element {
                 <span>{t('scale.lupe')}</span>
                 <span className="font-mono tabular-nums">{formatZahl(lupe, 1)}×</span>
               </span>
-              <input
+              <Regler
                 id={lupeId}
                 aria-label={t('scale.lupe')}
-                type="range"
                 min={0} max={1} step={0.001}
                 value={lupeZuRegler(lupe)}
-                onChange={(e) => {
+                onChange={(wert) => {
                   const aktuell = useStore.getState().camera;
-                  useStore.getState().setCamera({ geo: { ...aktuell.geo, lupe: reglerZuLupe(Number(e.target.value)) } });
+                  useStore.getState().setCamera({ geo: { ...aktuell.geo, lupe: reglerZuLupe(wert) } });
                 }}
               />
             </label>
@@ -136,12 +136,11 @@ export function ScalePanel(): React.JSX.Element {
             <span>{t('scale.size')}</span>
             <span className="font-mono tabular-nums">{formatZahl(scale.sizeScale, 1)}×</span>
           </span>
-          <input
+          <Regler
             id={groesseId}
-            type="range"
             min={0} max={1} step={0.001}
             value={groesseZuRegler(scale.sizeScale)}
-            onChange={(e) => { vonHand({ sizeScale: reglerZuGroesse(Number(e.target.value)) }); }}
+            onChange={(wert) => { vonHand({ sizeScale: reglerZuGroesse(wert) }); }}
           />
         </label>
 
@@ -150,12 +149,11 @@ export function ScalePanel(): React.JSX.Element {
             <span>{t('scale.distance')}</span>
             <span className="font-mono tabular-nums">{formatZahl(scale.distanceExponent)}</span>
           </span>
-          <input
+          <Regler
             id={abstandId}
-            type="range"
             min={0.35} max={1} step={0.005}
             value={scale.distanceExponent}
-            onChange={(e) => { vonHand({ distanceExponent: Number(e.target.value) }); }}
+            onChange={(wert) => { vonHand({ distanceExponent: wert }); }}
           />
         </label>
 
@@ -164,12 +162,11 @@ export function ScalePanel(): React.JSX.Element {
             <span>{t('scale.sunDamping')}</span>
             <span className="font-mono tabular-nums">{formatZahl(scale.sunDamping)}</span>
           </span>
-          <input
+          <Regler
             id={sonneId}
-            type="range"
             min={0.1} max={1} step={0.01}
             value={scale.sunDamping}
-            onChange={(e) => { vonHand({ sunDamping: Number(e.target.value) }); }}
+            onChange={(wert) => { vonHand({ sunDamping: wert }); }}
           />
         </label>
       </div>

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useStore } from '../../store';
 import { t } from '../i18n';
+import { Regler } from '../Regler';
 import { Panel } from './Panel';
 import {
   formatJd, formatRate, isOutOfRange, jdZuDatumsfeld,
@@ -68,15 +69,14 @@ export function TimePanel(): React.JSX.Element {
               {formatRate(zeit.paused ? 0 : zeit.rateDaysPerSec)}
             </span>
           </span>
-          <input
+          <Regler
             id={rateId}
-            type="range"
             min={0}
             max={1}
             step={0.001}
             value={rateZuRegler(zeit.rateDaysPerSec)}
-            onChange={(e) => {
-              const betrag = reglerZuRate(Number(e.target.value));
+            onChange={(wert) => {
+              const betrag = reglerZuRate(wert);
               setTime({ rateDaysPerSec: zeit.rateDaysPerSec < 0 ? -betrag : betrag });
             }}
           />

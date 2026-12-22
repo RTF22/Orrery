@@ -3,6 +3,7 @@ import { useStore } from '../../store';
 import type { TonModus } from '../../store/types';
 import { useMusikStand, type MusikEintrag } from '../musikStand';
 import { t } from '../i18n';
+import { Regler } from '../Regler';
 
 const MODI: readonly [TonModus, 'musik.aus' | 'musik.kino' | 'musik.immer'][] = [
   ['aus', 'musik.aus'],
@@ -50,14 +51,13 @@ export function MusikSteuerung(): React.JSX.Element | null {
       <label htmlFor={reglerId} className="flex items-center justify-between gap-2">
         <span>{t('musik.lautstaerke')}</span>
         {/* Zwilling der Grenzen 0 bis 1 in store/pruefer.ts (ton.lautstaerke). */}
-        <input
+        <Regler
           id={reglerId}
-          type="range"
           min={0}
           max={1}
           step={0.05}
           value={ton.lautstaerke}
-          onChange={(e) => { setTon({ lautstaerke: Number(e.target.value) }); }}
+          onChange={(wert) => { setTon({ lautstaerke: wert }); }}
         />
       </label>
       <label htmlFor={stummId} className="flex items-center gap-2">
