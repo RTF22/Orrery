@@ -360,6 +360,42 @@ describe('createLabelOverlay — Rang vor Tiefe (Flackern bei Mondüberlappung)'
       expect(overlay.namensRechtecke().map((r) => r.id)).toEqual(['jupiter']);
     });
 
+    /** Körper, der auf den Bildschirmpunkt (x, y) projiziert. */
+    const bei = (e: LabelEintrag, x: number, y: number): LabelEintrag => {
+      const tiefe = -e.renderPos.z;
+      const jePixel = (Math.tan((FOV * Math.PI / 180) / 2) * tiefe) / (HOEHE / 2);
+      return { ...e, renderPos: { x: (x - BREITE / 2) * jePixel, y: (HOEHE / 2 - y) * jePixel, z: -tiefe } };
+    };
+
+    it('vergleicht die Lage des Textes, wenn ein Name daneben auf einen darunter trifft', () => {
+      namen['body.saturn.name'] = 'Saturn';
+      const nachbar = koerper('saturn', 'body.saturn.name', false, 2000, 1);
+      const { overlay, container } = baueOverlay();
+      const gezeigtBei = (dx: number): boolean => {
+        const jupiter = jupiterMit(100);
+        overlay.update([jupiter], testKamera(), true, false, 'de');
+        const t = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(wrapperVon(container, 'Jupiter')!.style.transform)!;
+        // Der zentrierte Text beginnt 44 px links vom Anker, seine Mitte liegt 10 px darunter.
+        overlay.update([jupiter, bei(nachbar, Number(t[1]) - 44 + dx, Number(t[2]) + 10)], testKamera(), true, false, 'de');
+        return !(wrapperVon(container, 'Saturn')?.hidden ?? true);
+      };
+      expect(gezeigtBei(-87)).toBe(false);
+      expect(gezeigtBei(-89)).toBe(true);
+      expect(gezeigtBei(87)).toBe(false);
+      expect(gezeigtBei(89)).toBe(true);
+    });
+
+    it.each([100, 600])('hält die Mitte einer %i-px-Scheibe frei von Glyphen und Mondnamen', (radius) => {
+      const glyphe = koerper('europa', 'body.europa.name', true, 500, 1);
+      const mitName = koerper('io', 'body.io.name', true, 600, 10);
+      const { overlay, container } = baueOverlay();
+      overlay.update([jupiterMit(radius), glyphe, mitName], testKamera(), true, true, 'de');
+      expect(wrapperVon(container, 'Europa')).toBeUndefined();
+      expect(wrapperVon(container, 'Io')).toBeUndefined();
+      overlay.update([jupiterMit(radius), glyphe, mitName], testKamera(), true, true, 'de', 'jupiter');
+      expect(overlay.namensRechtecke().map((r) => r.id)).toEqual(['jupiter']);
+    });
+
     it('bleibt mit Lichtpunkt und in der Himmelsansicht neben dem Körper', () => {
       const { overlay, container } = baueOverlay();
       overlay.update([{ ...jupiterMit(100), lichtpunktPx: 8 }], testKamera(), true, true, 'de');

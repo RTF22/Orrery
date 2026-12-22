@@ -294,13 +294,21 @@ export function createLabelOverlay(
           ? nameLage(p, randPixel, hoehe, istHervorgehoben)
           : { x: p.x, y: p.y, art: 'neben' as const };
         const zeigtText = willText && lage !== null;
-        if (!zeigtText && !brauchtGlyphe && punktPx === 0) continue;
 
         // Ohne Text oder neben dem Körper ist der Anker der Körper selbst;
         // eine Glyphe gibt es nur weit unter NAME_UNTER_AB_PX.
         const anker = lage ?? { x: p.x, y: p.y, art: 'neben' as const };
+        // Verglichen wird die Lage des Textes: Zentriert steht er halb links vom
+        // Anker und unter ihm, daneben beginnt er rechts vom Körper auf dessen Höhe.
+        const ort = anker.art === 'neben'
+          ? { x: p.x, y: p.y }
+          : { x: anker.x - LABEL_HALB_BREITE, y: anker.y + NAME_HOEHE_PX / 2 };
         const belegt = zeigtText ? platziert.filter((q) => q.hatText) : platziert;
-        if (belegt.some((q) => ueberlappt(q, anker))) continue;
+        const verdeckt = belegt.some((q) => ueberlappt(q, ort));
+        // Steht der Name abseits oder entfällt er, bleibt die Scheibenmitte
+        // trotzdem belegt: Glyphen und Mondnamen gehören nicht auf die Scheibe.
+        if (lage === null || lage.art !== 'neben') platziert.push({ x: p.x, y: p.y, hatText: true });
+        if (verdeckt || (!zeigtText && !brauchtGlyphe && punktPx === 0)) continue;
 
         const el = hole(eintrag);
         el.wrapper.style.transform = `translate(${anker.x}px, ${anker.y}px)`;
@@ -311,8 +319,7 @@ export function createLabelOverlay(
         el.wrapper.classList.toggle('hervorgehoben', istHervorgehoben);
         if (zeigtText) {
           // Gemessen wird nur bei geändertem Text, Glyphen- oder Hervorhebungszustand
-          // und beim Wechsel der Lage;
-          // je Bild entsteht das Rechteck aus Ankerpunkt und abgelegtem Versatz.
+          // und beim Wechsel der Lage; je Bild entsteht das Rechteck aus Ankerpunkt und abgelegtem Versatz.
           const schluessel = [el.text.textContent ?? '', brauchtGlyphe, istHervorgehoben, anker.art].join('|');
           if (el.messSchluessel !== schluessel || el.versatz === null) {
             const basis = wurzel.getBoundingClientRect();
@@ -326,7 +333,7 @@ export function createLabelOverlay(
             rechts: anker.x + v.dx + v.breite, unten: anker.y + v.dy + v.hoehe,
           });
         }
-        platziert.push({ x: anker.x, y: anker.y, hatText: zeigtText });
+        platziert.push({ ...ort, hatText: zeigtText });
         gezeigt.add(eintrag.id);
       }
 
