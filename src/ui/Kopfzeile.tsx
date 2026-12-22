@@ -114,7 +114,7 @@ export function Kopfzeile(): React.JSX.Element {
   };
 
   return (
-    <header className="pointer-events-auto flex flex-col gap-1 rounded-lg border border-white/10 bg-slate-900/70 px-2 py-1 text-xs text-slate-100 backdrop-blur-md">
+    <header className="pointer-events-auto flex flex-col gap-1 rounded-lg border border-linie bg-flaeche px-2 py-1 text-xs text-schrift backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-end gap-1">
         <button type="button" className={KNOPF} onClick={() => { void linkKopieren(); }}>
           {t('header.copyLink')}
@@ -136,7 +136,7 @@ export function Kopfzeile(): React.JSX.Element {
           {t('header.reset')}
         </button>
         {/* Immer im Baum, damit die Live-Region beim ersten Text schon existiert. */}
-        <span role="status" aria-live="polite" className="text-slate-300">
+        <span role="status" aria-live="polite" className="text-leise">
           {meldung === null ? '' : t(meldung)}
         </span>
       </div>
@@ -180,7 +180,7 @@ export function Kopfzeile(): React.JSX.Element {
                 onClick={() => { setUi({ language: code }); }}
                 className={`${SPRACHKNOPF} ${
                   aktiv
-                    ? 'border-sky-300/60 bg-sky-400/20'
+                    ? 'border-sonne/60 bg-sonne-matt'
                     : 'border-transparent opacity-70 hover:opacity-100'
                 }`}
               >

@@ -13,7 +13,7 @@ export function EreignisKnopf(): React.JSX.Element {
       aria-label={t('ereignisse.knopf')}
       title={t('ereignisse.knopf')}
       onClick={() => { oeffnen(); }}
-      className="ereignisknopf pointer-events-auto fixed right-16 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-slate-900/70 text-lg font-semibold text-slate-100 backdrop-blur-md"
+      className="ereignisknopf pointer-events-auto fixed right-16 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-linie bg-flaeche text-lg font-semibold text-schrift backdrop-blur-md"
     >
       ◐
     </button>

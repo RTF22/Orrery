@@ -20,7 +20,7 @@ export function Panel({ id, title, children }: PanelProps): React.JSX.Element {
   const panels = useStore((s) => s.ui.panels);
 
   return (
-    <section className="pointer-events-auto rounded-lg border border-white/10 bg-slate-900/70 text-slate-100 backdrop-blur-md">
+    <section className="pointer-events-auto rounded-lg border border-linie bg-flaeche text-schrift backdrop-blur-md">
       <button
         type="button"
         aria-expanded={offen}
@@ -32,7 +32,7 @@ export function Panel({ id, title, children }: PanelProps): React.JSX.Element {
         <span className={UEBERSCHRIFT_TEXT}>{title}</span>
         <span aria-hidden="true" className="text-xs opacity-70">{offen ? '▾' : '▸'}</span>
       </button>
-      {offen ? <div className="border-t border-white/10 px-3 py-2 text-sm">{children}</div> : null}
+      {offen ? <div className="border-t border-linie px-3 py-2 text-sm">{children}</div> : null}
     </section>
   );
 }

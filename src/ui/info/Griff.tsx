@@ -88,7 +88,7 @@ export function Griff(p: Props): React.JSX.Element {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
-      className={`touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-sky-300/70 ${
+      className={`touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-sonne/70 ${
         senkrecht ? 'cursor-col-resize' : 'cursor-row-resize'
       } ${p.className ?? ''}`}
     />

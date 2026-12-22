@@ -30,12 +30,12 @@ describe('Quellenkarten', () => {
   it('hebt die gewählte Karte über ihren Schlüssel hervor', () => {
     const { unmount } = render(<Quellenkarten kennung="objekt:earth" hervorgehoben="quelle:nasa-earth" />);
     const karte = screen.getByRole('link', { name: /Erde bei NASA Science/ });
-    expect(karte.className).toContain('border-sky-300');
+    expect(karte.className).toContain('border-sonne');
     const andere = screen.getByRole('link', { name: /Erde: Faktenblatt/ });
-    expect(andere.className).not.toContain('border-sky-300');
+    expect(andere.className).not.toContain('border-sonne');
     unmount();
     render(<Quellenkarten kennung="objekt:earth" hervorgehoben="literatur:nasa-earth" />);
-    expect(screen.getByRole('link', { name: /Erde bei NASA Science/ }).className).not.toContain('border-sky-300');
+    expect(screen.getByRole('link', { name: /Erde bei NASA Science/ }).className).not.toContain('border-sonne');
   });
 
   it('zeigt englische Titel und stellt englische Seiten in der Gruppe nach vorn', () => {

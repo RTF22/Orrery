@@ -41,21 +41,21 @@ export function TimePanel(): React.JSX.Element {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
+            className="rounded border border-linie px-2 py-1 hover:bg-white/10"
             onClick={() => { setTime({ paused: !zeit.paused }); }}
           >
             {zeit.paused ? t('time.play') : t('time.pause')}
           </button>
           <button
             type="button"
-            className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
+            className="rounded border border-linie px-2 py-1 hover:bg-white/10"
             onClick={() => { setTime({ rateDaysPerSec: -zeit.rateDaysPerSec }); }}
           >
             {t('time.reverse')}
           </button>
           <button
             type="button"
-            className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
+            className="rounded border border-linie px-2 py-1 hover:bg-white/10"
             onClick={() => { setTime({ jd: dateToJd(new Date()) }); }}
           >
             {t('time.now')}
@@ -89,7 +89,7 @@ export function TimePanel(): React.JSX.Element {
             type="date"
             min="0001-01-01"
             max="9999-12-31"
-            className="rounded border border-white/15 bg-transparent px-2 py-1"
+            className="rounded border border-linie bg-transparent px-2 py-1"
             value={jdZuDatumsfeld(zeit.jd)}
             onChange={(e) => {
               const teile = e.target.value.split('-').map(Number);

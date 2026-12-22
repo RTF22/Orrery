@@ -44,7 +44,7 @@ export function GestenHinweis(): React.JSX.Element {
       aria-live="polite"
       className={
         sichtbar
-          ? 'pointer-events-none fixed left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 rounded bg-black/60 px-4 py-2 text-center text-sm text-slate-100'
+          ? 'pointer-events-none fixed left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 rounded bg-black/60 px-4 py-2 text-center text-sm text-schrift'
           : 'pointer-events-none fixed left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2'
       }
     >

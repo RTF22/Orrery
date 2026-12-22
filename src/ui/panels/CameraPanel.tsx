@@ -107,8 +107,8 @@ export function CameraPanel(): React.JSX.Element {
               }}
               className={`rounded border px-2 py-1 ${
                 camera.mode === modus
-                  ? 'border-sky-300/60 bg-sky-400/20'
-                  : 'border-white/15 hover:bg-white/10'
+                  ? 'border-sonne/60 bg-sonne-matt'
+                  : 'border-linie hover:bg-white/10'
               }`}
             >
               {t(`camera.mode.${modus}`)}
@@ -153,7 +153,7 @@ export function CameraPanel(): React.JSX.Element {
                 key={schluessel}
                 type="button"
                 onClick={() => { setzeUmlauf({ azimuth, elevation }); }}
-                className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
+                className="rounded border border-linie px-2 py-1 hover:bg-white/10"
               >
                 {t(schluessel)}
               </button>

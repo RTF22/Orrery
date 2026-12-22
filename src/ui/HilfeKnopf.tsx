@@ -14,7 +14,7 @@ export function HilfeKnopf(): React.JSX.Element {
       aria-label={t('infokarte.knopf')}
       title={t('infokarte.knopf')}
       onClick={() => { oeffnen(startReiter(grobJetzt(), laeuftAlsApp())); }}
-      className="hilfeknopf pointer-events-auto fixed right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-slate-900/70 text-lg font-semibold text-slate-100 backdrop-blur-md"
+      className="hilfeknopf pointer-events-auto fixed right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-linie bg-flaeche text-lg font-semibold text-schrift backdrop-blur-md"
     >
       ?
     </button>

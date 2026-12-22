@@ -50,7 +50,7 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
       className="minileiste pointer-events-none fixed inset-x-0 bottom-3 flex justify-center"
       inert={karteOffen}
     >
-      <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-white/10 bg-slate-900/70 px-2 py-1 text-xs text-slate-100 backdrop-blur-md">
+      <div className="pointer-events-auto flex items-center gap-1 glas px-2 py-1 text-xs text-schrift">
         <button
           type="button"
           className={KNOPF}
@@ -121,7 +121,7 @@ export function KnopfZurueck({ ueberBogenreiter }: { ueberBogenreiter: boolean }
       onContextMenu={aktualisieren}
       inert={karteOffen}
       aria-label={t('leiste.zurueck')}
-      className={`pointer-events-auto fixed right-3 ${ueberBogenreiter ? 'bottom-16' : 'bottom-3'} rounded border border-white/15 bg-slate-900/70 px-2 py-1 text-xs text-slate-100 opacity-80 backdrop-blur-md hover:opacity-100`}
+      className={`pointer-events-auto fixed right-3 ${ueberBogenreiter ? 'bottom-16' : 'bottom-3'} glas px-2 py-1 text-xs text-schrift opacity-80 hover:opacity-100`}
     >
       {ZIEL}
       {' '}

@@ -11,7 +11,7 @@ export const LEISTE_PANEL = 'leiste';
 /** Wirksame Höchstbreite als Anteil der Fensterbreite (Plan 5-1, Ruling). */
 const BREITE_MAX_ANTEIL = 0.4;
 
-const RAHMEN = 'pointer-events-auto rounded-lg border border-white/10 bg-slate-900/70 text-xs font-semibold text-slate-100 backdrop-blur-md hover:bg-white/10';
+const RAHMEN = 'pointer-events-auto rounded-lg border border-linie bg-flaeche text-xs font-semibold text-schrift backdrop-blur-md hover:bg-white/10';
 
 /**
  * Linke Spalte (Entwurf Phase 5 §3.1): Kopfzeile und Panels, einklappbar zu
@@ -34,7 +34,7 @@ export function Seitenleiste({ kopf, children }: { kopf: ReactNode; children: Re
   if (schmal) {
     if (bogen !== 'bedienung') return null;
     return (
-      <div className="bogen pointer-events-auto flex flex-col gap-2 overflow-y-auto border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
+      <div className="bogen pointer-events-auto flex flex-col gap-2 overflow-y-auto border border-linie bg-flaeche p-2 backdrop-blur-md">
         {kopf}
         {children}
       </div>
@@ -87,7 +87,7 @@ export function Seitenleiste({ kopf, children }: { kopf: ReactNode; children: Re
         label={t('leiste.griff.breite')}
         ausVersatz={(start, dx) => start + dx / remPx()}
         onWert={(neu) => { setUi({ leiste: { breiteRem: neu } }); }}
-        className="pointer-events-auto absolute top-0 right-0 z-10 h-full w-2 translate-x-1/2 rounded hover:bg-sky-300/30"
+        className="pointer-events-auto absolute top-0 right-0 z-10 h-full w-2 translate-x-1/2 rounded hover:bg-sonne/30"
       />
     </div>
   );

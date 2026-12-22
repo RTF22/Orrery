@@ -21,8 +21,8 @@ const RUECKGAENGIG_MS = 5000;
  */
 const EXPORT_FREIGABE_MS = 1000;
 
-const KNOPF = 'rounded border border-white/15 px-2 py-1 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent';
-const FELD = 'min-w-0 flex-1 rounded border border-white/15 bg-transparent px-2 py-1';
+const KNOPF = 'rounded border border-linie px-2 py-1 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent';
+const FELD = 'min-w-0 flex-1 rounded border border-linie bg-transparent px-2 py-1';
 const KLEIN = 'rounded border border-transparent px-1 opacity-70 hover:opacity-100';
 
 interface Props {
@@ -289,7 +289,7 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
           </ul>
         )}
 
-        <div className="flex flex-wrap gap-2 border-t border-white/10 pt-2">
+        <div className="flex flex-wrap gap-2 border-t border-linie pt-2">
           <button type="button" className={KNOPF} onClick={exportieren} disabled={exportierbar.length === 0}>
             {t('views.export')}
           </button>

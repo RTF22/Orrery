@@ -8,7 +8,7 @@ import { isOutOfRange } from '../format';
 import { datenzeilen } from './datenzeilen';
 import { useLiveJd } from './useLiveJd';
 
-export const VERWEIS_KNOPF = 'cursor-pointer text-sky-300 underline decoration-sky-300/50 underline-offset-2 hover:text-sky-200';
+export const VERWEIS_KNOPF = 'cursor-pointer text-sonne underline decoration-sonne/50 underline-offset-2 hover:brightness-110';
 
 interface Props {
   body: Body;

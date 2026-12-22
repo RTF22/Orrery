@@ -1,6 +1,32 @@
 @import "tailwindcss";
 
-html, body, #root { height: 100%; margin: 0; background: #05070d; }
+/* Farben, Radien und Abstände der Oberfläche. static: Die Variablen stehen
+   auch dann im Stylesheet, wenn keine Hilfsklasse sie nennt. */
+@theme static {
+  --color-nacht: #05070d;
+  --color-flaeche: rgb(11 16 28 / .8);
+  --color-linie: rgb(150 175 225 / .14);
+  --color-schrift: #e9edf6;
+  --color-leise: #a3aec4;
+  --color-sonne: #ffc36b;
+  --color-sonne-matt: rgb(255 195 107 / .15);
+  --radius-glas: 14px;
+  --spacing-rand: 18px;
+}
+
+/* Grund aller schwebenden Flächen. In der Komponentenschicht, damit
+   Hilfsklassen ihn abwandeln können. */
+@layer components {
+  .glas {
+    background: var(--color-flaeche);
+    border: 1px solid var(--color-linie);
+    border-radius: var(--radius-glas);
+    backdrop-filter: blur(16px) saturate(1.25);
+    box-shadow: 0 10px 34px rgb(0 0 0 / .35);
+  }
+}
+
+html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 
 /* Beschriftungen und Marker liegen als HTML über der Canvas — deshalb
    bleibt die Schrift in jedem Zoomgrad scharf. Ereignisse gehen an die
@@ -94,9 +120,9 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
 /* Eigene Bedienelemente. --spur (ungefüllte Spur, Rand der Kästchen) hebt sich
    vom dunklen Panelgrund mit mindestens 3 : 1 ab. */
 :root {
-  --akzent: #38bdf8;
-  --spur: #64748b;
-  --leiste: color-mix(in srgb, var(--spur) 55%, transparent);
+  --akzent: var(--color-sonne);
+  --spur: rgb(150 175 225 / .55);
+  --leiste: rgb(150 175 225 / .3);
 }
 
 /* Bildlaufleisten: schmal, dunkel, ohne Grund. Wo die beiden Standard-
@@ -112,33 +138,35 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
 /* Regler (ui/Regler.tsx): --anteil ist der gefüllte Teil der Spur. */
 input[type="range"] {
   appearance: none;
-  height: 16px;
+  height: 20px;
   background: transparent;
   cursor: pointer;
 }
 input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 3px;
   border-radius: 2px;
   background: linear-gradient(to right, var(--akzent) var(--anteil, 0%), var(--spur) var(--anteil, 0%));
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
-  width: 14px;
-  height: 14px;
-  /* Mittig auf der 4 px hohen Spur: (4 − 14) / 2. */
-  margin-top: -5px;
+  width: 15px;
+  height: 15px;
+  /* Mittig auf der 3 px hohen Spur: (3 − 15) / 2. */
+  margin-top: -6px;
   border: 0;
   border-radius: 50%;
   background: var(--akzent);
+  box-shadow: 0 0 0 4px rgb(11 16 28 / .7);
 }
-input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--spur); }
-input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--akzent); }
+input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--spur); }
+input[type="range"]::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--akzent); }
 input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border: 0;
   border-radius: 50%;
   background: var(--akzent);
+  box-shadow: 0 0 0 4px rgb(11 16 28 / .7);
 }
 
 input[type="checkbox"] {
@@ -148,13 +176,13 @@ input[type="checkbox"] {
   height: 13px;
   border: 1px solid var(--spur);
   border-radius: 3px;
-  background: #0f172a center / 100% no-repeat;
+  background: rgb(0 0 0 / .35) center / 100% no-repeat;
   cursor: pointer;
 }
 input[type="checkbox"]:checked {
   border-color: var(--akzent);
   background-color: var(--akzent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7 9.5 3.5' fill='none' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7 9.5 3.5' fill='none' stroke='%232a1a00' stroke-width='2'/%3E%3C/svg%3E");
 }
 
 input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cursor: default; }
@@ -162,14 +190,14 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
 /* Tastaturfokus. Die Griffe (role="separator") zeigen ihren eigenen Ring. */
 :is(.ui-ebene, .karte, .minileiste) :focus-visible:not([role="separator"]) {
   outline: 2px solid var(--akzent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 /* Abschnittsköpfe füllen die rollende Spalte; ein Umriss außen würde beschnitten. */
 .ui-ebene section > button[aria-expanded]:focus-visible { outline-offset: -2px; }
 
 /* Grober Zeiger: größerer Knopf am Regler. */
 @media (pointer: coarse) {
-  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10.5px; }
   input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
 }
 

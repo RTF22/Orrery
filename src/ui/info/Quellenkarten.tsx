@@ -52,7 +52,7 @@ export function Quellenkarten({ kennung, hervorgehoben }: Props): React.JSX.Elem
                   rel="noopener noreferrer"
                   data-quelle={q.id}
                   className={`block rounded border px-2 py-1 text-xs transition-colors hover:bg-white/10 ${
-                    hervorgehoben === `quelle:${q.id}` ? 'border-sky-300/80 bg-sky-400/20' : 'border-white/15'
+                    hervorgehoben === `quelle:${q.id}` ? 'border-sonne/80 bg-sonne-matt' : 'border-linie'
                   }`}
                 >
                   <span className="font-medium">{q.titel[language]}</span>

@@ -42,8 +42,8 @@ describe('Literaturkarten', () => {
   it('kennzeichnet Preprints und hebt die gewählte Arbeit hervor', () => {
     const { container } = render(<Literaturkarten arbeiten={[VOLL, PREPRINT]} hervorgehoben="literatur:beispiel-2021" />);
     expect(screen.getByText('arXiv · Preprint')).toBeTruthy();
-    expect(container.querySelector('[data-literatur="beispiel-2021"]')?.className).toContain('border-sky-300');
-    expect(container.querySelector('[data-literatur="muster-2020a"]')?.className).not.toContain('border-sky-300');
+    expect(container.querySelector('[data-literatur="beispiel-2021"]')?.className).toContain('border-sonne');
+    expect(container.querySelector('[data-literatur="muster-2020a"]')?.className).not.toContain('border-sonne');
   });
 
   it('beschriftet auf Englisch', () => {

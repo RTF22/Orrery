@@ -61,7 +61,7 @@ export function App(): React.JSX.Element {
     <>
       {sichtbar ? (
         <div
-          className="ui-ebene pointer-events-none fixed inset-0 flex items-start justify-between gap-2 p-3 text-slate-100"
+          className="ui-ebene pointer-events-none fixed inset-0 flex items-start justify-between gap-2 p-3 text-schrift"
           inert={karteOffen}
         >
           <Seitenleiste kopf={<Kopfzeile />}>

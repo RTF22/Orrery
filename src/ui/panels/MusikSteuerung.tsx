@@ -40,8 +40,8 @@ export function MusikSteuerung(): React.JSX.Element | null {
             type="button"
             aria-pressed={ton.modus === modus}
             onClick={() => { setTon({ modus }); }}
-            className={`rounded border border-white/15 px-2 py-1 hover:bg-white/10 ${
-              ton.modus === modus ? 'bg-white/15 text-sky-300' : ''
+            className={`rounded border border-linie px-2 py-1 hover:bg-white/10 ${
+              ton.modus === modus ? 'bg-white/15 text-sonne' : ''
             }`}
           >
             {t(schluessel)}

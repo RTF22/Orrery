@@ -122,8 +122,8 @@ export function ScalePanel(): React.JSX.Element {
               onClick={() => { waehlePreset(name); }}
               className={`rounded border px-2 py-1 ${
                 scale.preset === name
-                  ? 'border-sky-300/60 bg-sky-400/20'
-                  : 'border-white/15 hover:bg-white/10'
+                  ? 'border-sonne/60 bg-sonne-matt'
+                  : 'border-linie hover:bg-white/10'
               }`}
             >
               {t(`scale.preset.${name}`)}

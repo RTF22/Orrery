@@ -11,7 +11,7 @@ interface Props {
 }
 
 const PRAEFIX = 'literatur:';
-const LINK = 'text-sky-300 underline decoration-sky-300/50 underline-offset-2 hover:text-sky-200';
+const LINK = 'text-sonne underline decoration-sonne/50 underline-offset-2 hover:brightness-110';
 
 /**
  * Literaturkarten unter den Quellenkarten (Entwurf 4d §4.3): nur zu einem
@@ -46,7 +46,7 @@ export function Literaturkarten({ arbeiten, hervorgehoben }: Props): React.JSX.E
               }}
               data-literatur={p.id}
               className={`rounded border px-2 py-1 text-xs transition-colors ${
-                hervorgehoben === `${PRAEFIX}${p.id}` ? 'border-sky-300/80 bg-sky-400/20' : 'border-white/15'
+                hervorgehoben === `${PRAEFIX}${p.id}` ? 'border-sonne/80 bg-sonne-matt' : 'border-linie'
               }`}
             >
               <p className="m-0">{`${autorenzeile(p)} (${jahrMitSuffix(p)})`}</p>

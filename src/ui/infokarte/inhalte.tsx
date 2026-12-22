@@ -15,7 +15,7 @@ const REPO = 'https://github.com/RTF22/Orrery';
 const ASSETS_DATEI: Record<'de' | 'en', string> = { de: 'ASSETS.de.md', en: 'ASSETS.md' };
 
 /** Linkstil wie `LINK` in ui/info/Literaturkarten.tsx — gemeinsame Konstante statt zweier gleicher Zeichenketten. */
-const LINKSTIL = 'text-sky-300 underline decoration-sky-300/50 underline-offset-2 hover:text-sky-200';
+const LINKSTIL = 'text-sonne underline decoration-sonne/50 underline-offset-2 hover:brightness-110';
 
 /** Externer Link: immer neuer Tab, sichtbares ↗, Hinweis für Screenreader. */
 export function ExternerLink({ href, children }: { href: string; children: React.ReactNode }): React.JSX.Element {
@@ -46,7 +46,7 @@ export function ReiterApp(): React.JSX.Element {
         <button
           type="button"
           onClick={() => { void installieren(); }}
-          className="self-start rounded border border-sky-300/60 bg-sky-400/20 px-3 py-1.5 font-semibold"
+          className="self-start rounded border border-sonne/60 bg-sonne-matt px-3 py-1.5 font-semibold"
         >
           {t('infokarte.app.installieren')}
         </button>

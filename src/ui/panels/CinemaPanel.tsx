@@ -30,14 +30,14 @@ export function CinemaPanel(): React.JSX.Element {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
+            className="rounded border border-linie px-2 py-1 hover:bg-white/10"
             onClick={() => { if (aktiv) stopCinema(); else startCinema(); }}
           >
             {aktiv ? t('cinema.stop') : t('cinema.start')}
           </button>
           <button
             type="button"
-            className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
+            className="rounded border border-linie px-2 py-1 hover:bg-white/10"
             onClick={() => { nextScene(); }}
           >
             {t('cinema.next')}
@@ -57,7 +57,7 @@ export function CinemaPanel(): React.JSX.Element {
                     aria-current={aktuell ? 'true' : undefined}
                     onClick={() => { starteSzene(index); }}
                     className={`flex w-full items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-white/10 ${
-                      aktuell ? 'text-sky-300' : ''
+                      aktuell ? 'text-sonne' : ''
                     }`}
                   >
                     <span aria-hidden="true" className="inline-block w-3 shrink-0 text-center text-xs">
@@ -79,7 +79,7 @@ export function CinemaPanel(): React.JSX.Element {
           <input
             id={keimId}
             type="number"
-            className="w-28 rounded border border-white/15 bg-transparent px-2 py-1"
+            className="w-28 rounded border border-linie bg-transparent px-2 py-1"
             value={cinema.seed}
             onChange={(e) => {
               const wert = Number(e.target.value);

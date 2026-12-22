@@ -49,7 +49,7 @@ export function TempoHinweis(): React.JSX.Element {
       role="status"
       className={
         sichtbar
-          ? `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-slate-100`
+          ? `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-schrift`
           : `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2`
       }
     >

@@ -136,7 +136,7 @@ describe('InfoPanel', () => {
     useStore.getState().setCamera({ targetId: 'earth' });
     render(<InfoPanel />);
     fireEvent.click(await screen.findByRole('link', { name: 'NSSDC Earth Fact Sheet' }));
-    expect(screen.getByRole('link', { name: /Erde: Faktenblatt \(NSSDC\)/ }).className).toContain('border-sky-300');
+    expect(screen.getByRole('link', { name: /Erde: Faktenblatt \(NSSDC\)/ }).className).toContain('border-sonne');
   });
 
   it('im laufenden Kino zeigt es die Szene mit Standort und Blickziel', async () => {

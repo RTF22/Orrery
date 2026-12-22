@@ -56,7 +56,7 @@ export function DisplayPanel(): React.JSX.Element {
         ))}
 
         {himmel && (
-          <div role="group" aria-label={t('display.himmel')} className="mt-1 flex flex-col gap-1 border-t border-white/10 pt-2">
+          <div role="group" aria-label={t('display.himmel')} className="mt-1 flex flex-col gap-1 border-t border-linie pt-2">
             {HIMMEL_SCHALTER.map(([feld, schluessel]) => (
               <label key={feld} className="flex items-center gap-2">
                 <input
@@ -128,7 +128,7 @@ export function DisplayPanel(): React.JSX.Element {
         </label>
 
         {!eingebettet && (
-          <label className="mt-1 flex items-center gap-2 border-t border-white/10 pt-2">
+          <label className="mt-1 flex items-center gap-2 border-t border-linie pt-2">
             <input
               type="checkbox"
               checked={merken}

@@ -168,7 +168,7 @@ function Zeile({ knoten, tiefe }: { knoten: TreeNode; tiefe: number }): React.JS
             aria-pressed={ziel === body.id}
             onClick={() => { fahreZu(body.id); }}
             className={`flex items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-white/10 ${
-              ziel === body.id ? 'text-sky-300' : ''
+              ziel === body.id ? 'text-sonne' : ''
             }`}
           >
             <span

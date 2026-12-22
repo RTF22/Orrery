@@ -40,7 +40,7 @@ describe('InfoPanel mit Literatur', () => {
     const zitat = await screen.findByRole('link', { name: 'Muster 2020' });
     expect(screen.getByRole('heading', { level: 3, name: 'Literatur' })).toBeTruthy();
     fireEvent.click(zitat);
-    expect(container.querySelector('[data-literatur="muster-2020"]')?.className).toContain('border-sky-300');
+    expect(container.querySelector('[data-literatur="muster-2020"]')?.className).toContain('border-sonne');
   });
 
   it('zeigt zum Gymnasialtext als Ersatz keine Literaturkarten', async () => {

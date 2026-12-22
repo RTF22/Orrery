@@ -85,7 +85,7 @@ const UEBERSCHRIFT_KLASSE = {
   3: 'mt-1 text-sm font-medium opacity-90',
 } as const;
 
-const ZELLE = 'whitespace-nowrap border border-white/15 px-2 py-1';
+const ZELLE = 'whitespace-nowrap border border-linie px-2 py-1';
 const AUSRICHTUNG: Record<Ausrichtung, string> = { links: 'text-left', mitte: 'text-center', rechts: 'text-right' };
 
 function Blockknoten({ block, onVerweis }: { block: Block; onVerweis: (v: Verweis) => void }): React.JSX.Element {

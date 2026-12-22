@@ -69,7 +69,7 @@ function Szenenkopf({ kennung, onVerweis }: { kennung: string; onVerweis: (v: Ve
 }
 
 const TAB = 'rounded-t border-b-2 px-2 py-1 text-xs';
-const TAB_AKTIV = `${TAB} border-sky-300 font-semibold`;
+const TAB_AKTIV = `${TAB} border-sonne font-semibold`;
 const TAB_RUHIG = `${TAB} border-transparent opacity-70 hover:opacity-100`;
 
 /**
@@ -220,7 +220,7 @@ export function InfoPanel(): React.JSX.Element | null {
         aria-expanded={false}
         aria-label={t('info.oeffnen')}
         onClick={() => { setUi({ panels: { ...panels, [INFO_PANEL]: true } }); }}
-        className="info-reiter pointer-events-auto self-start rounded-lg border border-white/10 bg-slate-900/70 px-1 py-2 text-xs font-semibold text-slate-100 backdrop-blur-md hover:bg-white/10"
+        className="info-reiter pointer-events-auto self-start rounded-lg border border-linie bg-flaeche px-1 py-2 text-xs font-semibold text-schrift backdrop-blur-md hover:bg-white/10"
       >
         {t('panel.info')}
       </button>
@@ -230,7 +230,7 @@ export function InfoPanel(): React.JSX.Element | null {
   return (
     <aside
       aria-label={t('panel.info')}
-      className={`info-panel pointer-events-auto relative flex h-full max-h-full flex-col rounded-lg border border-white/10 bg-slate-900/70 text-slate-100 backdrop-blur-md ${schmal ? 'bogen' : ''}`}
+      className={`info-panel pointer-events-auto relative flex h-full max-h-full flex-col rounded-lg border border-linie bg-flaeche text-schrift backdrop-blur-md ${schmal ? 'bogen' : ''}`}
       style={{ width: `${breite}rem` }}
     >
       {schmal ? null : (
@@ -243,10 +243,10 @@ export function InfoPanel(): React.JSX.Element | null {
           label={t('info.griff.breite')}
           ausVersatz={(start, dx) => start - dx / remPx()}
           onWert={(breiteRem) => { setInfo({ breiteRem }); }}
-          className="absolute top-0 left-0 z-10 h-full w-2 -translate-x-1/2 rounded hover:bg-sky-300/30"
+          className="absolute top-0 left-0 z-10 h-full w-2 -translate-x-1/2 rounded hover:bg-sonne/30"
         />
       )}
-      <header className={`flex items-center justify-between gap-2 rounded-t-lg border-b border-white/10 px-3 py-2 ${UEBERSCHRIFT_STREIFEN}`}>
+      <header className={`flex items-center justify-between gap-2 rounded-t-lg border-b border-linie px-3 py-2 ${UEBERSCHRIFT_STREIFEN}`}>
         <h2 className={`m-0 truncate text-sm font-semibold ${UEBERSCHRIFT_TEXT}`}>{titel}</h2>
         <button
           type="button"
@@ -258,7 +258,7 @@ export function InfoPanel(): React.JSX.Element | null {
           ▾
         </button>
       </header>
-      <div ref={reiterListe} role="tablist" aria-label={t('info.niveau')} onKeyDown={tabTasten} className="flex gap-1 border-b border-white/10 px-3 pt-1">
+      <div ref={reiterListe} role="tablist" aria-label={t('info.niveau')} onKeyDown={tabTasten} className="flex gap-1 border-b border-linie px-3 pt-1">
         {NIVEAUS.map((n) => (
           <button
             key={n}
@@ -300,7 +300,7 @@ export function InfoPanel(): React.JSX.Element | null {
           label={t('info.griff.teilung')}
           ausVersatz={(start, dy) => start + dy / Math.max(segmente.current?.clientHeight ?? 600, 1)}
           onWert={(teilung) => { setInfo({ teilung }); }}
-          className="h-2 shrink-0 border-y border-white/10 hover:bg-sky-300/30"
+          className="h-2 shrink-0 border-y border-linie hover:bg-sonne/30"
         />
         <div className="min-h-24 overflow-y-auto px-3 py-2" style={{ flex: `${1 - info.teilung} 1 0px` }}>
           <h3 className="m-0 mb-1 text-xs font-semibold opacity-70">{t('info.quellen')}</h3>

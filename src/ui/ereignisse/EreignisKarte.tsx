@@ -38,7 +38,7 @@ function Finsternisse(): React.JSX.Element {
       <div className="max-h-[60vh] overflow-y-auto pr-1" data-testid="ereignisliste">
         {jahre.map(({ jahr, eintraege }) => (
           <section key={jahr} className="mb-2">
-            <h3 className="mb-1 text-sm font-semibold text-sky-200">{jahr}</h3>
+            <h3 className="mb-1 text-sm font-semibold text-sonne">{jahr}</h3>
             <ul className="space-y-2">
               {eintraege.map((e) => {
                 const ms = maximumUtcMs(e);
@@ -48,16 +48,16 @@ function Finsternisse(): React.JSX.Element {
                     key={e.kennung}
                     ref={istNaechste ? naechsteRef : undefined}
                     aria-current={istNaechste ? 'true' : undefined}
-                    className={`rounded border px-3 py-2 ${istNaechste ? 'border-sky-300/60 bg-sky-400/10' : 'border-white/10'}`}
+                    className={`rounded border px-3 py-2 ${istNaechste ? 'border-sonne/60 bg-sonne-matt' : 'border-linie'}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="text-sm font-medium">
                           {t(`ereignis.art.${e.art}` as Key)}
-                          {istNaechste ? <span className="ml-2 rounded bg-sky-400/30 px-1.5 text-xs">{t('ereignisse.naechste')}</span> : null}
+                          {istNaechste ? <span className="ml-2 rounded bg-sonne-matt px-1.5 text-xs">{t('ereignisse.naechste')}</span> : null}
                         </div>
-                        <div className="text-xs text-slate-300">{formatJd(dateToJd(new Date(ms)))} {t('time.zone')}</div>
-                        <div className="text-xs text-slate-400">{e.sichtbar[sprache]}</div>
+                        <div className="text-xs text-leise">{formatJd(dateToJd(new Date(ms)))} {t('time.zone')}</div>
+                        <div className="text-xs text-leise">{e.sichtbar[sprache]}</div>
                       </div>
                       <button
                         type="button"
@@ -76,7 +76,7 @@ function Finsternisse(): React.JSX.Element {
         ))}
       </div>
       <p className="mt-3 text-xs">
-        <a href={seite} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline">{t('ereignisse.seite')}</a>
+        <a href={seite} target="_blank" rel="noopener noreferrer" className="text-sonne underline">{t('ereignisse.seite')}</a>
       </p>
     </div>
   );
