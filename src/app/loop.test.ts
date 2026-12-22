@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { startLoop, zeitSchritt } from './loop';
 import { useStore, DEFAULT_STATE } from '../store';
 import { JD_MIN, JD_MAX } from '../sim/time';
+import { starteEreignis } from '../ui/ereignisse/ablauf';
+import { handleShortcut } from '../ui/shortcuts/useShortcuts';
 
 // Die Schleife fordert jedes Bild über requestAnimationFrame an. Der Test
 // sammelt die Rückrufe und führt sie von Hand aus, mit selbst gesetzter Zeit.
@@ -140,5 +142,44 @@ describe('zeitSchritt', () => {
     const r = zeitSchritt(basis(JD_MAX - 1, 365, undefined), 0.1);
     expect(r.time.jd).toBe(JD_MAX);
     expect(r.time.paused).toBe(true);
+  });
+});
+
+describe('Ablauf eines Ereignisses mit Pause', () => {
+  beforeEach(() => { useStore.getState().replaceAll(structuredClone(DEFAULT_STATE)); });
+
+  /** Lässt die Uhr wie die Schleife laufen, höchstens `sek` Sekunden; liefert, ob sie anhielt. */
+  function laufe(sek: number): boolean {
+    for (let i = 0; i < sek * 10; i++) {
+      const s = useStore.getState();
+      const r = zeitSchritt(s, 0.1);
+      useStore.setState({ time: r.time, ...(r.ereignis === undefined ? {} : { ui: { ...s.ui, ereignis: r.ereignis } }) });
+      if (r.time.paused) return true;
+    }
+    return false;
+  }
+
+  it('hält nach Leertaste und Weiterlaufen am Haltepunkt und läuft danach ungehindert weiter', () => {
+    starteEreignis('sofi-2027-08-02');
+    const halt = useStore.getState().ui.ereignis!.stopJd!;
+    expect(laufe(20)).toBe(false);
+    handleShortcut(' ');
+    expect(useStore.getState().time.paused).toBe(true);
+    handleShortcut(' ');
+    expect(laufe(60)).toBe(true);
+    expect(useStore.getState().time.jd).toBe(halt);
+    handleShortcut(' ');
+    expect(laufe(20)).toBe(false);
+    expect(useStore.getState().time.jd).toBeGreaterThan(halt);
+  });
+
+  it('hält nicht an, wenn der Haltepunkt schon erreicht ist oder hinter der Uhr liegt', () => {
+    for (const versatz of [0, 0.01]) {
+      starteEreignis('sofi-2027-08-02');
+      const s = useStore.getState();
+      useStore.setState({ time: { ...s.time, jd: s.ui.ereignis!.stopJd! + versatz, paused: true } });
+      handleShortcut(' ');
+      expect(laufe(5)).toBe(false);
+    }
   });
 });

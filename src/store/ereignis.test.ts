@@ -14,9 +14,22 @@ describe('Ereignisansicht im Store', () => {
     expect(DEFAULT_STATE.ui.ereignis).toBeNull();
   });
 
-  it('setTime löscht den Haltepunkt, die Ansicht bleibt', () => {
+  it('Anhalten und Weiterlaufen allein behalten den Haltepunkt', () => {
     ereignisAn(5);
-    useStore.getState().setTime({ paused: true });
+    const vorher = useStore.getState().ui;
+    for (const paused of [true, false]) {
+      useStore.getState().setTime({ paused });
+      expect(useStore.getState().time.paused).toBe(paused);
+      expect(useStore.getState().ui).toBe(vorher);
+    }
+  });
+
+  it.each([
+    ['Datum', { jd: 2461000 }], ['Tempo', { rateDaysPerSec: 2 }],
+    ['Tempo mit Weiterlauf', { rateDaysPerSec: -1, paused: false }], ['Datum mit Pause', { jd: 2461000, paused: true }],
+  ])('setTime mit %s löscht den Haltepunkt, die Ansicht bleibt', (_, patch) => {
+    ereignisAn(5);
+    useStore.getState().setTime(patch);
     expect(useStore.getState().ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null });
     expect(useStore.getState().ui.zentrallinie).toBe(true);
   });

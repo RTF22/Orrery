@@ -4,7 +4,6 @@ import { useStore } from '../store';
 import { dateToJd } from '../sim/time';
 import { t } from './i18n';
 import { isOutOfRange, jdZuDatumsfeld } from './format';
-import { useLiveJd } from './info/useLiveJd';
 import { useWerkzeug } from './werkzeug';
 import { FELD, KNOPF } from './stil';
 import { Laufrichtung } from './Laufrichtung';
@@ -41,8 +40,10 @@ interface Props {
  * ein Datum erst mit der Eingabetaste oder „Übernehmen“.
  */
 export function Datumswahl({ id, ausloeser, eng, schliessen }: Props): React.JSX.Element {
-  const jd = useLiveJd();
-  const [wert, setWert] = useState(() => jdZuDatumsfeld(jd));
+  // Kein eigener Zeittakt: Nur der Wechsel über die Grenze zeichnet neu.
+  const ausserhalb = useStore((s) => isOutOfRange(s.time.jd));
+  const [gezeigt] = useState(() => jdZuDatumsfeld(useStore.getState().time.jd));
+  const [wert, setWert] = useState(gezeigt);
   const feldId = useId();
   const flaeche = useRef<HTMLDivElement>(null);
   const feld = useRef<HTMLInputElement>(null);
@@ -69,6 +70,9 @@ export function Datumswahl({ id, ausloeser, eng, schliessen }: Props): React.JSX
     const beiDruck = (e: PointerEvent): void => {
       const ziel = e.target instanceof Node ? e.target : null;
       if (flaeche.current?.contains(ziel) || ausloeser.current?.contains(ziel)) return;
+      // Der Druck neben die Oberfläche schließt nur: Vor der Bildfläche
+      // abgefangen, dreht er die Kamera nicht und wählt keinen Körper.
+      if (!(ziel instanceof Element && ziel.closest('.ui-ebene'))) e.stopPropagation();
       fertigRef.current();
       // Der Druck selbst verlegt den Fokus erst danach: auf ein angeklicktes
       // Bedienelement, sonst ins Leere — dann zurück auf das Datum.
@@ -95,9 +99,8 @@ export function Datumswahl({ id, ausloeser, eng, schliessen }: Props): React.JSX
     e.preventDefault();
     const neu = datumsfeldZuJd(wert);
     if (neu === null) return;
-    // Derselbe Tag: Die Uhrzeit bleibt stehen, statt auf 0 Uhr zu springen.
-    const { time, setTime } = useStore.getState();
-    if (wert !== jdZuDatumsfeld(time.jd)) setTime({ jd: neu });
+    // Unverändert übernommen: Die Uhr bleibt, statt auf 0 Uhr zu springen.
+    if (wert !== gezeigt) useStore.getState().setTime({ jd: neu });
     fertig();
   };
 
@@ -135,7 +138,7 @@ export function Datumswahl({ id, ausloeser, eng, schliessen }: Props): React.JSX
           </button>
         </div>
       ) : null}
-      {isOutOfRange(jd) ? (
+      {ausserhalb ? (
         <p className="m-0 max-w-64 rounded bg-amber-500/15 px-2 py-1 text-amber-200">{t('model.outOfRange')}</p>
       ) : null}
     </div>

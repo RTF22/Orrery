@@ -198,6 +198,9 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   left: 50%;
   width: max-content;
   max-width: calc(100vw - 20px);
+  /* Bis 10 px unter den oberen Rand; darüber hinaus rollt der Inhalt. */
+  max-height: calc(100dvh - var(--spacing-rand) - 80px);
+  overflow-y: auto;
   background: rgb(11 16 28 / .97);
   transform: translateX(-50%);
 }
@@ -251,6 +254,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   .info-reiter { padding-inline: .75rem; writing-mode: horizontal-tb; }
   .zeitbereich { right: 10px; bottom: calc(var(--leistenhoehe) + 10px); left: 10px; }
   .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 46vh + 8px); }
+  .datumswahl { max-height: calc(100dvh - var(--leistenhoehe) - 82px); }
   .zeitleiste { justify-content: space-between; width: 100%; max-width: 32rem; height: 50px; padding: 0 6px; }
 }
 /* Querformat: Bogen von links über die volle Höhe. */
@@ -266,6 +270,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   /* „Beenden“ steht neben dem Bogen links oder dem Teilen-Menü rechts. */
   .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 10px); left: calc(min(24rem, 52vw) + 8px); }
   .zeitbereich.neben-teilen { right: 322px; }
+  .neben-teilen .datumswahl { left: 0; transform: none; }
   .teilenfenster { max-height: calc(100% - 76px - var(--leistenhoehe)); }
 }
 

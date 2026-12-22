@@ -100,10 +100,12 @@ describe('Zeitleiste: Lauf der Zeit', () => {
     expect(screen.getByRole('slider').title).toBe('Geschwindigkeit (← →)');
   });
 
-  it('zeichnet bei laufender Zeit höchstens viermal je Sekunde neu', () => {
+  it.each([['', false], [', auch mit offener Datumswahl', true]])('zeichnet bei laufender Zeit höchstens viermal je Sekunde neu%s', (_, offen) => {
     vi.useFakeTimers();
     let anzahl = 0;
     render(<Profiler id="leiste" onRender={() => { anzahl += 1; }}><Zeitleiste /></Profiler>);
+    // Versetzt zum Takt der Leiste: Ein eigener Takt der Datumswahl fiele auf.
+    if (offen) { act(() => { vi.advanceTimersByTime(100); }); fireEvent.click(datum()); }
     anzahl = 0;
     for (let bild = 0; bild < 120; bild++) {
       act(() => {
@@ -151,6 +153,20 @@ describe('Zeitleiste: Datumswahl', () => {
     expect(wahl()).toBeNull();
   });
 
+  it('vergleicht mit dem beim Öffnen gezeigten Tag, nicht mit der laufenden Uhr', () => {
+    useStore.getState().setTime({ jd: 2461345.92 });
+    oeffne();
+    act(() => { useStore.getState().setTime({ jd: 2461350.25 }); });
+    fireEvent.click(knopf('Übernehmen'));
+    expect(zeit().jd).toBe(2461350.25);
+    // Umgekehrt: gewählt ist der Tag, den die Uhr inzwischen erreicht hat.
+    fireEvent.click(datum());
+    fireEvent.change(feld(), { target: { value: '2026-11-10' } });
+    act(() => { useStore.getState().setTime({ jd: 2461354.9 }); });
+    fireEvent.click(knopf('Übernehmen'));
+    expect(zeit().jd).toBeCloseTo(dateToJd(new Date(Date.UTC(2026, 10, 10))), 6);
+  });
+
   it('übernimmt die Jahre 1 bis 99 wörtlich statt sie ins 20. Jahrhundert zu verschieben', () => {
     oeffne();
     fireEvent.change(feld(), { target: { value: '0050-03-01' } });
@@ -196,6 +212,24 @@ describe('Zeitleiste: Datumswahl', () => {
     expect(document.activeElement).toBe(datum());
   });
 
+  it('hält den Klick daneben vom Bild fern, nicht aber von der Oberfläche', () => {
+    const bild = document.createElement('canvas');
+    document.body.appendChild(bild);
+    const amBild = vi.fn();
+    bild.addEventListener('pointerdown', amBild);
+    const amWerkzeug = vi.fn();
+    render(<div className="ui-ebene"><button type="button" onPointerDown={amWerkzeug}>Werkzeug</button><Zeitleiste /></div>);
+    fireEvent.click(datum());
+    fireEvent.pointerDown(bild);
+    expect([wahl(), amBild.mock.calls.length]).toEqual([null, 0]);
+    fireEvent.pointerDown(bild);
+    expect(amBild).toHaveBeenCalledTimes(1);
+    fireEvent.click(datum());
+    fireEvent.pointerDown(knopf('Werkzeug'));
+    expect([wahl(), amWerkzeug.mock.calls.length]).toEqual([null, 1]);
+    bild.remove();
+  });
+
   it('schließt, wenn ein Werkzeug aufgeht', () => {
     oeffne();
     act(() => { useWerkzeug.getState().oeffnen('ereignisse'); });
@@ -203,13 +237,22 @@ describe('Zeitleiste: Datumswahl', () => {
   });
 
   it('warnt außerhalb des Gültigkeitsfensters in der Leiste und in der Datumswahl', () => {
-    const { rerender } = render(<Zeitleiste />);
+    vi.useFakeTimers();
+    render(<Zeitleiste />);
+    const stelle = (jahr: number) => {
+      act(() => {
+        useStore.getState().setTime({ jd: dateToJd(new Date(Date.UTC(jahr, 0, 1))) });
+        vi.advanceTimersByTime(250);
+      });
+    };
     expect(screen.getByRole('alert').textContent).toBe('');
-    act(() => { useStore.getState().setTime({ jd: dateToJd(new Date(Date.UTC(2200, 0, 1))) }); });
-    rerender(<Zeitleiste key="neu" />);
+    stelle(2200);
     expect(screen.getByRole('alert').textContent).toMatch(/ungenau/);
     fireEvent.click(datum());
     expect(within(wahl()!).getByText(/ungenau/)).toBeTruthy();
+    stelle(2000);
+    expect(screen.getByRole('alert').textContent).toBe('');
+    expect(within(wahl()!).queryByText(/ungenau/)).toBeNull();
   });
 });
 
@@ -325,5 +368,17 @@ describe('Zeitleiste in der Ereignisansicht', () => {
     fireEvent.click(knopf('Beenden'));
     expect(useStore.getState().ui.ereignis).toBeNull();
     expect(knopf('Pause')).toBeTruthy();
+  });
+
+  it('hält an und läuft weiter, ohne den Haltepunkt zu verlieren', () => {
+    starteEreignis('sofi-2027-08-02');
+    const halt = useStore.getState().ui.ereignis;
+    expect(halt?.stopJd).not.toBeNull();
+    render(<Zeitleiste />);
+    fireEvent.click(knopf('Pause'));
+    expect(zeit().paused).toBe(true);
+    fireEvent.click(knopf('Fortsetzen'));
+    expect(zeit().paused).toBe(false);
+    expect(useStore.getState().ui.ereignis).toBe(halt);
   });
 });

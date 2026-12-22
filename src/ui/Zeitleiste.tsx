@@ -104,23 +104,29 @@ function Tempo(): React.JSX.Element {
   );
 }
 
-function Lauf({ eng }: { eng: boolean }): React.JSX.Element {
+function Pausenknopf(): React.JSX.Element {
   const paused = useStore((s) => s.time.paused);
   const name = t(paused ? 'time.play' : 'time.pause');
+  return (
+    <button
+      type="button"
+      data-zeitlauf=""
+      aria-label={name}
+      title={`${name} (${t('key.space')})`}
+      onClick={() => { useStore.getState().setTime({ paused: !paused }); }}
+      className="grid h-10 w-11 flex-none place-items-center rounded-[10px] border border-transparent bg-sonne-matt text-sonne hover:brightness-125"
+    >
+      <Symbol name={paused ? 'abspielen' : 'anhalten'} />
+    </button>
+  );
+}
+
+function Lauf({ eng }: { eng: boolean }): React.JSX.Element {
   return (
     <>
       <div className="flex flex-none gap-0.5">
         {eng ? null : <Laufrichtung richtung={-1} />}
-        <button
-          type="button"
-          data-zeitlauf=""
-          aria-label={name}
-          title={`${name} (${t('key.space')})`}
-          onClick={() => { useStore.getState().setTime({ paused: !paused }); }}
-          className="grid h-10 w-11 flex-none place-items-center rounded-[10px] border border-transparent bg-sonne-matt text-sonne hover:brightness-125"
-        >
-          <Symbol name={paused ? 'abspielen' : 'anhalten'} />
-        </button>
+        <Pausenknopf />
         {eng ? null : <Laufrichtung richtung={1} />}
       </div>
       <Datumsknopf eng={eng} />
@@ -138,6 +144,8 @@ function Vorstellung({ titel, eng, kino, beenden }: {
   const { text, warnung } = useZeitpunkt();
   return (
     <>
+      {/* Im Kino gibt die Szene den Zeitlauf vor (app/cinema.ts). */}
+      {kino ? null : <Pausenknopf />}
       <div className={`flex min-w-0 flex-auto ${eng ? 'flex-col text-[13px] leading-snug' : 'items-center gap-4 pl-2'}`}>
         <span role="status" title={titel} className="truncate font-semibold">{titel}</span>
         <span className="truncate text-leise">
@@ -165,7 +173,7 @@ function Vorstellung({ titel, eng, kino, beenden }: {
 
 /**
  * Zeitleiste am unteren Rand. Im Kino und in der Ereignisansicht zeigt sie
- * statt der Bedienung, was gerade läuft, mit „Beenden“. Dieses „Beenden“ bleibt
+ * statt der Bedienung, was gerade läuft, mit „Beenden“ (beim Ereignis auch Pause). Dieses „Beenden“ bleibt
  * auch im Kompaktmodus bei offenem Bogen stehen und weicht ihm nur aus
  * (index.css, `.zeitbereich`); die übrige Leiste macht dem Bogen dort Platz.
  * Die Hülle spannt die freie Fläche neben dem Infotext auf und lässt Zeiger

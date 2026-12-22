@@ -121,9 +121,10 @@ export const useStore = create<AppState & Actions>((set) => ({
   // jeweils selbst.
   setTime: (p) => set((s) => ({
     time: { ...s.time, ...p, ...(p.jd === undefined ? {} : { jd: imZeitbereich(p.jd) }) },
-    // Jeder Eingriff in die Zeit löscht den Haltepunkt der Ereignisansicht;
-    // die Ansicht selbst bleibt (Entwurf finsternisse §15 Nr. 2).
-    ...(s.ui.ereignis?.stopJd != null ? { ui: { ...s.ui, ereignis: { ...s.ui.ereignis, stopJd: null } } } : {}),
+    // Ein neues Datum oder Tempo löscht den Haltepunkt der Ereignisansicht,
+    // Anhalten und Weiterlaufen allein nicht; die Ansicht selbst bleibt
+    // (Entwurf finsternisse §15 Nr. 2).
+    ...(s.ui.ereignis?.stopJd != null && (p.jd !== undefined || p.rateDaysPerSec !== undefined) ? { ui: { ...s.ui, ereignis: { ...s.ui.ereignis, stopJd: null } } } : {}),
   })),
   setScale: (p) => set((s) => ({ scale: { ...s.scale, ...p } })),
   setDisplay: (p) => set((s) => ({ display: { ...s.display, ...p } })),
