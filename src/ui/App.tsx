@@ -6,7 +6,7 @@ import { Werkzeugfenster } from './Werkzeugfenster';
 import { Ecke } from './Ecke';
 import { useWerkzeug } from './werkzeug';
 import { useQuer, useSchmal } from './fenster';
-import { TimePanel } from './panels/TimePanel';
+import { Zeitleiste } from './Zeitleiste';
 import { InfoPanel } from './info/InfoPanel';
 import { useShortcuts } from './shortcuts/useShortcuts';
 import { oberflaecheSichtbar, useIdleHide } from './idle';
@@ -37,7 +37,6 @@ export function App(): React.JSX.Element {
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
   const karteOffen = infoOffen || steuerOffen;
-  // Im Kompaktmodus gehört die Fläche über der Leiste dem offenen Bogen.
   const bogenOffen = useWerkzeug((s) => s.infoBogen || (s.offen !== null && s.offen !== 'teilen'));
   const teilenOffen = useWerkzeug((s) => s.offen === 'teilen');
   // Solange der Film läuft, darf der Bildschirm nicht abschalten.
@@ -50,8 +49,8 @@ export function App(): React.JSX.Element {
   // Wechsel neu ein, und die Fokusrückgabe beim Schließen (InfoKarte.tsx)
   // verliert ihr Ziel, weil `ausloeser` dann aus `document.body` gelesen wird.
   const sichtbar = oberflaecheSichtbar(versteckt, laeuftKino, untaetig);
-  // Im Kompaktmodus lägen die Hinweiszeilen auf dem Teilen-Menü, im
-  // Querformat auch auf dem Bogen links, und verdeckten dessen „Schließen“.
+  // Im Kompaktmodus läge der Lupenhinweis auf dem Teilen-Menü, im
+  // Querformat auch auf dem Bogen links, und verdeckte dessen „Schließen“.
   const hinweisVerdeckt = sichtbar && schmal && (teilenOffen || (quer && bogenOffen));
 
   return (
@@ -66,11 +65,7 @@ export function App(): React.JSX.Element {
           <div className="infospalte pointer-events-none">
             <InfoPanel />
           </div>
-          {schmal && bogenOffen ? null : (
-            <div className="zeitrahmen glas pointer-events-auto text-sm">
-              <TimePanel />
-            </div>
-          )}
+          <Zeitleiste />
           <Ecke />
           <Werkzeugfenster />
         </div>
@@ -84,7 +79,8 @@ export function App(): React.JSX.Element {
           Werkzeugleiste — der Knopf zurück rückt dann darüber. */}
       <Minileiste untaetig={untaetig} />
       <LupenHinweis verdeckt={hinweisVerdeckt} />
-      <EreignisHinweis verdeckt={hinweisVerdeckt} />
+      {/* Mit Oberfläche nennt die Zeitleiste das Ereignis. */}
+      {sichtbar ? null : <EreignisHinweis />}
       <KnopfZurueck ueberLeiste={sichtbar && schmal} />
       <InfoKarte />
       <SteuerKarte />

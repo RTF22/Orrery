@@ -3,10 +3,8 @@ import {
 } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useStore } from '../../store';
-import { remPx, spaltenBreite, useFensterbreite, useSchmal } from '../fenster';
-import {
-  INFO_BREITE_MAX_REM, INFO_BREITE_MIN_REM, INFO_TEILUNG_MAX, INFO_TEILUNG_MIN,
-} from '../../store/types';
+import { remPx, useSchmal } from '../fenster';
+import { INFO_BREITE_MIN_REM, INFO_TEILUNG_MAX, INFO_TEILUNG_MIN } from '../../store/types';
 import { bodyIndex } from '../../data';
 import { SCENES } from '../../data/scenes';
 import { NIVEAUS } from '../../data/themen';
@@ -24,7 +22,8 @@ import { Literaturkarten } from './Literaturkarten';
 import { zitierteArbeiten } from './zitate';
 import { Griff } from './Griff';
 import { verweisAusfuehren } from './verweisAusfuehren';
-import { INFO_PANEL, SCHMAL_ABFRAGE, infoOffen } from './konstanten';
+import { INFO_PANEL, SCHMAL_ABFRAGE } from './konstanten';
+import { useInfoSpalte } from './spalte';
 import { useWerkzeug } from '../werkzeug';
 import { UEBERSCHRIFT_STREIFEN, UEBERSCHRIFT_TEXT } from '../ueberschrift';
 
@@ -36,8 +35,6 @@ export { INFO_PANEL, SCHMAL_ABFRAGE };
 
 /** So lange bleibt eine Quellenkarte nach einem Verweis hervorgehoben. */
 const HERVORHEBUNG_MS = 1500;
-/** Höchstbreite als Anteil der Fensterbreite. */
-const BREITE_MAX_ANTEIL = 0.6;
 
 interface Anzeige { schluessel: string; niveau: Niveau; sprache: 'de' | 'en'; geladen: GeladenerText | null }
 
@@ -85,12 +82,9 @@ export function InfoPanel(): React.JSX.Element | null {
   const setUi = useStore((s) => s.setUi);
   const panels = useStore((s) => s.ui.panels);
   const schmal = useSchmal();
-  const infoBogen = useWerkzeug((s) => s.infoBogen);
   const werkzeugOffen = useWerkzeug((s) => s.offen !== null);
   const kippenInfo = useWerkzeug((s) => s.kippenInfo);
-  // Kompaktmodus: offen genau dann, wenn der Infobogen gewählt ist (ui/werkzeug.ts);
-  // sonst die gespeicherte Wahl mit „offen“ als Standard.
-  const offen = schmal ? infoBogen : infoOffen(panels, false);
+  const { offen, breite, obergrenze } = useInfoSpalte();
   const schluessel = useStore((s) => textSchluessel(aktuellerText(s)));
   const kennung = useMemo<TextKennung>(() => {
     const [art, rest] = schluessel.split(/:(.*)/s);
@@ -206,12 +200,6 @@ export function InfoPanel(): React.JSX.Element | null {
     const neu = NIVEAUS[(i + richtung + NIVEAUS.length) % NIVEAUS.length];
     if (neu !== undefined) waehleNiveau(neu);
   };
-
-  const fensterbreite = useFensterbreite();
-  // Klemmung: siehe spaltenBreite in ../fenster.
-  const { breite, obergrenze } = spaltenBreite(
-    info.breiteRem, INFO_BREITE_MIN_REM, INFO_BREITE_MAX_REM, BREITE_MAX_ANTEIL, fensterbreite,
-  );
 
   if (!offen) {
     // Ein offener Bogen braucht den Platz des Reiters.

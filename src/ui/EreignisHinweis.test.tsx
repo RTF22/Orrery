@@ -26,9 +26,4 @@ describe('EreignisHinweis', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Beenden (Esc)' }));
     expect(useStore.getState().ui.ereignis).toBeNull();
   });
-  it('weicht einem Fenster, das er überdecken würde', () => {
-    starteEreignis('sofi-2027-08-02');
-    const { container } = render(<EreignisHinweis verdeckt />);
-    expect(container.textContent).toBe('');
-  });
 });

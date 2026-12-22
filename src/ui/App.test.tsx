@@ -83,16 +83,16 @@ describe('App', () => {
   it('zeigt im Kompaktmodus höchstens einen Bogen und gibt ihm den Platz der Zeit', () => {
     kompakt();
     render(<App />);
-    expect(document.querySelector('.zeitrahmen')).not.toBeNull();
+    expect(document.querySelector('.zeitleiste')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
     expect(document.querySelectorAll('.bogen')).toHaveLength(1);
-    expect(document.querySelector('.zeitrahmen')).toBeNull();
+    expect(document.querySelector('.zeitleiste')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Kino' }));
     expect(document.querySelector('.info-panel')).toBeNull();
     expect(document.querySelectorAll('.bogen')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
     expect(document.querySelectorAll('.bogen')).toHaveLength(0);
-    expect(document.querySelector('.zeitrahmen')).not.toBeNull();
+    expect(document.querySelector('.zeitleiste')).not.toBeNull();
   });
 
   it('lässt ui.panels beim Öffnen des Infobogens unberührt', () => {
@@ -269,11 +269,14 @@ describe('jede Funktion ist erreichbar', () => {
 
   it('außerhalb der Werkzeuge: Zeit, Sprache, Hilfe und Infopanel', () => {
     render(<App />);
-    for (const n of ['Pause', 'Richtung umkehren', 'Jetzt', 'Sprache umschalten: DE', 'Info und Hilfe', 'Infopanel ausblenden']) {
+    for (const n of ['Pause', 'Sprache umschalten: DE', 'Info und Hilfe', 'Infopanel ausblenden']) {
       expect(screen.getByRole('button', { name: n })).toBeTruthy();
     }
+    expect(screen.getByRole('slider', { name: 'Geschwindigkeit' })).toBeTruthy();
+    // Neben dem offenen Infotext ist es bei 1024 px eng: Der Rest steht einen Klick tiefer.
+    fireEvent.click(screen.getByRole('button', { name: /^Datum:/ }));
+    for (const n of ['Rückwärts', 'Vorwärts', 'Jetzt']) expect(screen.getByRole('button', { name: n })).toBeTruthy();
     expect(screen.getByLabelText('Datum')).toBeTruthy();
-    expect(screen.getByRole('slider', { name: /Geschwindigkeit/ })).toBeTruthy();
   });
 
   it('am Touchgerät fehlt nur das Einbetten', () => {
@@ -372,51 +375,73 @@ describe('Fokus beim Öffnen', () => {
   });
 });
 
-describe('Hinweiszeilen im Kompaktmodus', () => {
+describe('Ereignis und Lupe in Leiste und Hinweiszeile', () => {
   const hinweis = () => screen.queryByRole('button', { name: 'Beenden (Esc)' });
+  const beenden = () => screen.queryByRole('button', { name: 'Beenden' });
   const lupe = () => screen.queryByText(/Größen überhöht/);
   const oeffne = (w: Werkzeug) => { act(() => { useWerkzeug.getState().oeffnen(w); }); };
+  const mitLupe = () => { useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 12 } }); };
 
-  it('hochkant weicht der Ereignishinweis nur dem Teilen-Menü', () => {
-    kompakt();
+  it.each([['breit', null], ['hochkant', false], ['quer', true]])('%s: „Beenden“ steht in der Zeitleiste, bei ausgeblendeter Oberfläche in der Hinweiszeile', (_, quer) => {
+    if (quer !== null) kompakt(quer);
     starteEreignis('sofi-2027-08-02');
     render(<App />);
-    expect(hinweis()).not.toBeNull();
-    oeffne('kamera');
-    expect(hinweis()).not.toBeNull();
-    oeffne('teilen');
-    expect(hinweis()).toBeNull();
-    act(() => { useWerkzeug.getState().schliessen(); });
-    expect(hinweis()).not.toBeNull();
+    const pruefe = () => { expect([beenden() !== null, hinweis() !== null]).toEqual([true, false]); };
+    pruefe();
+    for (const w of ['kamera', 'teilen'] as const) { oeffne(w); pruefe(); }
+    act(() => { useWerkzeug.getState().kippenInfo(); });
+    pruefe();
+    act(() => { useStore.getState().setUi({ hidden: true }); });
+    expect([beenden() !== null, hinweis() !== null]).toEqual([false, true]);
   });
 
-  it('quer weicht er auch den Bögen, Infobogen eingeschlossen', () => {
-    kompakt(true);
-    starteEreignis('sofi-2027-08-02');
-    render(<App />);
-    oeffne('kamera');
-    expect(hinweis()).toBeNull();
-    act(() => { useWerkzeug.getState().kippenInfo(); });
-    expect(hinweis()).toBeNull();
-    act(() => { useWerkzeug.getState().kippenInfo(); });
-    expect(hinweis()).not.toBeNull();
-  });
-
-  it('gilt ebenso für den Lupenhinweis, aber nicht bei ausgeblendeter Oberfläche', () => {
+  it('hochkant weicht der Lupenhinweis nur dem Teilen-Menü, bei ausgeblendeter Oberfläche nicht', () => {
     kompakt();
-    useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 12 } });
+    mitLupe();
     render(<App />);
+    oeffne('kamera');
+    expect(lupe()).not.toBeNull();
     oeffne('teilen');
     expect(lupe()).toBeNull();
     act(() => { useStore.getState().setUi({ hidden: true }); });
     expect(lupe()).not.toBeNull();
   });
 
-  it('breit bleiben beide stehen', () => {
-    starteEreignis('sofi-2027-08-02');
+  it('quer weicht er auch den Bögen, Infobogen eingeschlossen', () => {
+    kompakt(true);
+    mitLupe();
+    render(<App />);
+    oeffne('kamera');
+    expect(lupe()).toBeNull();
+    act(() => { useWerkzeug.getState().kippenInfo(); });
+    expect(lupe()).toBeNull();
+    act(() => { useWerkzeug.getState().kippenInfo(); });
+    expect(lupe()).not.toBeNull();
+  });
+
+  it('breit bleibt er stehen', () => {
+    mitLupe();
     render(<App />);
     oeffne('teilen');
-    expect(hinweis()).not.toBeNull();
+    expect(lupe()).not.toBeNull();
+  });
+});
+
+describe('Escape bei offener Datumswahl', () => {
+  it('schließt zuerst die Datumswahl, dann das Werkzeug, dann die Himmelsansicht', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch' });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Datum:/ }));
+    const werk = screen.getByRole('region', { name: 'Kamera' });
+    fireEvent.keyDown(werk, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Datum wählen' })).toBeNull();
+    expect(useWerkzeug.getState().offen).toBe('kamera');
+    fireEvent.keyDown(werk, { key: 'Escape' });
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(useStore.getState().camera.mode).toBe('geozentrisch');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(useStore.getState().camera.mode).not.toBe('geozentrisch');
   });
 });
 

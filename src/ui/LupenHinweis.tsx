@@ -11,7 +11,7 @@ import { useSchmal } from './fenster';
  */
 export function LupenHinweis({ verdeckt = false }: { verdeckt?: boolean }): React.JSX.Element | null {
   const lupe = useStore((s) => (s.camera.mode === 'geozentrisch' ? s.camera.geo.lupe : 1));
-  // Im Kompaktmodus steht oben rechts die Ecke im Weg, wie bei EreignisHinweis.tsx.
+  // Im Kompaktmodus steht oben rechts die Ecke mit 44 px hohen Knöpfen im Weg.
   const schmal = useSchmal();
   if (lupe <= 1 || verdeckt) return null;
   return (

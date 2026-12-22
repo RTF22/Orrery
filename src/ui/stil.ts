@@ -16,4 +16,5 @@ export const wahlKnopf = (an: boolean): string =>
 export const listenZeile = (an: boolean): string =>
   `flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left ${an ? 'bg-sonne-matt text-sonne' : 'hover:bg-white/5'}`;
 
-export const FELD = 'min-h-9 min-w-0 rounded-lg border border-linie bg-black/30 px-2 py-1 [color-scheme:dark]';
+/** Eingabefeld: dunkler Grund und Rand in der Farbe der Reglerspur (mindestens 3 : 1), damit es sich abhebt. */
+export const FELD = 'min-h-9 min-w-0 rounded-lg border border-(--spur) bg-nacht px-2 py-1 [color-scheme:dark]';
