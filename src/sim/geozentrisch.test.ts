@@ -4,6 +4,7 @@ import {
   geozentrischeRichtung, richtungZuWinkeln, ekliptikaleLaengeGrad, naechsteOpposition, OPPOSITION_SUCHE_TAGE,
 } from './geozentrisch';
 import { bodyIndex } from '../data/index';
+import { utcAusTt } from './time';
 
 interface Punkt { id: string; jd: number; x: number; y: number; z: number }
 const punkte = fixture.punkte as Punkt[];
@@ -22,7 +23,7 @@ describe('geozentrischeRichtung', () => {
       const erde = punkte.find((q) => q.id === 'earth' && q.jd === p.jd)!;
       const ref = { x: p.x - erde.x, y: p.y - erde.y, z: p.z - erde.z };
       const l = Math.hypot(ref.x, ref.y, ref.z);
-      const v = geozentrischeRichtung(p.id, bodyIndex, p.jd);
+      const v = geozentrischeRichtung(p.id, bodyIndex, utcAusTt(p.jd));
       const cos = (v.x * ref.x + v.y * ref.y + v.z * ref.z) / l;
       const winkel = Math.acos(Math.min(1, cos)) / GRAD;
       expect(winkel, `${p.id} bei JD ${p.jd}`).toBeLessThan(toleranz);

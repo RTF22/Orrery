@@ -7,7 +7,7 @@ Riesenplaneten selbst Gegenstand ungelöster Streitfragen. Dieser Text ordnet di
 Messwerte und Modellwerte aller Planeten, Plutos und der Sonne gegenüber, leitet die
 Insolationsformel und die Präzessionsrate her, verfolgt die langfristige Entwicklung der Schiefe von
 Erde, Mars, Venus und Merkur und schließt mit den konkurrierenden Erklärungen für die extreme Kippung
-des [Uranus](objekt:uranus) – der zugleich das Kernproblem dieser Etappe ist: Wie kippt ein Planet um
+des [Uranus](objekt:uranus) – der zugleich das Kernproblem dieses Textes ist: Wie kippt ein Planet um
 fast 98°, ohne dass seine Monde von ihren äquatorialen, prograden Bahnen abweichen?
 
 ## Definition der Schiefe
@@ -116,8 +116,8 @@ Jahrhundert, also 50,2910″ je Jahr, mit einem vollen Umlauf in rund 25 770 Jah
 rund 0,8 % genau; die Restabweichung geht vor allem auf die hier vernachlässigte Neigung der
 Mondbahn gegen die Ekliptik (5,145°) zurück. Seit der Epoche J2000 bis zum 22. September 2026, also
 über 26,72 Jahre, hat sich der wahre Himmelspol auf diese Weise bereits um
-50,2910″ × 26,72 = 1343,9″ = 22,40′ = 0,3733° verschoben – eine Größe, die Orrery vernachlässigt
-(siehe „Im Modell"). Für den [Mars](objekt:mars) liefert dieselbe Formel mit nur der Sonne als Störkörper,
+50,2910″ × 26,72 = 1343,9″ = 22,40′ = 0,3733° um den Ekliptikpol gedreht, das sind rund 0,149° Bogenabstand
+zum Pol J2000 – eine Größe, die Orrery für die Erde mitrechnet (siehe „Im Modell"). Für den [Mars](objekt:mars) liefert dieselbe Formel mit nur der Sonne als Störkörper,
 $J_2 = 0{,}0019566$ und $C/(Ma^2) = 0{,}36419$ 7,50″ je Jahr, gegen den aus InSight-Bahnverfolgung
 gemessenen Wert von 7598,1 Millibogensekunden je Jahr ([Le Maistre et al. 2023](literatur:le-maistre-2023))
 rund 1,2 % zu klein.
@@ -248,17 +248,22 @@ Schiefezonen der erdähnlichen Planeten.
 
 ## Im Modell
 
-Orrery hält alle Pole fest im Raum: Es gibt keine Präzession und keine Nutation, jeder Pol steht bei
-seinen konstanten Werten aus `physical.pole` – dem IAU-Pol zur Epoche J2000, je nach Datensatz aus
-dem IAU-Bericht über Rotationselemente oder dem SPICE-Kernel `pck00011.tpc`. Für die Erde bedeutet das,
-die seit J2000 aufgelaufene tatsächliche Präzession von 22,40′ (siehe oben) fehlt vollständig; über die
-kurzen, in der Anwendung dargestellten Zeitspannen ist das unauffällig, wird aber bei Zeitsprüngen über
-Jahrhunderte sichtbar. Der Datenblock berechnet die Achsneigung mit `achsneigungDeg` als Winkel
-zwischen diesem festen Pol und der aus Position und Geschwindigkeit gebildeten Bahnnormale zur
-Epoche, mit einer 180°-Klappung bei negativer Rotationsperiode (Venus, Uranus, die fünf großen
-Uranusmonde, Triton); für die Sonne, die keine Bahn hat, gilt stattdessen der Winkel gegen die
-Ekliptiknormale. Monde mit `frame: 'parentEquator'` messen ihre Schiefe gegen die aus Position und
-Geschwindigkeit gebildete Bahnnormale, nicht gegen eine eigens geführte Laplace-Ebene. Miranda und
+Orrery hält alle Pole außer dem der Erde fest im Raum: Es gibt keine Präzession und keine Nutation,
+jeder Pol steht bei seinen konstanten Werten aus `physical.pole` – dem IAU-Pol zur Epoche J2000, je
+nach Datensatz aus dem IAU-Bericht über Rotationselemente oder dem SPICE-Kernel `pck00011.tpc`. Der
+Pol der Erde folgt dagegen der Präzession des Äquators ([Meeus 1998](literatur:meeus-1998),
+Kap. 21): Am 17. September 2026 steht er 0,149° neben dem Pol J2000, das ist ein
+Präzessionswinkel von 0,3738° um den Ekliptikpol, wie ihn auch die IAU 2006 angibt
+([Petit und Luzum 2010](literatur:petit-2010), Gl. 5.39); die 0,3733° von oben gehören zur
+Rate der allgemeinen Präzession in Länge am 22. September. Gegen das IAU-Polynom für die Richtung
+des Pols (Gl. 5.16) weicht er 1900 bis 2100 um höchstens 0,15″ ab, in den Jahren 1000 und 3000 um
+0,9″ und 1,6″; Nutation und Polbewegung fehlen. Der Datenblock berechnet die Achsneigung mit
+`achsneigungDeg` als Winkel zwischen dem Pol J2000 und der aus Position und Geschwindigkeit
+gebildeten Bahnnormale zur Epoche (bei Erde und Mond aus den mittleren Elementen zur Epoche, weil
+ihre Position die Störungen trägt), mit einer 180°-Klappung bei negativer Rotationsperiode (Venus,
+Uranus, die fünf großen Uranusmonde, Triton); für die Sonne, die keine Bahn hat, gilt stattdessen
+der Winkel gegen die Ekliptiknormale. Monde mit `frame: 'parentEquator'` messen ihre Schiefe
+gegen die aus Position und Geschwindigkeit gebildete Bahnnormale, nicht gegen eine eigens geführte Laplace-Ebene. Miranda und
 Triton behalten trotzdem einen im Datensatz festen Pol, obwohl der IAU-Bericht ihre Pole als
 Reihenentwicklung mit großen periodischen Gliedern angibt, die die Präzession der Drehachse mit der
 wandernden Bahnnormale beschreiben – der Datensatz führt nur die konstanten Glieder
@@ -270,4 +275,4 @@ Beleuchtungsrechnung (Ausrichtung des Körpernetzes in `render/bodies.ts`, Belic
 `render/lighting.ts`), ohne eigenen Jahreszeiten-Code – wie
 jede Vereinfachung dieser Art gehört auch diese zu den [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

@@ -12,7 +12,9 @@ Jede Etappe folgt demselben Aufbau: **Ziel** nennt die Absicht zu Beginn,
 **Entscheidungen** die im Entwurf oder von Jens Fricke getroffenen Festlegungen,
 **Ergebnis** die am Ende gemessenen Kennzahlen, **Fehler und Korrekturen** die im
 Material verzeichneten Fälle samt der Prüfung, die sie fing, und **Tokens** den
-Sprachmodell-Verbrauch der Etappe. Die Kürzel in Klammern und unter **Commits** sind
+Sprachmodell-Verbrauch der Etappe. Die Zahlen bis zum Abschnitt „Weg zur Domain“ haben
+den Stichtag 25.09.2026; die sechs Etappen danach führen den Bericht bis zum 22.12.2026
+fort, ohne Tokenbilanz (Grund im [Anhang](#anhang-tokens)). Die Kürzel in Klammern und unter **Commits** sind
 Commits im Repository `RTF22/Orrery` und lassen sich mit `git show <Kürzel>`
 nachschlagen. Wo ein Screenshot zur Etappe passt, steht er direkt darunter, mit
 Alt-Text. Eingeschobene Etappen (Klickflächen, Zeitbereich, Flug) stehen nach der
@@ -39,7 +41,13 @@ beziehungsweise Phase 4d.
 16. [Info-Karte](#infokarte)
 17. [Kleinigkeiten](#kleinigkeiten)
 18. [Weg zur Domain](#domain)
-19. [Anhang: Tokenbilanz](#anhang-tokens)
+19. [Nach dem Start: Veröffentlichung, Links und Einbettung](#veroeffentlichung)
+20. [Nach dem Start: Blick von der Erde](#geozentrisch)
+21. [Nach dem Start: Finsternisse](#finsternisse)
+22. [Nach dem Start: Doku-Seiten mit Farbschema und Vorlesen](#doku-seiten)
+23. [Nach dem Start: Gestaltung](#gestaltung)
+24. [Nach dem Start: Sonnenfinsternis vom Boden](#sonnenfinsternis-boden)
+25. [Anhang: Tokenbilanz](#anhang-tokens)
 
 <a id="idee"></a>
 ## Die Idee (11.09.2026)
@@ -186,7 +194,7 @@ ausgewiesen (die nächste verzeichnete Zahl gehört bereits zu Phase 4a). Die Et
 dauerte laut Zeitstempeln rund 8,7 Stunden, ganz am 13.09.2026 — dem Tag mit
 7 Hauptsitzungen und 68 Subagentenläufen, an dem auch Phase 3a endete und Phase 4a
 begann. Bis zum Ende dieses dritten Tages waren nach der Zeitleiste bereits 147 der
-insgesamt 673 Commits bis zum Projektabschluss entstanden (18 am 11.09., 67 am 12.09.,
+insgesamt 673 Commits bis zum 25.09.2026 entstanden (18 am 11.09., 67 am 12.09.,
 62 am 13.09.).
 
 **Fehler und Korrekturen:** Für diese Etappe verzeichnen die durchgesehenen Protokolle
@@ -777,8 +785,9 @@ führte — relative Pfade laufen unter beiden Adressen, der Entwicklungsserver 
 bei `/Orrery/`. `f3807c7` (20:30 Uhr) verschob die App-Symbole nach `symbole/`, weil
 ein globaler Server-Alias `/icons/` dort sonst dessen eigene Symbole statt der
 App-Symbole auslieferte (404 für Favicon und Manifest-Symbole).
-Laut `docs/entwicklung.md` liegt die Seite seither unter `https://orrery3d.de` und
-`https://www.jensfricke.com/Orrery/`, hochgeladen per FTPS. Die
+Danach lief die Seite unter `https://orrery3d.de` und
+`https://www.jensfricke.com/Orrery/`, hochgeladen per FTPS; inzwischen leitet die
+zweite Adresse auf die erste weiter (Stand 22.12.2026). Die
 Etappe selbst dauerte laut Zeitstempeln rund fünf Minuten.
 
 **Fehler und Korrekturen:** Für diese Etappe verzeichnen die durchgesehenen
@@ -791,10 +800,261 @@ Claude Opus 5.5 (100,0 % der Ausgabetokens).
 
 **Commits:** `c07b521`, `04fe610`, `60fa468`, `1e08dba`, `f3807c7`.
 
+<a id="veroeffentlichung"></a>
+## Nach dem Start: Veröffentlichung, Links und Einbettung (25.–29.09.2026)
+
+**Ziel:** Die Seite war erreichbar, aber kaum auffindbar und nur als Ganzes nutzbar. Sie
+sollte sich erklären, von Suchmaschinen lesbar sein, sich Körper für Körper verlinken und
+in fremde Seiten einbauen lassen.
+
+**Entscheidungen:** Von Jens Fricke am 26.09.2026 festgelegt: Links tragen lesbare
+englische Angaben (`date`, `body`, `scene`, `lang`); ein Datum ohne Uhrzeit bedeutet
+12:00 Uhr UTC bei angehaltener Zeit; das Teilen-Menü des Geräts erscheint nur bei
+Touch-Bedienung. Eingebettet zeigt Orrery ein Bild mit wenig Bedienung, erkennt den
+fremden Rahmen selbst und lässt beim Scrollen die umgebende Seite gewähren, wie man es
+von Kartendiensten kennt. Der Code steht seither unter der MIT-Lizenz, die eigenen Texte
+und Bilder unter CC BY-SA 4.0 (Commit `42e8f0f`).
+
+**Ergebnis:** Zuerst entstanden diese Making-of-Seiten samt einem eigenen Generator
+(Commit `1ecacef`); Jens stellte sie am 26.09.2026 online. Es folgten `robots.txt`,
+Sitemap und eine dauerhafte Umleitung auf `https://orrery3d.de` (`be16c41`), lesbare
+Links wie `#date=1990-05-17&body=mars` (`bbf002a` bis `783d303`), Einbettung und
+Präsentationsmodus `ui=off` (`fc51703` bis `76162ab`), das Verzeichnis der
+Fremdmaterialien in zwei Sprachen, ein Hinweis für Browser ohne JavaScript sowie
+Impressum, Datenschutz und Fremdlizenzen. Den Schluss machte am 28.09.2026 eine
+Durchsicht des Codes; ihre Befunde wurden als nummerierte Issues festgehalten und
+zehn davon noch am selben Abend ganz oder teilweise behoben. Die Tests stiegen von 5402
+auf 5667, der Hauptchunk von 1 557,08 kB auf 1 569,20 kB.
+
+**Fehler und Korrekturen:** Ein mit dem eigenen Knopf geteilter Link öffnete in der
+zweiten Hälfte jeder Minute nicht genau die geteilte Ansicht: Beim Schreiben wurde die
+Minute gerundet, beim Vergleich abgeschnitten, und das Datum überschrieb den genauen
+Zustand samt Pause — gefangen durch die Fachprüfung, behoben, indem beide Seiten
+abschneiden (Commit `303b5f4`). In der Einbettung blieb der Zeitknopf im Kino ohne
+Wirkung, und der Link zurück zu Orrery konnte veraltet sein — ebenfalls Befunde der
+Fachprüfung (Commit `89bf5be`). Zwei Fehler überstanden alle Prüfungen ihrer Etappe und
+fielen erst der Code-Durchsicht auf: Ein Link mit `body=constructor` ließ die Seite leer,
+weil der Name eine geerbte Eigenschaft jedes JavaScript-Objekts trifft (Commit
+`8f2139a`), und die Suche nach der nächsten Mondfinsternis übersprang ein Maximum kurz
+nach ihrem Startzeitpunkt, sodass die Kinoszene ein halbes Jahr weitersprang (Commit
+`4aef42d`).
+
+**Commits:** 83, von `da9cfc7` (25.09.2026, 20:52 Uhr) bis `8a9e0ec` (28.09.2026,
+21:34 Uhr), dazu ein Nachzügler am 29.09.2026 (`55e4d00`).
+
+<a id="geozentrisch"></a>
+## Nach dem Start: Blick von der Erde (29.09.–02.10.2026, v0.8.0)
+
+**Ziel:** Den Himmel so zeigen, wie ihn ein Beobachter im Erdmittelpunkt sähe, und damit
+eine alte Frage beantworten: warum Planeten am Himmel zeitweise rückwärts laufen, obwohl
+sie die Sonne stets in derselben Richtung umkreisen.
+
+**Entscheidungen:** Von Jens Fricke am 29.09.2026 festgelegt: Grundlage ist der echte
+Himmel mit wahren Winkeln, darauf Zeitraffer und Spuren; der Beobachter sitzt im
+Erdmittelpunkt, ohne Horizont und ohne Standort. Ein Schaubild mit vergrößerten Planeten
+schied aus, weil dessen Richtungen falsch wären. Nach der ersten Handprüfung kam am
+30.09.2026 der Grundsatz dazu: Richtungen bleiben exakt, überhöht wird nur die
+Darstellung, und jede Größenüberhöhung wird angezeigt.
+
+**Ergebnis:** Taste G wechselt in die Himmelsansicht. Planeten ziehen eine Spur über
+365 Tage, Ekliptik und Himmelsäquator lassen sich einblenden, eine Lupe vergrößert die
+Scheiben bis zum Fünfzigfachen. Die neue, zwanzigste Kinoszene „Marsschleife“ zeigt die
+nächste Opposition; 81 Tage lang läuft Mars darin rückwärts, über 19,5° am Himmel. Der
+Link `view=geo` öffnet die Ansicht direkt. Die Tests stiegen von 5667 über 5804 auf 5845,
+der Hauptchunk von 1 569,20 kB auf 1 592,53 kB. Jens bestätigte die Handprüfung und alle
+34 Rulings; Tag `v0.8.0`.
+
+![Die Marsschleife in der Himmelsansicht: Die rote Spur des Mars kreuzt sich selbst, darunter die kleinere Kehre des Jupiter an der Ekliptik.](bilder/entstehung/geozentrisch.jpg)
+
+**Fehler und Korrekturen:** Der erste Stand rechnete richtig und enttäuschte
+trotzdem. In Jens' Handprüfung standen Regler ohne Wirkung in der Spalte, dem Mond fehlte
+die Bahn, die Planeten waren kaum zu sehen, die Sonne war orange und der Vollmond dunkel.
+Daraus wurde der Nachtrag „Himmelsbild“ mit Lichtpunkten nach scheinbarer Helligkeit und
+einer blendenden weißen Sonne (`7614e88` bis `52b2bf5`). Die ersten Lichtpunkte gerieten
+zu spitz — Jupiter maß 3 bis 4 statt der geplanten 4 bis 12 Pixel —, gefangen durch die
+Pixelmessung (Commit `ca86d0b`). Im Hochschultext zur Marsschleife stand eine Abweichung
+der Opposition von 0,74 Stunden gegen JPL Horizons; die Fachprüfung rechnete nach und kam
+auf fünf Sekunden (Commit `903d3ad`). Und Umschalt+W wählte in der Szene je nach Zeitpunkt
+Deimos, Mars oder Jupiter als Ziel — gefangen durch einen automatischen Durchlauf der
+Handprüfliste (Commit `5790731`).
+
+**Commits:** 31, von `3cd22bc` (29.09.2026, 13:06 Uhr) bis `82a9107` (02.10.2026,
+08:08 Uhr).
+
+<a id="finsternisse"></a>
+## Nach dem Start: Finsternisse (02.–03.10.2026)
+
+**Ziel:** Aus dem All zeigen, wie der Mondschatten über die sich drehende Erde zieht, an der
+richtigen Stelle und zur richtigen Zeit. Als Ziel galten zwei Minuten und 50 km gegen den
+Finsterniskanon der NASA.
+
+**Entscheidungen:** Von Jens Fricke am 02.10.2026 festgelegt: selbst rechnen statt eine
+fertige Finsternistabelle abspielen, der Kanon dient nur als Prüfmaßstab; der Blick geht
+aus dem All auf die Erde, nicht vom Standort eines Beobachters zum Himmel; den Einstieg
+bildet eine Liste, in der App und als eigene Webseite. Die fachgeprüften Lehrtexte durften
+ausnahmsweise geändert werden, weil sie die alten Näherungen beschrieben.
+
+**Ergebnis:** Erst wurde die Rechnung genauer. Die Erde folgt der Theorie VSOP87: An fünf
+Stichtagen sank die größte Abweichung gegen JPL Horizons von 12 381 auf 214 km, an
+25 Zeitpunkten von 1900 bis 2044 bleibt sie unter 296 km. Der Mond weicht höchstens 7,0 km
+in der Entfernung ab. Acht Sonnenfinsternisse treffen den Kanon auf 0,23 Minuten und
+5,2 km, alle 143 Mondfinsternisse von 1951 bis 2050 auf 0,24 Minuten. Darauf setzt die
+Bedienung auf: 36 Finsternisse von 2026 bis 2035, 22 der Sonne und 14 des Mondes, stehen
+zur Wahl (Taste K); jede läuft in rund 60 Sekunden ab und hält dann an. Bei einer
+Sonnenfinsternis blickt die Kamera auf die Erde, das Finsternisgebiet ist abgedunkelt und
+umrandet, und wo die Schattenachse die Erde trifft, also bei totalen und ringförmigen
+Finsternissen, bleibt die Zentrallinie hinter dem Schatten stehen. Bei einer
+Mondfinsternis blickt sie auf den Mond, der sich im Erdschatten verdunkelt. Die Tests
+stiegen von 5845 auf 6149, der Hauptchunk von 1 592,53 kB auf 1 631,29 kB.
+
+![Die totale Sonnenfinsternis vom 12.08.2026 um 17:25 Uhr UTC: Der Kernschatten liegt am Ende der Zentrallinie über dem Norden Grönlands, eine gelbe Linie umrandet das Finsternisgebiet.](bilder/entstehung/sonnenfinsternis.jpg)
+
+Das Bild entstand am 22.12.2026; Oberfläche und Erde zeigen deshalb schon den Stand der
+Etappe [Gestaltung](#gestaltung). Inzwischen ist dies die zweite Ansicht; eine Sonnenfinsternis
+beginnt [am Boden](#sonnenfinsternis-boden).
+
+**Fehler und Korrekturen:** Der lehrreichste Fall betraf die Prüfung selbst. Die
+Sichtprüfung hatte den Kernschatten bestätigt, allerdings an einer grau eingefärbten Erde
+ohne Fülllicht. Als Jens nach dem Schatten fragte, zeigte eine Messung mit
+Standardeinstellungen, dass er dort praktisch unsichtbar war, weil das Fülllicht ihn
+aufhellte; seither dämpft der Mondschatten auch dieses Licht (Commit `c73ffae`). Die Drehung der
+Körper rechnete noch in UTC, als ihre Bahnen schon auf der gleichmäßigen Zeitskala TT
+liefen; Phobos war dadurch zum Bezugsdatum im Jahr 2000 um 0,8° verdreht. Das fiel beim
+Nachmessen für die Lehrtexte auf (Commit `7580271`). Nach einem Wechsel von der
+Finsternis ins Kino und zurück stand die Kamera im Inneren der Erde; Sichtprüfung und
+Schlussprüfung fanden mehrere Wege dorthin (Commit `5dc4a87`). Die Achsneigung
+des Mondes kam auf 6,81° statt 6,68°, und die Tests hielten den falschen Wert sogar fest,
+bis die Fachprüfung widersprach (Commit `9a1353f`). Einmal irrte die Messung: Ein scheinbarer
+Versatz des Schattens von rund 250 km war ein Messartefakt, in Wahrheit sind es rund
+20 km.
+
+**Commits:** 87, von `5d411fe` (02.10.2026, 08:42 Uhr) bis `ef108f5` (03.10.2026,
+01:48 Uhr).
+
+<a id="doku-seiten"></a>
+## Nach dem Start: Doku-Seiten mit Farbschema und Vorlesen (10.–11.10.2026)
+
+**Ziel:** Diese Making-of-Seiten gab es nur dunkel und nur zum Selberlesen. Sie sollten
+der Helligkeitseinstellung des Geräts folgen und sich vorlesen lassen.
+
+**Entscheidungen:** Von Jens Fricke am 10.10.2026 festgelegt: Es gilt die Vorgabe des
+Systems, ein Schalter in der Kopfzeile kann sie übersteuern; vorgelesen wird mit den
+Stimmen des eigenen Geräts, ohne vorab erzeugte Tondateien. Kein Text verlässt dafür das
+Gerät.
+
+**Ergebnis:** Ein Schalter wechselt zwischen Automatisch, Hell und Dunkel. Das Vorlesen
+hat eine eigene Leiste mit Pause, Tempo und Sprung von Absatz zu Absatz und markiert, was
+gerade gelesen wird; ohne passende lokale Stimme bleibt der Knopf verborgen. Gemessen am
+veröffentlichten Stand, also ohne die Finsternisse, stiegen die Tests von 5845 auf 5906;
+der Hauptchunk blieb bei 1 592,53 kB, weil sich nur die Doku-Seiten änderten.
+Jens lud den Stand am 10.10.2026 hoch und prüfte das Vorlesen mit Ton.
+
+**Fehler und Korrekturen:** Ein neuer Test sollte die Gliederung der Texte bewachen und
+war grün, prüfte aber nichts: Im Suchmuster stand ein Steuerzeichen statt der Wortgrenze,
+sodass er nie eine Überschrift fand. Der Lint meldete das Zeichen; seither verlangt der
+Test mindestens eine Überschrift (Commit `44911aa`). Nach dem Hochladen blieb der
+Farbschalter in Firefox ohne Wirkung, weil der Browser zur neuen Seite das alte
+Stylesheet aus seinem Zwischenspeicher nahm; die Adresse des Stylesheets trägt nun eine
+Kennung seines Inhalts (Commit `68fd7b6`). Zwei weitere Korrekturen betrafen die Navigation:
+Ohne JavaScript scrollte das Inhaltsverzeichnis weg (`60c0822`), und am Handy lag der Knopf
+„Inhalt“ über der geöffneten Leiste (`4b3ef96`).
+
+**Commits:** 19, von `60c0822` (10.10.2026, 16:58 Uhr) bis `6c81feb` (11.10.2026,
+09:49 Uhr); eine auf zwei Zweigen gleichlautende Korrektur zählt einmal.
+
+<a id="gestaltung"></a>
+## Nach dem Start: Gestaltung (22.12.2026)
+
+**Ziel:** Das Sonnensystem in den Mittelpunkt rücken. Eine Sichtung mit den Augen eines
+Erstbesuchers hatte ein gutes Fundament ergeben, aber auch kantige Bahnen, eine
+flach wirkende Erde ohne Wolken und eine linke Spalte mit 107 Bedienelementen, deren Inhalt mit 2559 Pixeln Höhe
+nicht auf den Bildschirm passte.
+
+**Entscheidungen:** Unter drei Wegen wählte Jens Fricke „Bühne frei“: Zeitleiste unten,
+Werkzeuge hinter beschrifteten Symbolen, Text erst bei Auswahl. Vor dem Umbau stand ein
+Klickmodell, das er abnahm. Er wünschte sich eine Demo ohne Oberfläche
+nach dem Start und bei Ruhe, machte die Ereignisse zu einem Werkzeug wie alle anderen und
+ließ die Kamera auf der beleuchteten Seite eines Körpers ankommen. Gestaltung und
+Finsternisse sollen gemeinsam online gehen.
+
+**Ergebnis:** Die erste Etappe glättete Kanten und Ringschatten, zeichnete Bahnen als
+Verlauf in Umlaufrichtung und ließ die Simulation am heutigen Datum beginnen statt im
+Jahr 2000. Die zweite gab der Erde Wolken, Stadtlichter und Sonnenglanz auf dem Meer, dazu
+einen Atmosphärenschimmer für Erde, Venus, Mars und Titan, und machte die Nachtseiten
+dunkler. Die dritte und vierte ersetzten die Spalte durch fünf Werkzeuge, eine Suche und
+eine Zeitleiste und brachten die Demo: eine Kamerafahrt von 164 Sekunden über sechs
+Stationen. In Ruhe verdeckt die Oberfläche noch 6,5 % des Bildes, vorher war es, in einem
+etwas größeren Fenster gemessen, rund ein Drittel; mit offenem Text sind es 27,8 %. Keine
+Funktion entfiel. Die Tests stiegen von 6212, dem Stand nach dem Zusammenführen von
+Finsternissen und Doku-Seiten, über 6315 und 6380 auf 6707, der Hauptchunk von 1 631,29 kB über 1 635,61 kB und
+1 644,00 kB auf 1 675,26 kB.
+
+![Die neue Oberfläche am Desktop: fünf Werkzeuge links, Zeitleiste unten, rechts der Text zur ausgewählten Erde mit Wolken.](bilder/entstehung/buehne-frei.jpg)
+![Dieselbe Oberfläche am Handy: Saturn in der oberen Bildhälfte, darunter der Text und die Werkzeuge am unteren Rand.](bilder/entstehung/buehne-frei-handy.jpg)
+![Saturn in der Demo: Kamerafahrt ohne Oberfläche, der Ringschatten fällt auf die Planetenkugel.](bilder/entstehung/demo-saturn.jpg)
+
+**Fehler und Korrekturen:** Verbesserungen am Bild hatten Nebenwirkungen, die erst das
+Messen zeigte. Die Kantenglättung machte die Asteroidengürtel um 30,5 % dunkler; nach
+einem Ausgleich blieben 3,1 % (Commit `81bb38c`). Für den Ringschatten war ein Verfahren
+geplant, das nah am Ring bis zu 6,5 Pixel breit verschmierte; der Umsetzer maß nach und nahm
+eine einfachere Rampe (Commit `de71fb8`). Der Start am heutigen Datum machte vier
+Kinoszenen und fünf Hochschultexte falsch, die stillschweigend vom Jahr 2000 ausgingen;
+die Kameras richten sich seither nach dem Sonnenstand (`cb61c1b`), die Texte fand die
+Gesamtprüfung (`e88d877`). Dunkle Sprenkel auf Saturns Ringen erwiesen sich beim Nachsehen
+während der Abnahme als Gürtelteilchen, die eigentlich hinter dem Ring liegen (Commit
+`c478209`). Und die Demo zählte ihre Ruhezeit auch während des Kinos weiter, sodass sie
+danach sofort hätte anspringen können — gefangen durch die Schlussprüfung (Commit
+`a4f0168`).
+
+**Commits:** 56, von `06157b3` (10:46 Uhr) bis zur Abnahme `006e18b` (19:11 Uhr),
+einschließlich des Plans für die Fortsetzung dieser Chronik.
+
+<a id="sonnenfinsternis-boden"></a>
+## Nach dem Start: Sonnenfinsternis vom Boden (22.12.2026)
+
+**Ziel:** Wer eine Sonnenfinsternis ansieht, soll auf der Erde stehen und sie in rund einer
+Minute erleben. Die Ansicht aus dem All stimmte auf Bruchteile einer Minute, doch Jens
+Fricke fand schon am 03.10.2026, dass sie trotz richtiger Rechnung nicht gut aussieht.
+
+**Entscheidungen:** Damit kehrte sich eine Festlegung vom 02.10.2026 um, nach der der Blick
+aus dem All kommt und nicht vom Standort eines Beobachters. Jens wählte nun den Blick vom
+Boden, automatisch am besten Ort, und wünschte sich einen realistischen Diamantring. Die
+übrigen Entscheidungen übertrug er. Der Entwurf setzte die Kamera nicht auf die Erdkugel
+der 3D-Szene, weil dort Himmel und Horizont fehlen, sondern zeichnet ein eigenes Bild aus
+den Richtungen, die für den Ort gerechnet werden. Der Blick aus dem All bleibt als zweite
+Ansicht (Taste B).
+
+**Ergebnis:** In 65 Sekunden schiebt sich der Mond vor die Sonne, die Landschaft wird fahl,
+der Diamantring steht rund drei Sekunden am Mondrand, dann folgen Korona, Planeten und ein
+Dämmerring am Horizont, zuletzt der zweite Diamantring und der Tag. Um den Diamantring läuft
+die Zeit nur rund doppelt so schnell wie in Wirklichkeit, sonst im Zeitraffer. Bei neun totalen und ringförmigen Finsternissen von
+2024 bis 2030 weicht die Dauer der Totalität oder Ringphase am besten Ort höchstens 0,2
+Sekunden von den Tafeln der NASA ab. Erfunden sind die Landschaft, die Form der Korona und
+die Zacken des Mondrands, aus denen die Lichtperlen entstehen. Die Tests stiegen von 6747
+auf 6967, der Hauptchunk von 1 676,02 kB auf 1 713,83 kB.
+
+![Der Diamantring der totalen Sonnenfinsternis vom 12.08.2026 vom Boden aus: ein gleißender Punkt links am Mondrand, ringsum die strahlige Korona.](bilder/entstehung/sonnenfinsternis-diamantring.jpg)
+![Dieselbe Finsternis in der Totalität: die verdunkelte Sonne mit Jupiter und Merkur am tiefblauen Himmel, darunter ein orangefarbener Dämmerring über dunklen Hügeln.](bilder/entstehung/sonnenfinsternis-boden.jpg)
+
+**Fehler und Korrekturen:** Mit den Radien, die Orrery sonst für Sonne und Mond verwendet,
+dauerte die Totalität bis zu 4,8 Sekunden zu lang und die Ringphase bis zu 6,6 Sekunden zu
+kurz; der Vergleich mit der NASA zeigte es, und die Bodenansicht rechnet seither mit den
+in der Finsternisrechnung üblichen Radien (Commit `0041aba`). Eine Prüfung des Codes fand
+13 weitere Mängel; zwölf wurden behoben (Commit `1b715c1`), einer blieb bewusst: Wer am
+Gerät weniger Bewegung einstellt, sieht harte Schnitte. Wer nach dem Ende ins All
+wechselte, sah den Schatten fast stillstehen, weil das auslaufende Tempo der Bodenansicht
+weitergalt: 7,1 statt 274 Sekunden je Sekunde. Und wer die Uhr über das Ende hinaus laufen
+ließ, hatte acht Stunden später einen taghellen Himmel, obwohl die Sonne 9,3° unter dem
+Horizont stand. Eine Vermutung aus der Nachprüfung bestätigte erst die Messung: In einem
+eingebetteten Fenster überlappten zwei Bedienelemente auf 75 mal 26 Pixeln (Commit
+`8f1f239`).
+
+**Commits:** 11, von `d7265b8` (20:56 Uhr) bis `38b8ef0` (22:11 Uhr).
+
 <a id="anhang-tokens"></a>
 ## Anhang: Tokenbilanz
 
-Dieser Anhang fasst den Sprachmodell-Verbrauch des gesamten Projekts zusammen,
+Dieser Anhang fasst den Sprachmodell-Verbrauch bis zum Stichtag 25.09.2026 zusammen,
 ausgewertet aus den lokalen Sitzungsprotokollen des Assistenten zu diesem Projekt;
 veröffentlicht werden nur Summen, nie Protokollinhalte.
 
@@ -859,6 +1119,7 @@ Cache-Lesen je Tag als eigene Reihe — je Etappe rund Faktor 100 bis 300 über 
 Ausgabe (siehe Tabellen oben); erst die eigene Achse hält den Verlauf der Ausgabe
 daneben überhaupt noch sichtbar.
 
-**Nach dem Stichtag:** Sitzungen nach diesem Stichtag — etwa für das
-zweisprachige README und für diese Chronik-Etappe selbst — laufen bereits, fließen
-in die vorstehenden Zahlen aber nicht ein, weil ihre Summe noch wächst.
+**Nach dem Stichtag:** Für die Zeit danach — die sechs Etappen ab
+[Veröffentlichung, Links und Einbettung](#veroeffentlichung) — gibt es keine
+Tokenbilanz. Die lokalen Protokolle sind für diesen Zeitraum nicht vollständig
+erhalten, und eine Schätzung wäre keine Messung.

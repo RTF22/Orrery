@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { positionAt, velocityAt, rotationAt, AU_KM } from './orbit';
 import { bodyIndex, getBody } from '../data/index';
-import { J2000 } from './time';
+import { J2000, ttAusUtc } from './time';
 import { EKLIPTIK_SCHIEFE_GRAD, poleVector } from './frames';
 import type { Body, BodyIndex } from './types';
 
@@ -10,12 +10,11 @@ const betrag = (v: { x: number; y: number; z: number }) =>
 
 describe('Mondbahn', () => {
   it('hält den Mond im bekannten Abstandsbereich zur Erde', () => {
-    // Der Test bildet positionAt('moon') - positionAt('earth'). Der Mond
-    // ist relativ zu genau dem Erde-Mond-Schwerpunkt modelliert, den der
-    // "earth"-Datensatz repräsentiert (siehe Kommentar in
-    // data/bodies/earth.ts) — dieser gemeinsame Term kürzt sich in der
-    // Differenz exakt heraus. Gemessen wird also unmittelbar die Mondbahn
-    // selbst, a(1∓e), und die Werte landen entsprechend auf den bekannten
+    // Der Test bildet positionAt('moon') - positionAt('earth'). Der
+    // "earth"-Datensatz liefert den Erdmittelpunkt (VSOP87, sim/erde-vsop.ts),
+    // der Mond ist geozentrisch modelliert; gemessen wird also unmittelbar
+    // die Mondbahn selbst, a(1∓e), und die Werte landen entsprechend auf den
+    // bekannten
     // Perigäums-/Apogäumsdistanzen (≈363 300 km / ≈405 500 km), nicht
     // darunter.
     let min = Infinity, max = -Infinity;
@@ -72,11 +71,24 @@ describe('velocityAt', () => {
 });
 
 describe('rotationAt', () => {
-  it('dreht die Erde in 23.934 Stunden einmal ganz herum', () => {
+  it('dreht Körper außer der Erde in TT wie ihre Bahnen', () => {
+    // IAU-Rotationselemente zählen in TDB-Tagen (≈ TT); die Uhr der Anwendung ist UTC.
+    const jd = J2000 + 9000;
+    for (const id of ['phobos', 'moon', 'io', 'jupiter']) {
+      const body = getBody(id);
+      const erwartet = body.physical.rotationAtEpochDeg * Math.PI / 180
+        + ((ttAusUtc(jd) - J2000) * 24 / body.physical.rotationPeriodH) * 2 * Math.PI;
+      expect(rotationAt(body, jd), id).toBeCloseTo(erwartet, 9);
+    }
+  });
+
+  it('dreht die Erde in einem mittleren Sterntag einmal ganz herum (Sternzeit, Meeus Gl. 12.4)', () => {
     const erde = getBody('earth');
+    const sterntag = 360 / 360.98564736629; // Tage
     const p0 = rotationAt(erde, J2000);
-    const p1 = rotationAt(erde, J2000 + erde.physical.rotationPeriodH / 24);
+    const p1 = rotationAt(erde, J2000 + sterntag);
     const differenz = Math.abs(((p1 - p0) % (2 * Math.PI)));
+    // Rest: Präzession des Äquinoktiums in einem Tag, rund 0,13″ = 6e-7 rad.
     expect(Math.min(differenz, 2 * Math.PI - differenz)).toBeLessThan(1e-6);
   });
 

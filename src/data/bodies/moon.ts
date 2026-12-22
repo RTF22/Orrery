@@ -29,6 +29,8 @@ import type { Body } from '../../sim/types';
 // (Belegliste thema-bezugssysteme). Mit den Raten vom Äquinoktium des Datums
 // lagen Knoten und Perigäum 2026 um 0,37° daneben, und die Finsternissuche
 // fand 1951 bis 2050 bei elf Mondfinsternissen die falsche Art (jetzt drei).
+// Das gilt nur für die gezeichnete mittlere Bahn; die Finsternissuche rechnet
+// seit dem Wechsel auf Meeus Kap. 47 (sim/mond.ts) nicht mehr mit diesen Raten.
 //
 // Kontrollrechnungen (unabhängig von der Quelle nachvollziehbar):
 //  - a(1-e) ≈ 363 359 km, a(1+e) ≈ 405 574 km — nahe den bekannten mittleren
@@ -38,9 +40,11 @@ import type { Body } from '../../sim/types';
 //    stimmen mit unabhängigen Quellen überein (z. B. NASA, Eclipses and the
 //    Moon's Orbit, https://eclipse.gsfc.nasa.gov/SEhelp/moonorbit.html).
 //
-// Absolute Mondposition ist für Phase 1 ausdrücklich nicht genauigkeitskritisch
-// (vereinfachte Laplace-Ebene, siehe Konzeptdokument) — wichtig sind Geometrie
-// und Periodendauern, nicht die exakte Phase.
+// Die Position rechnet seit der Etappe „Erde und Mond genau“ (Entwurf
+// docs/superpowers/specs/2026-10-02-finsternisse-design.md, §5.1) die Reihe
+// nach Meeus Kap. 47 (sim/mond.ts, modell: 'meeus47'). Die Elemente oben
+// beschreiben nur noch die mittlere Bahn, die als Bahnlinie gezeichnet wird;
+// der Mond weicht von ihr um einige tausend Kilometer ab (Evektion, Variation).
 export const moon: Body = {
   id: 'moon',
   parent: 'earth',
@@ -61,6 +65,7 @@ export const moon: Body = {
     // Saturnmonde in Phase 3 reserviert, deren Elemente tatsächlich auf die
     // Äquator-/Laplace-Ebene ihres Planeten bezogen sind.
     frame: 'ecliptic',
+    modell: 'meeus47',
   },
   physical: {
     // NASA/JPL NSSDC, Moon Fact Sheet, Stand 2023 (über Webarchiv abgerufen,

@@ -3,9 +3,10 @@ import { SCENES } from '../../data/scenes';
 import { useStore } from '../../store';
 import { fahreZu } from '../kamerafahrt';
 import { startCinema } from '../cinemaControl';
+import { useInfoWahl } from './infoWahl';
 
 export interface VerweisWirkung {
-  /** Scrollt das untere Segment zur Karte und hebt sie kurz hervor; Schlüssel `quelle:<id>` oder `literatur:<id>`. */
+  /** Klappt die Karten auf, scrollt zur Karte und hebt sie kurz hervor; Schlüssel `quelle:<id>` oder `literatur:<id>`. */
   hebeHervor: (schluessel: string) => void;
 }
 
@@ -32,6 +33,7 @@ export function verweisAusfuehren(v: Verweis, wirkung: VerweisWirkung): void {
     }
     case 'thema':
       s.setInfo({ thema: v.kennung });
+      useInfoWahl.setState({ gewaehlt: true });
       return;
     case 'quelle':
       wirkung.hebeHervor(`quelle:${v.quelle.id}`);

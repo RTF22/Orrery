@@ -760,6 +760,16 @@ export const LITERATUR: readonly Publikation[] = [
     doi: '10.1038/s41550-019-0978-6',
   },
   {
+    id: 'bretagnon-1988',
+    autoren: ['Bretagnon, P.', 'Francou, G.'],
+    etAl: false,
+    jahr: 1988,
+    titel: 'Planetary theories in rectangular and spherical variables. VSOP 87 solutions',
+    erschienen: 'Astronomy & Astrophysics 202, 309–315',
+    bibcode: '1988A&A...202..309B',
+    url: 'https://articles.adsabs.harvard.edu/pdf/1988A&A...202..309B',
+  },
+  {
     id: 'briaud-2023',
     autoren: ['Briaud, A.', 'Ganino, C.', 'Fienga, A.'],
     etAl: true,
@@ -4152,6 +4162,15 @@ export const LITERATUR: readonly Publikation[] = [
     titel: 'Carbonaceous chondrites as analogs for the composition and alteration of Ceres',
     erschienen: 'Meteoritics and Planetary Science 53, 1793–1804',
     doi: '10.1111/maps.12947',
+  },
+  {
+    id: 'meeus-1998',
+    autoren: ['Meeus, J.'],
+    etAl: false,
+    jahr: 1998,
+    titel: 'Astronomical Algorithms, 2. Auflage',
+    erschienen: 'Willmann-Bell, Richmond, Virginia',
+    url: 'https://openlibrary.org/books/OL24327734M/Astronomical_Algorithms',
   },
   {
     id: 'meftah-2025',

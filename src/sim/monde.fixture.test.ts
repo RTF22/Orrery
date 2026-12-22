@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fixture from './__fixtures__/monde-horizons.json';
-import { positionAt, AU_KM } from './orbit';
+import { positionAtTt, AU_KM } from './orbit';
 import { bodyIndex } from '../data/index';
 import { poleVector } from './frames';
 import type { Vec3 } from './types';
@@ -18,8 +18,8 @@ const eintraege = fixture.eintraege as Eintrag[];
 /** Relativvektor Mond → Mutterkörper, in km. */
 function relativ(id: string, jd: number): Vec3 {
   const mond = bodyIndex[id]!;
-  const p = positionAt(id, bodyIndex, jd);
-  const m = positionAt(mond.parent!, bodyIndex, jd);
+  const p = positionAtTt(id, bodyIndex, jd);
+  const m = positionAtTt(mond.parent!, bodyIndex, jd);
   return { x: p.x - m.x, y: p.y - m.y, z: p.z - m.z };
 }
 

@@ -195,11 +195,12 @@ direct observation confirms or refutes it.
   [Eclipses](thema:finsternis), Saturn) – Rhea therefore casts a shadow on Saturn in the model.
   Its real shadow window is $\arcsin(R_\mathrm{Saturn}/a_\mathrm{Rhea}) \approx 6.3^\circ$
   (worked out from the code, formula as above), well below Saturn's $26.7^\circ$ axial tilt.
-- **No ring, no exosphere:** Orrery's renderer knows neither rings around moons nor atmospheres
-  or exospheres. That Rhea is therefore shown without a ring happens to match today's
-  understanding in the case of the once-suspected, now-disproved ring system – not a deliberate
-  modeling result, but a general simplification that affects every other ringless moon as well.
-  The same simplification also omits the actually detected oxygen–carbon dioxide exosphere.
+- **No ring, no exosphere:** Orrery's renderer knows neither rings around moons nor exospheres;
+  among the moons only [Titan](objekt:titan) carries an atmospheric glow. That Rhea is therefore
+  shown without a ring happens to match today's understanding in the case of the once-suspected,
+  now-disproved ring system – not a deliberate modeling result, but a general simplification that
+  affects every other ringless moon as well. The same simplification also omits the actually
+  detected oxygen–carbon dioxide exosphere.
 - **Scale:** Rhea is a satellite (`isSatellite`, its `parent` is Saturn, not the Sun); its orbital
   radius therefore scales, like its own and Saturn's radius, with `sizeScale`, not with the
   distance compression applied to planetary orbits.
@@ -208,4 +209,4 @@ direct observation confirms or refutes it.
   the value measured by radio tracking in the table above. Further simplifications:
   [Model limitations](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

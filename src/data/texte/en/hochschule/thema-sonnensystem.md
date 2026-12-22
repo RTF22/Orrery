@@ -155,7 +155,7 @@ Planetarium, Planetenmaschine, or, when they show only the Sun, Earth and Moon, 
 ([Wikipedia](quelle:wikipedia-de-orrery)). No known orrery is built to scale — at true size
 ratios the planet balls would be invisibly small — and this program, too, enlarges bodies and
 compresses distances; unlike a gear train, though, it computes the positions continuously from
-orbital elements instead of approximating them through fixed gear ratios.
+orbital elements (the Earth and the Moon from series) instead of approximating them through fixed gear ratios.
 
 ## Open Questions
 
@@ -188,7 +188,10 @@ moons are missing, as is every comet, the Jupiter trojans, the scattered disk, t
 and the heliosphere as its own structure — matching what
 [Formation of the Solar System](thema:entstehung) already describes in its own "In the model"
 section for the two belts. The Sun sits fixed at the origin, not at the true, wandering
-barycentre (above); every body moves on its own, without mutual perturbations.
+barycentre (above); every body moves on its own, without mutual perturbations. The Earth and
+the Moon are the exceptions: the Earth follows VSOP87D, a solution of the motion of the planets
+fitted to the numerical integration DE200, the Moon the series of Meeus with evection, variation
+and the annual equation.
 
 Camera scenes that orient themselves on the extent of the system base their radius explicitly on
 the outermost *planet* — Neptune, `AEUSSERSTER_PLANET` in `src/render/camera/cinema.ts` — and
@@ -202,11 +205,11 @@ while the real size ratio of the solar to the Earth's radius (about 109.2 to 1) 
 [Limits of the Model](thema:modell)).
 
 This text is also the starting text of the university tab: without a link and without a
-remembered session, after a click on "Reset", and after a click on the root of the object tree,
+remembered session, after a click on "Reset", and after a click on "Whole system" in the body list,
 the code explicitly sets the topic to `sonnensystem` (`SYSTEM_THEMA` in `src/data/themen.ts`,
 used for the start and the reset in `src/app/persistenz.ts` and `src/store/persist.ts`, and for
-the click on the root in `src/ui/kamerafahrt.ts`) — whoever opens the program without bringing a
-specific target reads this text first. A moving overview is shown by
+"Whole system" in `src/ui/kamerafahrt.ts`) — as long as the start view applies, the info text shows
+this text. A moving overview is shown by
 [The Solar System from above](szene:systemblick).
 
-*As of September 2026*
+*As of October 2026*

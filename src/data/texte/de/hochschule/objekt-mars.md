@@ -277,10 +277,10 @@ seiner Atmosphäre verloren (siehe „Atmosphäre und Magnetosphäre").
   [Mallama et al. 2017](literatur:mallama-2017) überein, wie in
   [Albedo und Helligkeit](thema:photometrie) für alle Planeten belegt. Nach dem dort hergeleiteten
   Streumodell erscheint eine Kugel dieser Albedo im Bild bei voller Phase ohne Nachtseitenfüllung mit
-  $0{,}640 \cdot 0{,}170 = 0{,}109$, mit Füllung mit $0{,}890 \cdot 0{,}170 = 0{,}151$ – reine
+  $0{,}640 \cdot 0{,}170 = 0{,}109$, mit Füllung mit $0{,}760 \cdot 0{,}170 = 0{,}129$ – reine
   Bildwerte vor der Tonwertkurve, keine Albedo. Die Textur (Solar System Scope, CC BY 4.0, siehe
   ASSETS.md) ist eine statische Farbkarte ohne jahreszeitliche Polkappen, Wolken oder Staubstürme;
-  eine Atmosphäre stellt Orrery ohnehin nicht dar.
+  von der Atmosphäre zeigt Orrery nur einen gestalteten Schimmer am Rand, mit 85 km Höhe überhöht.
 - **Datenblock:** Das Modell-$GM$ aus CODATA-$G$ mal Katalogmasse ergibt
   $42828{,}3\,\mathrm{km^3\,s^{-2}}$, rund 7 ppm über dem NSSDC-Wert. Die aus Katalogmasse und
   großer Halbachse nach dem dritten Keplerschen Gesetz gerechnete Umlaufzeit ergibt 686,98 Tage,
@@ -292,4 +292,4 @@ seiner Atmosphäre verloren (siehe „Atmosphäre und Magnetosphäre").
   [Phobos im Tiefflug](szene:phobos-tiefflug) stehen in ihren eigenen Texten. Weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

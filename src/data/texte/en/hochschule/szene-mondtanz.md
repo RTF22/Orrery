@@ -62,7 +62,8 @@ Kepler ellipse (first term 22,639.55″, with the period of the anomalistic mont
 evection (4586.43″ = 1.274°, argument $2D - l$, 31.81 d), the variation (2369.91″ = 0.658°, $2D$,
 14.77 d) and the annual equation (−666.44″ = −0.185°, $l_\odot$, 365.26 d); the largest solar term
 in latitude is 623.66″ = 0.173° with $2D - F$, that in distance −3699 km with $2D - l$
-([Chapront-Touzé and Chapront 1988](literatur:chapront-touze-1988)).
+([Chapront-Touzé and Chapront 1988](literatur:chapront-touze-1988)). Orrery's lunar series after
+Meeus contains these terms (see model limitations).
 
 The instantaneous eccentricity therefore swung between 0.0266 and 0.0762 from 2008 to 2010, largest
 every 205.9 days, when the line of apsides points at the Sun. Over the five millennia of the NASA
@@ -79,29 +80,34 @@ centre therefore wobbles by up to 6.9″ every month.
 
 ## Model limitations
 
-- **Kepler ellipse:** a fixed semi-major axis of 384,467 km, eccentricity 0.0549 and inclination
-  5.145° to the ecliptic ([orbital elements](thema:bahnelemente)); mean longitude, perigee and node
-  run linearly, the rates after Meeus reduced by the general precession to +4067.6168° and
-  −1935.5333° per century. No periodic term is included: against DE441 the longitude from 1990 to
-  2030 is off by up to 2.39° (root mean square 1.03°), the latitude by 0.34°, the distance by about
-  7010 km. The distance swings rigidly between 363,359 and 405,574 km; the variation of perigee,
-  apogee and month length is missing entirely. Instead of the sidereal period, the data panel shows
-  the 27.2916 days computed from Kepler's law, 0.11% less.
-- **Orbit line:** the momentary ellipse for the current time, sampled in eccentric anomaly — the
-  Moon therefore always sits exactly on it. During the scene the line of apsides turns by 4.5° to
-  4.9°, the line of nodes by −2.1° to −2.4°.
-- **Earth at rest:** the Earth's centre sits at the Earth–Moon barycentre of the JPL table, and the
-  Moon hangs rigidly from it; the view therefore shows no revolution of both bodies about a common
-  point. The true centre of the Earth would be 4415 to 4928 km away.
+- **Lunar position:** the Moon follows the series of Meeus, chapter 47
+  ([Meeus 1998](literatur:meeus-1998)), with evection, variation and annual equation. Against JPL
+  Horizons it is off from 2000 to 2050 by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km
+  in distance, and at 1800 and 2200 (eight epochs each) by at most 4.8″ and 8.8″ in longitude. The
+  variation of perigee, apogee and month length is included: evaluated hourly, the perigees from
+  1990 to 2030 lie at 356,512 to 370,326 km and the apogees at 404,079 to 406,706 km, to within a few
+  kilometres of the DE441 evaluation above. Instead of the sidereal period, the data panel shows the 27.2916 days computed
+  from Kepler's law, 0.11% less than that of the mean longitude of the orbit line.
+- **Orbit line:** the mean Kepler ellipse with a fixed semi-major axis of 384,467 km, eccentricity
+  0.0549 and inclination 5.145° to the ecliptic ([orbital elements](thema:bahnelemente)); mean
+  longitude, perigee and node run linearly, the rates after Meeus reduced by the general precession
+  to +4067.6168° and −1935.5333° per century. It is sampled in eccentric anomaly for the current
+  time, yet the Moon does not sit on it: it is off by about 2900 km on average and by at most about
+  7000 km (1800 to 2050). During the scene the line of apsides turns by 4.5° to 4.9°, the
+  line of nodes by −2.1° to −2.4°.
+- **Earth's centre:** it follows the series VSOP87D ([Earth](objekt:earth)); the Moon stands
+  relative to it, and the camera hangs on it. The wobble of the Earth about the common barycentre
+  is thus contained in its heliocentric orbit but remains invisible in this scene.
 - **Scale and light:** the lunar distance grows with the size factor like the radii, whereas the
   solar distance is compressed; because the point light sits in the displayed Sun, the direction of
-  the light at the Moon departs from the true one by up to 7.6° ("Diagram") or 32.7° ("Compact")
+  the light at the Moon departs from the true one by up to 7.6° ("Diagram") or 32.6° ("Compact")
   within a month, and the phases accordingly.
 - **Time-lapse:** at the start of the scene it glides geometrically over 2 s from the value of the
   previous scene to 0.9 days per second; depending on the predecessor — the catalogue ranges from
   0.0035 to 30 days per second — 40.2 to 44.4 days pass in the 45 s instead of 40.5.
-- **No tides:** the semi-major axis stays fixed, while [tidal friction](thema:gezeiten) pushes the
-  Moon outwards by 3.8 cm per year. Further simplifications:
-  [limits of the model](thema:modell).
+- **No tides:** the semi-major axis of the orbit line stays fixed and the series knows no increase
+  of the distance, while [tidal friction](thema:gezeiten) pushes the Moon outwards by 3.8 cm per
+  year; the tidal acceleration of the longitude, by contrast, is contained in the series. Further
+  simplifications: [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

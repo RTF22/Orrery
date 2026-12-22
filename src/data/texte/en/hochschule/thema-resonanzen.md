@@ -198,8 +198,9 @@ $e = 0.104$, from close encounters ([Ćuk et al. 2024](literatur:cuk-2024)).
 
 ## In the model
 
-- **No mutual perturbations:** Orrery moves all bodies on Keplerian orbits with linearly propagated
-  elements ([Orbital elements](thema:bahnelemente)). Resonances appear only insofar as the rates in the
+- **No mutual perturbations:** Orrery moves all bodies except the Earth and the Moon on Keplerian
+  orbits with linearly propagated elements ([Orbital elements](thema:bahnelemente)). Resonances
+  appear only insofar as the rates in the
   data sets match the mean motions; libration, capture and chaos are absent.
 - **Laplace relation:** From the mean longitudes of the data sets, all taken in the frame of Jupiter's
   equator and at the same time, $\varphi_\mathrm{L}$ comes out at exactly 180.0° at the epoch J2000.
@@ -235,4 +236,4 @@ $e = 0.104$, from close encounters ([Ćuk et al. 2024](literatur:cuk-2024)).
   than to 180°, so there is no protection from Neptune. Further simplifications:
   [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

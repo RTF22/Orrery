@@ -1,4 +1,4 @@
-import { useStore } from '../store';
+import { useStore, ereignisNachKamera, zeitOhneEreignis } from '../store';
 import { bodyIndex } from '../data';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../sim/geozentrisch';
 import { positionAt } from '../sim/orbit';
@@ -86,7 +86,9 @@ export function himmelAusrichten(id: string): void {
       ...s.camera, targetId: id,
       geo: { ...s.camera.geo, ...richtungZuWinkeln(dargestellteRichtung(id, s)) },
     },
-    ui: { ...s.ui, info: { ...s.ui.info, thema: null } },
+    // Anderes Ziel beendet auch die Ereignisansicht (Store-Regel).
+    ...(ereignisNachKamera(s, { targetId: id }).ereignis === null ? { time: zeitOhneEreignis(s) } : {}),
+    ui: { ...s.ui, ...ereignisNachKamera(s, { targetId: id }), info: { ...s.ui.info, thema: null } },
   }));
 }
 

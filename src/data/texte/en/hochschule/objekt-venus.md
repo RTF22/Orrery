@@ -246,7 +246,8 @@ atmosphere across its entire history far more precisely than previous missions
   relative to the fixed J2000 ecliptic ([orbital elements](thema:bahnelemente); on the reference
   frame, see [Reference systems](thema:bezugssysteme)).
 - **Sign of the rotation:** `rotationPeriodH` for Venus is set to $-5832.6\,\mathrm{h}$. `rotationAt`
-  computes the rotation phase as `rotationAtEpochDeg + (jd − J2000)·24/rotationPeriodH · 360°`; a
+  computes the rotation phase as `rotationAtEpochDeg + (jd − J2000)·24/rotationPeriodH · 360°`, where
+  `jd` is counted in TT like the orbits (converted from the clock time in UTC); a
   negative period makes the second term negative as `jd` grows, so the phase runs backward around the
   circle with time – the only branch in the code that distinguishes retrograde from prograde
   rotation. Computed independently, this gives Venus a daily phase decrease of $1.48133^\circ$,
@@ -286,7 +287,7 @@ atmosphere across its entire history far more precisely than previous missions
   [Albedo and brightness](thema:photometrie). Using the scattering model derived there (Lambertian
   sphere times Fresnel factor, material roughness 1), a sphere of this albedo appears in the image at
   full phase without night-side fill as $0.640 \cdot 0.689 = 0.441$, with fill as
-  $0.890 \cdot 0.689 = 0.613$, and as a Bond-albedo analogue as $0.955 \cdot 0.689 = 0.658$ – none of
+  $0.760 \cdot 0.689 = 0.524$, and as a Bond-albedo analogue as $0.955 \cdot 0.689 = 0.658$ – none of
   these numbers is itself an albedo. For the real Venus, the measured Bond albedo of 0.76 actually
   **exceeds** the geometric albedo, because the clouds scatter light strongly forward
   ([Mallama and Hilton 2018](literatur:mallama-2018)); Orrery's always-identical geometric scattering
@@ -294,8 +295,10 @@ atmosphere across its entire history far more precisely than previous missions
   so for Venus it gets the real behaviour wrong in direction, not only in magnitude.
 - **Texture:** according to `ASSETS.md`, the image file shows the false-colour surface map derived
   from Magellan's radar, not the cloud deck that an observer would actually see exclusively in
-  visible light. Neither atmosphere, nor scattered light, nor the greenhouse effect enters the
-  rendering; `render/bodies.ts` has no dedicated atmosphere layer for any body.
+  visible light. Of the atmosphere Orrery shows only a pale yellow glow at the limb
+  (`render/atmosphaeren.ts`), 182 km high and thus exaggerated; it is designed, not computed from
+  scattered light, and does not hide the surface map. The cloud deck and the greenhouse effect do
+  not enter the rendering.
 - **Data block:** mass, $GM$ and volumetric mean radius match the NSSDC fact sheet
   ([NSSDC Venus Fact Sheet](quelle:nssdc-venus)). The model's $GM$, from CODATA $G$ times the
   catalogue mass, gives $324858.2\,\mathrm{km^3\,s^{-2}}$, only 0.0006% below the measured
@@ -309,4 +312,4 @@ atmosphere across its entire history far more precisely than previous missions
   scales only with `sizeScale`.
 - Further simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

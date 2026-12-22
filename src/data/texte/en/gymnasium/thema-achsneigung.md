@@ -17,7 +17,8 @@ The tilt is not fixed. The Earth's axis varies between about 22.1° and 24.5° o
 Moon keeps this variation small. For [Mars](objekt:mars), which has no large moon,
 model calculations show chaotic changes over many millions of years. In addition, the
 Earth's axis traces out a cone in about 26,000 years, the precession. The simulation
-keeps all axes fixed ([limits of the model](thema:modell)); the data block calculates
-the tilt from the pole direction and the orbit at epoch J2000. Scene:
+keeps all axes fixed, only the Earth's axis follows precession ([limits of the
+model](thema:modell)); the data block calculates the tilt from the pole direction and
+the orbit at epoch J2000, for the Earth too. Scene:
 [Uranus lying on its side](szene:uranus-gekippt); poles:
 [IAU report on rotational elements](quelle:iau-rotation).

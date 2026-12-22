@@ -173,7 +173,7 @@ orbit appears from Earth is shown by the scene
 ## Formation and evolution
 
 Like the other giant planets, Neptune probably formed closer to the Sun and migrated outward in the
-Nice model. According to the review this stage relies on, Neptune began at about 20 to 25 AU, a
+Nice model. According to the review this text relies on, Neptune began at about 20 to 25 AU, a
 possible additional fifth ice giant, since ejected from the system, began at about 10 AU, and the
 instability that set everything off began when Neptune reached about 27.7 AU
 ([Formation](thema:entstehung)). During this migration, Neptune captured Pluto and the other Plutinos

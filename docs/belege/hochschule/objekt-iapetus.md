@@ -7,7 +7,7 @@ einem eigenen Node-Skript im Scratchpad von Hand nachgerechnet (die echten Proje
 sich ohne `tsx`/`vite-node` nicht direkt ausführen, siehe `docs/belege/hochschule/objekt-mimas.md`);
 keine Zeile dieser Belegliste stammt aus einer tatsächlich ausgeführten Projektfunktion. „Gleich
 `<datei>`" markiert Modellzahlen, die gleichlautend aus einem bereits fachgeprüften Text derselben
-Etappe übernommen sind. WebSearch und WebFetch standen beide zur Verfügung und wurden für jede
+Textreihe übernommen sind. WebSearch und WebFetch standen beide zur Verfügung und wurden für jede
 neue Aussage genutzt. `ssd.jpl.nasa.gov/sats/phys_par/` und `ssd.jpl.nasa.gov/sats/elem/` wurden
 zusätzlich per `curl` direkt abgerufen und die Rohtabelle gelesen (zuverlässiger als eine
 gerenderte Zusammenfassung, da die Seite die Werte über eine Angular-Tabelle nachlädt). Volltext
@@ -23,7 +23,7 @@ einzigen nahen Cassini-Vorbeiflug (10. September 2007) und zum Entdeckungsdatum 
 Äquatorwulsts stammen nicht aus einer katalogisierten Arbeit, sondern aus der persönlichen
 Website des Erstautors von `denk-2010` (`tilmanndenk.de/iapetus/`, selbst abgerufen, als „eigene
 Recherche, nicht katalogisiert" ausgewiesen). Modellzahlen aus bereits fachgeprüften Texten
-derselben Etappe sind als „Gleich `<datei>`" ausgewiesen. Die Wort- und Trailerprüfung nach jedem
+derselben Textreihe sind als „Gleich `<datei>`" ausgewiesen. Die Wort- und Trailerprüfung nach jedem
 Commit steht in der lokalen Projektanleitung, ohne Suchmuster hier.
 
 | Nr. | Aussage | Wert im Text | Beleg | Fundstelle | Prüfung |

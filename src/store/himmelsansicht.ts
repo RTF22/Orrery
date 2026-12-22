@@ -44,8 +44,10 @@ export function himmelsMassstab(lupe: number): ScaleSettings {
  * Alle Leser in render/ gehen über diese Funktion (Test render/massstab.test.ts).
  */
 export function dargestellterMassstab(
-  state: Pick<AppState, 'camera' | 'cinema' | 'scale'>, szenen: readonly Scene[] = SCENES,
+  state: Pick<AppState, 'camera' | 'cinema' | 'scale' | 'ui'>, szenen: readonly Scene[] = SCENES,
 ): ScaleSettings {
+  // Ereignisansicht: Schatten und Winkel nur im echten Maßstab (Entwurf finsternisse §7.3).
+  if (state.ui.ereignis !== null) return SCALE_PRESETS.realistisch;
   if (himmelsansicht(state, szenen)) {
     // Die Lupe gilt nur im Handmodus; Himmelsszenen im Kino zeigen den echten Himmel.
     return state.camera.mode === 'geozentrisch'

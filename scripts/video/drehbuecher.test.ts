@@ -14,8 +14,8 @@ import { teileInSaetze } from './untertitel';
 
 const TEXTE = 'src/data/texte';
 const SPRACHEN: Sprache[] = ['de', 'en'];
-/** 01.11.2026, 10:05 UTC (festes Veröffentlichungsdatum): Zeitpunkt der Standbilder des Auftakts. */
-const JD_AUFTAKT = 2461345.92;
+/** 09.01.2027, 10:05 UTC (Datum der Stationen): Zeitpunkt der Standbilder des Auftakts. */
+const JD_AUFTAKT = 2461414.92;
 /** Beginn der Suche nach der Opposition: 22.10.2026, 12:00 UTC. */
 const JD_SUCHE_OPPOSITION = 2461336.0;
 
@@ -248,15 +248,15 @@ describe('Drehbücher: Auftakt', () => {
 describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
   const lang = DREHBUECHER['lang']!;
   const nachId = (id: string): Einstellung => lang.einstellungen.find((e) => e.id === id)!;
-  it('Festes Veröffentlichungsdatum 01.11.2026, 10:05 UTC; kein alter Auftakt-JD mehr', () => {
-    const diff = Math.abs(jdToDate(2461345.92).getTime() - Date.parse('2026-11-01T10:05:00Z'));
+  it('Datum der Stationen 09.01.2027, 10:05 UTC; kein alter Auftakt-JD mehr', () => {
+    const diff = Math.abs(jdToDate(2461414.92).getTime() - Date.parse('2027-01-09T10:05:00Z'));
     expect(diff).toBeLessThanOrEqual(60_000);
     expect(lang.einstellungen.some((e) => e.jdStart === 2461619.92)).toBe(false);
-    for (const id of ['auftakt-1', 'auftakt-2', 'leitsatz', 'station-venus']) expect(nachId(id).jdStart, id).toBe(2461345.92);
+    for (const id of ['auftakt-2', 'leitsatz', 'station-venus', 'station-ceres', 'station-saturn']) expect(nachId(id).jdStart, id).toBe(2461414.92);
   });
   it('Sonnenaufgang: V liegt zwischen Start- und Endazimut (V + 2,7° nach V − 3,3°)', () => {
     const p = nachId('auftakt-1').punkte!;
-    const v = sonnenaufgangVersatzGrad(2461345.92, 2.6, 6);
+    const v = sonnenaufgangVersatzGrad(2461414.92, 2.6, 6);
     expect(p[0]!.azGrad).toBeCloseTo(v + 2.7, 1);
     expect(p[p.length - 1]!.azGrad).toBeCloseTo(v - 3.3, 1);
     const [a, b] = [p[0]!.azGrad, p[p.length - 1]!.azGrad].sort((x, y) => x - y);
@@ -264,7 +264,7 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
     expect(v).toBeLessThan(b!);
   });
   it('System: Abstand 2,4 × dargestellter Neptunabstand am neuen Datum (relativ 1e-6)', () => {
-    const n = scaledPositionAt('neptune', bodyIndex, 2461345.92, SCALE_PRESETS.schaubild);
+    const n = scaledPositionAt('neptune', bodyIndex, 2461414.92, SCALE_PRESETS.schaubild);
     const soll = 2.4 * Math.hypot(n.x, n.y, n.z);
     expect(Math.abs(nachId('auftakt-2').punkte![0]!.distanzKm! / soll - 1)).toBeLessThan(1e-6);
   });
@@ -278,8 +278,8 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
   });
   it('Erde und Mond: Kamera hinter dem Mond, Richtung Erde→Mond um 8° bis 15° versetzt', () => {
     const sk = SCALE_PRESETS.schaubild;
-    const e = scaledPositionAt('earth', bodyIndex, 2461345.92, sk);
-    const m = scaledPositionAt('moon', bodyIndex, 2461345.92, sk);
+    const e = scaledPositionAt('earth', bodyIndex, 2461414.92, sk);
+    const m = scaledPositionAt('moon', bodyIndex, 2461414.92, sk);
     const d = { x: m.x - e.x, y: m.y - e.y, z: m.z - e.z };
     const az = Math.atan2(d.y, d.x) * 180 / Math.PI;
     const el = Math.atan2(d.z, Math.hypot(d.x, d.y)) * 180 / Math.PI;
@@ -294,8 +294,8 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
     expect(em).toMatchObject({ art: 'kamera', tageJeSekunde: 0.01, quellen: ['gymnasium/szene-mondtanz.md'], oberflaeche: { bis: 4 } });
     expect(em.anzeige['labels']).toBe(false);
     expect(em.punkte).toMatchObject([
-      { t: 0, ziel: 'moon', radien: 8, bezug: 'absolut' },
-      { t: 18, ziel: 'moon', radien: 8, bezug: 'absolut' },
+      { t: 0, ziel: 'moon', radien: 6, bezug: 'absolut' },
+      { t: 18, ziel: 'moon', radien: 6, bezug: 'absolut' },
     ]);
     expect(Math.abs(em.punkte![1]!.elGrad - em.punkte![0]!.elGrad)).toBeLessThanOrEqual(3);
     expect(nachId('station-neptun')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.5 });
@@ -304,7 +304,7 @@ describe('Drehbücher: Datum, Kameras und Anzeige der zweiten Runde', () => {
     ]);
     expect(nachId('station-pluto')).toMatchObject({ art: 'kamera', tageJeSekunde: 0.3 });
     expect(nachId('station-pluto').punkte).toMatchObject([
-      { ziel: 'pluto', radien: 45, azGrad: 30, elGrad: 35 }, { ziel: 'pluto', radien: 45, azGrad: 45, elGrad: 35 },
+      { ziel: 'pluto', radien: 30, azGrad: 30, elGrad: 35 }, { ziel: 'pluto', radien: 30, azGrad: 45, elGrad: 35 },
     ]);
   });
   it('Anzeige: kein nightFill; belts in jedem Patch false; ruhig sonst', () => {

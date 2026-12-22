@@ -442,3 +442,30 @@ Modell statt Markenname).
 2. Deploy durch Jens (26.09.2026); beide READMEs nennen die Live-Adresse der Doku-Seiten (`0cd2207`).
 3. Fast-Forward nach `master` und Push freigegeben (Jens).
 4. Keine `.gitattributes`-Regel für `docs/*.md` (Jens); der Generator vereinheitlicht die Zeilenenden selbst.
+
+## Nachführung (22.12.2026)
+
+Plan `docs/superpowers/plans/2026-12-22-making-of-nachfuehrung.md`. Überblick und Chronik erzählen in beiden Sprachen
+die Zeit nach dem 25.09.2026 weiter (fünf Etappen, fünf neue Bilder).
+
+- **Umfang:** Überblick +881 Wörter, Chronik rund +2000 Wörter (deutsch). Die Zahlen der ersten 15 Tage gelten weiter
+  mit Stichtag. Berichtigt ist die Zeitleiste: 41 statt 46 Commits am 25.09.2026, damit ergibt die Summe 673.
+- **Fachprüfung:** rund 160 Aussagen an Git, Protokollen und Code; drei wesentliche und sieben kleine Befunde, alle
+  behoben. Zahlenabgleich Deutsch gegen Englisch ohne sachliche Abweichung.
+- **Entscheidungen:** keine Tokenbilanz nach dem Stichtag, weil die lokalen Protokolle nicht vollständig erhalten sind;
+  der Text beschreibt Finsternisse und Gestaltung ohne Versionsnummer, weil er zusammen mit ihnen online geht.
+- **Gebaute Seiten:** vier Seiten in 1440×900 dunkel und 412×892 hell: alle Bilder geladen, kein Überlauf, Konsole
+  leer. Überschriften stehen am Handy nach einem Sprung jetzt unter dem Knopf „Inhalt“.
+- **Offen:** Durchsicht durch Jens.
+
+### Nachtrag Sonnenfinsternis vom Boden (22.12.2026)
+
+Überblick, Chronik und beide READMEs beschreiben jetzt auch die Bodenansicht (sechste Etappe, zwei neue Bilder). Die
+Kennzahlen gelten bis `38b8ef0`: 305 Commits nach dem Stichtag ohne Zusammenführungen, 6967 Tests in 194 Dateien.
+
+- **Fachprüfung:** zwei kleine Befunde, behoben; Zahlen Deutsch gegen Englisch gleich.
+- **Gebaute Seiten:** vier Seiten in 1440×900 dunkel und 412×892 hell: alle Bilder geladen, kein Überlauf, keine toten
+  Sprungziele, Konsole leer.
+- **Standzeile im laufenden Ablauf** (2026, 633 Stichproben): wechselt am zweiten und dritten Kontakt zwischen „Partielle
+  Phase“ und „Totalität“; Abweichungen nur bis zum nächsten Takt von 0,25 s. Konsole ohne Fehler.
+- **Offen:** Durchsicht durch Jens.

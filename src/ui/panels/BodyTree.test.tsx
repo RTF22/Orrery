@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { BodyTree, buildTree, kaskadierendeSichtbarkeit, ZWERGPLANETEN_ZWEIG } from './BodyTree';
 import { bodies, bodyIndex } from '../../data/index';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { fahrtAbbrechen } from '../kamerafahrt';
+import { useWerkzeug } from '../werkzeug';
+import { SCHMAL_ABFRAGE } from '../info/konstanten';
 
 beforeEach(() => {
   fahrtAbbrechen();
+  useWerkzeug.getState().schliessen();
   useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
 });
 
@@ -58,7 +61,7 @@ describe('kaskadierendeSichtbarkeit', () => {
 describe('BodyTree', () => {
   it('zeigt die deutschen Namen', () => {
     render(<BodyTree />);
-    expect(screen.getByText('Sonnensystem')).toBeTruthy();
+    expect(screen.getByText('Ganzes System')).toBeTruthy();
     expect(screen.getByText('Merkur')).toBeTruthy();
     expect(screen.getByText('Neptun')).toBeTruthy();
   });
@@ -70,22 +73,16 @@ describe('BodyTree', () => {
     expect(screen.queryByText('Pluto')).toBeNull();
   });
 
-  it('klappt die Wurzel zu', () => {
+  it('gibt der Wurzel weder Auge noch Klappknopf', () => {
     render(<BodyTree />);
-    fireEvent.click(screen.getByRole('button', { name: /Sonnensystem einklappen/ }));
-    expect(screen.queryByText('Merkur')).toBeNull();
-    expect(screen.getByText('Sonnensystem')).toBeTruthy();
+    expect(screen.queryByLabelText(/Ganzes System anzeigen/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Ganzes System .*klappen/ })).toBeNull();
   });
 
-  it('gibt der Wurzel kein Kästchen', () => {
-    render(<BodyTree />);
-    expect(screen.queryByLabelText(/Sonnensystem anzeigen/)).toBeNull();
-  });
-
-  it('fährt beim Klick auf Sonnensystem zur Sonne', () => {
+  it('fährt beim Klick auf „Ganzes System“ zur Sonne', () => {
     useStore.getState().setCamera({ targetId: 'saturn' });
     render(<BodyTree />);
-    fireEvent.click(screen.getByText('Sonnensystem'));
+    fireEvent.click(screen.getByText('Ganzes System'));
     expect(useStore.getState().camera.targetId).toBe('sun');
   });
 
@@ -114,13 +111,13 @@ describe('BodyTree', () => {
     expect(camera.freezeJd).toBeNull();
   });
 
-  it('blendet einen Körper über das Kaestchen aus', () => {
+  it('blendet einen Körper über das Auge aus', () => {
     render(<BodyTree />);
     fireEvent.click(screen.getByLabelText(/Neptun anzeigen/));
     expect(useStore.getState().visible.neptune).toBe(false);
   });
 
-  it('blendet über das Kästchen der Sonne nur die Sonne aus', () => {
+  it('blendet über das Auge der Sonne nur die Sonne aus', () => {
     render(<BodyTree />);
     fireEvent.click(screen.getByLabelText('Sonne anzeigen'));
     const { visible } = useStore.getState();
@@ -138,25 +135,25 @@ describe('BodyTree mit Zwergplaneten', () => {
     expect(screen.getByText('Makemake')).toBeTruthy();
   });
 
-  it('blendet über das Kästchen des Zweigs alle Zwergplaneten samt Monden aus und wieder ein', () => {
+  it('blendet über das Auge des Zweigs alle Zwergplaneten samt Monden aus und wieder ein', () => {
     render(<BodyTree />);
-    const kaestchen = screen.getByLabelText('Zwergplaneten anzeigen') as HTMLInputElement;
+    const auge = screen.getByLabelText('Zwergplaneten anzeigen');
     const ids = kaskadierendeSichtbarkeit(ZWERGPLANETEN_ZWEIG);
 
-    fireEvent.click(kaestchen); // ausblenden
+    fireEvent.click(auge); // ausblenden
     ids.forEach((id) => { expect(useStore.getState().visible[id]).toBe(false); });
     expect(useStore.getState().visible.neptune).toBeUndefined();
-    expect(kaestchen.checked).toBe(false);
+    expect(auge.getAttribute('aria-checked')).toBe('false');
 
-    fireEvent.click(kaestchen); // wieder einblenden
+    fireEvent.click(auge); // wieder einblenden
     ids.forEach((id) => { expect(useStore.getState().visible[id]).toBeUndefined(); });
-    expect(kaestchen.checked).toBe(true);
+    expect(auge.getAttribute('aria-checked')).toBe('true');
   });
 
   it('gilt als eingeblendet, solange noch ein Zwergplanet sichtbar ist', () => {
     useStore.getState().toggleVisible('ceres');
     render(<BodyTree />);
-    expect((screen.getByLabelText('Zwergplaneten anzeigen') as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByLabelText('Zwergplaneten anzeigen').getAttribute('aria-checked')).toBe('true');
   });
 });
 
@@ -185,12 +182,12 @@ describe('BodyTree mit Monden', () => {
   });
 
   // Der Test oben prüft nur die reine Funktion. Der tatsächlich verdrahtete
-  // Weg — Klick auf das Kästchen, toggleVisible je Nachkomme, resultierender
+  // Weg — Klick auf das Auge, toggleVisible je Nachkomme, resultierender
   // Store-Zustand — braucht einen echten Verhaltenstest, sonst bliebe ein
   // Fehler wie "die Kaskade toggelt im UI gar nicht" unbemerkt.
   const galileischeMonde = ['io', 'europa', 'ganymede', 'callisto'];
 
-  it('schaltet beim Ausblenden Jupiters über das Kästchen alle vier Galileischen Monde mit aus', () => {
+  it('schaltet beim Ausblenden Jupiters über das Auge alle vier Galileischen Monde mit aus', () => {
     render(<BodyTree />);
     fireEvent.click(screen.getByRole('button', { name: /Jupiter aufklappen/ }));
     fireEvent.click(screen.getByLabelText(/Jupiter anzeigen/));
@@ -203,14 +200,64 @@ describe('BodyTree mit Monden', () => {
   it('macht beim Wiedereinblenden Jupiters alle vier Monde erneut sichtbar', () => {
     render(<BodyTree />);
     fireEvent.click(screen.getByRole('button', { name: /Jupiter aufklappen/ }));
-    const kaestchen = screen.getByLabelText(/Jupiter anzeigen/);
-    fireEvent.click(kaestchen); // ausblenden
-    fireEvent.click(kaestchen); // wieder einblenden
+    const auge = screen.getByLabelText(/Jupiter anzeigen/);
+    fireEvent.click(auge); // ausblenden
+    fireEvent.click(auge); // wieder einblenden
 
     const { visible } = useStore.getState();
     // toggleVisible entfernt den Schlüssel beim Wiedereinblenden vollständig
     // (siehe store/index.ts) statt ihn auf true zu setzen.
     expect(visible.jupiter).toBeUndefined();
     galileischeMonde.forEach((id) => { expect(visible[id]).toBeUndefined(); });
+  });
+});
+
+describe('BodyTree im Kompaktmodus', () => {
+  it('schließt das Werkzeug nach der Wahl eines Ziels, breit bleibt es offen', () => {
+    useWerkzeug.getState().oeffnen('koerper');
+    render(<BodyTree />);
+    fireEvent.click(screen.getByText('Saturn'));
+    expect(useWerkzeug.getState().offen).toBe('koerper');
+    vi.stubGlobal('matchMedia', (abfrage: string) => ({ matches: abfrage === SCHMAL_ABFRAGE, media: abfrage }));
+    try {
+      fireEvent.click(screen.getByText('Mars'));
+      expect(useWerkzeug.getState().offen).toBeNull();
+      useWerkzeug.getState().oeffnen('koerper');
+      fireEvent.click(screen.getByRole('button', { name: 'Ganzes System' }));
+      expect(useWerkzeug.getState().offen).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      useWerkzeug.getState().schliessen();
+    }
+  });
+});
+
+describe('BodyTree mit Suche', () => {
+  const zeilen = () => screen.getAllByRole('switch').map((e) => e.getAttribute('aria-label'));
+
+  it('zeigt nur die Treffer, danach wieder den Baum mit Aufgeklapptem', () => {
+    render(<BodyTree />);
+    fireEvent.click(screen.getByRole('button', { name: /Jupiter aufklappen/ }));
+    act(() => { useWerkzeug.getState().suchen('tit'); });
+    expect(zeilen()).toEqual(['Titan anzeigen', 'Titania anzeigen']);
+    expect(screen.queryByRole('button', { name: 'Ganzes System' })).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('2 Körper gefunden');
+    act(() => { useWerkzeug.getState().suchen(''); });
+    expect(screen.getByRole('button', { name: 'Europa' })).toBeTruthy();
+  });
+
+  it('sagt, wenn nichts passt', () => {
+    render(<BodyTree />);
+    act(() => { useWerkzeug.getState().suchen('vulcan'); });
+    expect(screen.getByRole('status').textContent).toBe('Kein Körper heißt so. Versuch es mit „Titan“ oder „Mars“.');
+    act(() => { useWerkzeug.getState().suchen(' '); });
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('das Auge eines Treffers wirkt wie im Baum', () => {
+    render(<BodyTree />);
+    act(() => { useWerkzeug.getState().suchen('jupiter'); });
+    fireEvent.click(screen.getByRole('switch', { name: 'Jupiter anzeigen' }));
+    expect(useStore.getState().visible).toMatchObject({ jupiter: false, europa: false });
   });
 });

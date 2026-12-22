@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { CinemaPanel } from './CinemaPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { noteUserInput, stopCinema } from '../cinemaControl';
@@ -8,6 +8,7 @@ import { SCENES } from '../../data/scenes';
 import { t } from '../i18n';
 import { sceneIndexFor } from '../../sim/director';
 import { useMusikStand } from '../musikStand';
+import { useWerkzeug } from '../werkzeug';
 
 beforeEach(() => {
   stopCinema();
@@ -68,7 +69,7 @@ describe('CinemaPanel', () => {
   it('die Markierung folgt dem Umschalten des Mischens sofort', () => {
     useStore.getState().setCinema({ running: true, nummer: 4, shuffle: true });
     render(<CinemaPanel />);
-    fireEvent.click(screen.getByLabelText(/Szenen mischen/));
+    fireEvent.click(screen.getByRole('switch', { name: 'Szenen mischen', hidden: true }));
     expect(useStore.getState().cinema.shuffle).toBe(false);
     expect(markiert()[0]!.textContent).toBe(`●${t(SCENES[4]!.titleKey)} (läuft)`);
   });
@@ -95,7 +96,7 @@ describe('CinemaPanel', () => {
 
   it('schaltet das Mischen um', () => {
     render(<CinemaPanel />);
-    fireEvent.click(screen.getByLabelText(/Szenen mischen/));
+    fireEvent.click(screen.getByRole('switch', { name: 'Szenen mischen', hidden: true }));
     expect(useStore.getState().cinema.shuffle).toBe(false);
   });
 
@@ -108,4 +109,37 @@ describe('CinemaPanel', () => {
     render(<CinemaPanel />);
     expect(screen.getByTestId('musik')).toBeTruthy();
   });
+
+  it('schließt das Werkzeug beim Start und beim Klick auf eine Szene', () => {
+    useWerkzeug.getState().oeffnen('kino');
+    render(<CinemaPanel />);
+    fireEvent.click(screen.getByRole('button', { name: /Kino starten/ }));
+    expect(useWerkzeug.getState().offen).toBeNull();
+    act(() => { useWerkzeug.getState().oeffnen('kino'); });
+    fireEvent.click(zeilen()[1]!);
+    expect(useWerkzeug.getState().offen).toBeNull();
+  });
+
+  it('stellt Zufallskeim, Mischen, Pause bei Eingabe und Musik unter „Mehr“', () => {
+    useMusikStand.setState({ verfuegbar: true });
+    const { container } = render(<CinemaPanel />);
+    const mehr = container.querySelector('details')!;
+    expect(mehr.querySelector('summary')?.textContent).toBe('Mehr');
+    expect(mehr.contains(screen.getByLabelText(/Zufallskeim/))).toBe(true);
+    expect(mehr.contains(screen.getByTestId('musik'))).toBe(true);
+    const pause = within(mehr).getByRole('switch', { name: 'Bei Eingabe anhalten', hidden: true });
+    fireEvent.click(pause);
+    expect(useStore.getState().cinema.pauseOnInput).toBe(false);
+    expect(mehr.contains(screen.getByRole('button', { name: /Nächste Szene/ }))).toBe(false);
+    useMusikStand.setState({ verfuegbar: false });
+  });
+});
+
+it('schaltet die Demo beim Start und bei Ruhe', () => {
+  render(<CinemaPanel />);
+  fireEvent.click(screen.getByText(t('cinema.mehr')));
+  const schalter = screen.getByRole('switch', { name: t('demo.beiRuhe') });
+  expect(schalter.getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(schalter);
+  expect(useStore.getState().ui.demoBeiRuhe).toBe(false);
 });

@@ -10,7 +10,7 @@ import type { Ablage } from '../store/persist';
  * keine Verbindung dorthin. Ausschalten löscht die gesicherte Sitzung sofort.
  *
  * Eingebettet (Feature Einbettung, Fix-Runde 1) schreibt und löscht `setzen`
- * nichts: DisplayPanel.tsx zeigt den Schalter dort zwar ohnehin nicht an,
+ * nichts: TeilenMenue.tsx zeigt den Schalter dort zwar ohnehin nicht an,
  * dieser Schutz gilt zusätzlich im Hook selbst, falls er künftig von anderer
  * Stelle aufgerufen wird. `eingebettet` liest hier wie `ablage` einmal beim
  * ersten Aufruf aus dem Store — die Einbettung ändert sich zur Laufzeit nicht.

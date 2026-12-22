@@ -1,9 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { MaterialSicherung } from './postfx';
 import {
-  bloomStrengthFor, BLOOM_LAYER, createPostFx, verdunkleSzeneAusserBloom, stelleSzeneWieder,
+  bloomStrengthFor, msaaProbenFuer, msaaProbenLeuchten, BLOOM_LAYER, createPostFx, verdunkleSzeneAusserBloom, stelleSzeneWieder,
 } from './postfx';
 import type { RenderContext } from './renderer';
 import { createMilchstrasse } from './milchstrasse';
@@ -239,6 +243,98 @@ describe('createPostFx: Pixeldichte', () => {
     // Beide Composer (Bloom und Endbild) bekommen die neue Dichte.
     expect(gesetzt.mock.calls.filter(([wert]) => wert === 1)).toHaveLength(2);
     gesetzt.mockRestore();
+    fx.dispose();
+  });
+});
+
+describe('createPostFx: Kantenglättung', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('glättet Kanten ab der mittleren Stufe', () => {
+    expect(msaaProbenFuer('low')).toBe(0);
+    expect(msaaProbenFuer('medium')).toBe(4);
+    expect(msaaProbenFuer('auto')).toBe(4);
+    expect(msaaProbenFuer('high')).toBe(4);
+  });
+
+  /**
+   * Echte Composer samt ihrem Puffertausch, nur die Zeichenaufrufe der
+   * Durchgänge sind ersetzt. `szenenZiel` liefert den Puffer, in den der
+   * RenderPass des letzten Composers beim jüngsten Bild gezeichnet hat.
+   */
+  function aufbau() {
+    const renderer = {
+      getPixelRatio: () => 1,
+      getSize: (ziel: THREE.Vector2) => ziel.set(400, 300),
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+    } as unknown as THREE.WebGLRenderer;
+    const ctx = { renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera() } as unknown as RenderContext;
+    const szene = vi.spyOn(RenderPass.prototype, 'render').mockImplementation(() => {});
+    vi.spyOn(ShaderPass.prototype, 'render').mockImplementation(() => {});
+    vi.spyOn(OutputPass.prototype, 'render').mockImplementation(() => {});
+    vi.spyOn(UnrealBloomPass.prototype, 'render').mockImplementation(() => {});
+    const fx = createPostFx(ctx);
+    // RenderPass.render(renderer, writeBuffer, readBuffer): gezeichnet wird in den Lesepuffer.
+    const szenenZiel = (): THREE.WebGLRenderTarget => szene.mock.calls.at(-1)![2];
+    return { fx, szene, szenenZiel };
+  }
+
+  it.each([
+    ['mit Leuchten', true, 'high', 4],
+    ['ohne Leuchten', false, 'high', 4],
+    ['auf niedriger Stufe', true, 'low', 0],
+  ] as const)('zeichnet die Szene %s in jedem Bild mit der passenden Probenzahl', (_name, an, stufe, proben) => {
+    const { fx, szenenZiel } = aufbau();
+    fx.setBloom(an, stufe);
+    fx.render();
+    expect(szenenZiel().samples).toBe(proben);
+    fx.render();
+    expect(szenenZiel().samples).toBe(proben);
+    fx.resize();
+    fx.render();
+    expect(szenenZiel().samples).toBe(proben);
+    fx.dispose();
+  });
+
+  it('glättet das Leuchten nur auf hoher Stufe', () => {
+    expect(msaaProbenLeuchten('low')).toBe(0);
+    expect(msaaProbenLeuchten('medium')).toBe(0);
+    expect(msaaProbenLeuchten('auto')).toBe(0);
+    expect(msaaProbenLeuchten('high')).toBe(4);
+  });
+
+  it('stellt den Zwischenpuffer des Leuchtens beim Stufenwechsel um, das Endbild bleibt geglättet', () => {
+    const { fx, szene } = aufbau();
+    // Vor dem ersten setBloom gilt die mittlere Stufe.
+    const bild = (): number[] => {
+      szene.mockClear();
+      fx.render();
+      return szene.mock.calls.map((aufruf) => aufruf[2].samples);
+    };
+    expect(bild()).toEqual([0, 4]);
+    for (const [stufe, leuchten] of [['high', 4], ['medium', 0], ['high', 4], ['auto', 0]] as const) {
+      fx.setBloom(true, stufe);
+      expect(bild(), stufe).toEqual([leuchten, 4]);
+      expect(bild(), stufe).toEqual([leuchten, 4]);
+    }
+    fx.dispose();
+  });
+
+  it('legt das Ziel nur bei geänderter Probenzahl neu an', () => {
+    const { fx, szenenZiel } = aufbau();
+    fx.setBloom(true, 'high');
+    fx.render();
+    const verworfen = vi.fn();
+    szenenZiel().addEventListener('dispose', verworfen);
+    fx.setBloom(false, 'medium');
+    expect(verworfen).not.toHaveBeenCalled();
+    fx.setBloom(false, 'low');
+    expect(verworfen).toHaveBeenCalledTimes(1);
+    fx.setBloom(true, 'high');
+    expect(verworfen).toHaveBeenCalledTimes(2);
+    fx.render();
+    expect(szenenZiel().samples).toBe(4);
     fx.dispose();
   });
 });

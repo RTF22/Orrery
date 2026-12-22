@@ -205,7 +205,7 @@ bleibt offen (siehe Offene Fragen)
   die im Datensatz geführten Raten von $10{,}1484^\circ$ beziehungsweise $-11{,}5005^\circ$ je
   Jahrhundert (Nachrechnung am Code).
 - **Rotation und Pol:** `rotationPeriodH` (1903,94405 h) trifft $360^\circ/\dot L$ auf
-  $0{,}001 \cdot 10^{-6}$ relativ – noch enger als bei den anderen Monden dieser Etappe ist die
+  $0{,}001 \cdot 10^{-6}$ relativ – noch enger als bei den anderen Saturnmonden ist die
   gebundene Rotation hier praktisch bis auf die letzte angegebene Nachkommastelle mit der
   Umlaufzeit gekoppelt. Iapetus' Pol ($318{,}16^\circ /
   75{,}03^\circ$) ist, anders als bei den vier inneren mittelgroßen Monden, ein eigener,

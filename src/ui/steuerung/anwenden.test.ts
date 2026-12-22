@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import * as THREE from 'three';
 import {
-  steuerungTakt, tempoAendern, tempoAbonnieren, tempoFaktor, tempoZuruecksetzen, padZuruecksetzen,
+  steuerungTakt, tempoAendern, tempoAbonnieren, tempoFaktor, tempoZuruecksetzen, padZuruecksetzen, padSperreLoesen,
   TEMPO_START, TEMPO_MIN, TEMPO_MAX, flugStarten,
 } from './anwenden';
 import type { SteuerungUmgebung } from './anwenden';
@@ -29,6 +29,9 @@ import { kreuzAusblenden, kreuzLage, kreuzSichtbar, kreuzZuruecksetzen, zeigerVo
 import { INFO_PANEL } from '../info/konstanten';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useWerkzeug } from '../werkzeug';
+import { blenden, blendeSofort, useBlende } from '../blende';
+import { demoLaeuft, demoStarten, demoZuruecksetzen } from '../demo/ablauf';
 
 const jd = DEFAULT_STATE.time.jd;
 const s = DEFAULT_STATE.scale;
@@ -823,6 +826,55 @@ describe('steuerungTakt: Kartensperre', () => {
     expect(fahrtLaeuft()).toBe(false);
   });
 
+  it('bleibt bei offenem Werkzeug bedienbar: Es ist keine modale Karte', () => {
+    useWerkzeug.getState().oeffnen('ereignisse');
+    const mit = (p: PadRoh | null): SteuerungUmgebung => ({ ...umgebung([], null), pad: () => p, leinwand: () => l });
+    steuerungTakt(jd, 0, mit(padAttrappe()));
+    steuerungTakt(jd, 0, mit(padAttrappe({ gedrueckt: [PAD.HOCH] })));
+    expect(useStore.getState().time.paused).toBe(true);
+    useWerkzeug.getState().schliessen();
+  });
+
+  it('schließt mit Pad-B zuerst ein sichtbares Werkzeug, erst danach folgt die Draufsicht', () => {
+    useStore.getState().setCamera({ targetId: 'mars' });
+    useWerkzeug.getState().oeffnen('kamera');
+    const b = padAttrappe({ gedrueckt: [PAD.B] });
+    const takt = (p: PadRoh): void => { steuerungTakt(jd, 0, { ...umgebung([], null), pad: () => p, leinwand: () => l }); };
+    takt(padAttrappe());
+    takt(b);
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(useStore.getState().camera.targetId).toBe('mars');
+    takt(padAttrappe());
+    takt(b);
+    expect(useStore.getState().camera.targetId).toBe('sun');
+  });
+
+  it('übergeht mit Pad-B ein Werkzeug, das ausgeblendet oder in der Kino-Ruhe unsichtbar ist', () => {
+    const b = (): void => {
+      const takt = (p: PadRoh): void => { steuerungTakt(jd, 0, { ...umgebung([], null), pad: () => p, leinwand: () => l }); };
+      takt(padAttrappe());
+      takt(padAttrappe({ gedrueckt: [PAD.B] }));
+    };
+    useWerkzeug.getState().oeffnen('kamera');
+    useStore.getState().setUi({ hidden: true });
+    b();
+    expect(useWerkzeug.getState().offen).toBe('kamera');
+    useStore.getState().setUi({ hidden: false });
+    vi.useFakeTimers();
+    const hook = renderHook(() => useIdleHide());
+    try {
+      startCinema();
+      useWerkzeug.getState().oeffnen('kamera');
+      act(() => { vi.advanceTimersByTime((IDLE_HIDE_SEC + 1) * 1000); });
+      act(() => { b(); });
+      expect(useWerkzeug.getState().offen).toBe('kamera');
+    } finally {
+      hook.unmount();
+      vi.useRealTimers();
+      useWerkzeug.getState().schliessen();
+    }
+  });
+
   it('wirkt ohne offene Karte wie bisher: B fährt in die Draufsicht', () => {
     useStore.getState().setCamera({ targetId: 'mars' });
     const mit = (p: PadRoh | null): SteuerungUmgebung => ({ ...umgebung([], null), pad: () => p, leinwand: () => l });
@@ -916,5 +968,59 @@ describe('Himmel: Maßstab der gezeigten Lage', () => {
     const welt = plus(scaledPositionAt(fly.refId, bodyIndex, jd, scale), fly);
     const abstand = laenge(minus(welt, erde));
     expect(abstand).toBeGreaterThanOrEqual(MINDESTABSTAND_RADIEN * scaledRadius(bodyIndex.earth!, scale) * (1 - 1e-9));
+  });
+});
+
+describe('Controller und Demo', () => {
+  const mit = (pad: PadRoh | null, tasten: Flugtaste[] = []): SteuerungUmgebung =>
+    ({ ...umgebung(tasten, vorErde()), pad: () => pad, leinwand: () => ({ breite: 800, hoehe: 600 }) });
+  const ruhe = padAttrappe();
+  beforeEach(() => {
+    demoZuruecksetzen();
+    padSperreLoesen();
+    steuerungTakt(jd, 0, mit(ruhe));
+    demoStarten({ merken: true });
+  });
+  afterEach(() => { blendeSofort(); demoZuruecksetzen(); padSperreLoesen(); });
+
+  it('weckt mit einer Taste, die sonst nichts bewirkt, bis sie losgelassen ist', () => {
+    const menue = mit(padAttrappe({ gedrueckt: [PAD.MENUE] }));
+    for (let i = 0; i < 5; i++) steuerungTakt(jd, 0.016, menue);
+    expect(useBlende.getState().phase).toBe('zu');
+    blendeSofort();
+    expect(demoLaeuft()).toBe(false);
+    steuerungTakt(jd, 0.016, menue);
+    expect(useStore.getState().cinema.running).toBe(false);
+    steuerungTakt(jd, 0.016, mit(ruhe));
+    steuerungTakt(jd, 0.016, menue);
+    expect(useStore.getState().cinema.running).toBe(true);
+  });
+
+  it('weckt schon mit dem Druck, mit dem der Controller auftaucht', () => {
+    steuerungTakt(jd, 0.016, mit(null));
+    expect(useBlende.getState().phase).toBe('aus');
+    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.A] })));
+    expect(useBlende.getState().phase).toBe('zu');
+  });
+
+  it('ein Druck im Abblenden wirkt auch danach nicht, erst der nächste', () => {
+    blendeSofort();
+    demoZuruecksetzen();
+    blenden(() => undefined);
+    const menue = mit(padAttrappe({ gedrueckt: [PAD.MENUE] }));
+    steuerungTakt(jd, 0.016, menue);
+    blendeSofort();
+    steuerungTakt(jd, 0.016, menue);
+    expect(useStore.getState().cinema.running).toBe(false);
+    steuerungTakt(jd, 0.016, mit(ruhe));
+    steuerungTakt(jd, 0.016, menue);
+    expect(useStore.getState().cinema.running).toBe(true);
+  });
+
+  it('lässt die Kamera der Fahrt in Ruhe', () => {
+    const { fly } = useStore.getState().camera;
+    steuerungTakt(jd, 0.016, mit(ruhe, ['KeyW']));
+    expect(useStore.getState().camera.fly).toBe(fly);
+    expect(kreuzSichtbar()).toBe(false);
   });
 });

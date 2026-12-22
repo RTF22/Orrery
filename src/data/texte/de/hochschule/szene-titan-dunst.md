@@ -1,9 +1,10 @@
 # Szene: Titan im Dunst vor Saturn
 
-Die Kamera umkreist [Titan](objekt:titan) einmal fast ganz und zeigt ihn genau so, wie ihn jede
-Kamera im sichtbaren Licht zeigen würde: als einheitlich orange Kugel, deren Oberfläche der Dunst
-vollständig verbirgt – ähnlich der Wolkendecke der [Venus](objekt:venus), nur dass Titans Schleier
-aus Photochemie statt aus Schwefelsäuretröpfchen besteht. [Saturn](objekt:saturn) zieht dabei mit
+Die Kamera umkreist [Titan](objekt:titan) einmal fast ganz. Im sichtbaren Licht sähe jede Kamera
+eine einheitlich orange Kugel, deren Oberfläche der Dunst vollständig verbirgt – ähnlich der
+Wolkendecke der [Venus](objekt:venus), nur dass Titans Schleier aus organischen Teilchen
+statt aus Schwefelsäuretröpfchen besteht. Die Szene zeigt stattdessen die Karte der Oberfläche und deutet den
+Dunst als Schimmer am Rand an. [Saturn](objekt:saturn) zieht dabei mit
 guter, aber nicht garantierter Chance durchs Bild; die Begleitszene
 [Enceladus im hellen Glanz](szene:enceladus-hell) zeigt denselben Planeten aus der Nähe eines
 kleineren, helleren Mondes.
@@ -63,11 +64,13 @@ Sonde Huygens auf ihrem Abstieg am 14. Januar 2005
 
 ## Modellgrenzen
 
-- **Keine Atmosphäre im Renderer:** Titan zeigt eine aus Cassini-RADAR- und Infrarotaufnahmen
+- **Dunst nur als Schimmer:** Titan zeigt eine aus Cassini-RADAR- und Infrarotaufnahmen
   zusammengesetzte Oberflächenkarte (`ASSETS.md`), die real unter dem hier beschriebenen Dunst
-  verborgen ist; kein Randleuchten, keine Vorwärtsstreuung – nur Saturns Ring trägt in
-  `render/rings.ts` einen solchen Term, Titan als Kugel nicht. Die Albedo 0,22 (die geometrische
-  Albedo des realen Dunstes) wird auf diese Oberflächenkarte angewandt, die nicht der Dunst ist.
+  verborgen ist. Am Rand liegt ein orangefarbener Schimmer von 180 km Höhe
+  (`render/atmosphaeren.ts`), niedriger als die oben genannte abgesetzte Dunstschicht; im Gegenlicht
+  wird er bis dreimal so hell. Diese Aufhellung ist gestaltet, eine Streuung an Dunstteilchen
+  rechnet Orrery nicht. Die Albedo 0,22 (die geometrische Albedo des realen Dunstes) wird auf diese
+  Oberflächenkarte angewandt, die nicht der Dunst ist.
 - **Belichtung:** ohne `lookAtId` belichtet die Kamera auf Titan selbst (`exposureTargetId`,
   `render/exposure.ts`).
 - **Saturn:** Kugel ohne Abplattung, Ring als Scheibe ohne Dicke – dieselben Vereinfachungen wie bei
@@ -78,4 +81,4 @@ Sonde Huygens auf ihrem Abstieg am 14. Januar 2005
   beziffert das: rund 9 % der Szenenzeit im Mittel, in weniger als der Hälfte der Ziehungen überhaupt
   einmal. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { de } from '../src/ui/i18n/de';
+import { ERDKARTEN } from '../src/data/erdkarten';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten';
 
 const DATEIEN = ['ASSETS.md', 'ASSETS.de.md'] as const;
@@ -17,6 +18,19 @@ describe.each(DATEIEN)('%s', (datei) => {
       (koerper) => !new RegExp(`(texturen|textures)/${koerper}/`).test(assets),
     );
     expect(fehlend).toEqual([]);
+  });
+
+  it('nennt jede Stufe der Zusatzkarte der Erde samt Prüfsummen der Quellen', () => {
+    const quellen = JSON.parse(readFileSync('scripts/erdkarten-quellen.json', 'utf8')) as Record<
+      string, { url: string; sha256: string }
+    >;
+    for (const { pfad } of ERDKARTEN) {
+      expect(assets).toContain(`public/${pfad}`);
+    }
+    for (const { url, sha256 } of Object.values(quellen)) {
+      expect(assets).toContain(url);
+      expect(assets).toContain(sha256);
+    }
   });
 
   it('nennt den Basis-Transcoder mit seiner Lizenz', () => {

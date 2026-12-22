@@ -252,7 +252,7 @@ Radiowissenschaft auch die Allgemeine Relativitätstheorie erneut prüfen
   [Albedo und Helligkeit](thema:photometrie) für alle Planeten belegt. Nach dem dort hergeleiteten
   Streumodell (Lambert-Kugel mal Fresnel-Faktor, Materialrauheit 1) erscheint eine Kugel dieser
   Albedo im Bild bei voller Phase ohne Nachtseitenfüllung mit $0{,}640 \cdot 0{,}142 = 0{,}091$,
-  mit Füllung mit $0{,}890 \cdot 0{,}142 = 0{,}126$ – keine dieser Zahlen ist selbst eine Albedo,
+  mit Füllung mit $0{,}760 \cdot 0{,}142 = 0{,}108$ – keine dieser Zahlen ist selbst eine Albedo,
   beide sind reine Bildwerte vor der Tonwertkurve.
 - **Datenblock:** Masse und Volumenmittelradius entsprechen dem NSSDC-Faktenblatt
   ([NSSDC Mercury Fact Sheet](quelle:nssdc-mercury)); der etwas größere Äquatorradius der
@@ -267,4 +267,4 @@ Radiowissenschaft auch die Allgemeine Relativitätstheorie erneut prüfen
 - Weitere Nahaufnahmen der Innenbahn zeigt [Merkur auf der Innenbahn](szene:merkurjagd); weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

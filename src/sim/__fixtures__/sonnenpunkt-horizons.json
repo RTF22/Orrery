@@ -1,0 +1,78 @@
+{
+  "quelle": "JPL Horizons API, Beobachter 500@10, Ziel 399, Quantities 14 und 21 (siehe README)",
+  "abgerufenAm": "2026-10-02",
+  "punkte": [
+    {
+      "jdUt": 2451545.0,
+      "laengeOstDeg": 2.869866,
+      "breiteDeg": -23.171323,
+      "lichtlaufzeitMin": 8.17808762
+    },
+    {
+      "jdUt": 2452000.25,
+      "laengeOstDeg": -86.902513,
+      "breiteDeg": 4.4139,
+      "lichtlaufzeitMin": 8.3100812
+    },
+    {
+      "jdUt": 2453000.75,
+      "laengeOstDeg": 92.240319,
+      "breiteDeg": -23.484396,
+      "lichtlaufzeitMin": 8.17925565
+    },
+    {
+      "jdUt": 2454000.4,
+      "laengeOstDeg": -143.666608,
+      "breiteDeg": 0.497309,
+      "lichtlaufzeitMin": 8.34920631
+    },
+    {
+      "jdUt": 2455000.6,
+      "laengeOstDeg": 146.383012,
+      "breiteDeg": 23.546046,
+      "lichtlaufzeitMin": 8.45012767
+    },
+    {
+      "jdUt": 2456000.1,
+      "laengeOstDeg": -31.597313,
+      "breiteDeg": -2.63334,
+      "lichtlaufzeitMin": 8.26767958
+    },
+    {
+      "jdUt": 2457000.9,
+      "laengeOstDeg": 36.116038,
+      "breiteDeg": -22.959205,
+      "lichtlaufzeitMin": 8.19138098
+    },
+    {
+      "jdUt": 2458000.3,
+      "laengeOstDeg": -106.102175,
+      "breiteDeg": 7.310293,
+      "lichtlaufzeitMin": 8.38773602
+    },
+    {
+      "jdUt": 2459000.55,
+      "laengeOstDeg": 163.542779,
+      "breiteDeg": 22.089831,
+      "lichtlaufzeitMin": 8.4324382
+    },
+    {
+      "jdUt": 2461120.0,
+      "laengeOstDeg": 3.93508,
+      "breiteDeg": -0.045794,
+      "lichtlaufzeitMin": 8.28251611
+    },
+    {
+      "jdUt": 2461619.95,
+      "laengeOstDeg": 21.693891,
+      "breiteDeg": 17.866179,
+      "lichtlaufzeitMin": 8.44073656
+    },
+    {
+      "jdUt": 2464000.7,
+      "laengeOstDeg": 113.566556,
+      "breiteDeg": -15.386195,
+      "lichtlaufzeitMin": 8.20191231
+    }
+  ]
+}

@@ -11,8 +11,8 @@ Titans Atmosphäre besteht vor allem aus Stickstoff; am Boden herrscht ein Druck
 1,5 bar. Sonnenlicht zerlegt Methan in der Hochatmosphäre, daraus entstehen organische
 Verbindungen, die als orangefarbener Dunst den Mond einhüllen. Im sichtbaren Licht ist
 Titan deshalb eine gleichförmige orange Kugel. Die Oberflächenkarte der Simulation stammt
-aus Aufnahmen der Raumsonde Cassini im nahen Infrarot, in einem Wellenlängenbereich, in dem
-der Dunst durchlässig ist; die Dunsthülle selbst zeichnet die Simulation nicht. Zu den
-dunklen Flächen gehören Dünenfelder am Äquator. Am 14. Januar 2005 landete die Sonde
-Huygens auf Titan ([Huygens](quelle:esa-cassini-huygens)); Kennzahlen:
-[Faktenblatt der Saturnmonde](quelle:nssdc-saturnmonde).
+aus Aufnahmen der Raumsonde Cassini im nahen Infrarot, in einem Wellenlängenbereich, in
+dem der Dunst durchlässig ist; die Dunsthülle deutet die Simulation nur als orangefarbenen
+Schimmer am Rand an. Zu den dunklen Flächen gehören Dünenfelder am Äquator. Am 14. Januar
+2005 landete die Sonde Huygens auf Titan ([Huygens](quelle:esa-cassini-huygens));
+Kennzahlen: [Faktenblatt der Saturnmonde](quelle:nssdc-saturnmonde).

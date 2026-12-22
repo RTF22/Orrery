@@ -7,14 +7,18 @@
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
 /**
- * Julianisches Datum der Standbilder und Stationen: 01.11.2026, 10:05 UTC. Festes
- * Veröffentlichungsdatum der Langfassung.
+ * Julianisches Datum der Standbilder und Stationen: 09.01.2027, 10:05 UTC. Knapp zwei Tage
+ * nach Neumond: Von hinter dem Mond aus sind Mond und Erde fast voll beleuchtet.
  * Saturnaufnahme: 24.05.2017, 12:00 UTC.
  */
-const JD_VEROEFFENTLICHUNG = 2461345.92;
+const JD_VEROEFFENTLICHUNG = 2461414.92;
+/** Sonnenaufgang im Auftakt: 08.01.2027, 22:30 UTC; auf der Nachtseite liegen dann Europas und Afrikas Lichter. */
+const JD_NACHT = 2461414.4375;
+/** Phobos kommt gerade aus der Nachtseite des Mars; der Umlauf dauert 0,319 Tage. */
+const JD_PHOBOS = 2461415.19;
 const JD_SATURN_2017 = 2457898.0;
-/** 2,4 × dargestellter Neptunabstand im Maßstab „Schaubild“ (km), JD 2461345,92. */
-const SYSTEM_ABSTAND_KM = 2756369348;
+/** 2,4 × dargestellter Neptunabstand im Maßstab „Schaubild“ (km), JD 2461414,92. */
+const SYSTEM_ABSTAND_KM = 2756300357.5;
 
 /** Ruhige Anzeige: keine Beschriftungen, Markierungen, Spuren, Ekliptik, Bahnen, Gürtel (Fülllicht bleibt App-Standard). */
 const RUHIG = { labels: false, markers: false, spuren: false, ekliptik: false, orbits: false, belts: false } as const;
@@ -28,7 +32,7 @@ function auftakt(dauer: number, uebergang: 'schnitt' | 'blende'): Einstellung[] 
   const u = { uebergang } as const;
   return [
     {
-      id: 'auftakt-1', dauer, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 0, preset: 'schaubild',
+      id: 'auftakt-1', dauer, art: 'kamera', jdStart: JD_NACHT, tageJeSekunde: 0, preset: 'schaubild',
       anzeige: { ...RUHIG },
       punkte: [
         { t: 0, ziel: 'earth', radien: 2.6, azGrad: 160, elGrad: 6, bezug: 'sonne' },
@@ -195,7 +199,7 @@ const einstellungen: Einstellung[] = [
     },
     quellen: [],
   },
-  szenenStation('merkur', 'merkurjagd', 2, ['szene-merkurjagd'], {
+  kameraStation('merkur', 'mercury', 4.5, [50, 80], 8, 2, ['szene-merkurjagd'], {
     de: 'Merkur, der schnellste Planet, rast mit durchschnittlich 47 km/s um die Sonne. Seine Bahn ist die exzentrischste aller Planeten; im sonnennächsten Punkt ist er 46 Millionen km entfernt.',
     en: 'Mercury, the fastest planet, averages 47 km/s. Its orbit is the most eccentric of all; at its closest it is 46 million km from the Sun.',
   }, { dauer: 16.5 }),
@@ -214,17 +218,17 @@ const einstellungen: Einstellung[] = [
     quellen: ['gymnasium/objekt-venus.md'],
   },
   // Kamera hinter dem Mond, Blick über ihn zur Erde. Richtung Erde→Mond im Maßstab „Schaubild“ bei
-  // JD 2461345,92: Azimut atan2(y, x) = 121,6°, Elevation atan2(z, hypot(x, y)) = 2,1° (absolut, ekliptikal).
-  // Dazu ein Versatz von 11° in der Elevation, damit die Erde neben dem Mond frei steht: 13,1°, am Ende 15,1°.
-  kameraStation('erde-mond', 'moon', 8, [121.6, 121.6], [13.1, 15.1], 0.01, ['szene-mondtanz'], {
+  // JD 2461414,92: Azimut atan2(y, x) = −54,5°, Elevation atan2(z, hypot(x, y)) = −1,3° (absolut, ekliptikal).
+  // Dazu ein Versatz von 12,8° in der Elevation, damit die Erde neben dem Mond frei steht: 11,5°, am Ende 13,5°.
+  kameraStation('erde-mond', 'moon', 6, [-54.5, -54.5], [11.5, 13.5], 0.01, ['szene-mondtanz'], {
     de: 'Der Mond umläuft die Erde in 27,3 Tagen und zeigt ihr dabei stets dieselbe Seite. Sein Abstand schwankt zwischen rund 363 000 km und 405 000 km.',
     en: 'The Moon circles Earth in 27.3 days and always shows it the same side. Its distance varies between about 363,000 km and 405,000 km.',
   }, { dauer: 18, oberflaeche: { bis: 4 } }, 'absolut'),
-  szenenStation('mars', 'phobos-tiefflug', 0.05, ['szene-phobos-tiefflug'], {
+  szenenStation('mars', 'phobos-tiefflug', 0.012, ['szene-phobos-tiefflug'], {
     de: 'Phobos kreist rund 6 000 km über der Marsoberfläche, näher an seinem Planeten als jeder andere bekannte Mond. Dort erscheint der Mars achtzigmal so breit wie unser Vollmond.',
     en: 'Phobos orbits about 6,000 km above Mars, nearer its planet than any other known moon. There Mars looks eighty times as wide as our full Moon.',
-  }),
-  szenenStation('ceres', 'ceres-guertel', 0.02, ['szene-ceres-guertel'], {
+  }, { jdStart: JD_PHOBOS }),
+  kameraStation('ceres', 'ceres', 4.5, [40, 60], 12, 0.02, ['szene-ceres-guertel'], {
     de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, kein dichter Schwarm wie im Film. Alle Asteroiden zusammen haben wenige Prozent der Mondmasse, rund ein Drittel davon steckt in Ceres.',
     en: 'Between Mars and Jupiter the belt is no dense swarm; asteroids together have a few percent of the Moon’s mass, a third of that in Ceres.',
   }, { oberflaeche: { bis: 4 } }),
@@ -244,7 +248,7 @@ const einstellungen: Einstellung[] = [
     de: 'Neptun, 30,1 AE von der Sonne entfernt. Ihr Licht braucht gut vier Stunden bis hierher, und es kommt nur etwa ein Neunhundertstel dessen an, was die Erde erreicht.',
     en: 'Neptune, 30.1 AU from the Sun. Its light takes a good four hours to get here, and only about a nine-hundredth of what reaches Earth arrives.',
   }),
-  kameraStation('pluto', 'pluto', 45, [30, 45], 35, 0.3, ['szene-pluto-charon'], {
+  kameraStation('pluto', 'pluto', 30, [30, 45], 35, 0.3, ['szene-pluto-charon'], {
     de: 'Am Rand liegt Pluto. Sein Mond Charon ist gut halb so groß, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. New Horizons flog 2015 vorbei.',
     en: 'Charon is a good half Pluto’s size, the largest moon in the Solar System relative to its parent body. New Horizons flew past in 2015.',
   }),

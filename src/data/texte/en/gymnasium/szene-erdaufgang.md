@@ -13,5 +13,7 @@ side or the transition.
 The clock runs at almost 30 minutes per second, which makes the Earth's rotation visible.
 A space station about 400 km up circles the Earth in roughly 90 minutes and so sees about
 16 sunrises a day. In reality the atmosphere colours the transition and glows as a thin
-rim along the limb; the simulation shows the Earth without atmosphere and without clouds.
-Pictures from space: [Photojournal Earth](quelle:jpl-photojournal-earth).
+rim along the limb. The simulation shows this rim higher than in reality and without
+twilight colours; its clouds are a pattern image, not the weather of the day, and the city
+lights on the night side shine brighter than in reality. Pictures from space:
+[Photojournal Earth](quelle:jpl-photojournal-earth).

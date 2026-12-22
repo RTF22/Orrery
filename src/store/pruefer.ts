@@ -26,10 +26,14 @@ export const GEFAEHRLICHE_SCHLUESSEL: ReadonlySet<string> = new Set(['__proto__'
  * Ladevorgangs (`window.self !== window.top`, app/einbettung.ts), keine
  * Einstellung. `pruefeFeld` verwirft einen Pfad aus dieser Liste unabhängig
  * vom Wert — so kann weder ein Link (`p`) noch eine gemerkte Sitzung noch
- * eine importierte Ansicht ihn setzen. `serialize.ts` (`diff`) hält dieselbe
+ * eine importierte Ansicht ihn setzen. `ui.zentrallinie` (Schalter der
+ * Zentrallinie einer Sonnenfinsternis) ist ebenso flüchtig: nur ein Schalter
+ * der laufenden Sitzung, nie Teil von Sitzung, Ansicht oder Link. Ebenso
+ * `ui.ereignis` (Ereignisansicht samt Haltepunkt, Ansicht und Blick): ein Objektwert fällt hier
+ * als Ganzes weg, Unterpfade erreichen die Prüfung nie. `serialize.ts` (`diff`) hält dieselbe
  * Liste ein, damit der Pfad erst gar nicht in einen Patch gelangt.
  */
-export const FLUECHTIGE_PFADE: ReadonlySet<string> = new Set(['ui.eingebettet']);
+export const FLUECHTIGE_PFADE: ReadonlySet<string> = new Set(['ui.eingebettet', 'ui.zentrallinie', 'ui.ereignis']);
 
 export function istPlain(x: unknown): x is Plain {
   return x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -59,7 +63,7 @@ const BOOLESCHE_RECORDS: ReadonlySet<string> = new Set(['visible', 'ui.panels'])
  * Wertebereiche je Zahlpfad. Seit Etappe 2 liest der Import fremde Dateien,
  * „endlich" genügt darum nicht mehr. Die Grenzen sind Zwillinge der Regler
  * und der Kameraeingabe: GROESSE_MIN/MAX in ScalePanel, RATE_MAX in
- * TimePanel, die Reglergrenzen in DisplayPanel und ScalePanel,
+ * Zeitleiste, die Reglergrenzen in DisplayPanel und ScalePanel,
  * MIN_/MAX_DISTANCE_KM und ELEVATION_GRENZE in render/camera/flug.ts.
  * store/ darf weder ui/ noch render/ importieren, deshalb stehen die Zahlen
  * hier noch einmal; wer dort eine Grenze ändert, zieht sie hier nach. Ein
@@ -72,7 +76,7 @@ const BOOLESCHE_RECORDS: ReadonlySet<string> = new Set(['visible', 'ui.panels'])
  * Lage im Flug reicht wie `camera.distance` bis 10¹³ km. Zwilling des
  * Lautstärkereglers in `ui/panels/MusikSteuerung.tsx`. `camera.geo.fovDeg` ist
  * Zwilling des Zoomreglers in `ui/panels/CameraPanel.tsx`; `camera.geo.lupe` ist
- * Zwilling des Lupenreglers in `ui/panels/ScalePanel.tsx`.
+ * Zwilling des Lupenreglers in `ui/panels/CameraPanel.tsx`.
  */
 const BEREICHE: Readonly<Record<string, readonly [number, number]>> = {
   'time.jd': [JD_MIN, JD_MAX],

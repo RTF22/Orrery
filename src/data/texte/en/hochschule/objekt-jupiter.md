@@ -253,8 +253,8 @@ than older radiation balances suggested.
   none at all (9.5° versus 2.1° permissible solar elevation above the orbital plane); seen from
   Jupiter, the Sun has, on average, an angular radius of only $0.051^\circ$, markedly smaller than the angular
   radii of the four moons themselves, so their shadows appear as sharp black spots
-  ([Eclipses](thema:finsternis)). As with Jupiter's own shadow on Saturn, this one carries no umbra
-  colour either. The moons' orbits are referred to Jupiter's equatorial plane
+  ([Eclipses](thema:finsternis)). Unlike Jupiter's colour-neutral shadow, Orrery sets the umbra of the moons to
+  black. The moons' orbits are referred to Jupiter's equatorial plane
   (`frame: 'parentEquator'`, pole from this dataset) rather than each moon's own Laplace plane; the
   resulting deviation is small, 0.02°, for Io and Europa, still moderate, 0.12°, for Ganymede, and
   largest, 0.4°, for Callisto (see

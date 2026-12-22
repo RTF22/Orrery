@@ -1,26 +1,30 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { dargestellterMassstab } from '../store/himmelsansicht';
 import * as THREE from 'three';
 import type { LightingSettings } from './lighting';
 import { exposureFor } from './exposure';
 import { SCALE_PRESETS } from '../sim/scale';
 import { projiziereZug } from './treffer';
+import type { Systemradien } from './bahnverlauf';
 
 // Die Körper laden nichts mehr selbst (siehe texturen.ts unten); hier
 // interessiert nur die Bahnlinien-Verdrahtung, daher ein leerer Ersatz.
 const koerperUpdateSpion = vi.fn();
+let testMeshes = new Map<string, THREE.Mesh>();
 vi.mock('./bodies', () => ({
   createBodyViews: () => ({
-    meshes: new Map(), update: koerperUpdateSpion, setzeTextur: vi.fn(), texturBreite: () => 0,
+    meshes: testMeshes, update: koerperUpdateSpion, setzeTextur: vi.fn(), texturBreite: () => 0,
+    schattenUniforms: () => undefined, passeFeinheitAn: vi.fn(), dispose: vi.fn(),
   }),
 }));
 
 // Der KTX2-Lader braucht eine echte Grafikkarte und Worker; geprüft wird er
-// im Browser. Hier bleibt jede Ladung offen.
+// im Browser. Hier bleibt jede Ladung offen, wenn ein Test nichts anderes setzt.
 const freigabeSpion = vi.fn();
+let ladeErsatz: (pfad: string) => Promise<THREE.Texture> = () => new Promise(() => {});
 vi.mock('./texturen', async (original) => ({
   ...(await original<typeof import('./texturen')>()),
-  erzeugeKtx2Lader: () => ({ lade: () => new Promise(() => {}), freigeben: freigabeSpion }),
+  erzeugeKtx2Lader: () => ({ lade: (pfad: string) => ladeErsatz(pfad), freigeben: freigabeSpion }),
 }));
 
 // Die Ringe laden ihre Textur weiterhin beim Aufbau über THREE.TextureLoader
@@ -33,8 +37,9 @@ vi.mock('./rings', () => ({
 
 // Die Gürtel legen beim ersten update() bis zu 50 000 Bahnelemente je Wolke
 // an (belts.ts); geprüft wird das dort. Hier zählt nur die Verdrahtung.
+const guertelUpdateSpion = vi.fn();
 vi.mock('./belts', () => ({
-  createBeltViews: () => ({ update: vi.fn(), dispose: vi.fn() }),
+  createBeltViews: () => ({ update: guertelUpdateSpion, dispose: vi.fn() }),
 }));
 
 // Das Label-Overlay legt DOM-Knoten an; in der Node-Testumgebung gibt es
@@ -44,7 +49,8 @@ vi.mock('./belts', () => ({
 // nicht aus.
 const labelsUpdateSpion = vi.fn();
 let testScheiben: import('./treffer').Scheibe[] = [];
-vi.mock('./labels', () => ({
+vi.mock('./labels', async (original) => ({
+  ...(await original<typeof import('./labels')>()),
   createLabelOverlay: () => ({
     update: labelsUpdateSpion,
     dispose: vi.fn(),
@@ -54,6 +60,7 @@ vi.mock('./labels', () => ({
 }));
 
 const updateSpion = vi.fn();
+const staerkeSpion = vi.fn();
 /**
  * Bahnlinien, wie sie die reale orbits.ts in `lines` hielte (Entwurf
  * Klickflächen §4.4: kandidaten() liest Sichtbarkeit und Puffer daraus).
@@ -62,7 +69,7 @@ const updateSpion = vi.fn();
  */
 let testLinien = new Map<string, THREE.Line>();
 vi.mock('./orbits', () => ({
-  createOrbitLines: () => ({ update: updateSpion, lines: testLinien }),
+  createOrbitLines: () => ({ update: updateSpion, setStaerke: staerkeSpion, lines: testLinien }),
 }));
 
 const { buildScene } = await import('./scene');
@@ -85,7 +92,7 @@ function fakeContext(): import('./renderer').RenderContext {
       getPixelRatio: () => 1, capabilities: { maxTextureSize: 16384 },
     } as unknown as THREE.WebGLRenderer,
     resize: () => {},
-    setPixelRatioCap: () => {},
+    setBildmitte: () => {}, setPixelRatioCap: () => {},
     afterResize: null,
     dispose: () => {},
   };
@@ -103,8 +110,70 @@ describe('buildScene — Bahnlinien', () => {
     expect(updateSpion).toHaveBeenCalledTimes(50);
     expect(updateSpion).toHaveBeenLastCalledWith(
       expect.any(THREE.Vector3), DEFAULT_STATE.visible, DEFAULT_STATE.display.orbits,
-      2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null,
+      2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null, expect.anything(),
     );
+  });
+
+  it('reicht die Bahnstärke an die Linien weiter', () => {
+    buildScene(fakeContext(), fakeOverlay, (k) => k).setBahnstaerke(0.4);
+    expect(staerkeSpion).toHaveBeenLastCalledWith(0.4);
+  });
+
+  describe('Körper im Bild', () => {
+    const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
+    const mitKamera = (camera: Partial<typeof DEFAULT_STATE.camera>) => ({
+      ...DEFAULT_STATE, camera: { ...DEFAULT_STATE.camera, ...camera },
+    });
+    const kugel = (radius: number, abstand: number): THREE.Mesh => {
+      const mesh = new THREE.Mesh();
+      mesh.scale.setScalar(radius);
+      mesh.position.set(0, 0, -abstand);
+      return mesh;
+    };
+    /** Die Radien, die die Linien im letzten Bild bekommen haben. */
+    const letzteRadien = () => updateSpion.mock.lastCall?.[7] as Systemradien | null;
+    afterEach(() => { testMeshes = new Map(); });
+
+    it('reicht die scheinbaren Radien aus dem laufenden Bild durch, auch im Flug', () => {
+      const mesh = kugel(1, 1000);
+      testMeshes = new Map([['mars', mesh]]);
+      const ctx = fakeContext();
+      const szene = buildScene(ctx, overlay, (k) => k);
+      for (const mode of ['attached', 'fly'] as const) {
+        mesh.position.set(0, 0, -1000);
+        // Erst das Update der Körper setzt die Lage dieses Bildes.
+        koerperUpdateSpion.mockImplementationOnce(() => { mesh.position.set(0, 0, -10); });
+        szene.update(2451545.0, 0.016, mitKamera({ mode, targetId: 'earth' }));
+        const radiusPx = 600 / (20 * Math.tan((ctx.camera.fov * Math.PI) / 360));
+        expect(letzteRadien()?.fremdRadius('earth'), mode).toBeCloseTo(radiusPx, 6);
+      }
+    });
+
+    it('zählt nur sichtbare Körper des laufenden Bildes', () => {
+      const mesh = kugel(1, 10);
+      testMeshes = new Map([['mars', mesh]]);
+      const szene = buildScene(fakeContext(), overlay, (k) => k);
+      szene.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(letzteRadien()?.fremdRadius('earth')).toBeGreaterThan(0);
+      mesh.visible = false;
+      szene.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(letzteRadien()?.fremdRadius('earth')).toBe(0);
+    });
+
+    it('gibt in der Himmelsansicht keine Radien weiter', () => {
+      testMeshes = new Map([['mars', kugel(1, 10)]]);
+      buildScene(fakeContext(), overlay, (k) => k)
+        .update(2451545.0, 0.016, mitKamera({ mode: 'geozentrisch', targetId: 'mars' }));
+      expect(letzteRadien()).toBeNull();
+    });
+
+    it('meldet der Beschriftung die Himmelsansicht', () => {
+      const szene = buildScene(fakeContext(), overlay, (k) => k);
+      szene.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(labelsUpdateSpion.mock.lastCall?.[6]).toBe(false);
+      szene.update(2451545.0, 0.016, mitKamera({ mode: 'geozentrisch', targetId: 'mars' }));
+      expect(labelsUpdateSpion.mock.lastCall?.[6]).toBe(true);
+    });
   });
 });
 
@@ -192,6 +261,22 @@ describe('buildScene — Zeiger und Treffer', () => {
     testScheiben = [];
   });
 
+  it('gibt die Atmosphärenhüllen nicht an Beschriftung und Trefferscheiben weiter', () => {
+    const erde = new THREE.Mesh();
+    erde.name = 'earth';
+    erde.position.set(0, 0, -10);
+    testMeshes = new Map([['earth', erde]]);
+    const ctx = fakeContext();
+    const szene = buildScene(ctx, { clientWidth: 800, clientHeight: 600 } as HTMLElement, (k) => k);
+    szene.update(2451545.0, 0.016, DEFAULT_STATE);
+    expect(ctx.scene.getObjectByName('atmosphaere-earth')!.visible).toBe(true);
+    expect([...testMeshes.keys()]).toEqual(['earth']);
+    // Aus diesen Einträgen entstehen die Trefferscheiben: der Körper mit seinem eigenen Radius.
+    const eintraege = labelsUpdateSpion.mock.lastCall?.[0] as { id: string; radiusUnits: number }[];
+    expect(eintraege.map((e) => [e.id, e.radiusUnits])).toEqual([['earth', 1]]);
+    testMeshes = new Map();
+  });
+
   it('prüft trefferBei gegen die Kandidaten des letzten Bildes', () => {
     testScheiben = [mars];
     const szene = buildScene(fakeContext(), fakeOverlay, (k) => k);
@@ -272,6 +357,64 @@ describe('buildScene — Zeiger und Treffer', () => {
   });
 });
 
+describe('buildScene — zurückgetretene Bahnen', () => {
+  const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
+  afterEach(() => { testMeshes = new Map(); testLinien = new Map(); });
+
+  /**
+   * Szene mit Jupiter im gewünschten scheinbaren Radius und genau einer Bahn
+   * durch die Bildmitte. Liefert den Treffer dort, per Klick und per Hover.
+   */
+  function trefferMitte(bahn: string, radiusPx: number, camera: Partial<typeof DEFAULT_STATE.camera> = {}) {
+    const ctx = fakeContext();
+    const jupiter = new THREE.Mesh();
+    const halb = Math.tan((ctx.camera.fov * Math.PI) / 360);
+    jupiter.scale.setScalar(1);
+    jupiter.position.set(0, 0, 300 / (radiusPx * halb));
+    testMeshes = new Map([['jupiter', jupiter]]);
+    const geometrie = new THREE.BufferGeometry();
+    geometrie.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    testLinien = new Map([[bahn, new THREE.Line(geometrie)]]);
+    const state = { ...DEFAULT_STATE, camera: { ...DEFAULT_STATE.camera, ...camera } };
+    const szene = buildScene(ctx, overlay, (k) => k);
+    szene.update(2451545.0, 5, state);
+    szene.update(2451545.0, 5, state);
+    // Zwei Punkte beiderseits der Blickachse: Die Bahn läuft durch die Bildmitte.
+    const mitte = ctx.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(100);
+    const quer = new THREE.Vector3(1, 0, 0).applyQuaternion(ctx.camera.quaternion).multiplyScalar(5);
+    const attr = geometrie.getAttribute('position') as THREE.BufferAttribute;
+    attr.setXYZ(0, mitte.x - quer.x, mitte.y - quer.y, mitte.z - quer.z);
+    attr.setXYZ(1, mitte.x + quer.x, mitte.y + quer.y, mitte.z + quer.z);
+    szene.setZeiger({ x: 400, y: 300, art: 'maus' });
+    szene.update(2451545.0, 0, state);
+    const klick = szene.trefferBei(400, 300, 'maus');
+    expect(szene.hervorgehoben()).toBe(klick);
+    return klick;
+  }
+
+  it('vor einem großen Jupiter trifft die Marsbahn nicht mehr, die Iobahn schon', () => {
+    expect(trefferMitte('mars', 200)).toBeNull();
+    expect(trefferMitte('io', 200)).toBe('io');
+    expect(trefferMitte('jupiter', 200)).toBe('jupiter');
+  });
+
+  it('ohne großen Körper treffen alle Bahnen', () => {
+    for (const id of ['mars', 'io', 'jupiter']) expect(trefferMitte(id, 5), id).toBe(id);
+  });
+
+  it('in der Himmelsansicht trifft die Mondbahn auch vor großen Körpern', () => {
+    expect(trefferMitte('moon', 200, { mode: 'geozentrisch', targetId: 'jupiter' })).toBe('moon');
+  });
+});
+
+describe('buildScene — Kantenglättung der Punkte', () => {
+  it.each([['high', 4], ['low', 0]] as const)('gibt den Gürteln auf Stufe %s die Probenzahl %i', (tier, proben) => {
+    buildScene(fakeContext(), fakeOverlay, (k) => k)
+      .update(2451545.0, 0.016, { ...DEFAULT_STATE, quality: { tier } });
+    expect(guertelUpdateSpion.mock.lastCall?.[7]).toBe(proben);
+  });
+});
+
 describe('buildScene — Texturstand', () => {
   it('meldet den Texturstand aller Körper mit Stufen, anfangs ohne geladene Stufe', () => {
     const handle = buildScene(fakeContext(), fakeOverlay, (k) => k);
@@ -297,6 +440,55 @@ describe('buildScene — Texturstand', () => {
     handle.dispose();
     expect(ctx.scene.children).toHaveLength(0);
     expect(geometrieFrei).toHaveBeenCalled();
+  });
+
+  describe('Zusatzkarte der Erde', () => {
+    const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
+    const offen = (): Promise<THREE.Texture> => new Promise(() => {});
+    afterEach(() => { testMeshes = new Map(); ladeErsatz = offen; koerperUpdateSpion.mockReset(); });
+
+    it('wird erst nach allen Startladungen angefordert, auch wenn die Erde groß im Bild steht', async () => {
+      const erde = new THREE.Mesh();
+      erde.position.set(0, 0, -5);
+      testMeshes = new Map([['earth', erde]]);
+      const pfade: string[] = [];
+      const fertig: (() => void)[] = [];
+      ladeErsatz = (pfad) => {
+        pfade.push(pfad);
+        return new Promise((ok) => { fertig.push(() => { ok(new THREE.Texture()); }); });
+      };
+      const zusatz = () => pfade.filter((p) => p.includes('/zusatz-'));
+      const handle = buildScene(fakeContext(), overlay, (k) => k);
+      const start = fertig.splice(0);
+      expect(start).toHaveLength(29);
+      const ruhe = () => new Promise<void>((r) => { setTimeout(r, 0); });
+
+      for (const f of start.slice(1)) f();
+      await ruhe();
+      handle.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(zusatz()).toEqual([]);
+
+      start[0]!();
+      await ruhe();
+      handle.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(zusatz()).toEqual(['textures/earth/zusatz-1024.ktx2']);
+      expect(handle.erdkartenStand()).toBe(0);
+      handle.dispose();
+    });
+
+    it('wird vor den Körpern aktualisiert, damit Blende und Albedofaktor im selben Bild passen', async () => {
+      const modul = await import('./erdoberflaeche');
+      const folge: string[] = [];
+      const spion = vi.spyOn(modul, 'erzeugeErdoberflaeche').mockReturnValue({
+        uniforms: {} as import('./erdoberflaeche').ErdUniforms,
+        update: () => { folge.push('erdoberflaeche'); }, stand: () => 0, dispose: () => {},
+      });
+      koerperUpdateSpion.mockImplementation(() => { folge.push('koerper'); });
+      const handle = buildScene(fakeContext(), fakeOverlay, (k) => k);
+      handle.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(folge).toEqual(['erdoberflaeche', 'koerper']);
+      spion.mockRestore();
+    });
   });
 
   it('legt die Himmelskugel an und meldet anfangs keine geladene Himmelsstufe', () => {

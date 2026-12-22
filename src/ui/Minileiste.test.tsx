@@ -2,11 +2,14 @@
 import {
   describe, it, expect, beforeEach, afterEach, vi,
 } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { Minileiste, KnopfZurueck } from './Minileiste';
 import { useStore, DEFAULT_STATE } from '../store';
 import { startCinema, stopCinema, noteUserInput } from './cinemaControl';
 import { tickCinema } from '../app/cinema';
+import { starteEreignis } from './ereignisse/ablauf';
+import { handleShortcut } from './shortcuts/useShortcuts';
+import { blendeSofort } from './blende';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
 
@@ -132,7 +135,7 @@ describe('Minileiste', () => {
 
 describe('KnopfZurueck', () => {
   it('fehlt außerhalb des iframes', () => {
-    render(<KnopfZurueck ueberBogenreiter={false} />);
+    render(<KnopfZurueck ueberLeiste={false} />);
     expect(screen.queryByRole('link')).toBeNull();
   });
 
@@ -140,7 +143,7 @@ describe('KnopfZurueck', () => {
     const state = structuredClone(DEFAULT_STATE);
     state.ui.eingebettet = true;
     useStore.getState().replaceAll(state);
-    render(<KnopfZurueck ueberBogenreiter={false} />);
+    render(<KnopfZurueck ueberLeiste={false} />);
     const link = screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' });
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener');
@@ -154,7 +157,7 @@ describe('KnopfZurueck', () => {
     state.camera.mode = 'attached';
     state.camera.targetId = 'mars';
     useStore.getState().replaceAll(state);
-    render(<KnopfZurueck ueberBogenreiter={false} />);
+    render(<KnopfZurueck ueberLeiste={false} />);
     const link = screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' });
     fireEvent.click(link);
     expect(link.getAttribute('href')).toContain('body=mars');
@@ -165,7 +168,7 @@ describe('KnopfZurueck', () => {
     state.ui.eingebettet = true;
     state.ui.hidden = false;
     useStore.getState().replaceAll(state);
-    render(<KnopfZurueck ueberBogenreiter={false} />);
+    render(<KnopfZurueck ueberLeiste={false} />);
     expect(screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' })).toBeTruthy();
   });
 
@@ -174,7 +177,7 @@ describe('KnopfZurueck', () => {
     state.ui.eingebettet = true;
     useStore.getState().replaceAll(state);
     useSteuerKarte.setState({ offen: true });
-    render(<KnopfZurueck ueberBogenreiter={false} />);
+    render(<KnopfZurueck ueberLeiste={false} />);
     expect(screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' }).hasAttribute('inert')).toBe(true);
   });
 
@@ -188,7 +191,7 @@ describe('KnopfZurueck', () => {
     state.camera.mode = 'attached';
     state.camera.targetId = 'venus';
     useStore.getState().replaceAll(state);
-    render(<KnopfZurueck ueberBogenreiter={false} />);
+    render(<KnopfZurueck ueberLeiste={false} />);
     const link = screen.getByRole('link', { name: 'Auf orrery3d.de öffnen' });
     expect(link.getAttribute('href')).toBe('https://orrery3d.de/');
 
@@ -204,17 +207,33 @@ describe('KnopfZurueck', () => {
     expect(link.getAttribute('href')).toContain('body=jupiter');
   });
 
-  // Fix-Runde 1, C3: Im Kompaktmodus bei eingeblendeter Oberfläche sitzt der
-  // Bogenreiter an derselben Ecke unten rechts (.bogenreiter in index.css,
+  // Fix-Runde 1, C3: Im Kompaktmodus bei eingeblendeter Oberfläche liegt die
+  // Werkzeugleiste am unteren Rand (.werkzeugleiste in index.css,
   // App.tsx). Der Knopf zurück rückt dann darüber, statt ihn zu verdecken.
-  it('rückt bei ueberBogenreiter höher, sonst unten rechts wie gehabt', () => {
+  it('rückt bei ueberLeiste höher, sonst unten rechts wie gehabt', () => {
     const state = structuredClone(DEFAULT_STATE);
     state.ui.eingebettet = true;
     useStore.getState().replaceAll(state);
-    const { rerender } = render(<KnopfZurueck ueberBogenreiter={false} />);
+    const { rerender } = render(<KnopfZurueck ueberLeiste={false} />);
     expect(screen.getByRole('link').className).toContain('bottom-3');
-    expect(screen.getByRole('link').className).not.toContain('bottom-16');
-    rerender(<KnopfZurueck ueberBogenreiter />);
-    expect(screen.getByRole('link').className).toContain('bottom-16');
+    expect(screen.getByRole('link').className).not.toContain('ueber-leiste');
+    rerender(<KnopfZurueck ueberLeiste />);
+    expect(screen.getByRole('link').className).toContain('ueber-leiste');
+  });
+});
+
+describe('Minileiste bei einer Sonnenfinsternis', () => {
+  it('bietet Ansichtswahl und „Kamera folgt“', () => {
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+    starteEreignis('sofi-2026-08-12');
+    useStore.getState().setUi({ hidden: true });
+    render(<Minileiste untaetig={false} />);
+    expect(screen.queryByRole('button', { name: 'Kamera folgt' })).toBeNull();
+    act(() => { handleShortcut('r'); });
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera folgt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aus dem All' }));
+    act(() => { blendeSofort(); });
+    expect(useStore.getState().ui.ereignis?.ansicht).toBe('all');
+    expect(screen.getByRole('button', { name: 'Vom Boden' }).getAttribute('aria-pressed')).toBe('false');
   });
 });

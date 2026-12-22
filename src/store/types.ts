@@ -28,12 +28,29 @@ export const INFO_TEILUNG_MIN = 0.2;
 export const INFO_TEILUNG_MAX = 0.9;
 
 /**
- * Grenzen der linken Seitenleiste (Entwurf Phase 5 §3.1). Zwillinge des
- * Bereichs in store/pruefer.ts. Die wirksame Obergrenze (40 % der
- * Fensterbreite) rechnet die Leiste selbst aus (ui/Seitenleiste.tsx).
+ * Grenzen der Breite der früheren linken Seitenleiste; der Prüfer
+ * (store/pruefer.ts) nimmt den Wert aus alten Sitzungen weiter an.
  */
 export const LEISTE_BREITE_MIN_REM = 14;
 export const LEISTE_BREITE_MAX_REM = 32;
+
+/**
+ * Eigener Blick in der Bodenansicht: Ablage der Bildmitte von der Sonne in
+ * Azimut (nach rechts) und Höhe, damit er im Zeitraffer mit ihr zieht; dazu der
+ * vertikale Bildwinkel.
+ */
+export interface BodenBlick { seitDeg: number; hochDeg: number; fovDeg: number }
+
+export interface EreignisZustand {
+  kennung: string;
+  stopJd: number | null;
+  /** Vom Ort der Finsternis auf der Erde oder aus dem All; Mondfinsternisse kennen nur `all`. */
+  ansicht: 'boden' | 'all';
+  /** Eigener Blick in der Bodenansicht; `null`: Die Kamera folgt der Regie (render/boden/regie.ts). */
+  blick: BodenBlick | null;
+  /** Tempo von vor dem Ereignis, zu dem das Verlassen zurückkehrt; `null`: Echtzeit. */
+  tempoDavor: number | null;
+}
 
 /**
  * Der gesamte einstellbare Zustand der Anwendung — eine einzige serialisierbare
@@ -49,6 +66,8 @@ export interface AppState {
     belts: boolean;
     /** Band der Milchstraße als Himmelshintergrund (render/milchstrasse.ts). */
     milchstrasse: boolean;
+    /** Wolken auf der Erde, ein Musterbild (render/erdoberflaeche.ts). */
+    wolken: boolean;
     /**
      * Nur in der Himmelsansicht (Entwurf geozentrische Sicht §5): Spuren der
      * Planeten über 365 Tage, Ekliptik und Himmelsäquator (render/himmelslinien.ts).
@@ -116,6 +135,8 @@ export interface AppState {
   ton: { modus: TonModus; lautstaerke: number; stumm: boolean };
   ui: {
     hidden: boolean;
+    /** Läuft die Demo nach dem Start und bei Ruhe von selbst an (ui/demo/)? */
+    demoBeiRuhe: boolean;
     /**
      * Läuft Orrery in einem fremden iframe (Feature Einbettung und
      * Präsentationsmodus)? Eine Laufzeittatsache, einmal beim Start aus
@@ -126,17 +147,31 @@ export interface AppState {
      * Sitzung noch ein Link noch eine Ansicht kann sie darum setzen.
      */
     eingebettet: boolean;
+    /**
+     * Zentrallinie der Sonnenfinsternis auf der Erde (Entwurf Finsternisse
+     * §14 Nr. 6). Flüchtig wie `eingebettet`: steht in `FLUECHTIGE_PFADE`
+     * und gelangt nie in Sitzung, Ansicht oder Link.
+     */
+    zentrallinie: boolean;
+    /**
+     * Ereignisansicht (Entwurf finsternisse §7.3, §15): Kennung aus
+     * data/ereignisse.ts, Haltepunkt des Zeitraffers und Ansicht. Solange
+     * `stopJd` gesetzt ist, läuft die Vorstellung von selbst. Flüchtig wie
+     * `zentrallinie`: nie in Sitzung, Ansicht oder Link (FLUECHTIGE_PFADE).
+     */
+    ereignis: EreignisZustand | null;
     panels: Record<string, boolean>;
     /** Muss mit `Sprache` in ui/i18n/index.ts übereinstimmen; i18n.test.ts prüft die Tabellen. */
     language: 'de' | 'en';
     /**
      * Infopanel (Entwurf 4c §4.6): Niveaustufe der Texte, Breite der
-     * rechten Spalte in rem, Anteil des oberen Segments (0,2 bis 0,9) und
+     * rechten Spalte in rem und
      * ein per Verweis gewähltes Thema, das bis zum nächsten Ziel- oder
-     * Szenenwechsel den Text stellt.
+     * Szenenwechsel den Text stellt. `teilung` ist ohne Wirkung und bleibt
+     * für alte Sitzungen und Ansichten lesbar.
      */
     info: { niveau: Niveau; breiteRem: number; teilung: number; thema: string | null };
-    /** Linke Seitenleiste (Entwurf Phase 5 §3.1): Breite in rem. Offen/zu steht in `panels.leiste`. */
+    /** Breite der früheren linken Seitenleiste in rem; ohne Wirkung, bleibt für alte Sitzungen lesbar. */
     leiste: { breiteRem: number };
   };
 }

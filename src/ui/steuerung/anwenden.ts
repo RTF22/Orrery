@@ -10,13 +10,17 @@ import {
 import type { Absicht, GezeigtePose } from '../../render/camera/flug';
 import { cinemaAktiv, noteUserInput, stopCinema } from '../cinemaControl';
 import { fahreZu, fahreZuSystem, fahrtAbbrechen } from '../kamerafahrt';
-import { himmelSchwenken } from '../himmelsmodus';
+import { himmelSchwenken, HIMMEL_ZOOM_JE_S } from '../himmelsmodus';
+import { bodenGilt, bodenSchwenken, bodenZoomen } from '../../render/boden/blick';
 import { dargestellterMassstab, himmelsansicht } from '../../store/himmelsansicht';
 import { blickzielVon } from '../../render/camera/cinema';
-import { eingabeMelden, zeigerAusgeblendet } from '../idle';
+import { eingabeMelden, oberflaecheJetztSichtbar, zeigerAusgeblendet } from '../idle';
+import { blendeSchliesst } from '../blende';
+import { demoLaeuft, demoWecken } from '../demo/ablauf';
 import { handleShortcut } from '../shortcuts/useShortcuts';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useWerkzeug } from '../werkzeug';
 import { padAuswerten, PAD } from './gamepad';
 import type { PadAbsicht, PadBild, PadRoh, Stick } from './gamepad';
 import { tastenAbsicht } from './tastatur';
@@ -35,6 +39,9 @@ import type { Leinwand } from './kreuz';
 export const TEMPO_START = 0.5;
 export const TEMPO_MIN = 0.02;
 export const TEMPO_MAX = 20;
+
+/** Schwenk in der Bodenansicht in Bildhöhen je Sekunde. */
+const BODEN_SCHWENK_JE_S = 0.7;
 
 let tempo = TEMPO_START;
 const tempoHoerer = new Set<(wert: number) => void>();
@@ -263,12 +270,19 @@ let padVorher: boolean[] | null = null;
 let lbVorher = false;
 /** LB wurde losgelassen, während Stick oder Trigger lenkten (Nachtrag §13.3). */
 let padGesperrt = false;
+/** Eine Eingabe hat die Demo beendet oder fiel in eine Blende; der Controller wirkt erst wieder, wenn er einmal ganz ruht. */
+let padBisRuhe = false;
 
 /** Vergisst den Controller: beim Trennen und für Tests. Das nächste Auftauchen gilt wieder als erstes. */
 export function padZuruecksetzen(): void {
   padVorher = null;
   lbVorher = false;
   padGesperrt = false;
+}
+
+/** Für Tests: auch die Sperre nach dem Aufwachen aus der Demo vergessen. */
+export function padSperreLoesen(): void {
+  padBisRuhe = false;
 }
 
 const lenkt = (a: PadAbsicht): boolean => a.links.x !== 0 || a.links.y !== 0 || a.vor !== 0;
@@ -312,6 +326,21 @@ function padTakt(u: SteuerungUmgebung): PadTakt {
 
 /** Bewegung eines Bildes, die Tastatur vor dem Controller. */
 function bewegen(jd: number, dt: number, u: SteuerungUmgebung, bild: PadBild | null): void {
+  if (bodenGilt()) {
+    // Sonnenfinsternis vom Boden: wie im Himmel schwenken und zoomen, kein Flug.
+    const { gehalten } = u.tasten();
+    const a = bild?.absicht;
+    let absicht = gehalten.size > 0 ? tastenAbsicht(gehalten) : null;
+    if (absicht === null && a !== undefined && lenkt(a) && !padGesperrt) {
+      absicht = { vor: -a.links.y, seit: a.links.x, hoch: a.vor };
+    }
+    if (absicht === null) return;
+    if (absicht.seit !== 0 || absicht.vor !== 0) {
+      bodenSchwenken(absicht.seit * BODEN_SCHWENK_JE_S * dt, absicht.vor * BODEN_SCHWENK_JE_S * dt);
+    }
+    if (absicht.hoch !== 0) bodenZoomen(HIMMEL_ZOOM_JE_S ** (-absicht.hoch * dt));
+    return;
+  }
   if (useStore.getState().camera.mode === 'geozentrisch') {
     // Himmelsansicht (Entwurf geozentrische Sicht §10 Punkt 5): Tasten und
     // linker Stick schwenken und zoomen, mit und ohne Shift/LB; kein Flug.
@@ -363,6 +392,8 @@ export const KREUZ_HOEHEN_JE_S = 1;
  * geweckt und zeigt es weiter unten über `bild.eingabe` wieder.
  */
 function kreuzTakt(dt: number, u: SteuerungUmgebung, pad: PadTakt): void {
+  // Vom Boden aus gibt es nichts anzuwählen.
+  if (bodenGilt()) { kreuzWeg(u); return; }
   const leinwand = u.leinwand?.();
   if (leinwand === undefined) return;
   if (zeigerAusgeblendet()) kreuzAusblenden();
@@ -372,7 +403,7 @@ function kreuzTakt(dt: number, u: SteuerungUmgebung, pad: PadTakt): void {
     const r = bild.absicht.rechts;
     const weg = leinwand.hoehe * KREUZ_HOEHEN_JE_S * dt;
     if (r.x !== 0 || r.y !== 0) kreuzBewegen(r.x * weg, r.y * weg, leinwand);
-    if (bild.flanken.includes(PAD.R3)) kreuzMitte(leinwand);
+    if (bild.flanken.includes(PAD.R3)) kreuzMitte();
   }
   if (pad.getrennt) kreuzAusblenden();
   if (kreuzSichtbar()) {
@@ -404,9 +435,10 @@ const KUERZEL_TASTEN: Readonly<Partial<Record<number, string>>> = {
  * Tasten eines Bildes, nach Bewegung und Fadenkreuz (§5.3): A fährt zum
  * Körper unter dem Kreuz (ohne Treffer nichts), B in die Draufsicht auf das
  * System, die übrigen belegten Tasten rufen ihr Tastenkürzel. R3 wirkt im
- * Fadenkreuz-Takt; X, L3 und die Xbox-Taste bleiben frei.
+ * Fadenkreuz-Takt; X, L3 und die Xbox-Taste bleiben frei. War beim Druck ein
+ * Werkzeug zu sehen (`sichtbar`), schließt B zuerst dieses.
  */
-function padTasten(bild: PadBild, u: SteuerungUmgebung): void {
+function padTasten(bild: PadBild, u: SteuerungUmgebung, sichtbar: boolean): void {
   for (const t of bild.flanken) {
     if (t === PAD.A) {
       const leinwand = u.leinwand?.();
@@ -415,7 +447,8 @@ function padTasten(bild: PadBild, u: SteuerungUmgebung): void {
       const id = u.trefferBei?.(x, y) ?? null;
       if (id !== null) fahreZu(id);
     } else if (t === PAD.B) {
-      fahreZuSystem();
+      if (sichtbar && useWerkzeug.getState().offen !== null) useWerkzeug.getState().schliessen();
+      else fahreZuSystem();
     } else {
       const taste = KUERZEL_TASTEN[t];
       if (taste !== undefined) handleShortcut(taste);
@@ -447,6 +480,40 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
   else if (useSteuerKarte.getState().offen) useSteuerKarte.getState().schliessen();
 }
 
+/** Blendet das Fadenkreuz und seinen Hover aus. */
+function kreuzWeg(u: SteuerungUmgebung): void {
+  kreuzAusblenden();
+  if (kreuzMeldeteZuletzt()) {
+    u.zeiger?.(null);
+    zeigerVonMaus();
+  }
+  const leinwand = u.leinwand?.();
+  if (leinwand !== undefined) kreuzZeichnen(leinwand);
+}
+
+/**
+ * In der Demo weckt die erste Eingabe am Controller nur, und solange eine
+ * Blende das Bild abdunkelt, bewirkt keine etwas (wie ui/demo/ausloeser.ts).
+ * Taucht er erst jetzt auf, geschah das durch einen Druck; der zählt schon.
+ * Liefert, ob das Bild damit erledigt ist.
+ */
+function sperrTakt(u: SteuerungUmgebung): boolean {
+  const demo = demoLaeuft();
+  if (!demo && !blendeSchliesst()) return false;
+  const roh = u.pad?.() ?? null;
+  const { bild, gedrueckt } = roh === null ? { bild: null, gedrueckt: null } : padAuswerten(roh, padVorher ?? []);
+  padVorher = gedrueckt;
+  if (bild?.eingabe === true) {
+    padBisRuhe = true;
+    if (demo) {
+      eingabeMelden();
+      demoWecken();
+    }
+  }
+  if (demo) kreuzWeg(u);
+  return true;
+}
+
 /**
  * Je Bild vor dem Kino-Takt (Entwurf §6.2). Gehaltene Flugtasten ohne Shift
  * sowie linker Stick oder Trigger ohne LB starten den Flug an der gezeigten
@@ -455,28 +522,32 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
  * Bildmitte (§4.2, §5.2). Danach bewegt der rechte Stick das Fadenkreuz.
  * Zuletzt wirken die Tasten des Controllers.
  *
- * Kartensperre: Solange die Info- oder die Steuerungskarte offen ist (wie in
+ * Kartensperre: Solange die Info- oder Steuerungskarte offen ist (wie in
  * `handleShortcut`), bewegt und dreht sich nichts, es wird nicht gezoomt,
  * Pad-Aktionen (A, B, Kürzeltasten) bleiben aus und ein sichtbares
  * Fadenkreuz verschwindet — sonst erschiene es über der Karte. Einzige
  * Ausnahme ist Pad-B, das die offene Karte schließt (padTaktKarteGesperrt).
  */
-export function steuerungTakt(jd: number, dt: number, u: SteuerungUmgebung): void {
+export function steuerungTakt(jd: number, dt: number, umgebung: SteuerungUmgebung): void {
+  let u = umgebung;
+  if (padBisRuhe) {
+    const roh = u.pad?.() ?? null;
+    // Gegen einen leeren Vorzustand zählt jede noch gehaltene Taste als Eingabe.
+    if (roh === null || !padAuswerten(roh, []).bild.eingabe) padBisRuhe = false;
+    else u = { ...umgebung, pad: () => null };
+  }
+  if (sperrTakt(u)) return;
   if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) {
     padTaktKarteGesperrt(u);
-    kreuzAusblenden();
     // Meldete zuletzt das Kreuz den Zeiger, bliebe dessen Körper sonst
     // hinter der Karte hervorgehoben.
-    if (kreuzMeldeteZuletzt()) {
-      u.zeiger?.(null);
-      zeigerVonMaus();
-    }
-    const leinwand = u.leinwand?.();
-    if (leinwand !== undefined) kreuzZeichnen(leinwand);
+    kreuzWeg(u);
     return;
   }
+  // Vor padTakt gefragt: Die Eingabe selbst weckt die Oberfläche aus der Ruhe.
+  const sichtbar = oberflaecheJetztSichtbar();
   const pad = padTakt(u);
   bewegen(jd, dt, u, pad.bild);
   kreuzTakt(dt, u, pad);
-  if (pad.bild !== null) padTasten(pad.bild, u);
+  if (pad.bild !== null) padTasten(pad.bild, u, sichtbar);
 }

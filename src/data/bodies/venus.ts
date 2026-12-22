@@ -38,6 +38,8 @@ export const venus: Body = {
   },
   appearance: {
     color: '#e8c39e',
+    // Hellgelber Dunst über der Wolkendecke; Höhe überhöht.
+    atmosphaere: { farbe: '#f3dcae', hoehe: 0.03, staerke: 0.75 },
   },
   info: { nameKey: 'body.venus.name' },
 };

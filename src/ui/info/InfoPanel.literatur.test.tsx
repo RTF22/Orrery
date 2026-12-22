@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { InfoPanel } from './InfoPanel';
+import { useInfoWahl } from './infoWahl';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { setSprache } from '../i18n';
 import { fahrtAbbrechen } from '../kamerafahrt';
@@ -28,6 +29,7 @@ const TEXT = '# Erde\n\nGemessen von [Muster 2020](literatur:muster-2020).';
 beforeEach(() => {
   fahrtAbbrechen();
   useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  useInfoWahl.setState({ gewaehlt: true });
   useStore.getState().setCamera({ targetId: 'earth' });
   useStore.getState().setInfo({ niveau: 'hochschule' });
   setSprache('de');
@@ -38,15 +40,18 @@ describe('InfoPanel mit Literatur', () => {
     vi.mocked(ladeMitAusweich).mockResolvedValue({ text: TEXT, niveau: 'hochschule', sprache: 'de' });
     const { container } = render(<InfoPanel />);
     const zitat = await screen.findByRole('link', { name: 'Muster 2020' });
-    expect(screen.getByRole('heading', { level: 3, name: 'Literatur' })).toBeTruthy();
+    const klappe = screen.getByText('Literatur (1)').closest('details')!;
+    expect(klappe.open).toBe(false);
     fireEvent.click(zitat);
-    expect(container.querySelector('[data-literatur="muster-2020"]')?.className).toContain('border-sky-300');
+    expect(klappe.open).toBe(true);
+    expect(screen.getByText(/^Quellen \(\d+\)$/).closest('details')!.open).toBe(false);
+    expect(container.querySelector('[data-literatur="muster-2020"]')?.className).toContain('border-sonne');
   });
 
   it('zeigt zum Gymnasialtext als Ersatz keine Literaturkarten', async () => {
     vi.mocked(ladeMitAusweich).mockResolvedValue({ text: TEXT, niveau: 'gymnasium', sprache: 'de' });
     render(<InfoPanel />);
     expect(await screen.findByText(/Der Hochschultext folgt/)).toBeTruthy();
-    expect(screen.queryByRole('heading', { level: 3, name: 'Literatur' })).toBeNull();
+    expect(screen.queryByText(/^Literatur/)).toBeNull();
   });
 });

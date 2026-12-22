@@ -68,6 +68,63 @@ export function projectToScreen(
   return { x: (v.x * 0.5 + 0.5) * breite, y: (-v.y * 0.5 + 0.5) * hoehe, tiefe: v.z };
 }
 
+/** Ab diesem Scheibenradius steht der Name nicht mehr neben, sondern unter dem Körper. */
+export const NAME_UNTER_AB_PX = 14;
+/** Luft zwischen Scheibenrand und Name. */
+export const NAME_ABSTAND_PX = 6;
+/** Für den Namen freigehaltene Höhe. */
+export const NAME_HOEHE_PX = 20;
+
+export interface NameLage { x: number; y: number; art: 'neben' | 'unter' | 'ueber' }
+
+/**
+ * Anker des Namens zur Scheibe um `p`. Bei „neben“ ist es der Körper selbst,
+ * sonst die Oberkante des waagerecht zentrierten Namens: unter dem Rand, ohne
+ * Platz dort darüber. Ohne Platz auf beiden Seiten entfällt der Name (null),
+ * mit `immer` steht er am unteren Bildrand.
+ */
+export function nameLage(
+  p: { x: number; y: number }, radiusPx: number, hoehe: number, immer: boolean,
+): NameLage | null {
+  if (radiusPx < NAME_UNTER_AB_PX) return { x: p.x, y: p.y, art: 'neben' };
+  const unter = p.y + radiusPx + NAME_ABSTAND_PX;
+  if (unter + NAME_HOEHE_PX <= hoehe) return { x: p.x, y: unter, art: 'unter' };
+  const ueber = p.y - radiusPx - NAME_ABSTAND_PX - NAME_HOEHE_PX;
+  if (ueber >= 0) return { x: p.x, y: ueber, art: 'ueber' };
+  return immer ? { x: p.x, y: hoehe - NAME_ABSTAND_PX - NAME_HOEHE_PX, art: 'unter' } : null;
+}
+
+/** Kugel eines Körpers, kamerarelativ in Render-Einheiten. */
+export interface Kugel { id: string; mitte: Vec3; radius: number }
+
+/** Sinus des halben Öffnungswinkels, unter dem die Kugel erscheint; Maß ihrer Scheibe. */
+const scheibenmass = (k: Kugel): number => k.radius / Math.hypot(k.mitte.x, k.mitte.y, k.mitte.z);
+
+/**
+ * Steht `p` von der Kamera (im Ursprung) aus hinter einer anderen Kugel als der
+ * von `id`? Kugeln, in denen die Kamera steht, zählen nicht. Steht `id` selbst
+ * in der Liste, verdeckt ihn nur eine Kugel mit größerer Scheibe: Ein kleiner
+ * Mond vor der Planetenmitte nimmt dem Planeten nicht den Namen.
+ */
+export function istVerdeckt(p: Vec3, id: string, scheiben: readonly Kugel[]): boolean {
+  const laenge = Math.hypot(p.x, p.y, p.z);
+  const selbst = scheiben.find((k) => k.id === id);
+  const eigenesMass = selbst === undefined ? 0 : scheibenmass(selbst);
+  return scheiben.some((k) => {
+    if (k.id === id || scheibenmass(k) <= eigenesMass) return false;
+    const m = k.mitte;
+    const abstand2 = m.x * m.x + m.y * m.y + m.z * m.z;
+    const radius2 = k.radius * k.radius;
+    if (abstand2 <= radius2) return false;
+    // Länge entlang des Strahls bis zum Fußpunkt der Kugelmitte und Abstand² von ihm.
+    const fuss = (m.x * p.x + m.y * p.y + m.z * p.z) / laenge;
+    const quer2 = abstand2 - fuss * fuss;
+    if (quer2 >= radius2) return false;
+    const eintritt = fuss - Math.sqrt(radius2 - quer2);
+    return eintritt > 0 && eintritt < laenge;
+  });
+}
+
 /** Ein Körper, so wie ihn das Overlay braucht — ohne Three.js-Begriffe. */
 export interface LabelEintrag {
   id: string;
@@ -109,10 +166,12 @@ export interface LabelOverlay {
     sprache: string,
     /** Körper unter dem Zeiger: wird zuerst gesetzt und zeigt seinen Namen immer. */
     hervorgehoben?: string | null,
+    /** Himmelsansicht: Alle Namen bleiben neben ihrem Körper. */
+    himmel?: boolean,
   ): void;
   /** Namensrechtecke des letzten update, CSS-Pixel relativ zum Overlay. */
   namensRechtecke(): readonly Rechteck[];
-  /** Scheiben aller sichtbaren Körper vor der Kamera aus dem letzten update. */
+  /** Scheiben aller sichtbaren, unverdeckten Körper vor der Kamera aus dem letzten update. */
   trefferScheiben(): readonly Scheibe[];
   dispose(): void;
 }
@@ -177,7 +236,7 @@ export function createLabelOverlay(
   };
 
   return {
-    update(eintraege, camera, zeigeLabels, zeigeMarker, sprache, hervorgehoben = null) {
+    update(eintraege, camera, zeigeLabels, zeigeMarker, sprache, hervorgehoben = null, himmel = false) {
       // Sprachwechsel: Neu angelegte Einträge werden ohnehin über name()
       // beschriftet (siehe hole oben); hier geht es nur um bereits
       // vorhandene Knoten, deren textContent sonst in der alten Sprache
@@ -189,6 +248,16 @@ export function createLabelOverlay(
 
       const breite = wurzel.clientWidth;
       const hoehe = wurzel.clientHeight;
+
+      // Verdecken können nur Körper, deren Scheibe groß genug ist, dass der
+      // Name unter ihnen steht. In der Himmelsansicht bleibt alles beschriftet.
+      const verdecker: Kugel[] = himmel ? [] : eintraege.flatMap((e) => {
+        if (!e.sichtbar) return [];
+        const abstand = Math.hypot(e.renderPos.x, e.renderPos.y, e.renderPos.z);
+        return apparentRadiusPixels(e.radiusUnits, abstand, camera.fov, hoehe) < NAME_UNTER_AB_PX
+          ? []
+          : [{ id: e.id, mitte: e.renderPos, radius: e.radiusUnits }];
+      });
 
       // Erst alles projizieren, dann zweistufig sortiert platzieren: zuerst
       // nach Rang (Sonne, Planeten und Zwergplaneten vor Monden), erst
@@ -207,7 +276,15 @@ export function createLabelOverlay(
         if (p === null) return [];
         const abstand = Math.hypot(eintrag.renderPos.x, eintrag.renderPos.y, eintrag.renderPos.z);
         const radiusPixel = apparentRadiusPixels(eintrag.radiusUnits, abstand, camera.fov, hoehe);
-        return [{ eintrag, p, radiusPixel }];
+        // Aus der Nähe reicht der Umriss einer Kugel weiter als die lineare
+        // Näherung; der Name richtet sich nach dem Umriss.
+        const sinus = Math.min(eintrag.radiusUnits / Math.max(abstand, 1e-9), 0.99);
+        const randPixel = radiusPixel / Math.sqrt(1 - sinus * sinus);
+        // Maßgeblich ist die Körpermitte: ein Wechsel je Durchgang. Ein
+        // verdeckter Körper entfällt ganz, unter dem Zeiger bleibt sein Name.
+        const verborgen = istVerdeckt(eintrag.renderPos, eintrag.id, verdecker);
+        if (verborgen && eintrag.id !== hervorgehoben) return [];
+        return [{ eintrag, p, radiusPixel, randPixel, verborgen }];
       });
       const rang = (istMond: boolean): 0 | 1 => (istMond ? 1 : 0);
       kandidaten.sort((a, b) => {
@@ -219,7 +296,7 @@ export function createLabelOverlay(
         return a.p.tiefe - b.p.tiefe;
       });
 
-      scheiben = kandidaten.map(({ eintrag, p, radiusPixel }) => {
+      scheiben = kandidaten.filter((k) => !k.verborgen).map(({ eintrag, p, radiusPixel }) => {
         // Genau dann Glyphenscheibe, wenn die Ersatzglyphe den Radius anhebt.
         // In der Himmelsansicht übernimmt der Lichtpunkt (lichtpunkte.ts) die
         // Rolle der Glyphe.
@@ -248,44 +325,60 @@ export function createLabelOverlay(
       const platziert: { x: number; y: number; hatText: boolean }[] = [];
       const gezeigt = new Set<string>();
 
-      for (const { eintrag, p, radiusPixel } of kandidaten) {
+      for (const { eintrag, p, radiusPixel, randPixel, verborgen } of kandidaten) {
         // Die Glyphe ersetzt den Körper erst, wenn er zu klein zum Treffen ist.
         const punktPx = eintrag.lichtpunktPx ?? 0;
-        const brauchtGlyphe = punktPx === 0 && zeigeMarker && needsMarker(radiusPixel);
+        const brauchtGlyphe = !verborgen && punktPx === 0 && zeigeMarker && needsMarker(radiusPixel);
         // Die Mondschwelle greift VOR der Kollisionsauflösung: Ein zu kleiner
         // Mond belegt gar keinen Platz und tritt keinem anderen Label seinen
         // Platz ab. Der Körper unter dem Zeiger zeigt seinen Namen immer,
         // auch unterhalb der Schwelle und ohne eingeschaltete Beschriftungen.
         const istHervorgehoben = eintrag.id === hervorgehoben;
-        const zeigtText = istHervorgehoben || (zeigeLabels && zeigeLabel(radiusPixel, eintrag.istMond));
-        if (!zeigtText && !brauchtGlyphe && punktPx === 0) continue;
+        const willText = istHervorgehoben || (zeigeLabels && zeigeLabel(radiusPixel, eintrag.istMond));
+        const lage = willText && !himmel && punktPx === 0
+          ? nameLage(p, randPixel, hoehe, istHervorgehoben)
+          : { x: p.x, y: p.y, art: 'neben' as const };
+        const zeigtText = willText && lage !== null;
 
+        // Ohne Text oder neben dem Körper ist der Anker der Körper selbst;
+        // eine Glyphe gibt es nur weit unter NAME_UNTER_AB_PX.
+        const anker = lage ?? { x: p.x, y: p.y, art: 'neben' as const };
+        // Verglichen wird die Lage des Textes: Zentriert steht er halb links vom
+        // Anker und unter ihm, daneben beginnt er rechts vom Körper auf dessen Höhe.
+        const ort = anker.art === 'neben'
+          ? { x: p.x, y: p.y }
+          : { x: anker.x - LABEL_HALB_BREITE, y: anker.y + NAME_HOEHE_PX / 2 };
         const belegt = zeigtText ? platziert.filter((q) => q.hatText) : platziert;
-        if (belegt.some((q) => ueberlappt(q, p))) continue;
+        const kollidiert = belegt.some((q) => ueberlappt(q, ort));
+        // Steht der Name abseits oder entfällt er, bleibt die Scheibenmitte
+        // trotzdem belegt: Glyphen und Mondnamen gehören nicht auf die Scheibe.
+        if (lage === null || lage.art !== 'neben') platziert.push({ x: p.x, y: p.y, hatText: true });
+        if (kollidiert || (!zeigtText && !brauchtGlyphe && punktPx === 0)) continue;
 
         const el = hole(eintrag);
-        el.wrapper.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        el.wrapper.style.transform = `translate(${anker.x}px, ${anker.y}px)`;
+        el.wrapper.classList.toggle('zentriert', anker.art !== 'neben');
         el.wrapper.hidden = false;
         el.glyphe.hidden = !brauchtGlyphe;
         el.text.hidden = !zeigtText;
         el.wrapper.classList.toggle('hervorgehoben', istHervorgehoben);
         if (zeigtText) {
-          // Gemessen wird nur bei geändertem Text, Glyphen- oder Hervorhebungszustand;
-          // je Bild entsteht das Rechteck aus Ankerpunkt und abgelegtem Versatz.
-          const schluessel = `${el.text.textContent ?? ''}|${String(brauchtGlyphe)}|${String(istHervorgehoben)}`;
+          // Gemessen wird nur bei geändertem Text, Glyphen- oder Hervorhebungszustand
+          // und beim Wechsel der Lage; je Bild entsteht das Rechteck aus Ankerpunkt und abgelegtem Versatz.
+          const schluessel = [el.text.textContent ?? '', brauchtGlyphe, istHervorgehoben, anker.art].join('|');
           if (el.messSchluessel !== schluessel || el.versatz === null) {
             const basis = wurzel.getBoundingClientRect();
             const r = el.text.getBoundingClientRect();
-            el.versatz = { dx: r.left - basis.left - p.x, dy: r.top - basis.top - p.y, breite: r.width, hoehe: r.height };
+            el.versatz = { dx: r.left - basis.left - anker.x, dy: r.top - basis.top - anker.y, breite: r.width, hoehe: r.height };
             el.messSchluessel = schluessel;
           }
           const v = el.versatz;
           rechtecke.push({
-            id: eintrag.id, links: p.x + v.dx, oben: p.y + v.dy,
-            rechts: p.x + v.dx + v.breite, unten: p.y + v.dy + v.hoehe,
+            id: eintrag.id, links: anker.x + v.dx, oben: anker.y + v.dy,
+            rechts: anker.x + v.dx + v.breite, unten: anker.y + v.dy + v.hoehe,
           });
         }
-        platziert.push({ x: p.x, y: p.y, hatText: zeigtText });
+        platziert.push({ ...ort, hatText: zeigtText });
         gezeigt.add(eintrag.id);
       }
 

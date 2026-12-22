@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { useMedienabfrage } from '../fenster';
+import { fokusNachDemo } from '../demo/useDemoBlende';
 
 export interface KartenReiter<R extends string> {
   readonly id: R;
@@ -50,10 +51,15 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
     if (!p.offen) return;
     ausloeser.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     karte.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
-    // Der Auslöser kann inzwischen aus dem DOM verschwunden sein (etwa: ⓘ im
+    // Der Auslöser kann inzwischen aus dem DOM verschwunden sein (etwa: „?“ im
     // laufenden Kino geöffnet, Kino-Ruhe blendet die Oberfläche samt
-    // Kopfzeile aus, Karte schließen) — dann bleibt der Fokus beim Dokument.
-    return () => { if (ausloeser.current?.isConnected === true) ausloeser.current.focus(); };
+    // Ecke aus, Karte schließen) — dann bleibt der Fokus beim Dokument.
+    return () => {
+      if (ausloeser.current?.isConnected !== true) return;
+      ausloeser.current.focus();
+      // Startet die Karte die Demo, ist er gerade nicht fokussierbar; dann bekommt er den Fokus danach.
+      fokusNachDemo(ausloeser.current);
+    };
   }, [p.offen]);
 
   if (!p.offen) return null;
@@ -112,9 +118,9 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
         aria-modal="true"
         aria-labelledby={titelId}
         onKeyDown={tasteImDialog}
-        className={`karte flex max-h-full ${p.breite} flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-900 text-sm text-slate-100 shadow-2xl`}
+        className={`karte flex max-h-full ${p.breite} flex-col overflow-hidden glas text-sm text-schrift`}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
+        <div className="flex items-center justify-between border-b border-linie px-4 py-2">
           <h2 id={titelId} className="text-base font-semibold">{t(p.titelSchluessel)}</h2>
           <button
             type="button"
@@ -130,7 +136,7 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
             role="tablist"
             aria-label={t(p.reiterSchluessel)}
             aria-orientation={quer ? 'vertical' : 'horizontal'}
-            className="flex gap-1 border-b border-white/10 px-3 pt-2 [@media(max-height:500px)]:flex-col [@media(max-height:500px)]:border-b-0 [@media(max-height:500px)]:border-r [@media(max-height:500px)]:pb-2"
+            className="flex gap-1 border-b border-linie px-3 pt-2 [@media(max-height:500px)]:flex-col [@media(max-height:500px)]:border-b-0 [@media(max-height:500px)]:border-r [@media(max-height:500px)]:pb-2"
           >
             {p.reiter.map((r) => {
               const aktiv = r.id === p.aktiv;
@@ -145,7 +151,7 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
                   tabIndex={aktiv ? 0 : -1}
                   onClick={() => { p.setAktiv(r.id); }}
                   onKeyDown={tasteAufReiter}
-                  className={`rounded-t px-3 py-1.5 ${aktiv ? 'bg-sky-400/20 font-semibold' : 'opacity-70 hover:opacity-100'}`}
+                  className={`rounded-t px-3 py-1.5 ${aktiv ? 'bg-sonne-matt font-semibold' : 'opacity-70 hover:opacity-100'}`}
                 >
                   {t(r.schluessel)}
                 </button>

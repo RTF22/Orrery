@@ -1,3 +1,4 @@
+import { J2000, JD_MIN, JD_MAX } from '../sim/time';
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_STATE } from './index';
 import type { AppState } from './types';
@@ -39,6 +40,8 @@ const werfend: Ablage = {
   setItem: () => { throw new DOMException('voll', 'QuotaExceededError'); },
   removeItem: () => { throw new Error('gesperrt'); },
 };
+
+const HEUTE = 2461396.5;
 
 describe('filtereProfil', () => {
   const patch = toShareable(abgewandelt());
@@ -95,12 +98,36 @@ describe('Round-Trip je Profil', () => {
 
 describe('zurueckgesetzt', () => {
   it('liefert den Standard mit Sprache und Qualitätsstufe des aktuellen Zustands', () => {
-    const z = zurueckgesetzt(abgewandelt());
+    const z = zurueckgesetzt(abgewandelt(), J2000);
     expect(z.ui.language).toBe('en');
     expect(z.quality.tier).toBe('high');
     expect(z.scale).toEqual(DEFAULT_STATE.scale);
     expect(z.ui.hidden).toBe(false);
     expect(z.visible).toEqual({});
+  });
+
+  it('setzt die übergebene Zeit als laufende Uhr', () => {
+    const z = zurueckgesetzt(abgewandelt(), HEUTE);
+    expect(z.time).toEqual({ ...DEFAULT_STATE.time, jd: HEUTE });
+    expect(z.time.paused).toBe(false);
+  });
+
+  it('nimmt J2000, wenn die Zeit außerhalb des Zeitbereichs liegt', () => {
+    for (const jd of [Number.NaN, JD_MIN - 1, JD_MAX + 1]) {
+      expect(zurueckgesetzt(abgewandelt(), jd).time.jd).toBe(J2000);
+    }
+  });
+
+  it('schaltet die Zentrallinie aus', () => {
+    const a = abgewandelt();
+    a.ui.zentrallinie = true;
+    expect(zurueckgesetzt(a, J2000).ui.zentrallinie).toBe(false);
+  });
+
+  it('beendet die Ereignisansicht', () => {
+    const a = abgewandelt();
+    a.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 5, ansicht: 'all', blick: null, tempoDavor: 1 };
+    expect(zurueckgesetzt(a, J2000).ui.ereignis).toBeNull();
   });
 });
 
@@ -211,6 +238,15 @@ describe('Ansichten: erstellen und anwenden', () => {
     expect(s.cinema).toEqual(aktuell.cinema);
     expect(s.quality.tier).toBe('high');
     expect(s.ui).toEqual(aktuell.ui);
+  });
+
+  it('ansichtAnwenden beendet die Ereignisansicht und schaltet ui.zentrallinie aus', () => {
+    const aktuell = abgewandelt();
+    aktuell.ui.zentrallinie = true;
+    aktuell.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5, ansicht: 'all', blick: null, tempoDavor: 1 };
+    const s = ansichtAnwenden(aktuell, { name: 'Erde', state: { display: { labels: false } } });
+    expect(s.ui.ereignis).toBeNull();
+    expect(s.ui.zentrallinie).toBe(false);
   });
 
   it('übernimmt den Kameramodus „Kino" aus einer Ansicht als „frei", andere Modi bleiben (Entscheidung Jens 3, 25.09.2026)', () => {
@@ -368,7 +404,7 @@ describe('ui.info in den Profilen', () => {
     const aktuell = structuredClone(DEFAULT_STATE);
     aktuell.ui.info = { niveau: 'hochschule', breiteRem: 40, teilung: 0.3, thema: 'modell' };
     aktuell.scale.sizeScale = 3;
-    const s = zurueckgesetzt(aktuell);
+    const s = zurueckgesetzt(aktuell, J2000);
     expect(s.ui.info).toEqual({ niveau: 'hochschule', breiteRem: 40, teilung: 0.3, thema: 'sonnensystem' });
     expect(s.scale.sizeScale).toBe(DEFAULT_STATE.scale.sizeScale);
   });
@@ -385,7 +421,7 @@ describe('ui.leiste in den Profilen', () => {
   it('zurueckgesetzt behält die Breite der Seitenleiste', () => {
     const aktuell = structuredClone(DEFAULT_STATE);
     aktuell.ui.leiste = { breiteRem: 26 };
-    expect(zurueckgesetzt(aktuell).ui.leiste).toEqual({ breiteRem: 26 });
+    expect(zurueckgesetzt(aktuell, J2000).ui.leiste).toEqual({ breiteRem: 26 });
   });
 });
 
@@ -401,7 +437,7 @@ describe('ton in den Profilen', () => {
   it('bleibt beim Zurücksetzen erhalten', () => {
     const state = structuredClone(DEFAULT_STATE);
     state.ton = { modus: 'aus', lautstaerke: 0.2, stumm: true };
-    expect(zurueckgesetzt(state).ton).toEqual({ modus: 'aus', lautstaerke: 0.2, stumm: true });
+    expect(zurueckgesetzt(state, J2000).ton).toEqual({ modus: 'aus', lautstaerke: 0.2, stumm: true });
   });
 });
 
@@ -426,7 +462,7 @@ describe('ui.eingebettet: Laufzeittatsache, nie gemerkt oder geteilt (Feature Ei
   it('zurueckgesetzt und ansichtAnwenden behalten die tatsächliche Einbettung bei', () => {
     const state = structuredClone(DEFAULT_STATE);
     state.ui.eingebettet = true;
-    expect(zurueckgesetzt(state).ui.eingebettet).toBe(true);
+    expect(zurueckgesetzt(state, J2000).ui.eingebettet).toBe(true);
     expect(ansichtAnwenden(state, { name: 'Leer', state: {} }).ui.eingebettet).toBe(true);
   });
 
@@ -436,12 +472,25 @@ describe('ui.eingebettet: Laufzeittatsache, nie gemerkt oder geteilt (Feature Ei
     // Taste H hatte die Oberfläche zuvor eingeblendet — zulässig, siehe Brief
     // der Fix-Runde: Zurücksetzen kehrt dennoch zur schlanken Form zurück.
     state.ui.hidden = false;
-    expect(zurueckgesetzt(state).ui.hidden).toBe(true);
+    expect(zurueckgesetzt(state, J2000).ui.hidden).toBe(true);
   });
 
   it('lässt ui.hidden beim Standard, wenn nicht eingebettet', () => {
     const state = structuredClone(DEFAULT_STATE);
     state.ui.hidden = true;
-    expect(zurueckgesetzt(state).ui.hidden).toBe(false);
+    expect(zurueckgesetzt(state, J2000).ui.hidden).toBe(false);
+  });
+});
+
+describe('ui.demoBeiRuhe in den Profilen', () => {
+  const aus = (): AppState => { const s = structuredClone(DEFAULT_STATE); s.ui.demoBeiRuhe = false; return s; };
+  it('ist an und reist nur mit der Sitzung', () => {
+    expect(DEFAULT_STATE.ui.demoBeiRuhe).toBe(true);
+    expect(patchFuer(aus(), 'sitzung')).toEqual({ ui: { demoBeiRuhe: false } });
+    expect(patchFuer(aus(), 'link')).toEqual({});
+    expect(patchFuer(aus(), 'ansicht')).toEqual({});
+  });
+  it('bleibt beim Zurücksetzen erhalten', () => {
+    expect(zurueckgesetzt(aus(), J2000).ui.demoBeiRuhe).toBe(false);
   });
 });

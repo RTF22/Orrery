@@ -79,33 +79,37 @@ zu den Tagundnachtgleichen geht er durch die Pole.
 
 ## Modellgrenzen
 
-- **Keine Atmosphäre, keine Wolken:** Die einzige Erdtextur ist eine Albedokarte in drei
-  Auflösungsstufen (`public/textures/earth/albedo-{1024,2048,8192}.ktx2`); eine Wolken- oder
-  Atmosphärenschicht, einen Refraktionsknick am Rand, Dämmerungsfarben, das Chappuis-Band oder
-  Luftleuchten gibt es nicht. Der Terminator folgt dem lambertschen Anteil des Materials mal
-  $1-F$ (Fresnel-Faktor) plus dem Fülllicht der Nachtseite – standardmäßig ein Viertel des
-  Tagniveaus, über die ganze sichtbare Scheibe und damit auch auf der Tagseite; die
+- **Atmosphäre und Wolken nur gestaltet:** Zur Tageskarte in drei Auflösungsstufen
+  (`public/textures/earth/albedo-{1024,2048,8192}.ktx2`) kommt eine Karte für Wolken, Stadtlichter
+  und Wasser (`zusatz-{1024,2048,4096}.ktx2`). Die Wolken sind ein Musterbild, nicht das Wetter des
+  Tages. Der blaue Schimmer am Rand (`render/atmosphaeren.ts`) ist mit 223 km Höhe überhöht und
+  wird im Gegenlicht bis dreimal so hell; gerechnete Streuung steckt nicht dahinter. Einen
+  Refraktionsknick am Rand, Dämmerungsfarben, das Chappuis-Band oder Luftleuchten gibt es nicht; die
   abgeplattete Sonnenscheibe aus dem Hintergrund-Abschnitt fehlt ebenso.
-- **Feste Rotationslage:** Orrery dreht die Erde gleichförmig mit der siderischen Periode
-  23,9345 h ab einem festen Nullpunkt bei Rektaszension 0°
-  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)), ohne Präzession, Nutation oder Polbewegung;
-  der Kartennullmeridian ist deshalb gegenüber dem [Erdrotationswinkel](thema:bezugssysteme)
-  verdreht – um 75,4° am 17. September 2026, wie im Abschnitt „Im Modell" von `objekt-earth`
-  hergeleitet, und am 20. September 2026 unverändert bei 75,4° (Drift rund 0,0004° je Tag).
-  Tag und Nacht liegen so über falschen Längen.
+- **Terminator:** Er folgt dem lambertschen Anteil des Materials mal $1-F$ (Fresnel-Faktor) plus dem
+  Fülllicht – bei der Erde standardmäßig 0,066 des Tagniveaus, über die ganze sichtbare Scheibe und
+  damit auch auf der Tagseite. Der Schimmer reicht etwas über ihn hinaus, und die Stadtlichter
+  blenden zwischen 1,1° Sonnenhöhe und 8,6° Sonnentiefe ein, heller als in Wirklichkeit.
+- **Rotationslage:** Orrery dreht die Erde nach der mittleren Sternzeit Greenwich um den Pol des
+  Datums (Präzession eingeschlossen); der Kartennullmeridian steht über Greenwich, und der
+  Drehwinkel stimmt am 17. September 2026 auf 0,05″ mit dem
+  [Erdrotationswinkel](thema:bezugssysteme) überein. Zwölf Subsolarpunkte von 2000 bis 2034
+  liegen höchstens 0,0023° in der Länge und 0,0025° in der Breite neben denen von JPL Horizons;
+  die Herleitung steht im Abschnitt „Im Modell" der [Erde](objekt:earth). Es fehlen Nutation und
+  Polbewegung.
 - **Sonnenscheibe:** Wie groß die Sonne erscheint, hängt vom Maßstab ab, nicht nur vom
   Abstand (Radiusfaktor und Ursache siehe `objekt-sun`): Vom Kamerastandort aus schwankt ihr
   Winkeldurchmesser in „Schaubild" mit Datum und Azimut zwischen rund 9,2° und 9,5° statt der
   wirklichen rund 0,53° – etwa das 17,5-Fache –, in „Kompakt" entsprechend um das 40-Fache;
   nur „Realistisch" zeigt annähernd die wahre Größe.
 - **Belichtung und Tonemapping:** Die Kamera belichtet auf die Erde als Ziel
-  ([Photometrie](thema:photometrie)): Eine weiße Lambert-Fläche am Ziel würde unter
-  senkrechtem Licht, ohne Fresnel-Faktor und ohne Fülllicht, den linearen Bezugswert 1
-  erreichen; die Tagseite der Erdkarte bleibt mit ihrer Reflexion darunter, die Nachtseite
-  trägt nur das Fülllicht, ein Viertel des Tagniveaus, und liegt nach der ACES-Tonwertkurve
-  entsprechend dunkler im Bild. Bildhelligkeiten sind deshalb keine Messgrößen. Von dieser
-  Zielbelichtung bleibt die selbstleuchtende Sonne unberührt, von der ACES-Kurve dagegen
-  nicht; nur ihr Bloom-Schein hängt zusätzlich am dargestellten Radius.
+  ([Photometrie](thema:photometrie)): Eine weiße Lambert-Fläche am Ziel würde unter senkrechtem
+  Licht, ohne Fresnel-Faktor und ohne Fülllicht, den linearen Bezugswert 1 erreichen; die Tagseite
+  der Erdkarte bleibt mit ihrer Reflexion darunter, die Nachtseite trägt nur das Fülllicht, 0,066
+  des Tagniveaus, und die Stadtlichter und liegt nach der ACES-Tonwertkurve entsprechend dunkler im
+  Bild. Bildhelligkeiten sind deshalb keine Messgrößen. Von dieser Zielbelichtung bleibt die
+  selbstleuchtende Sonne unberührt, von der ACES-Kurve dagegen nicht; nur ihr Bloom-Schein hängt
+  zusätzlich am dargestellten Radius.
 - **Zeitraffer:** Er gleitet beim Szenenbeginn geometrisch über 2 s vom Wert der vorigen
   Szene auf den Sollwert 0,02 Tage je Sekunde. Weil dieser Sollwert selbst zu den niedrigsten
   im Katalog zählt, wirkt sich die Herkunft besonders stark aus: Je nach Vorgänger – der
@@ -114,4 +118,4 @@ zu den Tagundnachtgleichen geht er durch die Pole.
   Tagen, und der Globus dreht sich entsprechend zwischen 0,80- und 3,50-mal um die eigene
   Achse. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

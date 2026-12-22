@@ -200,7 +200,7 @@ the Solar System's history – how large the original share was remains open (se
   carried in the dataset of $10.1484^\circ$ and $-11.5005^\circ$ per century respectively (worked
   out from the code).
 - **Rotation and pole:** `rotationPeriodH` (1903.94405 h) matches $360^\circ/\dot L$ to
-  $0.001 \cdot 10^{-6}$ relative – even tighter than for the other moons in this stage, the tidal
+  $0.001 \cdot 10^{-6}$ relative – even tighter than for the other Saturn moons, the tidal
   lock here is coupled to the orbital period down to practically the last decimal place given.
   Iapetus' pole ($318.16^\circ /
   75.03^\circ$) is, unlike the four inner mid-sized moons, its own, individually measured dataset

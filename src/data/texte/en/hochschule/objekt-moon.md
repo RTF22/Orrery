@@ -248,7 +248,7 @@ $\mathrm{d}a/\mathrm{d}t = 38.30 \pm 0.08\,\mathrm{mm}$ per year and a decrease 
 eccentricity by $(1.50 \pm 0.10) \cdot 10^{-11}$ per year. Dissipation in the Earth causes most of
 the change in $n$ and $a$, dissipation in the Moon reduces the increase of the eccentricity
 ([Williams and Boggs 2016](literatur:williams-2016)). The scene
-[The dance of the Moon](szene:mondtanz) shows the elliptical orbit around the Earth.
+[The dance of the Moon](szene:mondtanz) shows the drawn mean ellipse around the Earth, from which the Moon deviates by up to about 7000 km.
 
 ## Formation and evolution
 
@@ -323,46 +323,60 @@ the Solar System, which also explains why there are fewer large basins than expe
 
 ## In the model
 
-- **Orbit:** Orrery computes the Moon as a Kepler ellipse with fixed $a = 0.00257$ AU (384,467 km,
-  the rounded fact-sheet mean of 384,400 km), $e = 0.0549$ and $I = 5.145^\circ$ relative to the
-  ecliptic J2000 ([Orbital elements](thema:bahnelemente)); mean longitude, perigee and node advance
-  linearly. The node and perigee rates from Meeus are reduced by the general precession of
-  1.3969713° per century, to −1935.5333° and +4067.6168° per century
-  ([Reference systems](thema:bezugssysteme)); the node thus circulates in 18.600 years, the perigee in
-  8.850 years. The distance shown in the data panel thus stays between
-  $a\,(1 - e) = 363359\,\mathrm{km}$ and $a\,(1 + e) = 405574\,\mathrm{km}$. Periodic
-  perturbations are missing: against DE441 the longitude deviates from 1990 to 2030 by up to 2.39°,
-  1.03° root mean square, the latitude by up to 0.34° and the distance by up to 7010 km. In longitude
-  almost all of this is evection, variation and annual equation, in distance evection and variation
-  (see Orbit); in latitude it is mainly the variation of inclination and node, main term
-  $0.173^\circ \sin(2D - F)$ with the mean argument of latitude $F$, and evection and variation add
-  terms of 0.03° to 0.06° through the inclined orbit
-  ([Chapront-Touzé and Chapront 1988](literatur:chapront-touze-1988)). The mean longitude does not
-  drift from 1800 to 2100. The [lunar eclipse](szene:mondfinsternis) is thus off
-  by up to 3 h. The Earth's centre sits at the Earth-Moon barycentre ([Earth](objekt:earth)); the
-  vector from the Earth to the Moon is not affected by this.
+- **Orbit:** Orrery computes the position of the Moon from the series in Meeus, chapter 47, with
+  tables 47.A and 47.B of 60 terms each and nine additional terms
+  ([Meeus 1998](literatur:meeus-1998)); its main terms agree with those of the solution
+  ELP 2000-82 ([Chapront-Touzé and Chapront 1988](literatur:chapront-touze-1988)). The series
+  contains evection, variation and annual equation (see Orbit) and yields longitude, latitude and
+  distance relative to the Earth's centre ([Earth](objekt:earth)) in the mean equinox of date,
+  without nutation; the ecliptic precession rotates the result into the fixed ecliptic J2000
+  ([Reference systems](thema:bezugssysteme)). Against JPL Horizons the Moon deviates from 2000 to
+  2050 (26 epochs) by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance; at 1800
+  and at 2200 (eight epochs each) the maxima are 4.8″ and 8.8″ in longitude, 1.5″ and 1.3″ in
+  latitude, and 4.6 km and 3.3 km in distance. How accurately
+  [lunar eclipses](thema:finsternis) follow from this is stated there.
+  The drawn orbit line, by contrast, is the mean Kepler ellipse with $a = 0.00257$ AU
+  (384,467 km, the rounded fact-sheet mean of 384,400 km), $e = 0.0549$ and
+  $I = 5.145^\circ$ relative to the ecliptic J2000 ([Orbital elements](thema:bahnelemente)); mean
+  longitude, perigee and node advance linearly. The node and perigee rates from Meeus are reduced by
+  the general precession of 1.3969713° per century, to −1935.5333° and +4067.6168° per century
+  ([Reference systems](thema:bezugssysteme)); the node thus circulates in 18.600 years, the perigee
+  in 8.850 years. The mean longitude of this ellipse does not drift from 1800 to 2100. The Moon does
+  not lie on the line: its distance from it averages about 2900 km and is at most about 7000 km
+  (1800 to 2050, checked daily). The distance to the Earth shown in the data panel is that of the
+  series: evaluated hourly, from 1990 to 2030 the perigees lie at 356,512 to 370,326 km and the
+  apogees at 404,079 to 406,706 km.
 - **Rotation:** The rotation period of 655.71984 h is exactly the sidereal period $360^\circ/\dot{L}$
-  of the data set, 27.32166 days; the map therefore does not drift against the direction of the
-  Earth. The phase is zero at the epoch. The pole is the expression of the IAU report of 2009 at the
+  of the data set, 27.32166 days; the map therefore does not drift against the mean longitude of the
+  data set, and against the Meeus series by −0.025° per century (annual means of the Earth
+  direction). The phase is zero at the epoch. The pole is the expression of the IAU report of 2009 at the
   epoch including periodic terms, 266.8577° and 65.6411° ([Archinal et al. 2011](literatur:archinal-2011)),
   1.570° from the ecliptic pole instead of the mean 1.543°. The map centre, the centre of the near
   side, lies 4.18° east of the node $Q$ at the epoch, the IAU prime meridian according to the same
   expression at 41.20°. On average the Earth therefore stands over 37.0° east longitude on the map
   instead of 0°, and the annual mean changes from 1800 to 2126 only between 36.8° and 37.2°. The
-  angle between map centre and Earth direction is 41.7° at the epoch (Earth over 41.3° E, 6.7° S),
-  37.5° on 19 September 2026 (37.4° E, 3.5° N), 31.2° in 1900 (31.2° E, 1.5° S) and 34.1° in 2100
-  (34.1° E, 1.6° S). Over the month the longitude swings between 30.5° and 43.5°; the contributions
-  of evection and variation are missing from this libration.
+  angle between map centre and Earth direction is 42.5° at the epoch (Earth over 42.0° E, 6.7° S),
+  37.6° on 19 September 2026 (37.5° E, 3.7° N), 31.9° in 1900 (31.9° E, 1.4° S) and 35.2° in 2100
+  (35.2° E, 1.5° S). The direction to the Earth follows the true position of the Moon and so contains
+  evection and variation: the longitude swings between 28.9° and 45.2° (extremes from 1800 to 2050),
+  that is by ±8.1° about the mean, and within a single month over 9.9° to 15.7°. The libration that
+  Horizons gives for 2000 to 2037 runs from −8.04° to +8.08°; after subtracting the 37.0°, the
+  longitude of the Earth direction in the model stays within 0.24° of it (root mean square 0.09°).
 - **Pole and Cassini state:** The pole is fixed while the orbital node moves. At the epoch pole and
-  orbit normal are 6.72° apart, almost in the Cassini configuration; after half a nodal cycle
-  (2 May 2009, again on 8 December 2027) they are only 3.57° apart, on 19 September 2026 3.76°; 6.72°
-  recurs with the nodal cycle, on 20 August 2018 and on 27 March 2037. The libration in latitude thus varies between about ±3.6° and
-  ±6.7°. The obliquity in the data panel, 6.7°, is the value at the epoch.
-- **Scale:** The lunar distance grows with the size factor like the radii: in "Diagram" 50-fold to
-  19.2 million km, in "Compact" 200-fold to 76.9 million km; the ratio of distance to Earth radius
-  stays 60.3. The point light sits in the displayed Sun. From 19 September 2026, within one month the
-  light direction at the displayed Moon deviates from the true one by up to 7.6° in "Diagram" and
-  32.7° in "Compact", and so does the phase; the shadows for eclipses use the true direction.
+  orbit normal of the mean orbit are 6.72° apart, almost in the Cassini configuration; after half a
+  nodal cycle (2 May 2009, again on 8 December 2027) they are only 3.57° apart, on 19 September 2026
+  3.76°; 6.72° recurs with the nodal cycle, on 20 August 2018 and on 27 March 2037. The libration
+  in latitude follows this: in the months from 2000 to 2037 the latitude of the Earth on the map
+  swings by ±3.5° to ±6.9°, on 19 September 2026 by ±3.9°. The true axis circulates with the node,
+  and the latitude in Horizons always swings by ±6.86°; against it the latitude in the model
+  deviates by up to 3.1° because of the fixed pole (root mean square 1.5°). The obliquity in the
+  data panel, 6.7°, is the value at the epoch.
+- **Scale:** The lunar distance grows with the size factor like the radii: in "Diagram" 50-fold,
+  at the mean distance of the ellipse to 19.2 million km, in "Compact" 200-fold to 76.9 million km;
+  the ratio of distance to Earth radius stays the same, 60.3 for the mean of the ellipse. The point
+  light sits in the displayed Sun. From 19 September 2026, within one month the light direction at
+  the displayed Moon deviates from the true one by up to 7.6° in "Diagram" and 32.6° in "Compact",
+  and so does the phase; the shadows for eclipses use the true direction.
 - **Albedo:** The data set carries the geometric albedo of 0.12 from the fact sheet; the lunar map is
   scaled by 0.384. The material yields a geometric albedo of $0.640\,p = 0.077$ and a Bond albedo of
   $0.955\,p = 0.115$; the fact sheet gives 0.12 and 0.11
@@ -375,8 +389,9 @@ the Solar System, which also explains why there are fewer large basins than expe
   altimetry would give 3474.3 km. The mass, 7.35 · 10²² kg ($7.346 \cdot 10^{22}\,\mathrm{kg}$ in
   the data set), multiplied by $G$ from CODATA 2018 gives a $GM$ 29 ppm above the ephemeris value. The
   data panel computes the orbital period of 27.3 days from Kepler's law with $a$ and
-  $G\,(M_\oplus + M)$: 27.2916 days, 0.11 % below the sidereal period with which the Moon moves in the
-  model. Rotation period 27.3 days and eccentricity 0.055 are fixed, node and perigee move with the
-  reduced rates. Further simplifications: [Limits of the model](thema:modell).
+  $G\,(M_\oplus + M)$: 27.2916 days, 0.11 % below the sidereal period with which the mean longitude
+  of the drawn orbit advances. Rotation period 27.3 days and eccentricity 0.055 are fixed, node and
+  perigee of the drawn orbit move with the reduced rates. Further simplifications:
+  [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

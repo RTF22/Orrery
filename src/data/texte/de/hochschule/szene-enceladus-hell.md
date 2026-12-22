@@ -10,38 +10,41 @@ dunkleren Mond aus.
 ## Was das Bild zeigt
 
 Der Bahntyp `orbit` hält die Kamera auf einer Kugel um Enceladus' Mittelpunkt: Radius 5 dargestellte
-Enceladusradien (252 km) mal Streufaktor, Azimut fest bei 225,58° (Streuung ±20°, Rate 1,5°/s, macht
-45° über 30 s), Elevation je Ziehung fest zwischen 2° und 18° (Basis 10°, Streuung additiv −8° bis
+Enceladusradien (252 km) mal Streufaktor. Der Azimut zählt ab der momentanen Richtung
+Enceladus→Sonne (`azimutBezug: 'sonne'`, Streuung ±20°, Rate 1,5°/s, macht 45° über 30 s), die
+Elevation ab der Ekliptik, je Ziehung fest zwischen 2° und 18° (Basis 10°, Streuung additiv −8° bis
 8°). Bei Streufaktor 0,8/1,0/1,5 liegt Enceladus' eigener Winkeldurchmesser bei 29,0°/23,1°/15,3°.
 
-Der Azimut 225,58° ist die Sonnenrichtung von Saturn aus zur Epoche J2000 – nachgerechnet aus
-Saturns Position über `positionAt` ergibt sich Azimut 225,579° und Elevation 2,307°, praktisch genau
-der codierte Wert (225,58°/2,31°). Die Parallaxe zwischen „Richtung Saturn→Sonne" und „Richtung
+Die Sonnenrichtung rechnet die Szene in jedem Bild neu, aus der Position über `positionAt`. Von
+Saturn aus liegt die Sonne zur Epoche J2000 bei Azimut 225,58° und Elevation 2,31°, am 22. Dezember
+2026 bei 193,69° und 2,45°. Die Parallaxe zwischen „Richtung Saturn→Sonne" und „Richtung
 Enceladus→Sonne" liegt bei $\arctan(238420/1{,}37\cdot10^{9})=0{,}01^\circ$ und damit unter jeder
-Messgenauigkeit hier. Zur Szenenzeit trifft dieser feste Wert aber nicht mehr: Saturn wandert mit
-seiner mittleren Bewegung von $360^\circ/29{,}4464\,\mathrm{a}=12{,}23^\circ$ je Jahr durch seine
-Bahn, die eigene Nachrechnung ergibt zwischen J2000 und dem 21. September 2026 (26,72 Jahre) einen
-aufgewickelten Versatz von 324,96° – gleichbedeutend mit einem Rest von 35,04°, um den die codierte
-Sonnenrichtung der wahren vorauseilt. Daraus wächst der Phasenwinkel Sonne–Enceladus–Kamera an der
-Grundeinstellung von 7,7° (Entwurfswert bei J2000, nahezu Vollicht) auf 35,6° (Stand 21.09.2026,
-sichtbarer Sichelrand) – siehe „Modellgrenzen".
+Messgenauigkeit hier. Saturn wandert mit seiner mittleren Bewegung von
+$360^\circ/29{,}4464\,\mathrm{a}=12{,}23^\circ$ je Jahr durch seine Bahn; im Mittel ebenso
+schnell dreht sich die Sonnenrichtung und mit ihr der Nullpunkt des Kameraazimuts, die beleuchtete Seite
+bleibt also zu jedem Datum im Bild. Der Phasenwinkel Sonne–Enceladus–Kamera beträgt in der Grundeinstellung zu
+Szenenbeginn 7,7° (J2000) oder 7,6° (22.12.2026), nahezu Vollicht. Mit der Kameradrift wächst er bis
+zum Szenenende auf 45°, mit der ungünstigsten Streuung auf rund 66° – siehe „Modellgrenzen".
 
 Saturns eigener Winkeldurchmesser von Enceladus aus beträgt
 $2\arcsin(58232/238420)=28{,}3^\circ$, mehr als die Hälfte der Bildhöhe. Weil Enceladus
 [gebunden](thema:gebundene-rotation) rotiert und die 30 Sekunden der Szene bei 0,05 Tagen/s 1,5
 simulierte Tage sind, das sind 1,095 Umläufe (1,370218 Tage Umlaufzeit), dreht sich auch seine
-Saturn zugewandte Seite einmal ganz um die feste Kamerarichtung: Der Winkel zwischen der Richtung
-Enceladus→Saturn und der Richtung Enceladus→Kamera reicht über die Szene von 18° bis 165° – die
-Kamera sieht also nacheinander praktisch jede Länge der Oberfläche, nicht nur eine feste Hemisphäre.
+Saturn zugewandte Seite gegen die um 45° mitwandernde Kamerarichtung fast einmal ganz herum (349°):
+Der Winkel zwischen der Richtung Enceladus→Saturn und der Richtung Enceladus→Kamera reicht über die
+Szene, je nach Startstellung, von höchstens 26° bis mindestens 154° – die Kamera sieht also
+nacheinander praktisch jede Länge der Oberfläche, nicht nur eine feste Hemisphäre.
 
 Weil Enceladus' Bahn (238 420 km) innerhalb der Schattenschwelle
 $\arcsin(58232/238420)=14{,}14^\circ$ liegt und die Sonne am 21.09.2026 nur $7{,}54^\circ$ über
-Saturns Ringebene steht (dieselbe Zahl wie bei [Ringe](thema:ringe)), quert Enceladus auf einem Bogen
-von rund 24° seiner Bahn (6,7 %) Saturns vollen Kernschatten. Die Szene deckt mit 1,095 Umläufen mehr
-als einen vollen Kreis ab, trifft diesen Bogen also in jeder Ziehung mindestens einmal – für rund
-1,8 s Echtzeit (24° bei 0,05 Tagen/s) verdunkelt sich Enceladus dabei, weil `waehleOkkluder` Saturn
-für seine Monde immer als ersten Okkluder einsetzt, dieselbe Geometrie wie bei
-[Finsternissen](thema:finsternis) sonst.
+Saturns Ringebene steht (dieselbe Zahl wie bei [Ringe](thema:ringe)), quert Enceladus auf einem
+Bogen von rund 24° seiner Bahn (6,7 %) Saturns vollen Kernschatten. Die Szene deckt mit 1,095
+Umläufen mehr als einen vollen Kreis ab, trifft diesen Bogen also in jeder Ziehung mindestens einmal
+– für rund 1,8 s Echtzeit (24° bei 0,05 Tagen/s) verdunkelt sich Enceladus dabei, weil
+`waehleOkkluder` Saturn für seine Monde immer als ersten Okkluder einsetzt, dieselbe Geometrie wie
+bei [Finsternissen](thema:finsternis) sonst. Das gilt, solange die Sonne weniger als 14,14° über
+oder unter der Ringebene steht, im Modell noch bis Ende 2027; zu J2000 (20,7°) lief Enceladus am
+Kernschatten vorbei.
 
 ## Hintergrund
 
@@ -84,11 +87,11 @@ Tigerstreifen meist außerhalb des Bildausschnitts.
   `render/exposure.ts`).
 - **Saturn und Ring:** Kugel ohne Abplattung, Ring als Scheibe ohne Dicke – dieselben Vereinfachungen
   wie bei [Saturn](objekt:saturn) und [Ringe](thema:ringe).
-- **Sonnenrichtung fest aus J2000:** Der Azimut 225,58° ist, wie oben nachgerechnet, seit dem Jahr
-  2000 rund 35° hinter der tatsächlichen Sonnenrichtung zurückgeblieben – bei rund 12,2° Drift je
-  Jahr eine Abweichung, die mit jedem weiteren Jahrzehnt wächst und den Phasenwinkel der Szene
-  entsprechend verändert.
+- **Sonnenbezug nur im Azimut:** Die Elevation der Kamera zählt ab der Ekliptik, nicht ab der
+  Sonnenrichtung. Weil Saturns Bahn nur 2,49° gegen die Ekliptik geneigt ist, steht die Sonne von
+  Enceladus aus nie weiter als rund 2,5° über oder unter ihr; das verschiebt den Phasenwinkel der
+  Szene höchstens um diesen Betrag.
 - **Zeitraffer:** er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,05 Tage/s
   (`RATE_BLEND_SEC`). Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

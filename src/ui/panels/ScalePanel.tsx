@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useStore } from '../../store';
 import { SCALE_PRESETS } from '../../sim/scale';
 import type { ScaleSettings } from '../../sim/scale';
 import { himmelsansicht } from '../../store/himmelsansicht';
-import { HIMMEL_LUPE_MAX, HIMMEL_LUPE_MIN } from '../../store/types';
 import { t } from '../i18n';
+import { ReglerZeile } from '../ReglerZeile';
+import { Feineinstellung } from '../Feineinstellung';
 import { formatZahl } from '../format';
-import { Panel } from './Panel';
+import { ABSCHNITT_TITEL, WAHL, wahlKnopf } from '../stil';
 import { tweenScale } from '../tween';
 
 const PRESET_NAMEN = ['realistisch', 'schaubild', 'kompakt'] as const;
@@ -25,32 +26,28 @@ const groesseZuRegler = (g: number): number =>
   Math.log(Math.min(Math.max(g, GROESSE_MIN), GROESSE_MAX) / GROESSE_MIN)
   / Math.log(GROESSE_MAX / GROESSE_MIN);
 
-/** Zwilling von 'camera.geo.lupe' in store/pruefer.ts; logarithmisch wie der Größenregler. */
-const reglerZuLupe = (v: number): number =>
-  HIMMEL_LUPE_MIN * (HIMMEL_LUPE_MAX / HIMMEL_LUPE_MIN) ** v;
-const lupeZuRegler = (l: number): number =>
-  Math.log(Math.min(Math.max(l, HIMMEL_LUPE_MIN), HIMMEL_LUPE_MAX) / HIMMEL_LUPE_MIN)
-  / Math.log(HIMMEL_LUPE_MAX / HIMMEL_LUPE_MIN);
-
 export function ScalePanel(): React.JSX.Element {
   const scale = useStore((s) => s.scale);
-  // Von der Erde gilt der realistische Maßstab; wirkungslose Regler werden
-  // ausgeblendet, nicht gesperrt (Entwurf §11.5).
+  // In der Ereignisansicht und von der Erde aus gilt ein fester Maßstab;
+  // wirkungslose Vorgaben und Regler werden ausgeblendet, nicht gesperrt.
   const himmel = useStore((s) => himmelsansicht(s));
-  const handmodus = useStore((s) => s.camera.mode === 'geozentrisch');
-  const lupe = useStore((s) => s.camera.geo.lupe);
-  const lupeId = useId();
+  const ereignis = useStore((s) => s.ui.ereignis !== null);
   const setScale = useStore((s) => s.setScale);
-  const abbrechen = useRef<(() => void) | null>(null);
-  const groesseId = useId();
-  const abstandId = useId();
-  const sonneId = useId();
+  const uebergang = useRef<{ ziel: PresetName; abbrechen: () => void } | null>(null);
 
-  // Ein laufender Übergang darf den Komponentenwechsel nicht überleben.
-  useEffect(() => () => { abbrechen.current?.(); }, []);
+  // Ein laufender Übergang darf den Komponentenwechsel nicht überleben. Wer
+  // das Fenster vorher schließt, bekommt den gewählten Maßstab sofort; sonst
+  // bliebe er auf halbem Weg stehen und trüge trotzdem den Namen der Vorgabe.
+  useEffect(() => () => {
+    const u = uebergang.current;
+    if (u === null) return;
+    u.abbrechen();
+    uebergang.current = null;
+    if (useStore.getState().scale.preset === u.ziel) setScale({ ...SCALE_PRESETS[u.ziel], preset: u.ziel });
+  }, [setScale]);
 
   const waehlePreset = (name: PresetName): void => {
-    abbrechen.current?.();
+    uebergang.current?.abbrechen();
     const von: ScaleSettings = {
       sizeScale: scale.sizeScale,
       distanceExponent: scale.distanceExponent,
@@ -59,109 +56,65 @@ export function ScalePanel(): React.JSX.Element {
     // Der Name steht sofort, die Werte fahren weich nach — sonst wirkte der
     // Knopf erst nach dem Übergang gedrückt.
     setScale({ preset: name });
-    abbrechen.current = tweenScale(von, SCALE_PRESETS[name], UEBERGANG_MS, (s) => {
-      setScale({ ...s, preset: name });
-    });
+    uebergang.current = {
+      ziel: name,
+      abbrechen: tweenScale(von, SCALE_PRESETS[name], UEBERGANG_MS, (s) => {
+        setScale({ ...s, preset: name });
+      }),
+    };
   };
 
   /** Jede Handbewegung löst das Preset — sonst würde die Beschriftung lügen. */
   const vonHand = (patch: Partial<ScaleSettings>): void => {
-    abbrechen.current?.();
+    uebergang.current?.abbrechen();
     setScale({ ...patch, preset: null });
   };
 
-  if (himmel) {
-    return (
-      <Panel id="scale" title={t('panel.scale')}>
-        <div className="flex flex-col gap-2">
-          <p className="text-xs text-white/70">{t('scale.gesperrtHimmel')}</p>
-          {handmodus && (
-            <label htmlFor={lupeId} className="flex flex-col gap-1">
-              <span className="flex justify-between">
-                <span>{t('scale.lupe')}</span>
-                <span className="font-mono tabular-nums">{formatZahl(lupe, 1)}×</span>
-              </span>
-              <input
-                id={lupeId}
-                aria-label={t('scale.lupe')}
-                type="range"
-                min={0} max={1} step={0.001}
-                value={lupeZuRegler(lupe)}
-                onChange={(e) => {
-                  const aktuell = useStore.getState().camera;
-                  useStore.getState().setCamera({ geo: { ...aktuell.geo, lupe: reglerZuLupe(Number(e.target.value)) } });
-                }}
-              />
-            </label>
-          )}
-        </div>
-      </Panel>
-    );
-  }
-
   return (
-    <Panel id="scale" title={t('panel.scale')}>
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
-          {PRESET_NAMEN.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={scale.preset === name}
-              onClick={() => { waehlePreset(name); }}
-              className={`rounded border px-2 py-1 ${
-                scale.preset === name
-                  ? 'border-sky-300/60 bg-sky-400/20'
-                  : 'border-white/15 hover:bg-white/10'
-              }`}
-            >
-              {t(`scale.preset.${name}`)}
-            </button>
-          ))}
-        </div>
-
-        <label htmlFor={groesseId} className="flex flex-col gap-1">
-          <span className="flex justify-between">
-            <span>{t('scale.size')}</span>
-            <span className="font-mono tabular-nums">{formatZahl(scale.sizeScale, 1)}×</span>
-          </span>
-          <input
-            id={groesseId}
-            type="range"
-            min={0} max={1} step={0.001}
-            value={groesseZuRegler(scale.sizeScale)}
-            onChange={(e) => { vonHand({ sizeScale: reglerZuGroesse(Number(e.target.value)) }); }}
-          />
-        </label>
-
-        <label htmlFor={abstandId} className="flex flex-col gap-1">
-          <span className="flex justify-between">
-            <span>{t('scale.distance')}</span>
-            <span className="font-mono tabular-nums">{formatZahl(scale.distanceExponent)}</span>
-          </span>
-          <input
-            id={abstandId}
-            type="range"
-            min={0.35} max={1} step={0.005}
-            value={scale.distanceExponent}
-            onChange={(e) => { vonHand({ distanceExponent: Number(e.target.value) }); }}
-          />
-        </label>
-
-        <label htmlFor={sonneId} className="flex flex-col gap-1">
-          <span className="flex justify-between">
-            <span>{t('scale.sunDamping')}</span>
-            <span className="font-mono tabular-nums">{formatZahl(scale.sunDamping)}</span>
-          </span>
-          <input
-            id={sonneId}
-            type="range"
-            min={0.1} max={1} step={0.01}
-            value={scale.sunDamping}
-            onChange={(e) => { vonHand({ sunDamping: Number(e.target.value) }); }}
-          />
-        </label>
-      </div>
-    </Panel>
+    <div role="group" aria-label={t('panel.scale')} className="flex flex-col gap-2">
+      <h3 className={`${ABSCHNITT_TITEL} mb-0 px-2`}>{t('panel.scale')}</h3>
+      {ereignis || himmel ? (
+        <p className="m-0 px-2 text-[13px]">{t(ereignis ? 'scale.gesperrtEreignis' : 'scale.gesperrtHimmel')}</p>
+      ) : (
+        <>
+          <div className={WAHL}>
+            {PRESET_NAMEN.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={scale.preset === name}
+                onClick={() => { waehlePreset(name); }}
+                className={wahlKnopf(scale.preset === name)}
+              >
+                {t(`scale.preset.${name}`)}
+              </button>
+            ))}
+          </div>
+          <Feineinstellung>
+            <ReglerZeile
+              titel={t('scale.size')}
+              wert={`${formatZahl(scale.sizeScale, 1)}×`}
+              min={0} max={1} step={0.001}
+              value={groesseZuRegler(scale.sizeScale)}
+              onChange={(wert) => { vonHand({ sizeScale: reglerZuGroesse(wert) }); }}
+            />
+            <ReglerZeile
+              titel={t('scale.distance')}
+              wert={formatZahl(scale.distanceExponent)}
+              min={0.35} max={1} step={0.005}
+              value={scale.distanceExponent}
+              onChange={(wert) => { vonHand({ distanceExponent: wert }); }}
+            />
+            <ReglerZeile
+              titel={t('scale.sunDamping')}
+              wert={formatZahl(scale.sunDamping)}
+              min={0.1} max={1} step={0.01}
+              value={scale.sunDamping}
+              onChange={(wert) => { vonHand({ sunDamping: wert }); }}
+            />
+          </Feineinstellung>
+        </>
+      )}
+    </div>
   );
 }

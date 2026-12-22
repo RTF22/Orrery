@@ -3,8 +3,9 @@
 Die Szene zeigt [Erde](objekt:earth) und [Mond](objekt:moon) schräg von oben aus rund
 150 Erdradien Entfernung. Bei 0,9 Tagen je Sekunde umläuft der Mond die Erde in gut
 30 Sekunden einmal. Seine Bahn ist leicht elliptisch (e ≈ 0,055): Der Abstand schwankt
-zwischen rund 363 000 km im erdnächsten Punkt, dem Perigäum, und 405 000 km im Apogäum,
-und nach dem zweiten Keplerschen Gesetz ist der Mond erdnah schneller als erdfern. Der
+zwischen rund 363 000 km im erdnächsten Punkt, dem Perigäum, und 405 000 km im Apogäum
+(Mittelwerte: Weil die Sonne die Bahn verformt, schwanken die Extremwerte von Umlauf zu
+Umlauf), und nach dem zweiten Keplerschen Gesetz ist der Mond erdnah schneller als erdfern. Der
 Bahnradius beträgt rund 60 Erdradien. Dieses Verhältnis bleibt bei jeder Einstellung der
 Maßstabsregler erhalten, weil die Simulation Mondabstände mit demselben Faktor vergrößert
 wie die Körper.

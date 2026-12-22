@@ -19,7 +19,7 @@ npm run build      # tsc -b && vite build, Ergebnis in dist/
 
 Im Entwicklungslauf liegen `window.store`, `window.renderer` und `window.scene`
 bereit, damit sich Szenen und Uniforms für Sichtprüfungen ohne Klickweg setzen und
-ablesen lassen.
+ablesen lassen. `window.demoRuheSek` verkürzt dort die Ruhefrist der Demo.
 
 Nach dem Vite-Bau führt `npm run build` zusätzlich `scripts/doku-bauen.ts` aus: Das
 Skript wandelt die Making-of-Texte (Überblick und Chronik, je Deutsch und Englisch)
@@ -32,10 +32,10 @@ lädt sie mit dem übrigen `dist/` hoch.
 
 ## Veröffentlichung
 
-Die Seite ist rein statisch und liegt unter `https://orrery3d.de` und
-`https://www.jensfricke.com/Orrery/`. Der Build nutzt relative Pfade (Vite-Basis `./`),
-damit dieselben Dateien an beiden Adressen laufen; der Entwicklungsserver bleibt unter
-`/Orrery/`. Hochgeladen wird per FTPS auf den Webspace:
+Die Seite ist rein statisch und liegt unter `https://orrery3d.de`; die ältere Adresse
+`https://www.jensfricke.com/Orrery/` leitet dorthin weiter. Der Build nutzt relative Pfade
+(Vite-Basis `./`), damit dieselben Dateien im Stamm der Domain und in einem Unterordner
+laufen; der Entwicklungsserver bleibt unter `/Orrery/`. Hochgeladen wird per FTPS auf den Webspace:
 
 ```
 cp .env.example .env.local   # Zugangsdaten eintragen (git-ignoriert)
@@ -76,8 +76,8 @@ Orrery bringt keine Musik mit. Wer die Seite betreibt, kann eigene Stücke hinte
    erscheinen, wenn vorhanden, in der Zeile zum laufenden Stück.
 
 Ohne Liste oder mit leerer Liste zeigt Orrery keine Musikbedienung und bleibt still.
-Mit Liste steht im Kino-Abschnitt „Aus / Nur Kino / Immer", ein Lautstärkeregler und
-„Stumm (M)". Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
+Mit Liste steht im Werkzeug „Kino“ unter „Mehr“ die Wahl „Aus / Nur Kino / Immer“, ein
+Lautstärkeregler und „Stumm (M)“. Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
 gleicht Orrery nicht an.
 
 **Rechte:** Für die hinterlegten Stücke ist allein der Betreiber der Seite
@@ -92,7 +92,8 @@ ignoriert:
 - `date`: `JJJJ-MM-TT` oder `JJJJ-MM-TTTHH:MMZ`, gültig im Zeitbereich vom
   1. Januar des Jahres 1 bis zum 31. Dezember 9999. Ohne Uhrzeit gilt 12:00 UTC,
   die Uhr steht dann still (`time.paused = true`). Ungültige Werte werden
-  ignoriert.
+  ignoriert. Links ohne `date` und ohne `p` starten mit der aktuellen Zeit
+  und laufen; ein `p` ohne Zeitangabe bedeutet J2000 (1. Januar 2000, 12:00 UTC).
 - `body`: Kennung eines Körpers aus dem Katalog. Die Anwendung wählt ihn aus und
   richtet die Kamera auf ihn, genau wie ein Klick in der Körperliste. Unbekannte
   Kennungen werden ignoriert.
@@ -102,17 +103,59 @@ ignoriert:
 - `ui`: `off` startet mit ausgeblendeter Oberfläche (`ui.hidden = true`) und
   überschreibt `p`; andere Werte werden ignoriert. Ein Fragment nur mit
   `ui=off` gilt bereits als gültiger Link.
-- `p`: der vollständige, kodierte Zustand, wie ihn der Teilen-Knopf erzeugt. Er
+- `p`: der vollständige, kodierte Zustand, wie ihn „Link kopieren“ erzeugt. Er
   ist die Grundlage; `date` und `body` überschreiben ihre Felder nur, wenn sie
   vom Zeitpunkt bzw. Körper in `p` abweichen. Stimmen sie überein — der
-  Teilen-Knopf legt `date`/`body` immer neben dem passenden `p` ab —, bleibt `p`
+  Knopf legt `date`/`body` immer neben dem passenden `p` ab —, bleibt `p`
   maßgeblich, und Kamera, Abstand, Winkel sowie der Uhrstand samt Pause bleiben
   genau erhalten. `lang` überschreibt dagegen immer.
 
 Ein gültiges Fragment ersetzt beim Start eine gemerkte Sitzung und wird
 anschließend aus der Adresszeile entfernt, damit ein späteres Neuladen die
 Sitzung nimmt statt immer wieder denselben Link. Auswertung und Erzeugung stehen
-in `src/store/deeplink.ts`.
+in `src/store/deeplink.ts`. Öffnet jemand einen gültigen Link in einem Tab, in
+dem die Anwendung schon läuft, zeigt sie ihn ohne Neuladen über eine Blende
+(`src/app/linkwechsel.ts`); Sprache, Bildqualität und „Demo bei Ruhe“ bleiben,
+soweit er sie nicht nennt. Ein ungültiges Fragment bleibt ohne Wirkung.
+
+Der Link bleibt im Verlaufseintrag des Tabs (`history.state.orreryLink`). Wird
+der Tab neu geladen, startet die Demo deshalb nicht: Ein Ereignis oder eine
+Szene, die noch lief, beginnt neu, sonst gilt die Sitzung und ohne sie noch
+einmal der Link. Leer- und Satzzeichen, die beim Kopieren hinter einen Wert
+geraten, zählen nicht.
+
+## Ereignisansicht
+
+Sie zeigt eine Finsternis im echten Maßstab (`src/ui/ereignisse/ablauf.ts`).
+Betreten aus der Liste, Beenden (Knopf, Esc), die Wahl eines anderen Körpers,
+Pos1, G und ein anderer Kameramodus im Werkzeug „Kamera“ wechseln Maßstab, Datum
+und Kamera im Dunkeln einer Blende (`src/ui/blende.ts`); Flugtasten und Kino (C)
+wechseln direkt. Beim Laden mit einem Link steht die Ansicht sofort. Wählt man
+den Körper, den sie zeigt, bleibt sie stehen; sein Infotext ist über ≡
+erreichbar. Vom Boden aus führt die Wahl der Erde ins All.
+
+Eine Sonnenfinsternis beginnt **vom Boden** (`ui.ereignis.ansicht: 'boden'`), am
+Ort der größten Finsternis des Modells, bei partiellen dort, wo die Sonne 6° hoch
+steht. „Aus dem All“ oder B wechselt über die Blende zur Erde mit Schatten und
+Zentrallinie; die Uhrzeit bleibt. Mondfinsternisse gibt es nur aus dem All.
+
+- `src/sim/beobachter.ts`: Azimut, Höhe, Bedeckung und Kontakte C1 bis C4 am Ort.
+- `src/render/boden/regie.ts`: Zeitachse über 65 s Wanduhr (streng monoton und
+  glatt), dazu Bildwinkel, Blick und Sonnenfilter als reine Funktionen. Bei
+  totalen läuft die Zeit um den Diamantring langsam, sodass er vor dem zweiten
+  und nach dem dritten Kontakt je rund 3 s steht. Die Bildschleife
+  (`src/app/loop.ts`) nimmt das Tempo daraus, solange `ui.ereignis.stopJd` gesetzt ist.
+- `src/render/boden/bild.ts` und `shader.ts`: das Bild in einem bildfüllenden Shader
+  statt der 3D-Szene. `mondrand.ts` erzeugt das Randprofil des Mondes; Perlschnur
+  und Diamantring folgen daraus. Läuft der Shader auf einem Gerät nicht, zeigt
+  die Ansicht die Finsternis aus dem All und bietet den Boden nicht mehr an.
+- `src/render/boden/blick.ts`: eigener Blick. Ziehen, Pfeiltasten und WASD
+  schwenken, Mausrad, zwei Finger und Q/E zoomen; der Ablauf läuft dabei weiter.
+  In Infotext und Werkzeugfenstern rollen die Pfeiltasten wie sonst den Text.
+
+R spult mit dem gerade gültigen Tempo zurück; noch einmal R oder „Kamera folgt“
+nimmt die Regie an der aktuellen Uhrzeit wieder auf. Am Ende hält die Uhr an;
+„Abspielen“ beginnt dieselbe Ansicht von vorn, der Wechsel in die andere ebenso.
 
 ## Einbettung
 
@@ -123,14 +166,15 @@ Fensters, keine Einstellung: Es wird nicht in der gemerkten Sitzung
 gespeichert und erscheint nicht im Fragment eines Links.
 
 Im iframe startet die Oberfläche ausgeblendet (`ui.hidden = true`), die
-Info-Karte öffnet sich nie von selbst, eine gemerkte Sitzung wird weder
+Demo läuft nie von selbst an, eine gemerkte Sitzung wird weder
 gelesen noch geschrieben, und es spielt keine Musik (`src/app/main.tsx`);
-der Schalter „Sitzung merken“ im Anzeige-Panel fehlt dann ganz
-(`src/ui/panels/DisplayPanel.tsx`).
+der Schalter „Sitzung merken“ im Menü „Teilen und speichern“ fehlt
+dann ganz (`src/ui/TeilenMenue.tsx`).
 
 Solange die Oberfläche ausgeblendet ist — im iframe wie im
 Präsentationsmodus (`ui=off`) —, zeigt eine kleine Leiste unten mittig
-Zeit Start/Stopp, Vollbild und „Oberfläche einblenden“; sie blendet nach
+Zeit Start/Stopp, Vollbild und „Oberfläche einblenden“, bei einer
+Sonnenfinsternis dazu die Ansichtswahl und „Kamera folgt“; sie blendet nach
 kurzer Ruhe wieder aus, genau wie der Mauszeiger im Kino
 (`src/ui/Minileiste.tsx`). Nur im iframe kommt unten rechts ein
 dauerhafter Knopf „orrery3d.de ↗“ hinzu: Er öffnet `https://orrery3d.de/`
@@ -147,8 +191,8 @@ die Kamera stattdessen bewegen lässt. Auf orrery3d.de selbst
 (`ui.eingebettet === false`) ändert sich nichts. Die Entscheidung steht
 als reine Funktion in `src/render/camera/geste.ts`.
 
-Der Knopf „Einbetten“ in der Kopfzeile (fehlt an Touchgeräten und wenn
-Orrery selbst schon in einem iframe läuft) kopiert den iframe-Code der
+„Einbetten“ im Menü „Teilen und speichern“ (oben rechts; fehlt an
+Touchgeräten und wenn Orrery selbst schon in einem iframe läuft) kopiert den iframe-Code der
 aktuellen Ansicht in die Zwischenablage (`einbettCode` in
 `src/store/deeplink.ts`), zum Beispiel:
 
@@ -159,6 +203,61 @@ aktuellen Ansicht in die Zwischenablage (`einbettCode` in
   title="Orrery – Sonnensystem in 3D"></iframe>
 ```
 
+## Demo
+
+Eine endlose Kamerafahrt ohne Bedienoberfläche (`src/ui/demo/`, Stationen in
+`src/data/demo.ts`, Bahnrechnung in `src/render/camera/demofahrt.ts`).
+
+**Start nach dem Laden:** nicht bei einem gültigen Link (auch nur `lang` oder
+`ui=off`, siehe „Links“), im iframe, bei ausgeblendeter Oberfläche,
+bei `prefers-reduced-motion`, während Kino oder Ereignisansicht und wenn
+`ui.demoBeiRuhe` aus ist.
+
+**Start bei Ruhe:** nach zwei Minuten ohne Eingabe, mit offenem Infotext nach
+fünf, auch wenn die Seite über einen Link geöffnet wurde. Nicht im iframe, bei
+ausgeblendeter Oberfläche, bei `prefers-reduced-motion`, im Kino (auch im
+angehaltenen), in der Ereignis- oder Himmelsansicht, im Flug, im
+Hintergrund-Tab, bei offener Info- oder Steuerungskarte, offenem Menü „Teilen
+und speichern“ oder offener Datumswahl, während ein Textfeld den Fokus hat und
+wenn `ui.demoBeiRuhe` aus ist. Solange eines davon gilt, zählt die Ruhe nicht:
+Die Frist beginnt danach von vorn. „Demo ansehen“ in der
+Info-Karte („?“, Reiter „Bedienung“) startet sie von Hand, aus Ereignis- und
+Himmelsansicht über eine Blende.
+
+**Ablauf:** Beim Laden bleibt das Bild dunkel, bis die Erde bereit ist, höchstens
+sechs Sekunden. Danach folgen die Stationen ohne Schnitt. Namen und Marker sind
+aus. Beim Laden läuft die Zeit ab heute, auch mit gemerkter Sitzung, sonst ab
+dem eingestellten Datum. Eine Mausbewegung zeigt nur einen
+Hinweis. Klick, Tippen, Taste, Mausrad oder Controller beenden die Demo; diese
+erste Eingabe löst sonst nichts aus. Die Demo hält den Bildschirm nicht wach.
+
+**Vorhang ohne Demo:** Auch über einen Link oder mit gemerkter Ansicht bleibt
+das Bild dunkel, bis der gezeigte Körper geladen ist, höchstens sechs Sekunden.
+Das erste Bild steht schon am Ziel, ohne Anflug. Bei `prefers-reduced-motion`
+entfällt der Vorhang.
+
+**Danach:** Das Bild blendet in 0,5 s ab, die Fahrt läuft bis dahin weiter; im
+Dunkeln gilt in einem Zug wieder der Zustand von vorher: Kamera, Datum, Tempo,
+Pause, Anzeige und Thema. Ist sein erstes Bild gezeichnet, blenden Szene und
+Oberfläche in 0,9 s auf. Beim Start ohne gemerkte Sitzung bleibt man stattdessen
+beim gezeigten Körper, mitten im Flug beim näheren der beiden, mit dem ruhigen
+Tempo dieser Station (`tageProSek` in `src/data/demo.ts`).
+
+**Blende:** `blenden()` in `src/ui/blende.ts` führt einen Wechsel im Dunkeln aus,
+auch für die Ereignisansicht. Solange das Bild abdunkelt, bewirken Eingaben
+nichts. Uhren sichern den Ablauf ab, im verborgenen Tab und beim Schließen gilt
+der neue Zustand sofort, bei `prefers-reduced-motion` entfällt die Blende.
+
+**Sitzung, Links, Aufnahmen:** `ui.demoBeiRuhe` (Standard an, Schalter „Demo beim
+Start und bei Ruhe“ im Werkzeug „Kino“ unter „Mehr“) liegt in der gemerkten
+Sitzung. Es reist weder im Link noch in Ansichten und bleibt bei „Zurücksetzen“
+erhalten; auch ein Start über einen Link übernimmt es aus der gemerkten Sitzung.
+Während der Demo sichert die Sitzung den Zustand davor; beim Start ohne Sitzung
+schreibt sie nichts. Messungen und Bildaufnahmen öffnen die App am besten
+mit einem Link (etwa `#ui=off`) in einem frischen Kontext: So läuft beim Laden
+keine Demo. Dauert die Aufnahme länger als zwei Minuten ohne Eingabe, vorher
+`ui.demoBeiRuhe` auf `false` setzen oder die Oberfläche ausgeblendet lassen.
+
 ## Aufbau
 
 Vier Schichten mit streng einseitiger Abhängigkeit, jede kennt nur die unter ihr
@@ -166,7 +265,7 @@ liegenden:
 
 | Verzeichnis   | Inhalt |
 |---------------|--------|
-| `src/ui/`     | React-Komponenten, Panels, Tastenkürzel, Sprachdateien |
+| `src/ui/`     | React-Komponenten (Werkzeuge, Zeitleiste, Infotext), Demo, Tastenkürzel, Sprachdateien |
 | `src/store/`  | Zustand-Store, einzige Wahrheitsquelle, serialisierbar |
 | `src/render/` | Three.js-Szene, Körper, Ringe, Gürtel, Schatten, Kamera, Nachbearbeitung |
 | `src/sim/`    | Kepler-Bahnen, Bezugssysteme, Zeit, Maßstab, Finsternissuche, Director |

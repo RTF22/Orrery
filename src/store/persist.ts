@@ -1,4 +1,5 @@
 import type { AppState } from './types';
+import { J2000, imZeitbereich } from '../sim/time';
 import { DEFAULT_STATE } from './index';
 import { istPlain, pruefeZustand } from './pruefer';
 import type { Plain } from './pruefer';
@@ -16,9 +17,9 @@ export type Profil = 'link' | 'sitzung' | 'ansicht';
 const GESTRICHEN: Readonly<Record<Profil, readonly string[]>> = {
   // Breite und Teilung hängen am Bildschirm, das Thema an der Sitzung
   // (Entwurf 4c §4.6); nur das Niveau reist im Link mit. Die Breite der
-  // Seitenleiste hängt ebenso am Bildschirm. Der Ton ist eine Vorliebe des
-  // Geräts und reist weder im Link noch in Ansichten.
-  link: ['quality', 'ui.hidden', 'ui.panels', 'ui.info.breiteRem', 'ui.info.teilung', 'ui.info.thema', 'ui.leiste', 'ton'],
+  // früheren Seitenleiste hängt ebenso am Bildschirm. Ton und Demo bei Ruhe sind Vorlieben
+  // des Geräts und reisen weder im Link noch in Ansichten.
+  link: ['quality', 'ui.hidden', 'ui.panels', 'ui.info.breiteRem', 'ui.info.teilung', 'ui.info.thema', 'ui.leiste', 'ui.demoBeiRuhe', 'ton'],
   sitzung: [],
   ansicht: ['time.jd', 'time.paused', 'cinema', 'quality', 'ui', 'ton'],
 };
@@ -49,19 +50,30 @@ export function patchFuer(state: AppState, profil: Profil): Plain {
 }
 
 /**
- * Standardzustand, aber Sprache, Qualitätsstufe, die Vorlieben des
- * Infopanels (Niveau, Breite, Teilung), die Breite der Seitenleiste und der
- * Ton des aktuellen Zustands bleiben; ein gewähltes Thema wird durch das
+ * Zeitpunkt, mit dem die Anwendung beginnt: die vom Aufrufer gelesene
+ * Systemzeit (`store/` fragt keine Uhr ab). Liegt sie außerhalb des
+ * Zeitbereichs oder ist sie NaN, gilt J2000.
+ */
+export function startJd(jetztJd: number): number {
+  return imZeitbereich(jetztJd) === jetztJd ? jetztJd : J2000;
+}
+
+/**
+ * Standardzustand zur Zeit `jetztJd`, aber Sprache, Qualitätsstufe, die Vorlieben des
+ * Infopanels (Niveau, Breite, Teilung), die Breite der früheren Seitenleiste, der
+ * Ton und die Wahl zur Demo des aktuellen Zustands bleiben; ein gewähltes Thema wird durch das
  * Thema Sonnensystem ersetzt wie beim Start ohne Link und Sitzung. Ein
- * aktives Kino beendet der Aufrufer vorher (ui/Kopfzeile.tsx), sonst verwürfe
+ * aktives Kino beendet der Aufrufer vorher (ui/TeilenMenue.tsx), sonst verwürfe
  * der Themenverfall ein schon gewähltes Sonnensystem.
  */
-export function zurueckgesetzt(aktuell: AppState): AppState {
+export function zurueckgesetzt(aktuell: AppState, jetztJd: number): AppState {
   const s = structuredClone(DEFAULT_STATE);
+  s.time.jd = startJd(jetztJd);
   s.ui.language = aktuell.ui.language;
   s.quality.tier = aktuell.quality.tier;
   s.ui.leiste = { ...aktuell.ui.leiste };
   s.ton = { ...aktuell.ton };
+  s.ui.demoBeiRuhe = aktuell.ui.demoBeiRuhe;
   // Zurücksetzen führt in die Startansicht und zeigt deshalb wie ein frischer
   // Start das Sonnensystem (Plan 4c-4, Ruling 4).
   s.ui.info = { ...aktuell.ui.info, thema: SYSTEM_THEMA };
@@ -171,6 +183,11 @@ export function sitzungMerkenSchreiben(ablage: Ablage | null, an: boolean): void
 /** Eine benannte Einstellung; `state` ist ein Patch im Profil `ansicht`. */
 export interface Ansicht { name: string; state: Plain }
 
+/** Nennt ein Link oder eine Ansicht ein Ziel? Dann gilt es als ausgewählt (ui/info/infoWahl.ts). */
+export function nenntZiel(patch: Plain | null): boolean {
+  return patch !== null && istPlain(patch.camera) && typeof patch.camera.targetId === 'string';
+}
+
 export type ImportFehler = 'umschlag' | 'leer';
 
 export interface ImportErgebnis {
@@ -261,11 +278,15 @@ export function ansichtAnwenden(aktuell: AppState, ansicht: Ansicht): AppState {
   // übernommen (Entscheidung Jens 3, 25.09.2026): store/ kennt cinemaControl
   // aus ui/ nicht (Schichtentest), ein aktives Kino beendet der Aufrufer
   // schon vorher (ui/panels/AnsichtenPanel.tsx, wie zuruecksetzen in
-  // ui/Kopfzeile.tsx).
+  // ui/TeilenMenue.tsx).
   if (neu.camera.mode === 'cinema') neu.camera = { ...neu.camera, mode: 'free' };
   // Wie zurueckgesetzt: die Einbettung ist eine Laufzeittatsache und bleibt
   // beim Anwenden einer Ansicht bestehen (Feature Einbettung, Schritt 1).
   neu.ui.eingebettet = aktuell.ui.eingebettet;
+  // Eine Ansicht zu laden beendet die Ereignisansicht und schaltet die
+  // Zentrallinie aus (Entwurf finsternisse §7.3).
+  neu.ui.ereignis = null;
+  neu.ui.zentrallinie = false;
   return neu;
 }
 

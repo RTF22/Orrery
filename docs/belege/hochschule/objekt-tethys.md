@@ -15,7 +15,7 @@ Wiley/AGU-Titeln), ScienceDirect/Elsevier sperrte `moore-2004` ebenfalls. Für a
 stützen sich die Aussagen auf live bestätigte Crossref-Metadaten (Titel/Autoren/Jahr/
 Zeitschrift/Band/DOI, je einzeln geprüft) sowie auf mehrere unabhängige
 WebSearch-Zusammenfassungen mit wörtlichen Zitaten aus den Originalarbeiten; Einzelheiten
-je Zeile. Übernahmen aus fachgeprüften Texten derselben Etappe sind als „Gleich <Datei>"
+je Zeile. Übernahmen aus fachgeprüften Texten derselben Textreihe sind als „Gleich <Datei>"
 mit der jeweiligen Fundstelle ausgewiesen. Zahlen zum Saturn-E-Ring stammen aus der bereits
 fachgeprüften Tabelle in `thema-ringe.md`. Die Wort- und Trailerprüfung nach jedem Commit
 steht in der lokalen Projektanleitung, ohne Suchmuster hier.
@@ -36,7 +36,7 @@ geprüften Zahlen bestätigt. Gegenprobe gegen `objekt-mimas.md`, `thema-resonan
 `thema-gebundene-rotation.md`, `thema-finsternis.md`, `thema-ringe.md`, `objekt-enceladus.md`
 und die Gymnasialfassung `objekt-tethys.md`: keine Zahlenwidersprüche, bis auf einen bereits
 in Zeile 1 dokumentierten Punkt (siehe dort). Gefunden: dreimal
-ein internes Auftragswort in den Fundstelle-Zellen der Zeilen 13, 14 und 25 (Prüfpunkt 8) –
+ein internes Prozesswort in den Fundstelle-Zellen der Zeilen 13, 14 und 25 (Prüfpunkt 8) –
 als Fehler in diesen Zeilen markiert. Keine Aussage im
 Text ohne Beleg gefunden.
 

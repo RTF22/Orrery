@@ -2,13 +2,16 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { handleShortcut, useShortcuts, vollbildUmschalten } from './useShortcuts';
+import { useInfoWahl } from '../info/infoWahl';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { cinemaAktiv, noteUserInput, startCinema, stopCinema } from '../cinemaControl';
-import { useBogen } from '../bogen';
+import { useWerkzeug } from '../werkzeug';
 import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelsansicht } from '../../store/himmelsansicht';
+import { blendeSofort } from '../blende';
+import { starteEreignis } from '../ereignisse/ablauf';
 
 describe('handleShortcut', () => {
   // stopCinema zuerst: löscht den gemerkten Zustand von vor dem Kinostart.
@@ -81,14 +84,70 @@ describe('handleShortcut', () => {
 
   it('setzt die Kamera auf die Standardwerte zurück', () => {
     useStore.getState().setCamera({ distance: 42, azimuth: 3 });
+    useInfoWahl.setState({ gewaehlt: true });
     handleShortcut('Home');
     expect(useStore.getState().camera).toEqual(DEFAULT_STATE.camera);
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
+  });
+
+  it.each([
+    ['einem Schalter', '<button role="switch"><span id="z"></span></button>', false],
+    ['einem Aufklapper', '<details><summary id="z">Mehr</summary></details>', false],
+    ['einem gewöhnlichen Knopf', '<button id="z"></button>', true],
+  ])('die Leertaste auf %s hält die Zeit an: %s', (_, html, haelt) => {
+    const hook = renderHook(() => { useShortcuts(); });
+    document.body.innerHTML = html;
+    const e = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    document.querySelector('#z')!.dispatchEvent(e);
+    expect(useStore.getState().time.paused).toBe(haelt);
+    expect(e.defaultPrevented).toBe(haelt);
+    document.body.innerHTML = '';
+    hook.unmount();
   });
 
   it('öffnet mit ? die Steuerungskarte', () => {
     expect(handleShortcut('?')).toBe(true);
     expect(useSteuerKarte.getState().offen).toBe(true);
     useSteuerKarte.setState({ offen: false });
+  });
+
+  it('kippt mit K das Werkzeug Ereignisse und lässt die übrigen Tasten frei', () => {
+    expect(handleShortcut('k')).toBe(true);
+    expect(useWerkzeug.getState().offen).toBe('ereignisse');
+    expect(handleShortcut(' ')).toBe(true);
+    expect(handleShortcut('k')).toBe(true);
+    expect(useWerkzeug.getState().offen).toBeNull();
+  });
+
+  it('„/“ wirkt nur bei sichtbarer Oberfläche und ohne offene Karte', () => {
+    useWerkzeug.getState().schliessen();
+    useStore.getState().setUi({ hidden: true });
+    expect(handleShortcut('/')).toBe(false);
+    useStore.getState().setUi({ hidden: false });
+    useSteuerKarte.setState({ offen: true });
+    expect(handleShortcut('/')).toBe(false);
+    useSteuerKarte.setState({ offen: false });
+    expect(useWerkzeug.getState().offen).toBeNull();
+    expect(handleShortcut('/')).toBe(true);
+    expect(useWerkzeug.getState()).toMatchObject({ offen: 'koerper', fokusWunsch: 'suche' });
+    useWerkzeug.getState().schliessen();
+  });
+
+  it('blendet mit K eine ausgeblendete Oberfläche ein, statt unsichtbar zu öffnen', () => {
+    useStore.getState().setUi({ hidden: true });
+    useWerkzeug.getState().oeffnen('ereignisse');
+    handleShortcut('k');
+    expect(useStore.getState().ui.hidden).toBe(false);
+    expect(useWerkzeug.getState().offen).toBe('ereignisse');
+    useWerkzeug.getState().schliessen();
+  });
+
+  it('Escape übergeht ein Werkzeug hinter der ausgeblendeten Oberfläche', () => {
+    useStore.getState().setUi({ hidden: true });
+    useWerkzeug.getState().oeffnen('kamera');
+    expect(handleShortcut('Escape')).toBe(false);
+    expect(useWerkzeug.getState().offen).toBe('kamera');
+    useWerkzeug.getState().schliessen();
   });
 
   it('startet und beendet den Kino-Modus mit C', () => {
@@ -128,24 +187,48 @@ describe('handleShortcut', () => {
 
   it('schaltet das Infopanel mit I um', () => {
     expect(handleShortcut('i')).toBe(true);
+    expect(useStore.getState().ui.panels.info).toBe(true);
+    handleShortcut('i');
     expect(useStore.getState().ui.panels.info).toBe(false);
+  });
+
+  it('I bei ausgeblendeter Oberfläche verlangt keinen Fokus', () => {
+    useInfoWahl.setState({ fokusWunsch: null });
+    useStore.getState().setUi({ hidden: true });
     handleShortcut('i');
     expect(useStore.getState().ui.panels.info).toBe(true);
+    expect(useInfoWahl.getState().fokusWunsch).toBeNull();
   });
 
   it('kippt im Kompaktmodus den Infobogen statt ui.panels.info', () => {
-    useBogen.getState().setBogen('bedienung');
+    useWerkzeug.getState().oeffnen('kamera');
     const matchMedia = vi.fn((abfrage: string) => ({ abfrage, matches: true }));
     vi.stubGlobal('matchMedia', matchMedia);
     try {
       expect(handleShortcut('i')).toBe(true);
-      expect(useBogen.getState().bogen).toBe('info');
+      expect(useWerkzeug.getState()).toMatchObject({ offen: null, infoBogen: true });
       expect(useStore.getState().ui.panels.info).toBeUndefined();
       expect(handleShortcut('i')).toBe(true);
-      expect(useBogen.getState().bogen).toBeNull();
+      expect(useWerkzeug.getState().infoBogen).toBe(false);
     } finally {
       vi.unstubAllGlobals();
-      useBogen.getState().setBogen(null);
+      useWerkzeug.getState().schliessen();
+    }
+  });
+
+  it('Escape schließt im Kompaktmodus den Infobogen vor Kino und Ereignis', () => {
+    vi.stubGlobal('matchMedia', vi.fn((abfrage: string) => ({ abfrage, matches: true })));
+    try {
+      handleShortcut('c');
+      useWerkzeug.getState().kippenInfo();
+      expect(handleShortcut('Escape')).toBe(true);
+      expect(useWerkzeug.getState().infoBogen).toBe(false);
+      expect(cinemaAktiv()).toBe(true);
+      expect(handleShortcut('Escape')).toBe(true);
+      expect(cinemaAktiv()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+      useWerkzeug.getState().schliessen();
     }
   });
 
@@ -190,6 +273,53 @@ describe('vollbildUmschalten', () => {
     document.exitFullscreen = vi.fn(() => Promise.reject(new TypeError('kein Vollbild')));
     await expect(vollbildUmschalten()).resolves.toBeUndefined();
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
+  });
+});
+
+describe('handleShortcut — Ereignisansicht', () => {
+  beforeEach(() => {
+    stopCinema();
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  });
+
+  it('beendet die Ereignisansicht mit Escape, danach bleibt Escape frei', () => {
+    starteEreignis('sofi-2027-08-02');
+    expect(handleShortcut('Escape')).toBe(true);
+    blendeSofort();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().ui.zentrallinie).toBe(false);
+    expect(handleShortcut('Escape')).toBe(false);
+  });
+
+  it.each([['Home', 'attached'], ['g', 'geozentrisch']])('%s verlässt sie über eine Blende', (taste, modus) => {
+    starteEreignis('sofi-2027-08-02');
+    const { camera } = useStore.getState();
+    expect(handleShortcut(taste)).toBe(true);
+    expect(useStore.getState().camera).toBe(camera);
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    blendeSofort();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().camera.mode).toBe(modus === 'attached' ? DEFAULT_STATE.camera.mode : modus);
+  });
+
+  it('Escape beendet zuerst den Film, dann das Ereignis, dann den Himmelsmodus', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.getState().setCinema({ running: true });
+    expect(handleShortcut('Escape')).toBe(true);
+    expect(useStore.getState().cinema.running).toBe(false);
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    expect(handleShortcut('Escape')).toBe(true);
+    blendeSofort();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+  });
+
+  it('Escape beendet das Ereignis vor der Himmelsansicht', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.setState((s) => ({ camera: { ...s.camera, mode: 'geozentrisch' } }));
+    expect(handleShortcut('Escape')).toBe(true);
+    blendeSofort();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    expect(useStore.getState().camera.mode).toBe('geozentrisch');
   });
 });
 

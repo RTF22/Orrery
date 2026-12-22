@@ -2,8 +2,9 @@
 
 Die Kamera umkreist [Pluto](objekt:pluto) in großem Abstand, während [Charon](objekt:charon) auf
 seiner Bahn sichtbar bleibt: Bahntyp `orbit`, Zielkörper `pluto`, Basisabstand 55 Plutoradien mit
-Streufaktor 0,8 bis 1,5, Elevation 10° bis 30°, Azimut 50,5° bis 90,5° bei 1,5°/s Drift, Dauer 45 s,
-Zeitraffer 0,3 Tage je Sekunde (`src/data/scenes.ts`). Beide Körper bilden das bekannteste doppelt
+Streufaktor 0,8 bis 1,5, Elevation 10° bis 30°, Azimut bis ±20° um die momentane Sonnenrichtung bei
+1,5°/s Drift, Dauer 45 s, Zeitraffer 0,3 Tage je Sekunde (`src/data/scenes.ts`). Beide
+Körper bilden das bekannteste doppelt
 gebundene Paar des Sonnensystems und zeigen einander dauerhaft dieselbe Seite
 ([Gebundene Rotation](thema:gebundene-rotation)); am 14. Juli 2015 flog New Horizons als bislang
 einzige Sonde an beiden vorbei ([Stern et al. 2015](literatur:stern-2015)).
@@ -25,23 +26,28 @@ Durchlaufs stets dieselbe Kartenregion jedes Körpers dem anderen zugewandt — 
 sich die New-Horizons-Mosaike auf Pluto und Charon im Bild synchron mitdrehen, ohne dass der Kamera
 je eine unbekannte Seite zugewandt wäre.
 
-Die Kamera blickt annähernd aus der Sonnenrichtung: Aus Plutos eigenen Bahnelementen ergibt eine
-eigene Nachrechnung mit `positionAt` zu J2000 einen heliozentrischen Ort von $30{,}20\,\mathrm{AU}$
-und eine Richtung Pluto→Sonne bei Azimut $70{,}495^\circ$ und Elevation $-11{,}17^\circ$ — nahe am
-Basisazimut der Szene von $70{,}5^\circ$. Charons eigener Versatz von $19\,596\,\mathrm{km}$ ergibt
-dabei nur eine Parallaxe von rund $0{,}00025^\circ$ zur Sonne, geometrisch bedeutungslos
-(Herleitung). Bei Elevation 10° bis 30° und bis zu 20° Azimutabweichung von dieser Basisrichtung
-liegt der Phasenwinkel zwischen rund $21^\circ$ und $41^\circ$, mit voller Azimutstreuung bis rund
-$45^\circ$ (Herleitung) — beide Körper erscheinen als deutlich beleuchtete, leicht angeschnittene
-Scheiben, nie als Sichel.
+Die Kamera blickt annähernd aus der Sonnenrichtung: Ihr Azimut zählt ab der momentanen Richtung
+Pluto→Sonne (`azimutBezug: 'sonne'`), ihre Elevation ab der Ekliptik. Aus Plutos eigenen
+Bahnelementen ergibt eine eigene Nachrechnung mit `positionAt` zu J2000 einen heliozentrischen Ort
+von $30{,}20\,\mathrm{AU}$ und eine Richtung Pluto→Sonne bei Azimut $70{,}495^\circ$ und Elevation
+$-11{,}17^\circ$, am 22. Dezember 2026 Azimut $124{,}55^\circ$ und Elevation $4{,}34^\circ$. Charons
+eigener Versatz von $19\,596\,\mathrm{km}$ ergibt dabei nur eine Parallaxe von rund
+$0{,}00025^\circ$ zur Sonne, geometrisch bedeutungslos (Herleitung). Der Phasenwinkel hängt deshalb
+vor allem an der Sonnenelevation, die auf Plutos geneigter Bahn zwischen $-17{,}1^\circ$ und
+$17{,}1^\circ$ wandert: Bei Elevation 10° bis 30° liegt er zu Szenenbeginn ohne Azimutstreuung zu
+J2000 zwischen rund $21^\circ$ und $41^\circ$, am 22. Dezember 2026 zwischen rund $6^\circ$ und
+$26^\circ$, mit voller Azimutstreuung bis rund $45^\circ$ beziehungsweise $32^\circ$ (Herleitung) —
+beide Körper erscheinen als deutlich beleuchtete, höchstens leicht angeschnittene Scheiben. Die
+Kameradrift führt bis zum Szenenende höchstens etwa zur Halbphase ($93^\circ$ zu J2000, $87^\circ$
+am 22. Dezember 2026).
 
 Ob Charon einen Schatten auf Pluto wirft oder umgekehrt, prüft das Modell in jedem Bild neu
 (`waehleOkkluder`, `render/shadows.ts`): Für Pluto ist Charon der einzige mögliche Schattenwerfer,
 für Charon nur Pluto (`MAX_OKKLUDER = 4` bleibt hier ungenutzt). Ein Treffer verlangt aber, dass die
 Sonne nahe der Ebene steht, in der Charon um Pluto läuft — Plutos Äquatorebene. Eine eigene
 Nachrechnung des Winkels zwischen Sonnenrichtung und dieser Ebene ergibt zu J2000 $25{,}5^\circ$ und
-zum Stand dieses Textes (September 2026) bereits $60{,}0^\circ$, nahe am aus Plutos rund
-$120^\circ$-Schiefe folgenden Extremwert von $60{,}4^\circ$, den das Modell um das Jahr 2030 erreicht
+im September 2026 bereits $60{,}0^\circ$, nahe am aus Plutos rund $120^\circ$-Schiefe folgenden Extremwert
+von $60{,}4^\circ$, den das Modell um das Jahr 2030 erreicht
 (Herleitung). Ein neuer Nulldurchgang, das nächste Modell-Äquinoktium mit möglichem Schattenwurf,
 folgt danach erst wieder um das Jahr 2110. Zum jetzigen Zeitpunkt zeigt die Szene deshalb praktisch
 nie einen Schatten des einen Körpers auf dem anderen.
@@ -77,12 +83,12 @@ in einen Winkel übersetzen wie der lineare Schwerpunktabstand zum Planetenradiu
 Bild bewegt sich deshalb sichtbar nur Charon, während Pluto ruht. Die vier kleinen Monde Styx, Nix,
 Kerberos und Hydra fehlen im Katalog ebenso wie jede Atmosphäre oder Dunstschicht auf Pluto. Ohne
 `lookAtId` belichtet die Kamera auf Pluto selbst (`render/exposure.ts`); die wirkliche
-Bestrahlungsstärke bei Plutos simuliertem Sonnenabstand von rund $35{,}6\,\mathrm{AU}$ (Stand dieses
-Textes) beträgt nur rund $1/1270$ der Erdbestrahlung — das Modell gleicht das vollständig aus und
+Bestrahlungsstärke bei Plutos simuliertem Sonnenabstand von rund $35{,}6\,\mathrm{AU}$ (September
+2026) beträgt nur rund $1/1270$ der Erdbestrahlung — das Modell gleicht das vollständig aus und
 zeigt Pluto stets im selben Helligkeitsniveau wie jeden anderen Körper. Beide Pole bleiben fest, es
 gibt keine fortlaufende [Gezeitenentwicklung](thema:gezeiten) mehr. Als heliozentrischer
 Zwergplanet skaliert Pluto mit der Abstandskompression der Darstellung, Charon dagegen als
 Satellit mit `sizeScale` wie jeder andere Mond. Weitere Vereinfachungen:
 [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

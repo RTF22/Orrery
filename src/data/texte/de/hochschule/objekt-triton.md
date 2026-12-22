@@ -265,8 +265,8 @@ eigenen rohen gegen korrigierten Pol rund 0,51° beträgt (Kommentar in `neptun-
 Tritons eigenem, davon nochmals leicht verschiedenem Pol.
 
 Albedo 0,72 wird wie bei jedem Körper auf die Katalogalbedo normiert
-([Albedo und Helligkeit](thema:photometrie)); Orrerys Renderer kennt keine Atmosphären, keinen
-Dunst und keine Geysire – Triton erscheint als scharf begrenzte, direkt beleuchtete Kugel mit der
+([Albedo und Helligkeit](thema:photometrie)); Orrery zeichnet für Triton weder
+Atmosphäre noch Dunst noch Geysire – er erscheint als scharf begrenzte, direkt beleuchtete Kugel mit der
 Voyager-2-Mosaik-Textur (`ASSETS.md`), deren zur Vorbeiflugzeit unbeleuchtete Nordhalbkugel
 unbelichtet blieb und im Modell schwarz erscheint. Als Satellit (`isSatellite`, `parent` ist Neptun,
 nicht die Sonne) skaliert Tritons Bahnradius um Neptun wie sein eigener und Neptuns Radius mit
@@ -276,4 +276,4 @@ nicht die Sonne) skaliert Tritons Bahnradius um Neptun wie sein eigener und Nept
 Bahnellipse aus einer Perspektive, die Triton selbst wegen der Kameraentfernung kein Label mehr
 zeigt – das Motiv ist die Bahn, nicht der Mond im Nahbild.
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

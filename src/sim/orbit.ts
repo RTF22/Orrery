@@ -1,6 +1,9 @@
 import type { Body, BodyIndex, OrbitElements, Vec3 } from './types';
-import { J2000, centuriesSinceJ2000 } from './time';
+import { J2000, centuriesSinceJ2000, ttAusUtc } from './time';
 import { solveKepler, normalizeAngle } from './kepler';
+import { greenwichWinkelRad } from './erde';
+import { mondGeozentrischKm } from './mond';
+import { erdeHeliozentrischKm } from './erde-vsop';
 import { equatorToEcliptic, poleVector, icrfKnotenVersatzDeg, axialTiltDeg } from './frames';
 
 export const AU_KM = 149_597_870.7;
@@ -31,9 +34,14 @@ export function elementsAt(orbit: OrbitElements, jd: number): ResolvedElements {
 
 /**
  * Position relativ zum Mutterkörper, in der Bezugsebene des Elementsatzes,
- * in Kilometern.
+ * in Kilometern. Der Zeitparameter ist TT (nur positionAtTt und die
+ * Bahnellipse rufen die Funktion auf); beim Modell 'meeus47' rechnet sie die
+ * Mondreihe aus sim/mond.ts, beim Modell 'vsop87-erde' die Erdreihe aus
+ * sim/erde-vsop.ts statt der Kepler-Bahn.
  */
 export function positionInParentFrame(orbit: OrbitElements, jd: number): Vec3 {
+  if (orbit.modell === 'meeus47') return mondGeozentrischKm(jd);
+  if (orbit.modell === 'vsop87-erde') return erdeHeliozentrischKm(jd);
   const el = elementsAt(orbit, jd);
 
   // Mittlere Anomalie
@@ -79,23 +87,53 @@ function bahnBasis(el: ResolvedElements): { p: Vec3; q: Vec3 } {
   };
 }
 
-/** Heliozentrische Position in Kilometern, Ekliptik J2000. */
+/**
+ * Heliozentrische Position in Kilometern, Ekliptik J2000, zur Uhrzeit der
+ * Anwendung (UTC). Die Bahn rechnet in TT (Entwurf
+ * docs/superpowers/specs/2026-10-02-finsternisse-design.md, §5.3): Die
+ * Umrechnung geschieht hier und nur hier, kein Aufrufer muss sie kennen.
+ */
 export function positionAt(id: string, index: BodyIndex, jd: number): Vec3 {
+  return positionAtTt(id, index, ttAusUtc(jd));
+}
+
+/** Wie positionAt, aber zu einer Zeit in TT (Kanon- und Horizons-Zeiten, sim-interne Suchen). */
+export function positionAtTt(id: string, index: BodyIndex, jdTt: number): Vec3 {
   const body: Body | undefined = index[id];
   if (!body) throw new Error(`Unbekannter Körper: ${id}`);
   if (body.orbit === null) return { x: 0, y: 0, z: 0 };
 
   const { orbit, pol } = bezugsrahmen(body, body.orbit, index);
-  const relativ = positionInParentFrame(orbit, jd);
-  const inEkliptik = pol ? equatorToEcliptic(relativ, pol) : relativ;
+  const relativ = positionInParentFrame(orbit, jdTt);
+  const bahn = pol ? equatorToEcliptic(relativ, pol) : relativ;
+  const inEkliptik = body.schwerpunktMit === undefined
+    ? bahn
+    : ohneTrabantenanteil(body, body.schwerpunktMit, bahn, index, jdTt);
   if (body.parent === null) return inEkliptik;
 
-  const eltern = positionAt(body.parent, index, jd);
+  const eltern = positionAtTt(body.parent, index, jdTt);
   return {
     x: eltern.x + inEkliptik.x,
     y: eltern.y + inEkliptik.y,
     z: eltern.z + inEkliptik.z,
   };
+}
+
+/**
+ * Körpermittelpunkt aus dem Schwerpunkt mit einem Trabanten:
+ * Mittelpunkt = Schwerpunkt − m_T/(m_K + m_T) · r_T, mit r_T dem Vektor vom
+ * Körper zum Trabanten (Entwurf finsternisse §5.2; bei der Erde rund 4 670 km).
+ */
+function ohneTrabantenanteil(
+  body: Body, trabantId: string, schwerpunkt: Vec3, index: BodyIndex, jdTt: number,
+): Vec3 {
+  const trabant = index[trabantId];
+  if (!trabant || trabant.orbit === null) throw new Error(`Unbekannter Trabant: ${trabantId}`);
+  const { orbit, pol } = bezugsrahmen(trabant, trabant.orbit, index);
+  const roh = positionInParentFrame(orbit, jdTt);
+  const r = pol ? equatorToEcliptic(roh, pol) : roh;
+  const mu = trabant.physical.massKg / (body.physical.massKg + trabant.physical.massKg);
+  return { x: schwerpunkt.x - mu * r.x, y: schwerpunkt.y - mu * r.y, z: schwerpunkt.z - mu * r.z };
 }
 
 /**
@@ -168,9 +206,9 @@ export function ellipsenStuetzen(n: number): EllipsenStuetzen {
 }
 
 /**
- * Schreibt die momentane Bahnellipse zum Zeitpunkt jd als x,y,z-Folge in
- * ziel: relativ zum Mutterkörper, Ekliptik J2000, Kilometer. Liefert false
- * für Körper ohne Bahn.
+ * Schreibt die momentane Bahnellipse zur Uhrzeit jd (UTC; Elemente zu TT
+ * wie in positionAt) als x,y,z-Folge in ziel: relativ zum Mutterkörper,
+ * Ekliptik J2000, Kilometer. Liefert false für Körper ohne Bahn.
  *
  * Abgetastet wird die exzentrische Anomalie, nicht die Zeit. Die Ellipse
  * gehört damit zu genau einem Elementsatz und trägt den Körper auch dann,
@@ -187,7 +225,8 @@ export function bahnellipseRelativKm(
   if (body.orbit === null) return false;
 
   const { orbit, pol } = bezugsrahmen(body, body.orbit, index);
-  const el = elementsAt(orbit, jd);
+  // Dieselbe Zeitskala wie positionAt: Uhrzeit (UTC) rein, Elemente zu TT.
+  const el = elementsAt(orbit, ttAusUtc(jd));
   const basis = bahnBasis(el);
   // Die Drehung in die Ekliptik ist linear: Es genügt, die beiden
   // Basisrichtungen zu drehen statt jeden Punkt.
@@ -227,9 +266,15 @@ export function velocityAt(id: string, index: BodyIndex, jd: number): Vec3 {
   };
 }
 
-/** Rotationsphase in Radiant; negative Perioden drehen retrograd. */
+/**
+ * Rotationsphase in Radiant zur Uhrzeit der Anwendung (UTC); negative
+ * Perioden drehen retrograd. Die Erde dreht nach der Sternzeit in UT
+ * (sim/erde.ts, UT1 ≈ UTC); alle übrigen Körper zählen wie ihre Bahnen in
+ * TT, weil die IAU-Rotationselemente in TDB-Tagen (≈ TT) angegeben sind.
+ */
 export function rotationAt(body: Body, jd: number): number {
-  const stunden = (jd - J2000) * 24;
+  if (body.physical.rotationModell === 'erde') return greenwichWinkelRad(jd);
+  const stunden = (ttAusUtc(jd) - J2000) * 24;
   const umdrehungen = stunden / body.physical.rotationPeriodH;
   return (body.physical.rotationAtEpochDeg * GRAD) + umdrehungen * 2 * Math.PI;
 }
@@ -268,13 +313,29 @@ const differenz = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: 
  * Bahnknoten wandern (beim Mond in 18,6 Jahren); zum laufenden Datum
  * gerechnet zeigte der Mond sonst Werte zwischen 3° und 7°. Ohne Bahn (Sonne)
  * gilt der Winkel zur Ekliptiknormale.
+ *
+ * Körper mit eigenem Rechenverfahren (orbit.modell, heute der Mond nach
+ * Meeus Kap. 47 und die Erde nach VSOP87) tragen in Position und
+ * Geschwindigkeit die Störungen (beim Mond schwankt die Neigung um ±0,15°).
+ * Die Achsneigung ist eine mittlere Größe, die die Texte als solche nennen
+ * (1,543° + 5,145° = 6,688°); die Normale kommt bei diesen Körpern
+ * deshalb aus den mittleren Elementen bei J2000 (Bahnbasis p × q).
  */
 export function achsneigungDeg(body: Body, index: BodyIndex): number {
   const pol = poleVector(body.physical.pole.raDeg, body.physical.pole.decDeg);
   if (body.orbit === null || body.parent === null) return axialTiltDeg(pol);
-  const r = differenz(positionAt(body.id, index, J2000), positionAt(body.parent, index, J2000));
-  const v = differenz(velocityAt(body.id, index, J2000), velocityAt(body.parent, index, J2000));
-  const normale = { x: r.y * v.z - r.z * v.y, y: r.z * v.x - r.x * v.z, z: r.x * v.y - r.y * v.x };
+  let normale: Vec3;
+  if (body.orbit.modell) {
+    const { orbit, pol: bahnPol } = bezugsrahmen(body, body.orbit, index);
+    const { p, q } = bahnBasis(elementsAt(orbit, J2000));
+    const pe = bahnPol ? equatorToEcliptic(p, bahnPol) : p;
+    const qe = bahnPol ? equatorToEcliptic(q, bahnPol) : q;
+    normale = { x: pe.y * qe.z - pe.z * qe.y, y: pe.z * qe.x - pe.x * qe.z, z: pe.x * qe.y - pe.y * qe.x };
+  } else {
+    const r = differenz(positionAt(body.id, index, J2000), positionAt(body.parent, index, J2000));
+    const v = differenz(velocityAt(body.id, index, J2000), velocityAt(body.parent, index, J2000));
+    normale = { x: r.y * v.z - r.z * v.y, y: r.z * v.x - r.x * v.z, z: r.x * v.y - r.y * v.x };
+  }
   const drehsinn = body.physical.rotationPeriodH < 0 ? -1 : 1;
   const skalar = pol.x * normale.x + pol.y * normale.y + pol.z * normale.z;
   const cos = (drehsinn * skalar) / (Math.hypot(pol.x, pol.y, pol.z) * Math.hypot(normale.x, normale.y, normale.z));

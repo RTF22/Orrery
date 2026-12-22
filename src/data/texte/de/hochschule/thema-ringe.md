@@ -259,7 +259,7 @@ UV-Koordinate von der Innen- zur Außenkante) und nach dem Pol ausgerichtet (`ri
 D-, F-, G- und E-Ring, jede Dicke, jedes einzelne Teilchen und jede Lücke außer denen des
 Texturstreifens fehlen, ebenso Dichtewellen und Selbstgravitationswellen. Die sichtbare Struktur
 trägt eine Bilddatei (siehe `ASSETS.md`): Ihr Alphakanal liefert die radiale Bänderung als Deckkraft,
-ihr RGB die Farbe. Eine Nachrechnung im Scratchpad ergab für das unlinearisierte RGB-Mittel über die
+ihr RGB die Farbe. Eine Nachrechnung ergab für das unlinearisierte RGB-Mittel über die
 gesamte Datei rund 0,146 linear – der Code-Kommentar „rund 0,15 linear" trifft das Mittel der
 tatsächlichen Datei also, obwohl Saturns reale Ringalbedo mit 0,5 bis 0,6 weit darüber liegt; das
 alphagewichtete Mittel (nur die tatsächlich sichtbaren, deckenden Bildbereiche) liegt mit rund 0,125
@@ -280,10 +280,10 @@ fällt auf die Hälfte bei $\gamma \approx 153^\circ$ (rund 27° von der exakten
 auf ein Hundertstel bei $\gamma \approx 118^\circ$ – ein schmaler, aber nicht extrem eng begrenzter
 Aufhellungskegel,
 wie ihn die Cassini-Gegenlichtaufnahmen zeigen. Unter Standardeinstellungen (Helligkeit 1,
-Nachtseite 0,25) und Saturns großer Halbachse ergibt eine Nachrechnung im Scratchpad für einen
-Ringpunkt bei alltäglicher Beleuchtung (kein Gegenlicht) einen Direktlichtanteil von 53 % gegen 47 %
+Nachtseite 0,12) und Saturns großer Halbachse ergibt eine Nachrechnung für einen
+Ringpunkt bei alltäglicher Beleuchtung (kein Gegenlicht) einen Direktlichtanteil von 70 % gegen 30 %
 Nachtseitenfüllung; nahe exaktem Gegenlicht kehrt sich das Verhältnis um, und die Streuung allein
-trägt bis zu 44 % der Gesamthelligkeit bei. Der Schatten des Planeten auf seinem eigenen Ring
+trägt bis zu 56 % der Gesamthelligkeit bei. Der Schatten des Planeten auf seinem eigenen Ring
 (`RingOkkluder`) löscht dabei nur das Direktlicht vollständig und lässt `RING_SCHATTEN_RESTLICHT`
 (0,3) der Nachtseitenfüllung als Planetenschein stehen (siehe den Text zu Saturn); die
 Rückrechnung mit `ringTreffer` zeigt außerdem, dass allein die Geometrie – ohne jedes weitere
@@ -292,8 +292,8 @@ der Ringebene (rund −7,5° am 21. September 2026) liegt der Schatten des Rings
 schmales Band von wenigen Grad Breite nahe dem Äquator, bei größter Kippung nahe dem Solstitium
 (26,7°, wie die Achsneigung selbst) reicht er dagegen als breites Band bis zur Winterpolkappe – ganz
 wie es Cassini-Aufnahmen des über die Wolkendecke wandernden Ringschattens zwischen 2004 und 2017
-zeigten ([Photojournal Saturn](quelle:jpl-photojournal-saturn)), obwohl das Modell keine Wolken,
-sondern nur eine texturierte Kugel kennt. Diese Wechselwirkung
+zeigten ([Photojournal Saturn](quelle:jpl-photojournal-saturn)), obwohl Saturn im Modell keine Wolken
+trägt, sondern nur eine texturierte Kugel ist. Diese Wechselwirkung
 kennt weder das Schattenmodell für Kugel-Okkluder noch [Finsternisse](thema:finsternis) sonst, weil
 nur der Ring als Okkluder eine Ebene statt einer Kugel ist.
 
@@ -304,4 +304,4 @@ physikalische Deckkraft der schmalen Ringe folgt dagegen $1 - e^{-\tau}$ und rei
 λ-Ring bis 78 % beim dichten ε-Ring. Neptun und Jupiter erscheinen ganz ohne Ringe. Der Datenblock
 zeigt zu keinem Ringsystem eigene Werte. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

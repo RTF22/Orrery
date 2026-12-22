@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { DOKU_CSS, SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlSeite } from './doku-vorlage.ts';
+import { DOKU_CSS, SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlLinks, sprachwahlSeite } from './doku-vorlage.ts';
 import { FARBSCHEMA_CSS } from './doku-farbschema.ts';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten.ts';
 
@@ -77,6 +77,11 @@ describe('seite', () => {
     expect(fussEn).toContain(`<a href="${RECHTSSEITEN.en.impressum}">Legal notice</a>`);
     expect(fussEn).toContain(`<a href="${RECHTSSEITEN.en.datenschutz}">Privacy</a>`);
   });
+  it('verlinkt in der Fußzeile die Ereignisseite der Seitensprache', () => {
+    expect(h.slice(h.indexOf('<footer'))).toContain(`<a href="${SEITEN_STAMM}/ereignisse/de/">Finsternisse 2026–2035</a>`);
+    const en = seite({ ...d, sprache: 'en' });
+    expect(en.slice(en.indexOf('<footer'))).toContain(`<a href="${SEITEN_STAMM}/ereignisse/en/">Eclipses 2026–2035</a>`);
+  });
   it('x-default zeigt auf die englische Fassung', () => {
     expect(h).toMatch(/hreflang="x-default" href="https:\/\/orrery3d\.de\/doku\/making-of\/en\/chronik\.html"/);
   });
@@ -124,5 +129,20 @@ describe('Weiterleitungen', () => {
   });
   it('Doku-Wurzel leitet auf making-of/', () => {
     expect(dokuWurzelSeite()).toContain('url=making-of/');
+  });
+});
+
+describe('sprachwahlLinks', () => {
+  it('verlinkt die Startseite auf das Verzeichnis, ohne index.html', () => {
+    const de = sprachwahlLinks('de', 'index.html');
+    expect(de).toContain('href="../en/"');
+    expect(de).not.toContain('index.html');
+    const en = sprachwahlLinks('en', 'index.html');
+    expect(en).toContain('href="../de/"');
+    expect(en).not.toContain('index.html');
+  });
+  it('behält bei Unterseiten den Dateinamen', () => {
+    expect(sprachwahlLinks('en', 'chronik.html')).toContain('href="../de/chronik.html"');
+    expect(sprachwahlLinks('de', 'chronik.html')).toContain('href="../en/chronik.html"');
   });
 });

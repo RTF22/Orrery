@@ -3,6 +3,9 @@ import { useStore } from '../../store';
 import type { TonModus } from '../../store/types';
 import { useMusikStand, type MusikEintrag } from '../musikStand';
 import { t } from '../i18n';
+import { Regler } from '../Regler';
+import { Schalter } from '../Schalter';
+import { ABSCHNITT_TITEL, WAHL, wahlKnopf } from '../stil';
 
 const MODI: readonly [TonModus, 'musik.aus' | 'musik.kino' | 'musik.immer'][] = [
   ['aus', 'musik.aus'],
@@ -26,51 +29,39 @@ export function MusikSteuerung(): React.JSX.Element | null {
   const ton = useStore((s) => s.ton);
   const setTon = useStore((s) => s.setTon);
   const reglerId = useId();
-  const stummId = useId();
   if (!verfuegbar) return null;
 
   return (
     <div data-testid="musik" className="flex flex-col gap-2">
-      <h3 className="m-0 text-xs font-semibold opacity-80">{t('musik.titel')}</h3>
-      <div className="flex flex-wrap gap-1" role="group" aria-label={t('musik.titel')}>
+      <h3 className={`${ABSCHNITT_TITEL} mb-0 px-2`}>{t('musik.titel')}</h3>
+      <div className={WAHL} role="group" aria-label={t('musik.titel')}>
         {MODI.map(([modus, schluessel]) => (
           <button
             key={modus}
             type="button"
             aria-pressed={ton.modus === modus}
             onClick={() => { setTon({ modus }); }}
-            className={`rounded border border-white/15 px-2 py-1 hover:bg-white/10 ${
-              ton.modus === modus ? 'bg-white/15 text-sky-300' : ''
-            }`}
+            className={wahlKnopf(ton.modus === modus)}
           >
             {t(schluessel)}
           </button>
         ))}
       </div>
-      <label htmlFor={reglerId} className="flex items-center justify-between gap-2">
+      <label htmlFor={reglerId} className="flex items-center justify-between gap-2 px-2">
         <span>{t('musik.lautstaerke')}</span>
         {/* Zwilling der Grenzen 0 bis 1 in store/pruefer.ts (ton.lautstaerke). */}
-        <input
+        <Regler
           id={reglerId}
-          type="range"
           min={0}
           max={1}
           step={0.05}
           value={ton.lautstaerke}
-          onChange={(e) => { setTon({ lautstaerke: Number(e.target.value) }); }}
+          onChange={(wert) => { setTon({ lautstaerke: wert }); }}
         />
       </label>
-      <label htmlFor={stummId} className="flex items-center gap-2">
-        <input
-          id={stummId}
-          type="checkbox"
-          checked={ton.stumm}
-          onChange={(e) => { setTon({ stumm: e.target.checked }); }}
-        />
-        <span>{t('musik.stumm')}</span>
-      </label>
+      <Schalter an={ton.stumm} onAendern={(stumm) => { setTon({ stumm }); }}>{t('musik.stumm')}</Schalter>
       {aktuell === null ? null : (
-        <p className="m-0 text-xs opacity-80">
+        <p className="m-0 px-2 text-xs text-leise">
           <span aria-hidden="true">♪ </span>
           {aktuell.link === undefined ? beschriftung(aktuell) : (
             <a href={aktuell.link} target="_blank" rel="noopener noreferrer" className="underline">

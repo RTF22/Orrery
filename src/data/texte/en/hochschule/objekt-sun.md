@@ -325,7 +325,8 @@ branch, so the Earth probably is as well
 
 - **Position:** Orrery fixes the Sun at the origin and computes all orbits heliocentrically,
   consistent with the heliocentric elements; the positions of the bodies relative to the Sun are
-  therefore correct within the accuracy of the tables. The barycentre, about which the Sun moves by
+  therefore correct within the accuracy of the tables and, for the [Earth](objekt:earth), of the
+  VSOP87 series. The barycentre, about which the Sun moves by
   up to 2.1 $R_\odot$ or 1.47 million km, does not appear.
 - **Rotation:** the Sun rotates rigidly with the period of the data set, 609.12 h, equal to the
   Carrington rate to within $3 \cdot 10^{-6}$ degrees per day, i.e. like the surface at 16°
@@ -371,9 +372,11 @@ branch, so the Earth probably is as well
 - **Shadows:** the shadow calculation treats the Sun as a uniformly bright disc with the true
   angular radius from the true radius and distance, and counts the covered fraction of its area.
   With Eddington limb darkening a small body in front of the disc centre would block 25 % more
-  light than its area fraction, near the limb only half ([Eclipses](thema:finsternis)).
+  light than its area fraction, near the limb only half ([Eclipses](thema:finsternis)). The shadow
+  that falls at time $t$ comes from the caster at time $t - d/c$; Orrery also computes solar
+  eclipses separately (likewise [Eclipses](thema:finsternis)).
 - Orrery computes neither the irradiance in W m⁻² and its variation nor cycle, spots, corona, wind
   or heliosphere; the lighting uses only the irradiance relative to 1 au. Further
   simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

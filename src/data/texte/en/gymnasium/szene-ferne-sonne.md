@@ -10,7 +10,7 @@ a point to the naked eye. With an apparent magnitude of about −19, however, it
 than 400 times as bright as the full Moon in our sky.
 
 The default setting "Diagram" enlarges the bodies and compresses the distances, so the Sun
-appears as a clear disc. With "Realistic" in the Scale panel it shrinks to a point of
+appears as a clear disc. With "Realistic" under "Display" it shrinks to a point of
 light, and the orbits of the inner planets move close to it. The simulation sets its
 exposure by the camera target so that distant bodies remain visible. So far only
 Voyager 2 has visited Neptune, in 1989 ([Voyager 2](quelle:nasa-voyager-2)); key figures:

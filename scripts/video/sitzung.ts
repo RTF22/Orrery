@@ -42,6 +42,8 @@ const MAX_SCHRITTE = 900;
  * versteckt und deshalb nicht mehr geprüft.
  */
 const LEISTE = '.minileiste';
+/** Vorhang beim Laden und Fläche der Blenden: Die Aufnahme setzt den Zustand selbst und blendet im Schnitt. */
+const ABDUNKLUNG = '.vorhang, .blende';
 /** Hülle aller Panels (`src/ui/App.tsx`); sie fehlt im DOM, solange `ui.hidden` gilt. */
 const EBENE = '.ui-ebene';
 /**
@@ -79,7 +81,8 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
   // Sofort nach vorn, sonst drosselt der Browser die Seite.
   await seite.bringToFront();
   await seite.addInitScript({ content: zeitsteuerungsSkript() });
-  await seite.goto(basisUrl);
+  // Mit Link beginnt die App ohne Demo; `ui=off` blendet zugleich die Oberfläche aus.
+  await seite.goto(`${basisUrl}#ui=off`);
   // Nie mit polling: 'raf' warten: die Seite bekommt keine echten Bilder mehr.
   try {
     await seite.waitForFunction(
@@ -96,7 +99,7 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
     const st = (window as unknown as { store: { setState(p: unknown): void; getState(): Record<string, (a: unknown) => void> } }).store;
     st.setState({ quality: { tier: 'high' } });
     const s = st.getState();
-    s['setUi']?.({ hidden: true });
+    s['setUi']?.({ hidden: true, demoBeiRuhe: false });
     s['setCinema']?.({ running: false, pauseOnInput: false });
     s['setTime']?.({ paused: true });
   });
@@ -131,7 +134,7 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
   }
   // Eine offene Karte (Info-Karte beim ersten Besuch) schließen, dann die Leiste verstecken.
   await seite.keyboard.press('Escape');
-  await seite.addStyleTag({ content: `${LEISTE} { display: none !important; }` });
+  await seite.addStyleTag({ content: `${LEISTE}, ${ABDUNKLUNG} { display: none !important; }` });
 
   const schritt = async (ms: number): Promise<void> => {
     await seite.evaluate((m) => (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(m), ms);
@@ -142,21 +145,26 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
     basis: basisPfad(basisUrl),
     schritt,
     async warteAufTexturen(ziel) {
-      let letzte = -1;
+      // Auch die übrigen Körper im Bild, der Himmel und die Erdkarten (Wolken, Lichter) sollen fertig sein.
+      const mitErde = ziel === 'earth' || ziel === 'moon';
+      let letzte = '';
+      let breite = 0;
       let gleich = 0;
       for (let i = 0; i < MAX_SCHRITTE; i++) {
         await schritt(BILDMS);
         // Das Laden läuft in echter Zeit; kurz warten, sonst zählt der Lauf nur virtuell.
         await seite.waitForTimeout(20);
-        const breite = await seite.evaluate(
-          (z) => ((window as unknown as { texturStand(): Record<string, number> }).texturStand()[z] ?? 0),
-          ziel,
-        );
-        gleich = breite === letzte ? gleich + 1 : 0;
-        letzte = breite;
-        if (breite > 0 && gleich >= STABIL) return breite;
+        const stand = await seite.evaluate((z) => {
+          const w = window as unknown as { texturStand(): Record<string, number>; himmelStand(): unknown; erdkartenStand(): number };
+          const t = w.texturStand();
+          return { breite: t[z] ?? 0, erde: w.erdkartenStand(), alles: JSON.stringify([t, w.himmelStand(), w.erdkartenStand()]) };
+        }, ziel);
+        breite = stand.breite;
+        gleich = stand.alles === letzte ? gleich + 1 : 0;
+        letzte = stand.alles;
+        if (breite > 0 && (!mitErde || stand.erde > 0) && gleich >= STABIL) return breite;
       }
-      throw new Error(`Texturen von „${ziel}“ nach ${MAX_SCHRITTE} Schritten nicht stabil geladen (letzte Breite ${letzte}).`);
+      throw new Error(`Texturen von „${ziel}“ nach ${MAX_SCHRITTE} Schritten nicht stabil geladen (letzte Breite ${breite}).`);
     },
     async pruefeOberflaeche(erlaubt, lupeErlaubt = false) {
       if (erlaubt) return;

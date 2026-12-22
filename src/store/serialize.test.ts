@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { DEFAULT_STATE, useStore } from './index';
 import { toShareable, fromShareable, encodeState, decodeState, encodePatch, decodePatch } from './serialize';
 import type { AppState } from './types';
+import { bodyIndex } from '../data';
+import { fokusAbstand } from '../sim/scale';
 
 const abgewandelt = (): AppState => {
   const s = structuredClone(DEFAULT_STATE);
@@ -60,6 +62,25 @@ describe('toShareable: ui.eingebettet ist nie Teil eines Patches (Feature Einbet
     const patch = toShareable(state);
     expect((patch.ui as Record<string, unknown> | undefined)?.eingebettet).toBeUndefined();
     expect((patch.camera as { targetId: string }).targetId).toBe('mars');
+  });
+});
+
+describe('toShareable: ui.zentrallinie ist nie Teil eines Patches', () => {
+  it('lässt ui.zentrallinie auch bei „true" weg', () => {
+    const state = structuredClone(DEFAULT_STATE);
+    state.ui.zentrallinie = true;
+    expect(toShareable(state)).toEqual({});
+  });
+});
+
+describe('toShareable: ui.ereignis ist nie Teil eines Patches', () => {
+  it('lässt ui.ereignis samt Haltepunkt weg', () => {
+    const state = structuredClone(DEFAULT_STATE);
+    state.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5, ansicht: 'all', blick: null, tempoDavor: 1 };
+    // Der Abstand zählt als eigener Fokusabstand (kameraOhneEreignis); hier
+    // steht er schon darauf, damit nur das Ereignisfeld geprüft wird.
+    state.camera.distance = fokusAbstand(bodyIndex[state.camera.targetId]!, state.scale);
+    expect(toShareable(state)).toEqual({ camera: { distance: state.camera.distance } });
   });
 });
 
@@ -180,6 +201,20 @@ describe('decodeState — Prüfung (Pflichtpunkt 4b)', () => {
     const s = decodeState(encodePatch({ time: { jd: 'x', rateDaysPerSec: 7 } }));
     expect(s.time.jd).toBe(DEFAULT_STATE.time.jd);
     expect(s.time.rateDaysPerSec).toBe(7);
+  });
+
+  it('hat eine dunkle Nachtseite als Standard; alte Stände ohne eigenen Wert übernehmen ihn', () => {
+    expect(DEFAULT_STATE.display.nightFill).toBe(0.12);
+    expect(decodeState(encodePatch({ display: { belts: false } })).display.nightFill).toBe(0.12);
+    for (const eigener of [0, 0.25, 0.4]) {
+      expect(decodeState(encodePatch({ display: { nightFill: eigener } })).display.nightFill).toBe(eigener);
+    }
+  });
+
+  it('ergänzt display.wolken bei alten Ständen als an und behält ein gespeichertes Aus', () => {
+    expect(decodeState(encodePatch({ display: { belts: false } })).display.wolken).toBe(true);
+    expect(decodeState(encodePatch({ display: { wolken: 1 } })).display.wolken).toBe(true);
+    expect(decodeState(encodePatch({ display: { wolken: false } })).display.wolken).toBe(false);
   });
 
   it('ergänzt display.milchstrasse bei alten Links und verwirft einen falschen Typ', () => {

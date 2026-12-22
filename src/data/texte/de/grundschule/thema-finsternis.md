@@ -5,4 +5,5 @@ Schiebt sich der [Mond](objekt:moon) zwischen Sonne und [Erde](objekt:earth), wi
 es mitten am Tag dunkel: eine Sonnenfinsternis. Wandert der Mond durch den Schatten
 der Erde, färbt er sich rötlich: eine [Mondfinsternis](szene:mondfinsternis). Das
 passiert nicht jeden Monat, weil die Bahn des Mondes ein wenig schief liegt. Meist
-läuft er oberhalb oder unterhalb des Schattens vorbei.
+läuft er oberhalb oder unterhalb des Schattens vorbei. Die Finsternisse der nächsten
+Jahre stehen unter „Ereignisse“ (Taste K).

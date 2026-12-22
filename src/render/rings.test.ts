@@ -7,10 +7,11 @@ import * as THREE from 'three';
 import {
   ringGeometrieDaten, ringAusrichtung, vorwaertsstreuung,
   ringHelligkeit, ERSATZ_RING_GRAU, createRingViews, RING_SCHATTEN_RESTLICHT,
+  ringSchattenRampe,
 } from './rings';
 import { poleVector } from '../sim/frames';
 import { pickRadiusUnits } from './bodies';
-import { sonnenGeometrie } from './shadows';
+import { sonnenAnteil, sonnenGeometrie } from './shadows';
 import { bodyIndex, getBody } from '../data/index';
 import { SCALE_PRESETS } from '../sim/scale';
 import { J2000 } from '../sim/time';
@@ -114,13 +115,13 @@ describe('vorwaertsstreuung', () => {
 describe('ringHelligkeit — die Ersatztextur muss sichtbar bleiben', () => {
   // Messwerte aus der Kinoszene `uranus-gekippt` (12.09.2026, Preset
   // Schaubild, Standardbeleuchtung): uTag 0,331, |N·L| 0,508, kein
-  // Gegenlicht (V·L > 0), Nachtseitenfüllung 0,25. Mit der alten
-  // Ersatztextur RGB 38 (linear 0,0206) ergab das 0,0028 linear — nach
+  // Gegenlicht (V·L > 0); Nachtseitenfüllung 0,12 (Standard). Mit der alten
+  // Ersatztextur RGB 38 (linear 0,0194) ergibt das 0,0018 linear — nach
   // ACES-Tonemapping und sRGB weniger als 1 von 255: Der Ring war im Bild
   // nicht vorhanden (Pixelmessung: 0 an jeder Ringposition außerhalb der
   // Planetenscheibe). Unter rund 0,01 linear drückt die ACES-Kurve alles
   // auf Schwarz; die Schwelle 0,02 lässt dazu einen Faktor 2 Luft.
-  const uranus = { cosNL: 0.508, cosVL: 0.3, uTag: 0.331, fuellung: 0.25 };
+  const uranus = { cosNL: 0.508, cosVL: 0.3, uTag: 0.331, fuellung: 0.12 };
   // 8-Bit-sRGB-Grauwert nach linear — derselbe Weg, den die DataTexture mit
   // colorSpace = SRGBColorSpace beim Sampling nimmt.
   const linear = (grau8: number): number =>
@@ -143,11 +144,11 @@ describe('ringHelligkeit — die Ersatztextur muss sichtbar bleiben', () => {
   });
 
   it('setzt sich aus Direktlicht, Füllung und Streuung zusammen', () => {
-    // Stützstelle von Hand: albedo 0,5, |cos| 0,4, uTag 1, Füllung 0,25,
+    // Stützstelle von Hand: albedo 0,5, |cos| 0,4, uTag 1, Füllung 0,12,
     // Gegenlicht cosVL = -1 (Streuung maximal = RING_STREUUNG 0,85):
-    // 0,5 · (0,4/π + 0,25 + 0,85/π)
-    const erwartet = 0.5 * (0.4 / Math.PI + 0.25 + 0.85 / Math.PI);
-    expect(ringHelligkeit(0.5, 0.4, -1, 1, 0.25)).toBeCloseTo(erwartet, 12);
+    // 0,5 · (0,4/π + 0,12 + 0,85/π)
+    const erwartet = 0.5 * (0.4 / Math.PI + 0.12 + 0.85 / Math.PI);
+    expect(ringHelligkeit(0.5, 0.4, -1, 1, 0.12)).toBeCloseTo(erwartet, 12);
   });
 });
 
@@ -236,7 +237,7 @@ function ringMaterial(scene: THREE.Scene, bodyId: string): THREE.ShaderMaterial 
 }
 
 const RING_LICHT: LightingSettings = {
-  brightness: 1, lightFalloff: 2, nightFill: 0.25, lightCompensation: 0.7,
+  brightness: 1, lightFalloff: 2, nightFill: 0.12, lightCompensation: 0.7,
 };
 
 /** Ruft update mit dem Standardaufbau der Tests auf; nur `schatten` wechselt. */
@@ -249,15 +250,66 @@ function ringeAktualisieren(
   );
 }
 
+describe('ringSchattenRampe', () => {
+  const sonne = 0.001;
+
+  it('steht auf dem Planetenrand bei der Hälfte', () => {
+    expect(ringSchattenRampe(0, sonne, 0)).toBe(0.5);
+    expect(ringSchattenRampe(0, sonne, 0.1)).toBe(0.5);
+  });
+
+  it('behält nah am Ring die Breite des echten Halbschattens', () => {
+    expect(ringSchattenRampe(sonne, sonne, 0)).toBe(1);
+    expect(ringSchattenRampe(-sonne, sonne, 0)).toBe(0);
+    expect(ringSchattenRampe(sonne / 2, sonne, 0)).toBeCloseTo(0.75, 12);
+    expect(ringSchattenRampe(1, sonne, 0)).toBe(1);
+    expect(ringSchattenRampe(-1, sonne, 0)).toBe(0);
+  });
+
+  it('wird aus der Ferne so breit wie anderthalb Bildpunkte', () => {
+    // Änderung 0,01 je Bildpunkt: Rampe von -0,0075 bis +0,0075.
+    expect(ringSchattenRampe(0.0075, sonne, 0.01)).toBeCloseTo(1, 12);
+    expect(ringSchattenRampe(-0.0075, sonne, 0.01)).toBeCloseTo(0, 12);
+    expect(ringSchattenRampe(0.00375, sonne, 0.01)).toBeCloseTo(0.75, 12);
+  });
+
+  it('zeichnet bei Teiler 0 eine scharfe Kante statt NaN', () => {
+    expect(ringSchattenRampe(0, 0, 0)).toBe(0.5);
+    expect(ringSchattenRampe(1e-6, 0, 0)).toBe(1);
+    expect(ringSchattenRampe(-1e-6, 0, 0)).toBe(0);
+  });
+
+  it('bleibt im Halbschatten nah am Kreisschnitt von sonnenAnteil', () => {
+    // Sonnenwinkel bis Merkurgröße, Planetenwinkel wie von den Ringen aus
+    // gesehen. Gemessener Höchstwert der Abweichung: 0,059 (bei e um ±0,6
+    // Sonnenwinkeln), also rund 6 % des Direktlichts in der Kantenzone.
+    let groesste = 0;
+    for (const alpha of [0.0005, 0.001, 0.012]) {
+      for (const beta of [0.4, 0.7, 1.1]) {
+        for (let t = -1; t <= 1.0001; t += 0.01) {
+          const echt = sonnenAnteil(alpha, beta, beta + t * alpha);
+          groesste = Math.max(groesste, Math.abs(ringSchattenRampe(t * alpha, alpha, 0) - echt));
+        }
+      }
+    }
+    expect(groesste).toBeGreaterThan(0.05);
+    expect(groesste).toBeLessThan(0.065);
+  });
+});
+
 describe('createRingViews — Planetenschatten auf dem Ring', () => {
   it('näht die Schattenrechnung in den Ring-Fragment-Shader', () => {
     const scene = new THREE.Scene();
     const ringe = createRingViews(scene);
     const { fragmentShader } = ringMaterial(scene, 'saturn');
-    expect(fragmentShader).toContain('float sonnenAnteil(');
+    // Zwilling von ringSchattenRampe(): e ist der Winkelabstand der
+    // Sonnenmitte zum Planetenrand, fwidth steht vor jeder Verzweigung.
+    expect(fragmentShader).toContain('float e = gamma - beta;');
+    expect(fragmentShader).toContain('float aenderung = fwidth(e);');
     expect(fragmentShader).toContain(
-      'kugelSchatten(vWeltPos, uPlanetOkkluder, uSonnenRichtung, uSonnenWinkel)',
+      'clamp(0.5 + e / max(max(2.0 * uSonnenWinkel, 1.5 * aenderung), 1e-12), 0.0, 1.0)',
     );
+    expect(fragmentShader).not.toContain('kugelSchatten(');
     // Das Direktlicht verschwindet im Kernschatten vollständig, die
     // Nachtseitenfüllung nur bis auf das Restlicht (Planetenschein, siehe
     // RING_SCHATTEN_RESTLICHT); `streu` bleibt ganz unbeschattet, damit der
@@ -327,7 +379,7 @@ describe('createRingViews — Planetenschatten auf dem Ring', () => {
   });
 
   it('schaltet den Planetenschatten über den Radius ab', () => {
-    // Radius 0 macht kugelSchatten für jedes Fragment zu exakt 1 — der
+    // Radius 0 setzt im Shader den Schattenfaktor für jedes Fragment auf 1 — der
     // Schalter kostet damit keine Neuübersetzung des Materials.
     const scene = new THREE.Scene();
     const ringe = createRingViews(scene);

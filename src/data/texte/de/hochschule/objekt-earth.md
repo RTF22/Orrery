@@ -242,17 +242,23 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
 
 ## Im Modell
 
-- **Bahn:** Elemente der JPL-Tafel 1 (1800 bis 2050) gegen die Ekliptik J2000 mit linearen
-  Raten, gültig für den Erde-Mond-Schwerpunkt, mit nominellen Fehlern von 20″ in Länge, 8″ in
-  Breite und 6000 km im Abstand ([JPL Approximate Positions](quelle:jpl-approx-pos)). Orrery
-  setzt den Erdmittelpunkt auf diesen Schwerpunkt und den Mond mit festen $a$, $e$, $I$ und
-  linear fortgeschriebenen Winkeln relativ dazu. Der wahre Erdmittelpunkt liegt um
-  $\mu/(1 + \mu)$ des Mondabstands daneben, mit den Mondelementen des Modells 4415 bis 4928 km,
-  von der Sonne aus bis zu 6,9″; der Vektor von der Erde zum Mond ist davon nicht betroffen.
-- **Zeit:** Die Uhr zählt julianische Tage in UTC und setzt sie ohne Umrechnung als TDB ein.
-  Seit 2017 gilt
+- **Bahn:** Den Erdmittelpunkt rechnet Orrery nach der gekürzten Reihe VSOP87D mit 195 Gliedern
+  ([Bretagnon und Francou 1988](literatur:bretagnon-1988); Tafeln nach
+  [Meeus 1998](literatur:meeus-1998), Anhang III) in der mittleren Ekliptik des Datums und dreht
+  ihn mit der ekliptikalen Präzession (Meeus, Gl. 21.5 bis 21.7) in die feste Ekliptik J2000.
+  Gegen JPL Horizons (Erdmittelpunkt, 25 Zeitpunkte von 1900 bis 2044) weicht er höchstens 295 km
+  ab, von der Sonne aus rund 0,4″. Der Mond steht relativ zu diesem Erdmittelpunkt, nicht mehr
+  zum Erde-Mond-Schwerpunkt. Die gezeichnete Bahnlinie bleibt die mittlere Ellipse aus den
+  Elementen der JPL-Tafel 1 für den Schwerpunkt
+  ([JPL Approximate Positions](quelle:jpl-approx-pos)); die Erde liegt 1800 bis 2050 bis zu rund
+  11 700 km neben ihr.
+- **Zeit:** Die Uhr zeigt UTC, die Bahnen rechnen in TT = UTC + ΔT. Seit 2017 gilt
   $\mathrm{TT} - \mathrm{UTC} = 32{,}184\,\mathrm{s} + 37\,\mathrm{s} = 69{,}184\,\mathrm{s}$,
-  und TDB weicht von TT nur um Millisekunden ab; die Erde bleibt dadurch 2,8″ in Länge zurück.
+  und TDB weicht von TT nur um Millisekunden ab. ΔT folgt den Polynomen von Espenak und Meeus von
+  −500 bis 2150, davor und danach der Parabel $-20 + 32\,u^2$ mit $u = (y - 1820)/100$ und $y$ als
+  Jahr ([Espenak und Meeus 2006](literatur:espenak-2006), Abschnitt 2.7). Für 2026 liefert das
+  Polynom rund 75,5 s statt gemessener rund 69 s, die Bahnen laufen damit rund 6 s vor. Die
+  Erdrotation rechnet in UT; UT1 und UTC unterscheiden sich um weniger als 0,9 s.
 - **Datenblock:** Der Durchmesser 12 742 km ist der doppelte mittlere Radius, nicht der
   Äquatordurchmesser; die Kugel ist nicht abgeplattet. Die Umlaufzeit 365,2 Tage rechnet der
   Datenblock nach Kepler aus $a$ zur Epoche und $G\,(M_\odot + M_\oplus)$: 365,2495 Tage, rund
@@ -262,26 +268,44 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
   365,2578 Tage. Die Exzentrizität 0,017 ist der Tafelwert zur Uhrzeit.
 - **Rotation:** Für die Erde gibt es kein IAU-Rotationsmodell mehr; die früheren Näherungen
   waren ungenau, versagten nahe J2000,0 und wurden zugunsten der IERS-Modelle gestrichen
-  ([Archinal et al. 2018](literatur:archinal-2018)). Orrery dreht die Erde gleichförmig mit der
-  siderischen Periode 23,9345 h ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)), 0,101 s länger
-  als eine Umdrehung nach dem Erdrotationswinkel. Bei JD 2 451 545,0 zeigt der Nullmeridian der
-  Karte zur Rektaszension 0°, der Erdrotationswinkel betrug aber 280,46°. Der Globus ist deshalb
-  um 79,5° verdreht, am 17. September 2026 um 75,4°; Tag und Nacht liegen über falschen Längen.
-- **Pol und Achsneigung:** Der Pol steht fest bei Rektaszension 0° und Deklination 90°, ohne
-  Präzession, Nutation und Polbewegung; nach $\delta_0 = 90{,}00^\circ - 0{,}557^\circ\,T$
-  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)) wäre er bis 2026 um rund 0,15° gewandert. Die
-  Umrechnung von Polrichtungen in die Ekliptik nutzt die Schiefe 84 381,448″ von IAU 2000 statt
-  84 381,406″ ([Petit und Luzum 2010](literatur:petit-2010)). Die Achsneigung 23,4° im
-  Datenblock ist der Winkel zur Bahnnormale zur Epoche, 23,43928°; am 17. September 2026 beträgt
+  ([Archinal et al. 2018](literatur:archinal-2018)). Orrery dreht die Erde nach der mittleren
+  Sternzeit Greenwich aus UT (Meeus, Gl. 12.4, IAU 1982; 1900 bis 2100 höchstens 0,02 s vom
+  Polynom IAU 2006 entfernt, [Petit und Luzum 2010](literatur:petit-2010), Gl. 5.32) um den Pol
+  des Datums; der Nullmeridian der Karte steht über Greenwich. Zwölf Subsolarpunkte von 2000 bis
+  2034 liegen höchstens 0,0023° in der Länge und 0,0025° in der Breite neben denen von JPL
+  Horizons (geodätische Breite nach WGS84). Pol und Nullmeridian weichen 1900 bis 2100 um
+  höchstens 0,16″ von der Präzession und dem Erdrotationswinkel der IAU 2006 ab (Gl. 5.14 und
+  5.16, ohne Nutation). Nutation und Polbewegung fehlen.
+- **Pol und Achsneigung:** Der Pol folgt der Präzession des Äquators (Meeus, Kap. 21)
+  und steht am 17. September 2026 0,149° neben dem Pol J2000 bei Rektaszension 0° und
+  Deklination 90°; nach $\delta_0 = 90{,}00^\circ - 0{,}557^\circ\,T$
+  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)) sind es ebenfalls 0,149°. Die Umrechnung von
+  Polrichtungen in die Ekliptik nutzt die Schiefe 84 381,448″ von IAU 2000 statt 84 381,406″
+  ([Petit und Luzum 2010](literatur:petit-2010)). Die Achsneigung 23,4° im Datenblock ist der
+  Winkel des Pols J2000 zur Bahnnormale zur Epoche, 23,43928°; am 17. September 2026 beträgt
   die mittlere Schiefe 23,4358°.
-- **Albedo:** Ein Faktor von rund 3,2 hebt die mittlere lineare Reflexion der wolkenlosen
-  Tageskarte, rund 0,13, auf die geometrische Albedo 0,434; die Helligkeit der Wolken liegt so
-  auf Land und Meer. Das Material streut lambertsch mal $1 - F$ mit dem
-  [Fresnel-Faktor](thema:photometrie) $F$ am Halbvektor; eine solche Kugel der Reflexion 0,434
-  hat im Modell, ohne Glanz und Fülllicht nachgerechnet, die geometrische Albedo 0,278 und die
-  Bond-Albedo 0,415 und trifft also keinen der Messwerte 0,434 und 0,294. Wolken und Atmosphäre
-  fehlen, nur der Kernschatten ist für Mondfinsternisse gefärbt.
+- **Albedo:** Ohne Wolken hebt ein Faktor von 3,26 die mittlere lineare Reflexion der Tageskarte,
+  0,133, auf die geometrische Albedo 0,434. Mit Wolken, der Standardansicht, liegt die mittlere
+  Reflexion bei 0,3125, damit die Erde beim Zuschalten nicht heller wirkt. Das Material streut
+  lambertsch mal $1 - F$ mit dem [Fresnel-Faktor](thema:photometrie) $F$ am Halbvektor; eine solche
+  Kugel hat im Modell, ohne Glanz und Fülllicht nachgerechnet, ohne Wolken die geometrische Albedo
+  0,278 und die Bond-Albedo 0,415, mit Wolken 0,200 und 0,299. Gemessen sind 0,434 und 0,294; dass
+  die Bond-Albedo mit Wolken dem Messwert fast gleicht, ist Zufall.
+- **Wolken, Lichter, Luft:** Die Wolken sind ein festes Musterbild mit 23,1 % mittlerer Deckung,
+  nicht das Wetter des Tages, und drehen sich starr mit der Erde. Stadtlichter erscheinen auf der
+  Nachtseite, voll ab 8,6° Sonnentiefe, und sind heller gesetzt als in Wirklichkeit; auch der Glanz
+  der Meere ist verstärkt. Der Schimmer am Rand ist 223 km hoch und damit überhöht. Er ist gestaltet,
+  nicht gerechnet: Lichtbrechung, wellenlängenabhängige Streuung und Dämmerungsfarben fehlen.
+- **Finsternisse:** Der Schatten, der zur Zeit $t$ auf die Erde fällt, stammt vom Werfer zur Zeit
+  $t - d/c$ (Lichtlaufzeit); die Körperpositionen selbst bleiben geometrisch, ohne Lichtlaufzeit
+  zum Betrachter und ohne Aberration. Für Sonnenfinsternisse bestimmt Orrery Schattenachse,
+  Zentralpunkt auf dem Ellipsoid WGS84 und größte Finsternis; an acht Fällen von 1999 bis 2030
+  weicht die Zeit gegen den Kanon von Espenak und Meeus höchstens 0,23 min ab, an sieben davon
+  der Ort um 0,7 bis 5,2 km ([Espenak und Meeus 2006](literatur:espenak-2006)). Die Erde bleibt eine Kugel, der
+  gezeichnete Schatten liegt bis rund 20 km neben dem gerechneten; die Zentrallinie liegt auf ihr (eine rein partielle Finsternis hat keine),
+  das Halbschattengebiet ist abgedunkelt und trägt eine Randlinie. Der Kernschatten ist für
+  Mondfinsternisse gefärbt; zu den Finsternissen siehe [Finsternisse](thema:finsternis).
 - Die Tag-Nacht-Grenze aus der Nähe zeigt [Sonnenaufgang über dem Erdrand](szene:erdaufgang);
   weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

@@ -14,10 +14,13 @@ const himmelSzene: Scene = {
   durationSec: 60, timeRateDaysPerSec: 2.7, himmel: { fovDeg: 30 },
   variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
 };
-const zustand = (patch: Partial<AppState['camera']>, cinema: Partial<AppState['cinema']> = {}): AppState => ({
+const zustand = (
+  patch: Partial<AppState['camera']>, cinema: Partial<AppState['cinema']> = {}, ui: Partial<AppState['ui']> = {},
+): AppState => ({
   ...structuredClone(DEFAULT_STATE),
   camera: { ...DEFAULT_STATE.camera, ...patch },
   cinema: { ...DEFAULT_STATE.cinema, ...cinema },
+  ui: { ...structuredClone(DEFAULT_STATE.ui), ...ui },
 });
 
 describe('himmelsansicht', () => {
@@ -78,5 +81,24 @@ describe('dargestellterMassstab mit Lupe', () => {
   it('lässt außerhalb des Himmels die Lupe wirkungslos', () => {
     const s = zustand({ mode: 'attached', geo: { ...DEFAULT_STATE.camera.geo, lupe: 30 } });
     expect(dargestellterMassstab(s)).toEqual(SCALE_PRESETS.schaubild);
+  });
+});
+
+describe('dargestellterMassstab in der Ereignisansicht', () => {
+  const ereignis = { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null, tempoDavor: 1 } as const;
+  it('liefert „realistisch“ und lässt state.scale unberührt', () => {
+    const s = zustand({ mode: 'free' }, {}, { ereignis });
+    s.scale = { ...s.scale, sizeScale: 40, distanceExponent: 0.3, sunDamping: 0.2 };
+    expect(dargestellterMassstab(s)).toEqual(SCALE_PRESETS.realistisch);
+    expect(s.scale.sizeScale).toBe(40);
+  });
+  it('gilt vor der Lupe der Himmelsansicht', () => {
+    const s = zustand({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 20 } }, {}, { ereignis });
+    expect(dargestellterMassstab(s)).toEqual(SCALE_PRESETS.realistisch);
+  });
+  it('wirkt ohne Ereignis wie bisher', () => {
+    const s = zustand({ mode: 'free' });
+    s.scale = { ...s.scale, sizeScale: 40, distanceExponent: 0.3, sunDamping: 0.2 };
+    expect(dargestellterMassstab(s)).toEqual({ sizeScale: 40, distanceExponent: 0.3, sunDamping: 0.2 });
   });
 });

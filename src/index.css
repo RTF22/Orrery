@@ -1,6 +1,32 @@
 @import "tailwindcss";
 
-html, body, #root { height: 100%; margin: 0; background: #05070d; }
+/* Farben, Radien und Abstände der Oberfläche. static: Die Variablen stehen
+   auch dann im Stylesheet, wenn keine Hilfsklasse sie nennt. */
+@theme static {
+  --color-nacht: #05070d;
+  --color-flaeche: rgb(11 16 28 / .8);
+  --color-linie: rgb(150 175 225 / .14);
+  --color-schrift: #e9edf6;
+  --color-leise: #a3aec4;
+  --color-sonne: #ffc36b;
+  --color-sonne-matt: rgb(255 195 107 / .15);
+  --radius-glas: 14px;
+  --spacing-rand: 18px;
+}
+
+/* Grund aller schwebenden Flächen. In der Komponentenschicht, damit
+   Hilfsklassen ihn abwandeln können. */
+@layer components {
+  .glas {
+    background: var(--color-flaeche);
+    border: 1px solid var(--color-linie);
+    border-radius: var(--radius-glas);
+    backdrop-filter: blur(16px) saturate(1.25);
+    box-shadow: 0 10px 34px rgb(0 0 0 / .35);
+  }
+}
+
+html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 
 /* Beschriftungen und Marker liegen als HTML über der Canvas — deshalb
    bleibt die Schrift in jedem Zoomgrad scharf. Ereignisse gehen an die
@@ -27,6 +53,20 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
   white-space: nowrap;
 }
 
+/* Name unter oder über der Scheibe: Der Ankerpunkt ist seine obere Mitte. */
+/* Planeten am dunklen Himmel der Bodenansicht (render/boden/bild.ts). */
+.planetennamen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.koerper-label.zentriert {
+  margin: 0;
+  translate: -50% 0;
+}
+
 .koerper-glyphe {
   width: 6px;
   height: 6px;
@@ -45,56 +85,456 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
    Bewegung von selbst zurück (siehe ui/idle.ts). */
 .zeiger-aus, .zeiger-aus * { cursor: none !important; }
 
-/* Reiter der eingeklappten Spalten auf breiten Bildschirmen. */
-.info-reiter, .leiste-reiter { writing-mode: vertical-rl; }
-
-/* Kompaktmodus (Entwurf Phase 5 §4.1): höchstens ein Bogen, zwei Reiter unten
-   rechts. Die Abfrage ist ein Zwilling von SCHMAL_ABFRAGE in
-   src/ui/info/konstanten.ts — beide Stellen nur gemeinsam ändern. */
-.bogenreiter {
+/* Demo (ui/demo/). Der Vorhang öffnet sich nach VORHANG_MAX_MS auch ohne Zutun
+   des Skripts. Er liegt unter der Oberfläche, der Hinweis darüber. */
+.vorhang {
   position: fixed;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  display: flex;
-  gap: 0.5rem;
+  inset: 0;
+  background: var(--color-nacht);
+  pointer-events: none;
+  animation: vorhang-auf 1.8s ease-in-out 6s forwards;
 }
+.vorhang.auf { animation: vorhang-frueh 1.8s ease-in-out forwards; }
+@keyframes vorhang-auf { to { opacity: 0; } }
+@keyframes vorhang-frueh { to { opacity: 0; } }
+/* Blende bei Wechseln (ui/blende.ts). Kommt kein Skript mehr zum Zug, öffnet sie sich selbst;
+   das läuft über visibility, weil eine Animation von opacity in Firefox deren Übergang aufhebt. */
+.blende {
+  position: fixed;
+  inset: 0;
+  background: var(--color-nacht);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .9s ease-in-out;
+}
+.blende.zu { opacity: 1; transition: opacity .5s ease-in-out; animation: blende-weg 0s 2.5s forwards; }
+@keyframes blende-weg { to { visibility: hidden; } }
+.demo-hinweis {
+  position: fixed;
+  z-index: 20;
+  bottom: 9vh;
+  left: 50%;
+  width: 90%;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 0 1px 14px #000, 0 0 4px #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 1s, visibility 0s 1s;
+}
+.demo-hinweis.an { opacity: .92; visibility: visible; transition: opacity 1s; }
+.demo-hinweis.ueber-zeit { bottom: 142px; }
+.demo-hinweis.sofort { transition: none; }
+.ui-ebene.geht { opacity: 0; transition: opacity .5s; }
+.ui-ebene.kommt { animation: ebene-auf .9s ease-in-out; }
+@keyframes ebene-auf { from { opacity: 0; } }
+
+/* Lage der Oberfläche. Breit: Leiste links, Fenster daneben, Ecke oben rechts,
+   darunter der Infotext, Zeit unten Mitte. */
+:root { --leistenhoehe: 62px; }
+.kopf {
+  position: absolute;
+  top: var(--spacing-rand);
+  left: var(--spacing-rand);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 40px;
+}
+.suche {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 236px;
+  height: 40px;
+  padding-left: 13px;
+  border-radius: 22px;
+  color: var(--color-leise);
+}
+.suche:focus-within { outline: 2px solid var(--akzent); outline-offset: -1px; }
+.suche label { flex: none; }
+.suche svg { width: 17px; }
+.ui-ebene .suche input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-right: 13px;
+  border-radius: 0 21px 21px 0;
+  background: none;
+  color: var(--color-schrift);
+  color-scheme: dark;
+}
+/* Den Fokus zeigt der Rand des ganzen Felds. */
+.ui-ebene .suche input:focus-visible { outline: 0; }
+.suche input::placeholder { color: var(--color-leise); opacity: 1; }
+.marke {
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 28px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px #000;
+}
+.ecke {
+  position: absolute;
+  top: var(--spacing-rand);
+  right: var(--spacing-rand);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 26px;
+}
+.werkzeugleiste {
+  position: absolute;
+  top: 92px;
+  left: var(--spacing-rand);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 148px;
+  padding: 6px;
+}
+.werkzeugleiste button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.werkzeugfenster {
+  position: absolute;
+  z-index: 10;
+  top: 92px;
+  left: calc(var(--spacing-rand) + 158px);
+  display: flex;
+  flex-direction: column;
+  width: 304px;
+  /* Unten bleiben die Zeitleiste und der Knopf „Text lesen“ frei. */
+  max-height: calc(100% - 222px);
+  animation: fenster-auf .3s cubic-bezier(.2, .75, .25, 1);
+}
+.teilenfenster {
+  top: 70px;
+  right: var(--spacing-rand);
+  left: auto;
+  /* Unten bleibt die Zeitleiste frei. */
+  max-height: calc(100% - 156px);
+}
+@keyframes fenster-auf { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes bogen-auf { from { opacity: 0; transform: translateY(40px); } }
+.infospalte {
+  position: absolute;
+  top: 70px;
+  right: var(--spacing-rand);
+  bottom: var(--spacing-rand);
+}
+.info-panel { height: 100%; animation: info-auf .5s cubic-bezier(.2, .75, .25, 1); }
+@keyframes info-auf { from { opacity: 0; transform: translateX(24px); } }
+/* Farbstreifen des Körpers (--koerperfarbe). */
+.info-streifen { flex: none; height: 3px; background: linear-gradient(to right, var(--koerperfarbe), transparent); }
+.info-panel details { border-top: 1px solid var(--color-linie); }
+.info-panel summary { padding: 10px 0; color: var(--color-leise); font-size: 13px; cursor: pointer; }
+.info-panel summary:hover { color: var(--color-schrift); }
+.textknopf {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 22px;
+  font-size: 13.5px;
+}
+.textknopf svg { width: 16px; }
+/* Hülle der Zeitleiste: die freie Breite neben dem Infotext (--infoplatz). */
+.zeitbereich {
+  position: absolute;
+  z-index: 15;
+  right: calc(var(--spacing-rand) + var(--infoplatz, 0px));
+  bottom: var(--spacing-rand);
+  left: var(--spacing-rand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.zeitleiste {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  height: 58px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+/* Zeile der Sonnenfinsternis über der Leiste (ui/Bodenzeile.tsx). Feste Breite
+   je Angabe wäre zu starr; Ziffern gleich breit, damit nichts zittert. */
+.bodenzeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  max-width: 100%;
+  padding: 5px 12px 5px 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.standzeile { display: flex; flex-wrap: wrap; justify-content: center; }
+.standzeile span { white-space: nowrap; }
+.standzeile span:not(:last-child)::after { content: "·"; margin: 0 .45em; }
+.zeitleiste .datum { flex: none; min-width: 214px; padding: 6px 8px; }
+.zeitleiste button { font-size: 14px; }
+.zeitleiste .datum { font-size: 15px; }
+.tempo { position: relative; flex: none; width: 172px; height: 40px; }
+/* Der Regler reicht unter die Schrift: So ist die ganze Höhe Bedienfläche. */
+.tempo input[type="range"] { display: block; width: 100%; height: 100%; margin: 0; padding-bottom: 14px; }
+.tempo-text {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Wenig Platz: Datum und Regler geben nach, notfalls bricht das Datum um. */
+.zeitleiste.eng { gap: 8px; }
+.zeitleiste.eng .datum { flex: 0 1 auto; min-width: 0; padding: 4px 6px; font-size: 13.5px; line-height: 1.25; }
+.zeitleiste.eng .tempo { flex: 0 1 118px; min-width: 64px; }
+/* Fast deckend: In einer Fläche mit backdrop-filter wirkt ein zweiter nicht,
+   und die Datumswahl kann über einem Werkzeugfenster stehen. */
+.datumswahl {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  /* Bis 10 px unter den oberen Rand; darüber hinaus rollt der Inhalt. */
+  max-height: calc(100dvh - var(--spacing-rand) - 80px);
+  overflow-y: auto;
+  background: rgb(11 16 28 / .97);
+  transform: translateX(-50%);
+}
+.ueber-leiste { bottom: calc(var(--leistenhoehe) + 68px); }
+
+/* Kompaktmodus: Leiste am unteren Rand, darüber höchstens ein Bogen. Die
+   Abfrage ist ein Zwilling von SCHMAL_ABFRAGE in src/ui/info/konstanten.ts —
+   beide Stellen nur gemeinsam ändern. */
 @media (max-width: 899px), (max-height: 499px) {
-  /* Hochformat: Bogen von unten mit 55 % der Höhe; die Reiter wandern über
-     seine Oberkante, damit sie erreichbar bleiben. */
-  .bogen {
-    position: fixed;
-    left: 0;
+  .demo-hinweis { bottom: 14vh; }
+  .demo-hinweis.ueber-zeit { bottom: 190px; }
+  .kopf { top: 10px; left: 10px; }
+  .marke { font-size: 16px; }
+  .suche { width: auto; }
+  .ecke { top: 10px; right: 10px; }
+  .werkzeugleiste {
+    top: auto;
     right: 0;
     bottom: 0;
-    width: auto !important;
-    height: 55vh;
-    max-height: none;
-    border-radius: 0.5rem 0.5rem 0 0;
+    left: 0;
+    flex-direction: row;
+    justify-content: space-around;
+    width: auto;
+    height: var(--leistenhoehe);
+    padding: 4px 4px 7px;
+    border-width: 1px 0 0;
+    border-radius: 0;
   }
-  .bogenreiter[data-offen="true"] { bottom: calc(55vh + 0.5rem); }
+  .werkzeugleiste button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 50px;
+    min-width: 58px;
+    padding: 0 4px;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  .teilenfenster { top: 68px; right: 10px; max-height: calc(100% - 144px - var(--leistenhoehe)); }
+  .bogen {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: var(--leistenhoehe);
+    left: 0;
+    width: auto !important;
+    height: 46vh;
+    max-height: none;
+    border-radius: 16px 16px 0 0;
+    animation: bogen-auf .35s cubic-bezier(.2, .75, .25, 1);
+  }
+  /* Kennzahlen dichter: Der Text beginnt sonst erst unter dem Bogenrand. */
+  .info-panel .kennzahlen { row-gap: 6px; line-height: 1.25; }
+  .info-panel details a { display: inline-flex; flex-direction: column; justify-content: center; min-width: 44px; min-height: 44px; }
+  .info-panel details a[data-quelle] { display: flex; }
+  .textknopf { height: 44px; }
+  /* Im iframe steht rechts daneben „orrery3d.de ↗“. */
+  .eingebettet .textknopf { align-self: flex-start; max-width: calc(100% - 9rem); }
+  .zeitbereich { right: 10px; bottom: calc(var(--leistenhoehe) + 10px); left: 10px; }
+  .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 46vh + 8px); }
+  .datumswahl { max-height: calc(100dvh - var(--leistenhoehe) - 82px); }
+  .zeitleiste { justify-content: space-between; width: 100%; max-width: 32rem; height: 50px; padding: 0 6px; }
+  /* Zwei Zeilen Platz, damit der Filterhinweis die Höhe nicht ändert. */
+  .bodenzeile { width: 100%; max-width: 32rem; }
+  .standzeile { min-height: 2.7em; align-content: center; }
 }
+/* Querformat: Bogen von links über die volle Höhe. */
 @media (orientation: landscape) and (max-width: 899px), (orientation: landscape) and (max-height: 499px) {
-  /* Querformat: Bogen von links über die volle Höhe; die Reiter bleiben unten rechts. */
   .bogen {
     top: 0;
     right: auto;
+    width: min(24rem, 52vw) !important;
     height: auto;
-    width: min(24rem, 55vw) !important;
-    border-radius: 0 0.5rem 0.5rem 0;
+    border-radius: 0 14px 0 0;
+    animation-name: fenster-auf;
   }
-  .bogenreiter[data-offen="true"] { bottom: 0.75rem; }
+  /* „Beenden“ steht neben dem Bogen links oder dem Teilen-Menü rechts. */
+  .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 10px); left: calc(min(24rem, 52vw) + 8px); }
+  .zeitbereich.neben-teilen { right: 322px; }
+  /* Nebeneinander statt gestapelt: Gestapelt läge die Zeile auf der Sonne. */
+  .zeitbereich:has(.bodenzeile) { flex-direction: row; align-items: flex-end; justify-content: center; }
+  .zeitbereich:has(.bodenzeile) > * { flex: 1 1 0; min-width: 0; }
+  .bodenzeile { padding: 3px 6px; font-size: 12px; row-gap: 2px; }
+  .standzeile { min-height: 0; }
+  /* Aus der Bildmitte; im iframe bleibt die Seite rechts frei. */
+  .textknopf { align-self: flex-end; }
+  .neben-teilen .datumswahl { left: 0; transform: none; }
+  .teilenfenster { max-height: calc(100% - 76px - var(--leistenhoehe)); }
+}
+
+/* Eigene Bedienelemente. --spur (ungefüllte Spur, Rand der Kästchen) hebt sich
+   vom dunklen Panelgrund mit mindestens 3 : 1 ab. */
+:root {
+  --akzent: var(--color-sonne);
+  --spur: rgb(150 175 225 / .55);
+  --leiste: rgb(150 175 225 / .3);
+}
+
+/* Bildlaufleisten: schmal, dunkel, ohne Grund. Wo die beiden Standard-
+   eigenschaften gelten, bleiben die WebKit-Regeln ohne Wirkung. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--leiste) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--leiste); border-radius: 4px; }
+
+/* Regler (ui/Regler.tsx): --anteil ist der gefüllte Teil der Spur. */
+input[type="range"] {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--akzent) var(--anteil, 0%), var(--spur) var(--anteil, 0%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  /* Mittig auf der 3 px hohen Spur: (3 − 15) / 2. */
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--akzent);
+  box-shadow: 0 0 0 4px rgb(11 16 28 / .7);
+}
+input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--spur); }
+input[type="range"]::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--akzent); }
+input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--akzent);
+  box-shadow: 0 0 0 4px rgb(11 16 28 / .7);
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--spur);
+  border-radius: 3px;
+  background: rgb(0 0 0 / .35) center / 100% no-repeat;
+  cursor: pointer;
+}
+input[type="checkbox"]:checked {
+  border-color: var(--akzent);
+  background-color: var(--akzent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7 9.5 3.5' fill='none' stroke='%232a1a00' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cursor: default; }
+
+/* Tastaturfokus. Die Griffe (role="separator") zeigen ihren eigenen Ring. */
+:is(.ui-ebene, .karte, .minileiste) :focus-visible:not([role="separator"]) {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+/* Zeilen füllen das rollende Fenster; ein Umriss außen würde beschnitten. */
+.werkzeugfenster :is(button, summary):focus-visible,
+:is(.info-panel, .werkzeugfenster) .overflow-y-auto:focus-visible { outline-offset: -2px; }
+
+/* Grober Zeiger: größerer Knopf am Regler. */
+@media (pointer: coarse) {
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10.5px; }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+}
+
+/* Hochkontrast: die Elemente des Systems. */
+@media (forced-colors: active) {
+  input[type="range"], input[type="checkbox"] { appearance: auto; }
+  input[type="range"]::-webkit-slider-runnable-track,
+  input[type="range"]::-webkit-slider-thumb { appearance: auto; }
 }
 
 /* Grober Zeiger (Entwurf Phase 5 §4.2): Bedienziele mindestens 44 × 44 px.
    Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Kästchen 24 px und
-   Griffe 24 px (Plan 5-2, Ruling); ihre Zeilen werden über die Knöpfe hoch genug. */
+   Griffe 24 px; ihre Zeilen werden über die Knöpfe hoch genug. */
 @media (pointer: coarse) {
   .ui-ebene :is(button, select, input[type="number"], input[type="text"], input[type="date"]) {
     min-height: 44px;
     min-width: 44px;
   }
   .ui-ebene input[type="range"] { min-height: 44px; }
+  .tempo { height: 44px; }
+  /* 16 px: Darunter vergrößert Safari die Seite beim Antippen. */
+  .suche { height: 46px; font-size: 16px; }
+  /* Das eingebaute × ist zu klein zum Antippen; die Bildschirmtastatur löscht. */
+  .suche input::-webkit-search-cancel-button { display: none; }
+  .ui-ebene summary { min-height: 44px; padding-block: 12px; }
+  .werkzeugfenster a { display: flex; align-items: center; min-height: 44px; }
+  .info-panel details a { display: inline-flex; flex-direction: column; justify-content: center; min-width: 44px; min-height: 44px; }
+  .info-panel details a[data-quelle] { display: flex; }
+  /* Verweise im Fließtext: Die Zeilen bleiben gleichmäßig, der ausgeglichene Innenabstand
+     vergrößert nur die Trefferfläche (nach oben und unten je halber Durchschuss). */
+  .info-panel :is(p, li, td) :is(button, a)[data-verweis] { display: inline; min-width: 0; min-height: 0; margin-block: -8px; padding-block: 8px; }
   .ui-ebene input[type="checkbox"] { width: 24px; height: 24px; }
   .ui-ebene [role="separator"][aria-orientation="vertical"] { width: 24px; }
-  .ui-ebene [role="separator"][aria-orientation="horizontal"] { height: 24px; }
+}
+
+/* Weniger Bewegung: Übergänge und Einblendungen enden sofort. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0.01s !important;
+    animation-duration: 0.01s !important;
+  }
 }

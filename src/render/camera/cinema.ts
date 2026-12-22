@@ -4,7 +4,7 @@ import type { PlannedScene } from '../../sim/director';
 import type { CameraTarget } from './controller';
 import type { Scene } from '../../data/scenes';
 import { scaledPositionAt, scaledRadius } from '../../sim/scale';
-import { velocityAt } from '../../sim/orbit';
+import { positionAt, velocityAt } from '../../sim/orbit';
 import { bodyIndex } from '../../data/index';
 
 const GRAD = Math.PI / 180;
@@ -40,6 +40,12 @@ function aufKugel(anker: Vec3, radius: number, azimutGrad: number, elevationGrad
   };
 }
 
+/** Ekliptikaler Azimut der Richtung vom Körper zur Sonne (im Ursprung), in Grad. */
+function sonnenAzimut(id: string, jd: number): number {
+  const p = positionAt(id, bodyIndex, jd);
+  return Math.atan2(-p.y, -p.x) / GRAD;
+}
+
 /**
  * Übersetzt eine geplante Szene und die verstrichene Zeit in dasselbe
  * Ziel-Transform, das auch die drei Handmodi liefern. Die kritisch
@@ -61,7 +67,10 @@ export function cinemaTargetFor(
     : scaledRadius(bodyIndex[scene.targetId]!, s);
   const radius = basis * scene.params.distanceInRadii * distanceFactor;
 
-  const azimutJetzt = azimuthDeg + scene.params.azimuthRateDegPerSec * tSek;
+  // Mit Bezug zur Sonne aus der unverzerrten Position: Im überhöhten Maßstab
+  // pendelte die Richtung eines Mondes mit jedem Umlauf um rund ein Grad.
+  const azimutNull = scene.azimutBezug === 'sonne' ? sonnenAzimut(scene.targetId, jd) : 0;
+  const azimutJetzt = azimutNull + azimuthDeg + scene.params.azimuthRateDegPerSec * tSek;
 
   switch (scene.path) {
     case 'chase': {

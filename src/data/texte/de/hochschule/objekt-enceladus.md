@@ -221,7 +221,7 @@ Saturnsystem.
 - **Rotationsverhältnis:** `rotationPeriodH` ($32{,}88523\,\mathrm{h}$) trifft die aus $\dot L$
   gerechnete siderische Umlaufzeit auf $-0{,}061 \cdot 10^{-6}$ relativ, der Winkel zwischen
   Kartenmitte und Saturnrichtung liegt zur Epoche bei $136{,}2^\circ$ und nach hundert Jahren bei
-  $135{,}8^\circ$ (Zahlen wie [Gebundene Rotation](thema:gebundene-rotation)).
+  $135{,}9^\circ$ (Zahlen wie [Gebundene Rotation](thema:gebundene-rotation)).
 - **Achsneigung:** Die Nachrechnung mit `achsneigungDeg` ergibt $0{,}019^\circ$ – Enceladus' Bahn
   liegt damit fast exakt in Saturns Äquatorebene.
 - **Pol:** $40{,}66^\circ / 83{,}52^\circ$ aus den IAU-Rotationselementen, zur Epoche fest.

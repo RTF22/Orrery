@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { CameraPanel } from './CameraPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import * as THREE from 'three';
@@ -8,6 +8,11 @@ import { createCameraController, letztePose } from '../../render/camera/controll
 import { laenge } from '../../render/camera/flug';
 import { formatZahl } from '../format';
 import { t } from '../i18n';
+import { blendeSofort, useBlende } from '../blende';
+import { starteEreignis } from '../ereignisse/ablauf';
+import { fokusAbstand } from '../../sim/scale';
+import { bodyIndex } from '../../data';
+import { SCENES } from '../../data/scenes';
 
 /** Ein gerechnetes Bild, damit letztePose() eine gezeigte Lage kennt. */
 function einBild(): void {
@@ -30,6 +35,20 @@ describe('CameraPanel', () => {
     render(<CameraPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Verfolgung' }));
     expect(useStore.getState().camera.mode).toBe('follow');
+  });
+
+  it('Moduswechsel aus der Ereignisansicht setzt den Abstand des eigenen Maßstabs', () => {
+    starteEreignis('sofi-2027-08-02');
+    render(<CameraPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Geheftet' }));
+    expect(useBlende.getState().phase).toBe('aus');
+    fireEvent.click(screen.getByRole('button', { name: 'Verfolgung' }));
+    expect(useStore.getState().ui.ereignis).not.toBeNull();
+    act(() => { blendeSofort(); });
+    const s = useStore.getState();
+    expect(s.ui.ereignis).toBeNull();
+    expect(s.camera.mode).toBe('follow');
+    expect(s.camera.distance).toBe(fokusAbstand(bodyIndex['earth']!, s.scale));
   });
 
   it('setzt die Draufsicht auf die Ekliptik', () => {
@@ -94,5 +113,23 @@ describe('CameraPanel — Von der Erde', () => {
     render(<CameraPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Geheftet' }));
     expect(useStore.getState().camera.mode).toBe('attached');
+  });
+
+  it('zeigt im Himmelsmodus immer auch die Lupe und stellt sie bis 50', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch' });
+    render(<CameraPanel />);
+    fireEvent.change(screen.getByLabelText('Scheiben vergrößern'), { target: { value: '1' } });
+    expect(useStore.getState().camera.geo.lupe).toBeCloseTo(50, 6);
+    expect(useStore.getState().scale).toEqual(DEFAULT_STATE.scale);
+  });
+
+  it('zeigt außerhalb des Himmelsmodus keine Lupe, auch nicht in einer Himmelsszene des Kinos', () => {
+    const { unmount } = render(<CameraPanel />);
+    expect(screen.queryByLabelText('Scheiben vergrößern')).toBeNull();
+    unmount();
+    useStore.getState().setCinema({ nummer: SCENES.findIndex((s) => s.path === 'himmel'), shuffle: false });
+    useStore.getState().setCamera({ mode: 'cinema' });
+    render(<CameraPanel />);
+    expect(screen.queryByLabelText('Scheiben vergrößern')).toBeNull();
   });
 });

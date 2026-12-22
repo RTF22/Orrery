@@ -7,10 +7,9 @@ import { positionAt } from './orbit';
  * Rein und ohne `three`, wie `finsternis.ts`; der Aufrufer übergibt den
  * `BodyIndex`. Bezugssystem ist das ekliptikale J2000 der ganzen Anwendung.
  *
- * „Erde“ ist hier, wie überall in `positionAt`, der Bahnpunkt des
- * `earth`-Datensatzes (Erde-Mond-Schwerpunkt, siehe sim/__fixtures__/README.md);
- * der Versatz zum Erdmittelpunkt (rund 4 700 km) ist für Planetenrichtungen
- * bedeutungslos.
+ * „Erde“ ist hier, wie überall in `positionAt`, der Erdmittelpunkt (nicht
+ * der Erde-Mond-Schwerpunkt, siehe sim/__fixtures__/README.md); für die
+ * Richtungen der Planeten ist der Unterschied bedeutungslos.
  */
 
 /** Knapp unter dem Pol, Zwilling von ELEVATION_GRENZE in render/camera/flug.ts (sim/ darf render/ nicht kennen). */

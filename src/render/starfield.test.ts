@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
   equatorialToEcliptic, magnitudeToSize, colorIndexToRgb, createStarfield, sternfeldPixeldichte,
+  STERN_ZUSCHLAG_PX,
 } from './starfield';
 import sterne from '../data/stars/hyg.json';
 
@@ -84,5 +85,26 @@ describe('createStarfield: Pixeldichte', () => {
     expect(material.uniforms['uPixelRatio']!.value).toBe(1);
     sternfeldPixeldichte(punkte, 2.5);
     expect(material.uniforms['uPixelRatio']!.value).toBe(2.5);
+  });
+});
+
+describe('createStarfield: Kantenglättung', () => {
+  it('vergrößert die Punkte nur bei geglättetem Zwischenpuffer um einen festen Zuschlag in Gerätepixeln', () => {
+    const punkte = createStarfield(new THREE.Scene());
+    const material = punkte.material as THREE.ShaderMaterial;
+    expect(material.vertexShader).toMatch(/gl_PointSize\s*=\s*size\s*\*\s*uPixelRatio\s*\+\s*uZuschlag/);
+    expect(material.uniforms['uZuschlag']!.value).toBe(0);
+    sternfeldPixeldichte(punkte, 2, 4);
+    expect(material.uniforms['uZuschlag']!.value).toBe(STERN_ZUSCHLAG_PX);
+    sternfeldPixeldichte(punkte, 2, 0);
+    expect(material.uniforms['uZuschlag']!.value).toBe(0);
+    expect(STERN_ZUSCHLAG_PX).toBeGreaterThan(0);
+  });
+});
+
+describe('createStarfield: Zeichenreihenfolge', () => {
+  it('liegt unter allem anderen Durchsichtigen', () => {
+    // Bahnlinien schreiben keine Tiefe; später gezeichnete Sterne stanzten Punkte hinein.
+    expect(createStarfield(new THREE.Scene()).renderOrder).toBeLessThan(0);
   });
 });

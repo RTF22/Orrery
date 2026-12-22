@@ -4,7 +4,7 @@ Die Kamera steht hinter [Neptun](objekt:neptune), auf dessen sonnenabgewandter S
 auf ihn zurück; die [Sonne](objekt:sun) steht daneben im Bild. In Wirklichkeit ist Neptun von hier
 fast vollständig dunkel, nur eine schmale Sichel liegt im Sonnenlicht, und die Sonne selbst ist
 nur ein Lichtpunkt von rund 64″ – im Bild hellt das Fülllicht der Darstellung Neptuns Nachtseite
-grau auf, und in „Schaubild" erscheint auch die Sonne als deutliche Scheibe.
+dunkelblau auf, und in „Schaubild" erscheint auch die Sonne als deutliche Scheibe.
 
 ## Was das Bild zeigt
 
@@ -65,20 +65,21 @@ mehr als sichtbares Licht.
 - **Sonne vergrößert:** In „Schaubild" erscheint sie 1,2° statt 64″
   ([Sonne](objekt:sun)) – rund 68-fach überhöht (eigene Rechnung).
 - **Belichtung jetzt auf Neptun:** `blickzielVon` liefert bei `path: 'sichtlinie'` den
-  Standortkörper, hier Neptun, statt der Sonne; `exposureTargetId` belichtet damit wie bei
-  praktisch jeder anderen Szene auf den tatsächlich angesehenen Körper. `targetExposure`
-  (`render/lighting.ts`) ergibt rund 24 in „Realistisch" (Neptuns wahrem Abstand von 30,12 AE)
-  und rund 11 in „Schaubild" (auf 7,7 AE komprimiert, $r^{0{,}6}$) – gegenüber dem Wert π bei
-  1 AE also rund das 7,7- beziehungsweise 3,4-Fache (eigene Rechnung: $30{,}12^{0{,}6}=7{,}7$,
+  Standortkörper, hier Neptun, statt der Sonne; `exposureTargetId` belichtet damit wie bei praktisch
+  jeder anderen Szene auf den tatsächlich angesehenen Körper. `targetExposure`
+  (`render/lighting.ts`) ergibt rund 24 in „Realistisch" (Neptuns wahrem Abstand von 30,12 AE) und
+  rund 11 in „Schaubild" (auf 7,7 AE komprimiert, $r^{0{,}6}$) – gegenüber dem Wert π bei 1 AE also
+  rund das 7,7- beziehungsweise 3,4-Fache (eigene Rechnung: $30{,}12^{0{,}6}=7{,}7$,
   $7{,}7^{0{,}6}=3{,}4$). Neptuns beleuchtete Seite landet dadurch, anders als früher, unabhängig
   vom Maßstab exakt auf dem Referenzwert (`dayLevel`/π gleich `EXPOSURE_REFERENCE`·`brightness`).
   Auf die im selben Bild sichtbare Sonne wirkt dieser Faktor nicht, weil ihr Material unbeleuchtet
   ist und Belichtung ignoriert ([Sonne](objekt:sun)). Das vom Maßstab unabhängige Fülllicht der
-  Nachtseite ($\mathrm{nightFill}=0{,}25$, `store/index.ts`; Emissiv gleich
+  Nachtseite ($\mathrm{nightFill}=0{,}12$, `store/index.ts`; Emissiv gleich
   $\mathrm{nightFill}\cdot\mathrm{dayLevel}/\pi$, `render/lighting.ts`) hebt Neptuns physikalisch
-  fast schwarze Nachtseite dabei auf ein Viertel des jetzt korrekt eingestellten Tagniveaus an –
-  im Bild erscheint Neptun deshalb überwiegend als graue Scheibe (Median rund 153 von 255) mit
-  der schmalen, helleren Sichel darüber, statt der in Wirklichkeit fast schwarzen Nachtseite.
+  fast schwarze Nachtseite dabei auf gut ein Zehntel des jetzt korrekt eingestellten Tagniveaus an –
+  im Bild erscheint Neptun deshalb überwiegend als dunkelblaue Scheibe (Median des hellsten Kanals,
+  Blau, rund 101 von 255) mit der schmalen, helleren Sichel darüber, statt der in Wirklichkeit fast
+  schwarzen Nachtseite.
 - **Keine Streuung, kein Blendeffekt** über den Bloom-Durchgang hinaus (`render/postfx.ts`):
   Nur Objekte auf der Bloom-Ebene erhalten den zusätzlichen Leuchtkranz, ein atmosphärisches oder
   optisches Streumodell fehlt.
@@ -89,4 +90,4 @@ mehr als sichtbares Licht.
   $r^{0{,}6}$; der Kameraabstand von Neptun selbst bleibt davon unberührt, weitere
   Vereinfachungen in [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

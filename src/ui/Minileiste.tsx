@@ -4,10 +4,12 @@ import { lesbarerLink } from '../store/deeplink';
 import { t } from './i18n';
 import { vollbildUmschalten } from './shortcuts/useShortcuts';
 import { stopCinema } from './cinemaControl';
+import { zeitlaufUmschalten } from './ereignisse/ablauf';
+import { Ansichtswahl } from './Bodenzeile';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
 
-/** Wie „DE"/„EN" in Kopfzeile.tsx: ein Domain-Name ist kein übersetzbarer Text. */
+/** Wie „DE"/„EN" in Ecke.tsx: ein Domain-Name ist kein übersetzbarer Text. */
 const ZIEL = 'orrery3d.de';
 
 const KNOPF = 'pointer-events-auto rounded border border-transparent px-2 py-1 opacity-80 hover:opacity-100 hover:bg-white/10';
@@ -31,7 +33,6 @@ function useKarteOffen(): boolean {
 export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Element | null {
   const versteckt = useStore((s) => s.ui.hidden);
   const paused = useStore((s) => s.time.paused);
-  const setTime = useStore((s) => s.setTime);
   const setUi = useStore((s) => s.setUi);
   // Wie in CinemaPanel.tsx (dort als `aktiv`): läuft der Film oder steht er
   // nur durch eine Eingabe still (camera.mode noch 'cinema')? In beiden
@@ -40,15 +41,19 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
   // `setTime({ paused: true })` wäre dann wirkungslos (Fix-Runde 1, C1).
   const kinoAktiv = useStore((s) => s.cinema.running || s.camera.mode === 'cinema');
   const karteOffen = useKarteOffen();
+  const eingebettet = useStore((s) => s.ui.eingebettet);
+  const ereignis = useStore((s) => s.ui.ereignis !== null);
+  // In einem schmalen iframe steht die Leiste über dem Knopf zurück, statt unter ihm zu liegen.
+  const ausweichen = !eingebettet ? '' : ereignis ? 'max-[54rem]:bottom-15' : 'max-[35rem]:bottom-15';
 
   if (!versteckt || untaetig) return null;
 
   return (
     <div
-      className="minileiste pointer-events-none fixed inset-x-0 bottom-3 flex justify-center"
+      className={`minileiste pointer-events-none fixed inset-x-0 bottom-3 ${ausweichen} flex justify-center`}
       inert={karteOffen}
     >
-      <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-white/10 bg-slate-900/70 px-2 py-1 text-xs text-slate-100 backdrop-blur-md">
+      <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center justify-center gap-1 glas px-2 py-1 text-xs text-schrift">
         <button
           type="button"
           className={KNOPF}
@@ -59,11 +64,12 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
             // von vor dem Start wieder her. Ohne Kino bleibt es beim reinen
             // Umschalten von time.paused.
             if (kinoAktiv) stopCinema();
-            else setTime({ paused: !paused });
+            else zeitlaufUmschalten();
           }}
         >
           {kinoAktiv ? t('cinema.stop') : (paused ? t('leiste.zeitStart') : t('leiste.zeitStopp'))}
         </button>
+        {kinoAktiv ? null : <Ansichtswahl />}
         <button type="button" className={KNOPF} onClick={() => { void vollbildUmschalten(); }}>
           {t('shortcuts.fullscreen')}
         </button>
@@ -89,12 +95,11 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
  * (jede Maustaste, auch Mittel-/Rechtsklick, sowie ein Touch-Antippen vor
  * dem Kontextmenü) und `contextmenu` (Rechtsklick- bzw. Halten-Menü selbst).
  *
- * `ueberBogenreiter` (Fix-Runde 1, C3): Im Kompaktmodus bei eingeblendeter
- * Oberfläche sitzt der Bogenreiter (Bogenreiter.tsx, `.bogenreiter` in
- * index.css) an derselben Ecke unten rechts. Der Knopf zurück steht dann
- * höher, statt ihn zu verdecken.
+ * `ueberLeiste`: Im Kompaktmodus bei eingeblendeter Oberfläche liegt die
+ * Werkzeugleiste am unteren Rand (`.werkzeugleiste` in index.css). Der Knopf
+ * zurück steht dann darüber, statt sie zu verdecken.
  */
-export function KnopfZurueck({ ueberBogenreiter }: { ueberBogenreiter: boolean }): React.JSX.Element | null {
+export function KnopfZurueck({ ueberLeiste }: { ueberLeiste: boolean }): React.JSX.Element | null {
   const eingebettet = useStore((s) => s.ui.eingebettet);
   const karteOffen = useKarteOffen();
   const ref = useRef<HTMLAnchorElement>(null);
@@ -119,10 +124,9 @@ export function KnopfZurueck({ ueberBogenreiter }: { ueberBogenreiter: boolean }
       onContextMenu={aktualisieren}
       inert={karteOffen}
       aria-label={t('leiste.zurueck')}
-      className={`pointer-events-auto fixed right-3 ${ueberBogenreiter ? 'bottom-16' : 'bottom-3'} rounded border border-white/15 bg-slate-900/70 px-2 py-1 text-xs text-slate-100 opacity-80 backdrop-blur-md hover:opacity-100`}
+      className={`pointer-events-auto fixed right-3 ${ueberLeiste ? 'ueber-leiste' : 'bottom-3'} glas flex items-center gap-1 px-2 py-1 text-xs text-schrift opacity-80 pointer-coarse:min-h-11 hover:opacity-100`}
     >
-      {ZIEL}
-      {' '}
+      {ZIEL}{' '}
       <span aria-hidden="true">↗</span>
     </a>
   );

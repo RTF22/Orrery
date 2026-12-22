@@ -7,7 +7,7 @@ giant planets. This text sets out the definition, compares measured and model va
 planets, Pluto and the Sun, derives the insolation formula and the precession rate, traces the
 long-term evolution of the tilt of Earth, Mars, Venus and Mercury, and closes with the competing
 explanations for the extreme tilt of [Uranus](objekt:uranus) – which is also the central puzzle of
-this stage: how can a planet tip over by almost 98° without its moons drifting away from their
+this text: how can a planet tip over by almost 98° without its moons drifting away from their
 equatorial, prograde orbits?
 
 ## Definition of obliquity
@@ -115,8 +115,9 @@ per year, completing one cycle in about 25,770 years
 ([Petit and Luzum 2010](literatur:petit-2010)). The simple formula matches the measured value to
 about 0.8 %; the residual mainly reflects the Moon's orbital inclination to the ecliptic (5.145°),
 neglected here. Since epoch J2000 up to 22 September 2026, that is over 26.72 years, the true
-celestial pole has thereby already shifted by
-50.2910″ × 26.72 = 1343.9″ = 22.40′ = 0.3733° – an amount Orrery neglects (see "In the model"). For
+celestial pole has thereby already turned about the ecliptic pole by
+50.2910″ × 26.72 = 1343.9″ = 22.40′ = 0.3733°, which is about 0.149° of arc from the J2000 pole – an
+amount Orrery includes for the Earth (see "In the model"). For
 [Mars](objekt:mars), the same formula with only the Sun as perturber, $J_2 = 0.0019566$
 and $C/(Ma^2) = 0.36419$ gives 7.50″ per year, about 1.2 % below the value of 7598.1 milliarcseconds
 per year measured from InSight radio tracking
@@ -243,15 +244,21 @@ obliquity zones of the Earth-like planets.
 
 ## In the model
 
-Orrery keeps every pole fixed in space: there is no precession and no nutation, and each pole sits at
-its constant value from `physical.pole` – the IAU pole at epoch J2000, taken depending on the dataset
-from the IAU report on rotational elements or from the SPICE kernel `pck00011.tpc`. For Earth this
-means the actual precession accumulated since J2000, 22.40′ (see above), is entirely absent; over the
-short time spans typically shown in the application this goes unnoticed, but it becomes visible for
-time jumps spanning centuries. The data panel computes the obliquity with `achsneigungDeg` as the
-angle between this fixed pole and the orbit normal built from position and velocity at epoch, with a
-180° flip for a negative rotation period (Venus, Uranus, the five large Uranian moons, Triton); for
-the Sun, which has no orbit, the angle against the ecliptic normal is used instead. Moons with
+Orrery keeps every pole except that of the Earth fixed in space: there is no precession and no
+nutation, and each pole sits at its constant value from `physical.pole` – the IAU pole at epoch
+J2000, taken depending on the dataset from the IAU report on rotational elements or from the SPICE
+kernel `pck00011.tpc`. The Earth's pole, by contrast, follows the precession of the equator
+([Meeus 1998](literatur:meeus-1998), Ch. 21): on 17 September 2026 it stands 0.149°
+from the J2000 pole, which is a precession angle of 0.3738° about the ecliptic pole, as the IAU 2006
+also gives it ([Petit and Luzum 2010](literatur:petit-2010), Eq. 5.39); the 0.3733° from above belong to the rate of the general precession in longitude on
+22 September. Against the IAU polynomial
+for the direction of the pole (Eq. 5.16) it differs by at most 0.15″ from 1900 to 2100, and by 0.9″
+and 1.6″ in the years 1000 and 3000; nutation and polar motion are missing. The data panel
+computes the obliquity with `achsneigungDeg` as the angle between the J2000 pole and the orbit
+normal built from position and velocity at epoch (for Earth and Moon from the mean elements at
+epoch, because their position carries the perturbations), with a 180° flip for a negative
+rotation period (Venus, Uranus, the five large Uranian moons, Triton); for the Sun, which has no
+orbit, the angle against the ecliptic normal is used instead. Moons with
 `frame: 'parentEquator'` measure their obliquity against the orbit normal built from position and
 velocity, not against a separately tracked Laplace plane. Miranda and Triton nonetheless keep a fixed
 pole in the dataset, even though the IAU report gives their poles as series expansions with large
@@ -267,4 +274,4 @@ calculation (the body mesh's orientation comes from `render/bodies.ts`, its expo
 too belongs to the
 [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

@@ -3,8 +3,9 @@
 Orbital elements are coordinates on the solution space of the two-body problem: six numbers
 replace position and velocity. Because no body in the Solar System follows an exact Keplerian
 orbit, the same name denotes, depending on the source, a snapshot, an average or a parameter
-set fitted over a time window. Orrery moves every body exclusively through such elements; this
-text sets out what they achieve and where they stop being valid.
+set fitted over a time window. Orrery moves all bodies except the Earth and the Moon exclusively
+through such elements; this text sets out what they achieve and where they stop being valid. The
+Earth and the Moon are computed from series (see “In the model”).
 
 ## Two-body problem and integrals of motion
 
@@ -108,7 +109,8 @@ Time is counted from J2000.0 in Julian centuries of the TDB time scale
 $$T = \frac{\mathrm{JD}_\mathrm{TDB} - 2451545.0}{36525}, \quad \varpi = \varpi_0 + \dot{\varpi}\,T$$
 
 TT and TDB differ periodically by at most 2 ms. TDB − UTC was 64.18 s on 1 January 2000 at
-12:00 UTC and 69.18 s on 17 September 2026 ([JPL Horizons](quelle:jpl-horizons)).
+12:00 UTC and 69.18 s on 17 September 2026 ([JPL Horizons](quelle:jpl-horizons)). Orrery computes
+internally in TT (see “In the model”).
 
 The [Earth](objekt:earth), represented in the tables by the Earth–Moon barycentre, shows one
 consequence of the fixed frame: its orbital plane moves relative to the J2000 ecliptic. The
@@ -215,8 +217,11 @@ $I = 5.16^\circ$, node period 18.6 years
 ## In the model
 
 - **Planets:** Table 1 of JPL's approximate elements (1800 to 2050) relative to the J2000
-  ecliptic with linear rates, for the Earth the Earth–Moon barycentre. Outside the window the
-  data block shows a warning.
+  ecliptic with linear rates, for seven planets. The Earth is computed from the truncated series
+  VSOP87D at the centre of the Earth (tables after [Meeus 1998](literatur:meeus-1998),
+  appendix III) and, with correct TT, deviates from JPL Horizons by at most 295 km from 1900 to 2044 (25 epochs);
+  the elements of the table for the Earth–Moon barycentre only draw its mean orbit line. Outside
+  the window the data block shows a warning.
 - **Dwarf planets:** osculating heliocentric elements from the JPL Small-Body Database at their
   own epoch, all rates except $\dot{L}$ zero. For [Pluto](objekt:pluto) (JD 2457588.5,
   19 July 2016) they agree with the heliocentric osculating orbit of the Pluto system
@@ -224,12 +229,17 @@ $I = 5.16^\circ$, node period 18.6 years
   2050, 0.15° in 1900 and 1.4° in 1800. The main cause is the mean motion of the snapshot: it is
   0.44 % below the barycentric one, because $a$ is 0.10 au larger and only the Sun's mass counts
   as central mass; by 1800 this adds up to 1.39°.
-- **Earth's Moon:** mean elements relative to the ecliptic: $a$, $e$ and $I = 5.145^\circ$ from
-  the NSSDC fact sheet, $\dot{L}$ from the sidereal period (27.3217 days there, computed with
+- **Earth's Moon:** The position follows the series of Meeus (ch. 47, tables 47.A and 47.B with 60
+  terms each, including evection, variation and the annual equation); against JPL Horizons, with correct TT, it
+  deviates by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from 2000 to
+  2050 (26 epochs), without nutation. The elements describe only the drawn mean orbit and the
+  axial tilt: mean elements relative to the ecliptic, $a$, $e$ and $I = 5.145^\circ$ from the
+  NSSDC fact sheet, $\dot{L}$ from the sidereal period (27.3217 days there, computed with
   27.32166 days in the data set); $L$ at epoch as well as $\varpi$ and $\Omega$ with their rates
-  after Meeus (Astronomical Algorithms), the rates reduced by the general precession of 1.4° per
-  century because Meeus counts from the equinox of date; without periodic terms.
-  Hence $I$ differs from the 5.16° in JPL's table.
+  after Meeus, the rates reduced by the general precession of 1.4° per century because Meeus
+  counts from the equinox of date; without periodic terms. Hence $I$ of this line differs from
+  the 5.16° in JPL's table, and the Moon lies on average about 2900 km, at most about 7000 km,
+  away from it (1800 to 2050).
 - **Other satellites:** elements relative to the parent body's equator, using its IAU pole at
   epoch J2000; as at JPL, the longitude of the node is counted from the node of this plane on
   the ICRF equator, and the data block shows it that way. The moons of Mars and Jupiter use
@@ -249,14 +259,17 @@ $I = 5.16^\circ$, node period 18.6 years
 - **Orbital period:** the data block computes it with the formula above from $a$ at epoch and
   $G\,(M + m)$ with $G$ from CODATA 2018. For the Sun this product exceeds the nominal mass
   parameter by $4.5 \cdot 10^{-5}$, so the planets' periods come out 0.002 % too short. The
-  bodies, however, move with $\dot{L}$. For Uranus and Neptune the Keplerian period is 0.05 %
+  bodies other than the Earth and the Moon, however, move with $\dot{L}$. For Uranus and Neptune
+  the Keplerian period is 0.05 %
   and 0.06 % longer than $360^\circ/\dot{L}$; counting the masses of the planets orbiting
   further in, above all Jupiter and Saturn, as central mass, which approximately holds for orbits this far out,
-  leaves −0.016 % and −0.006 %. For the Earth's Moon it is 0.11 % shorter.
-- **Time:** the clock counts Julian days in UTC and uses them as TDB without conversion.
-  According to Horizons, the offset TDB − UT is 18.6 s for 1800, −1.9 s for 1900 and 69.2 s
-  today ([JPL Horizons](quelle:jpl-horizons)); today it shifts Mercury by 8″ to 18″ in
-  heliocentric longitude, of the same order as the nominal error of the table. Further
-  simplifications: [limits of the model](thema:modell).
+  leaves −0.016 % and −0.006 %. For the drawn orbit of the Earth's Moon it is 0.11 % shorter.
+- **Time:** the clock counts Julian days in UTC. The orbits are computed in TT $= \mathrm{UTC} +
+  \Delta T$, with ΔT from the polynomials of Espenak and Meeus from −500 to 2150 and from the
+  parabola $-20 + 32\,u^2$ outside that range ([Espenak and Meeus 2006](literatur:espenak-2006));
+  TDB is taken as TT. The rotation of the Earth is computed in UT (UT1 ≈ UTC, difference below
+  0.9 s). For 2026 the polynomial for 2005 to 2050 gives about 75.5 s instead of the measured about
+  69 s; the orbits therefore run about 6 s ahead, the Earth by 0.25″ in heliocentric and the Moon by 3″ to 4″ in
+  geocentric longitude. Further simplifications: [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

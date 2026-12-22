@@ -42,6 +42,8 @@ export const mars: Body = {
   },
   appearance: {
     color: '#c1502e',
+    // Dünne, staubige Luft, deshalb schwach; Höhe überhöht.
+    atmosphaere: { farbe: '#e0a37c', hoehe: 0.025, staerke: 0.4 },
   },
   info: { nameKey: 'body.mars.name' },
 };

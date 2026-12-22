@@ -1,20 +1,23 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { InfoPanel, INFO_PANEL } from './InfoPanel';
+import { InfoPanel } from './InfoPanel';
+import { infoOeffnen, useInfoWahl } from './infoWahl';
+import { bildmitteZiel, bildmitteZuruecksetzen } from '../bildmitte';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { setSprache } from '../i18n';
 import { fahrtAbbrechen, fahreZuSystem } from '../kamerafahrt';
 import { zurueckgesetzt } from '../../store/persist';
+import { bodyIndex } from '../../data';
+import { J2000 } from '../../sim/time';
 import { themaVerfallStarten } from './themaVerfall';
-import { UEBERSCHRIFT_STREIFEN, UEBERSCHRIFT_TEXT } from '../ueberschrift';
-import { useBogen } from '../bogen';
-import { SCHMAL_ABFRAGE } from './konstanten';
+import { useWerkzeug } from '../werkzeug';
+import { INFO_PANEL, QUER_ABFRAGE, SCHMAL_ABFRAGE } from './konstanten';
 
-/** Kompaktmodus an: nur SCHMAL_ABFRAGE trifft zu. */
-function kompakt(): void {
+/** Kompaktmodus an, im Hoch- oder Querformat. */
+function kompakt(quer = false): void {
   vi.stubGlobal('matchMedia', (abfrage: string) => ({
-    matches: abfrage === SCHMAL_ABFRAGE, media: abfrage,
+    matches: abfrage === SCHMAL_ABFRAGE || (quer && abfrage === QUER_ABFRAGE), media: abfrage,
     addEventListener: () => {}, removeEventListener: () => {},
   }));
 }
@@ -26,6 +29,7 @@ let abbestellen: (() => void) | null = null;
 beforeEach(() => {
   fahrtAbbrechen();
   useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  useInfoWahl.setState({ gewaehlt: true, fokusWunsch: null });
   abbestellen = themaVerfallStarten();
   setSprache('de');
 });
@@ -34,12 +38,20 @@ afterEach(() => {
   abbestellen = null;
   setSprache('de');
   vi.unstubAllGlobals();
-  useBogen.getState().setBogen(null);
+  useWerkzeug.getState().schliessen();
 });
 
 const titel = (name: string): Promise<HTMLElement> => screen.findByRole('heading', { level: 2, name });
 
 describe('InfoPanel', () => {
+  // Chromium rollt mit den Pfeiltasten nur, was selbst den Fokus hat oder ihn enthält.
+  it('der Rollbereich nimmt den Fokus eines Klicks an', async () => {
+    useStore.getState().setCamera({ targetId: 'earth' });
+    const { container } = render(<InfoPanel />);
+    await titel('Erde');
+    expect(container.querySelector<HTMLElement>('.overflow-y-auto')!.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('lädt den Text zum Kameraziel, zeigt Titel, Datenblock, Tabs und Quellen', async () => {
     useStore.getState().setCamera({ targetId: 'earth' });
     render(<InfoPanel />);
@@ -110,6 +122,8 @@ describe('InfoPanel', () => {
     useStore.getState().setCamera({ targetId: 'mars' });
     render(<InfoPanel />);
     expect(await titel('Mars')).toBeTruthy();
+    // Von Hand geöffnet bleibt er auch beim ganzen System stehen.
+    act(() => { infoOeffnen(); });
     act(() => { fahreZuSystem(); });
     fahrtAbbrechen();
     expect(useStore.getState().ui.info.thema).toBe('sonnensystem');
@@ -117,7 +131,7 @@ describe('InfoPanel', () => {
     act(() => { useStore.getState().setCamera({ targetId: 'mars' }); });
     expect(useStore.getState().ui.info.thema).toBeNull();
     expect(await titel('Mars')).toBeTruthy();
-    act(() => { useStore.getState().replaceAll(zurueckgesetzt(useStore.getState())); });
+    act(() => { useStore.getState().replaceAll(zurueckgesetzt(useStore.getState(), J2000)); infoOeffnen(); });
     expect(useStore.getState().ui.info.thema).toBe('sonnensystem');
     expect(await titel('Das Sonnensystem')).toBeTruthy();
   });
@@ -131,15 +145,24 @@ describe('InfoPanel', () => {
     fahrtAbbrechen();
   });
 
-  it('Quellenverweis hebt die Karte hervor', async () => {
+  it('Quellenverweis klappt die Quellen auf und hebt die Karte hervor; ein neuer Text klappt sie zu', async () => {
     useStore.getState().setCamera({ targetId: 'earth' });
     render(<InfoPanel />);
-    fireEvent.click(await screen.findByRole('link', { name: 'NSSDC Earth Fact Sheet' }));
-    expect(screen.getByRole('link', { name: /Erde: Faktenblatt \(NSSDC\)/ }).className).toContain('border-sky-300');
+    const verweis = await screen.findByRole('link', { name: 'NSSDC Earth Fact Sheet' });
+    const klappe = screen.getByText(/^Quellen \(\d+\)$/).closest('details')!;
+    expect(klappe.querySelectorAll('[data-quelle]')).toHaveLength(Number(/\d+/.exec(klappe.textContent!)![0]));
+    expect(klappe.open).toBe(false);
+    fireEvent.click(verweis);
+    expect(klappe.open).toBe(true);
+    expect(screen.getByRole('link', { name: /Erde: Faktenblatt \(NSSDC\)/ }).className).toContain('border-sonne');
+    act(() => { useStore.getState().setCamera({ targetId: 'mars' }); });
+    await titel('Mars');
+    expect(klappe.open).toBe(false);
   });
 
   it('im laufenden Kino zeigt es die Szene mit Standort und Blickziel', async () => {
     useStore.getState().setCinema({ running: true, shuffle: false, nummer: 18 });
+    infoOeffnen();
     render(<InfoPanel />);
     expect(await titel('Szene: Mondfinsternis')).toBeTruthy();
     expect(screen.getByText('Standort')).toBeTruthy();
@@ -149,6 +172,7 @@ describe('InfoPanel', () => {
   it('Standort und Blickziel der Szene tragen data-verweis wie die Verweise im Text', async () => {
     // Mondfinsternis: Standort Mond, Blickziel Erde.
     useStore.getState().setCinema({ running: true, shuffle: false, nummer: 18 });
+    infoOeffnen();
     render(<InfoPanel />);
     await titel('Szene: Mondfinsternis');
     const kopf = screen.getByText('Standort').closest('dl') as HTMLElement;
@@ -156,13 +180,12 @@ describe('InfoPanel', () => {
     expect(knoepfe).toEqual([['Mond', 'objekt:moon'], ['Erde', 'objekt:earth']]);
   });
 
-  it('Griffe schreiben Breite und Teilung in den Store', async () => {
+  it('der Breitengriff schreibt in den Store; einen Teilungsgriff gibt es nicht mehr', async () => {
     render(<InfoPanel />);
     await titel('Sonne');
-    fireEvent.keyDown(screen.getByRole('separator', { name: 'Breite des Infopanels' }), { key: 'ArrowLeft' });
+    fireEvent.keyDown(screen.getByRole('separator', { name: 'Breite des Infotexts' }), { key: 'ArrowLeft' });
     expect(useStore.getState().ui.info.breiteRem).toBe(25);
-    fireEvent.keyDown(screen.getByRole('separator', { name: 'Teilung zwischen Text und Quellen' }), { key: 'ArrowUp' });
-    expect(useStore.getState().ui.info.teilung).toBe(0.6);
+    expect(screen.getAllByRole('separator')).toHaveLength(1);
   });
 
   it('Breite wird auf 60 % der Fensterbreite gekappt', async () => {
@@ -172,16 +195,9 @@ describe('InfoPanel', () => {
     const aside = document.querySelector('aside.info-panel') as HTMLElement;
     // jsdom-Fensterbreite 1024: floor(1024 · 0,6 / 16) = 38.
     expect(aside.style.width).toBe('38rem');
-    const griff = screen.getByRole('separator', { name: 'Breite des Infopanels' });
+    const griff = screen.getByRole('separator', { name: 'Breite des Infotexts' });
     expect(griff.getAttribute('aria-valuenow')).toBe('38');
     expect(griff.getAttribute('aria-valuemax')).toBe('38');
-  });
-
-  it('füllt die Fensterhöhe (Griff-Höhe hängt daran)', async () => {
-    render(<InfoPanel />);
-    await titel('Sonne');
-    const aside = document.querySelector('aside.info-panel') as HTMLElement;
-    expect(aside.className.split(' ')).toContain('h-full');
   });
 
   it('Höchstbreite folgt dem Fenster', async () => {
@@ -200,15 +216,65 @@ describe('InfoPanel', () => {
     }
   });
 
-  it('klappt zu und auf', async () => {
+  it('schließt mit × und merkt sich das', async () => {
     render(<InfoPanel />);
     await titel('Sonne');
-    fireEvent.click(screen.getByRole('button', { name: 'Infopanel ausblenden' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Infotext schließen' }));
     expect(useStore.getState().ui.panels[INFO_PANEL]).toBe(false);
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
-    expect(useStore.getState().ui.panels[INFO_PANEL]).toBe(true);
-    expect(await titel('Sonne')).toBeTruthy();
+    expect(document.querySelector('aside.info-panel')).toBeNull();
+  });
+
+  it('trägt den Streifen in der Farbe des Körpers', async () => {
+    useStore.getState().setCamera({ targetId: 'mars' });
+    render(<InfoPanel />);
+    await titel('Mars');
+    const aside = document.querySelector('aside.info-panel') as HTMLElement;
+    expect(aside.style.getPropertyValue('--koerperfarbe')).toBe(bodyIndex['mars']!.appearance.color);
+    act(() => { useStore.getState().setInfo({ thema: 'ringe' }); });
+    expect(aside.style.getPropertyValue('--koerperfarbe')).toBe('var(--color-sonne)');
+  });
+
+  it('meldet seinen Platz für die Bildmitte, im Kino und nach dem Schließen nicht', async () => {
+    bildmitteZuruecksetzen();
+    // jsdom rechnet kein Layout: Die linke Kante liegt bei 624 von 1024 px.
+    const kante = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockReturnValue(624);
+    try {
+      infoOeffnen();
+      const { unmount } = render(<InfoPanel />);
+      await titel('Sonne');
+      expect(bildmitteZiel()).toEqual({ x: -200, y: 0 });
+      act(() => { useStore.getState().setCinema({ running: true }); });
+      expect(document.querySelector('aside.info-panel')).not.toBeNull();
+      expect(bildmitteZiel()).toEqual({ x: 0, y: 0 });
+      act(() => { useStore.getState().setCinema({ running: false }); });
+      expect(bildmitteZiel()).toEqual({ x: -200, y: 0 });
+      unmount();
+      expect(bildmitteZiel()).toEqual({ x: 0, y: 0 });
+    } finally {
+      kante.mockRestore();
+    }
+  });
+
+  it.each([
+    ['Hochformat: unten', false, { x: 0, y: -200 }],
+    ['Querformat: links', true, { x: 192, y: 0 }],
+  ])('meldet den Bogen im %s', (_name, quer, versatz) => {
+    bildmitteZuruecksetzen();
+    kompakt(quer);
+    // Oberkante bei 368 von 768 px, Breite 384 px.
+    const oben = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(368);
+    const breite = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(384);
+    try {
+      infoOeffnen();
+      const { unmount } = render(<InfoPanel />);
+      expect(bildmitteZiel()).toEqual(versatz);
+      unmount();
+    } finally {
+      oben.mockRestore();
+      breite.mockRestore();
+      useWerkzeug.getState().schliessen();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('zeigt englische Texte', async () => {
@@ -220,30 +286,16 @@ describe('InfoPanel', () => {
     expect(screen.getByRole('tab', { name: 'Secondary school' })).toBeTruthy();
   });
 
-  it('trägt im Kopf denselben Überschriftenstil wie die Panels', async () => {
-    render(<InfoPanel />);
-    const h2 = await titel('Sonne');
-    expect(h2.classList).toContain(UEBERSCHRIFT_TEXT);
-    const kopf = h2.closest('header') as HTMLElement;
-    for (const klasse of UEBERSCHRIFT_STREIFEN.split(' ')) expect(kopf.classList).toContain(klasse);
-  });
-
-  it('zeigt im Kompaktmodus ohne offenen Infobogen weder Panel noch Reiter', () => {
-    kompakt();
-    const { container } = render(<InfoPanel />);
-    expect(container.firstElementChild).toBeNull();
-  });
-
   it('ist im Kompaktmodus ein Bogen; Schließen schließt den Bogen und lässt ui.panels.info stehen', async () => {
     kompakt();
-    useBogen.getState().setBogen('info');
+    useWerkzeug.getState().kippenInfo();
     render(<InfoPanel />);
     await titel('Sonne');
     const aside = document.querySelector('aside.info-panel') as HTMLElement;
     expect(aside.classList).toContain('bogen');
-    expect(screen.queryByRole('separator', { name: 'Breite des Infopanels' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Infopanel ausblenden' }));
-    expect(useBogen.getState().bogen).toBeNull();
+    expect(screen.queryByRole('separator', { name: 'Breite des Infotexts' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Infotext schließen' }));
+    expect(useWerkzeug.getState().infoBogen).toBe(false);
     expect(useStore.getState().ui.panels.info).toBeUndefined();
   });
 });

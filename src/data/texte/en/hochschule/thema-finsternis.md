@@ -4,9 +4,9 @@ An eclipse is the passage of one body through the shadow of another. At new Moon
 [Moon](objekt:moon) can fall on the [Earth](objekt:earth); at full Moon the Moon enters the Earth's
 shadow. This text covers the geometry of shadows, the conditions and parameters of both kinds, the
 eclipse limits, the saros and inex periods, the computational method of the Besselian elements, the
-role of ΔT for ancient eclipses, eclipses as a research tool and eclipses at other planets. The
-enlargement of the Earth's shadow and the course of the scene are described in
-[Scene: Lunar eclipse](szene:mondfinsternis).
+role of ΔT for ancient eclipses, eclipses as a research tool and eclipses at other planets; the
+computational method in Orrery comes last. The enlargement of the Earth's shadow and the course of
+the scene are described in [Scene: Lunar eclipse](szene:mondfinsternis).
 
 ## Umbra, penumbra and antumbra
 
@@ -283,41 +283,92 @@ around the planet's equinoxes.
 
 ## In the model
 
-- **Search:** Orrery searches for lunar eclipses only, purely geocentrically from the orbits. From
+- **Search:** the lunar eclipse search works purely geocentrically from the orbits: the
+  [Moon](objekt:moon) is computed after Meeus chapter 47, the [Earth](objekt:earth) after VSOP87
+  ([Meeus 1998](literatur:meeus-1998)), and the orbits run in Terrestrial Time. From
   one step before the starting time the search samples, in steps of 0.25 days, the angle between the
   direction to the Moon and the shadow axis, refines each local minimum — each of which is a full
   Moon — by golden section within a fixed window of ±0.5 days down to 10⁻⁴ days, about 9 s, and
   finds entry and exit by bisection. The umbral radius carries Chauvenet's factor of 1.02; the
-  penumbra does not appear at all. An eclipse counts as long as its exit does not lie before the
+  penumbra does not appear at all. The Earth with the shadow axis is taken at time $t - d/c$, the
+  Moon at time $t$: the light that reaches the Moon at time $t$ passed the Earth about 1.3 s
+  earlier, and that moves the maximum to an earlier time, by 34 to 46 s (23 eclipses from 2021 to
+  2035). An eclipse counts as long as its exit does not lie before the
   starting time, so one already in progress is found as well. After three years without a hit the
   search gives up. It knows only "partial" and "total" and returns neither magnitude nor gamma nor a
-  saros number; it never reports a purely penumbral eclipse.
-- **Accuracy:** against the NASA catalogue the model finds 135 of the 143
-  umbral eclipses from 1951 to 2050, with the maximum off by up to 3.0 h (root mean square 1.8 h);
-  eight small partial eclipses are missing, and for three total ones the search reports a partial
-  eclipse ([Scene: Lunar eclipse](szene:mondfinsternis)). The cause is the Kepler ellipse without
-  periodic perturbations: the data set of the [Moon](objekt:moon) matches the mean perigee and
-  apogee distances (363,359 km and 405,574 km against 363,396 km and 405,504 km in the canon), not
-  the extremes of individual months.
+  saros number; it never reports a purely penumbral eclipse. Solar eclipses have a method of their
+  own (see below).
+- **Accuracy:** against the NASA catalogue the search finds all 143 umbral eclipses from 1951 to 2050
+  (87 total, 56 partial) with the correct type; the maxima lie on average +0.02 min from the canon
+  times (canon in Dynamical Time, compared in Terrestrial Time) and at most 0.24 min, root mean
+  square 0.11 min ([Scene: Lunar eclipse](szene:mondfinsternis)). Against 48 eclipses from 1960 to
+  2030 the figures are +0.01 min and at most 0.23 min; ΔT does not enter these times. Two
+  penumbral eclipses whose umbral magnitude in the canon lies just below zero (3 March 1988:
+  −0.0017, 29 September 2042: −0.0031) are reported by the search as partial, because it enlarges
+  the umbra by 2 % (90 to 95 km) whereas the canon, following Danjon, uses 75 km. Outside 1951 to
+  2050 the search has not been checked against the canon; the lunar series departs from JPL Horizons
+  by at most 8.8″ in longitude in 1800 and 2200, about 17 s in time, and the Earth series has been
+  checked against Horizons only for 1900 to 2044.
 - **Rendered shadows:** the display picks up to four spherical shadow casters per body — for a
   planet its own moons, for a moon the parent body and its siblings. The Sun never gets shadow
   casters, so transits of Mercury and Venus do not appear. Where there are more than four candidates
   the limit bites: Saturn keeps Titan, Tethys, Dione and Rhea, so Mimas, Enceladus and Iapetus never
-  cast a shadow there; at Uranus, Oberon drops out.
-- **Solar eclipses:** they are not searched for and have no scene, but they arise in the picture by
-  themselves because the Moon is a shadow caster for the Earth. At the model's maximum of the eclipse
-  of 2 August 2027 the visible fraction of the Sun on the Earth's surface drops to zero; the umbra
-  there has a radius of 101 km and the penumbra one of 3381 km. The umbra is thus a good 200 km
-  across and stays about a fifth below the path width of 258 km in the catalogue. In four checked
-  cases the time was 0.0 to 2.1 h away from the NASA catalogue.
+  cast a shadow there; at Uranus, Oberon drops out. The shadow that falls on a body at time $t$
+  comes from the caster at time $t - d/c$, with $d$ the distance between caster and receiver; the
+  body positions themselves stay geometric, without light time to the observer and without
+  aberration. For the Galilean moons as casters on Jupiter the caster is thereby displaced, over
+  2026 to 2038 and in the frame of the Sun (that is, including Jupiter's own motion of 13 km/s), on
+  average by 28 km (Io), 38 km (Europa), 55 km (Ganymede) and 90 km (Callisto), at most 44, 62, 88
+  and 137 km; with Jupiter as the caster on one of these moons it is 17 to 87 km. Each of these is
+  under 0.2 % of Jupiter's radius.
+- **Solar eclipses:** Orrery computes them separately. The shadow axis runs from the centre of the
+  Sun through the centre of the Moon at time $t - d/c$. From it follow gamma for the Earth as a
+  sphere with the equatorial radius, the central point where the axis meets the WGS84 ellipsoid,
+  the time of greatest eclipse as the minimum of the magnitude of $\gamma$, the type from the length
+  of the umbral cone, and the time window in which the penumbra touches the Earth. There is no
+  search for solar eclipses: the greatest eclipse is looked for in a window of ±0.25 days around an
+  approximation. The Moon is a cone
+  about its centre without a limb profile, with the radius 1737.4 km ($k = 0.2724$ in equatorial
+  Earth radii); the canon takes $k = 0.272281$ for the umbra and $0.2724880$ for the penumbra
+  ([Espenak and Meeus 2006](literatur:espenak-2006)). Against the Besselian elements of this canon
+  (eight eclipses from 1999 to 2030, positions rounded to 0.1°) the greatest eclipse lies at most
+  0.23 min away, gamma at most 0.0008, and the central point in the seven central cases 0.7 to
+  5.2 km, within the rounding of the canon positions (0.1°, about ±5 km); the model reports the
+  hybrid eclipse of 20 April 2023 as total. Path width and duration of
+  totality have not been checked against the canon. On 2 August 2027 the computed umbra at the
+  Earth's surface has a radius of 129 km and the penumbra one of 3354 km; the umbral diameter of
+  258 km agrees with the path width of 258 km in the catalogue, although the two are not the same
+  quantity (cone cross-section perpendicular to the axis, width on the ground).
+- **Display of the solar eclipse:** the Earth remains a sphere; the drawn umbra therefore lies up to
+  about 20 km from the computed central point (equatorial and polar radius differ by 21.4 km). The
+  visibly dark zone on 2 August 2027 had, in a measurement with a uniformly grey Earth, a radius of
+  about 230 km instead of the computed 129 km, because the tone mapping sets very dark values (of the
+  order of 1 % direct light) to zero. The central line
+  draws the track of the axis over the last four hours onto the Earth as far as the axis meets it
+  (a purely partial eclipse has none); the penumbral region, that
+  is what lay in the penumbra in daylight up to the clock time, is dimmed to 80 % and carries a
+  boundary line.
+- **Events:** the "Events" tool (key K) lists the 22 solar eclipses and the 14 total and
+  partial lunar eclipses from 2026 to 2035 after the canon; penumbral eclipses are missing. A click
+  on an eclipse plays it in about 60 s and stops at the end; "Exit" in the time bar or Esc leaves
+  the view (Esc closes an open tool first), and the same list is available as a web page at orrery3d.de/ereignisse/.
+- **Time:** the clock shows UTC, the orbits are computed in TT $= \mathrm{UTC} + \Delta T$ (UT1 and
+  UTC are taken as equal), with ΔT from the polynomials of Espenak and Meeus from −500 to 2150 and
+  outside that range from the parabola $-20 + 32\,u^2$ with $u = (y - 1820)/100$ and the year $y$
+  ([Espenak and Meeus 2006](literatur:espenak-2006)); the time scales are
+  set out in [reference systems](thema:bezugssysteme). For 2026 the polynomial gives about 75.5 s
+  instead of the measured 69 s, so the orbits run about 6 s ahead, for the Moon about 6 km.
 - **Brightness in the shadow:** the shadow factor is the uncovered area fraction of two discs treated
   as uniformly bright; the antumbra is covered as a separate case. Limb darkening is missing: with
   the Eddington approximation a small body in front of the disc centre would block 25 % more light
   than its area, at the limb only half. For a central annular eclipse at mean apogee the model leaves
   15.1 % of the light, with Eddington limb darkening it would be 10.5 %.
-- **Colour:** only the Earth carries an umbral colour. The shadow of Jupiter or Saturn on a moon
-  therefore stays colour-neutral and merely darkens. The shadow factor acts on the direct light, not
-  on the night-side fill light. All of this applies only with the "Shadows" switch on and the shadow
-  caster visible. Further simplifications: [limits of the model](thema:modell).
+- **Colour:** only the Earth carries an umbral colour; it tints the Moon's fill light and doubles
+  it. Orrery sets the umbra of a moon without a colour entry of its own to black; the fill light
+  laid over the whole sphere is then dimmed only on the day side of the shadowed body. The shadow of
+  Jupiter or Saturn on a moon, by contrast, stays colour-neutral and merely darkens. The shadow
+  factor itself acts on the direct light, not on the fill light. All of this applies only with the
+  "Shadows" switch on and the shadow caster visible. Further simplifications:
+  [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

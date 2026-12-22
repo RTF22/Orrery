@@ -9,7 +9,7 @@ import { poleVector } from '../sim/frames';
  * für den Halbschatten, Ringtreffer, echte Sonnengeometrie und die
  * Okkluderauswahl je Körper. Ohne `three`-Objekte, damit die gesamte Datei
  * unter `node` testbar bleibt — der Einbau ins Material (`onBeforeCompile`)
- * sitzt in bodies.ts/rings.ts.
+ * sitzt in bodies.ts, die Ringe rechnen in ihrem eigenen Shader (rings.ts).
  */
 
 /**
@@ -143,18 +143,21 @@ function srgbKanalZuLinear(kanal: number): number {
 }
 
 /**
- * Lineares RGB aus appearance.umbra.color (Blutmond-Färbung, Entwurf §2),
- * ohne Eintrag neutral [1, 1, 1].
+ * Lineares RGB aus appearance.umbra, Farbe mal Stärke (Blutmond-Färbung, Entwurf §2);
+ * Werte über 1 heben das Fülllicht an.
+ * Die Farbe skaliert das Fülllicht der Nachtseite im Kernschatten; Schwarz
+ * heißt: dunkel wie das direkte Licht. Ohne Eintrag neutral [1, 1, 1], nur
+ * Monde (keine Atmosphäre, kein Streulicht) werfen einen schwarzen Kernschatten.
  */
 export function kernschattenFarbeLinear(body: Body): readonly [number, number, number] {
-  const hex = body.appearance.umbra?.color;
-  if (!hex) return [1, 1, 1];
+  const umbra = body.appearance.umbra;
+  if (umbra === undefined) return body.kind === 'moon' ? [0, 0, 0] : [1, 1, 1];
 
-  const n = parseInt(hex.replace('#', ''), 16);
+  const n = parseInt(umbra.color.replace('#', ''), 16);
   return [
-    srgbKanalZuLinear(((n >> 16) & 255) / 255),
-    srgbKanalZuLinear(((n >> 8) & 255) / 255),
-    srgbKanalZuLinear((n & 255) / 255),
+    umbra.staerke * srgbKanalZuLinear(((n >> 16) & 255) / 255),
+    umbra.staerke * srgbKanalZuLinear(((n >> 8) & 255) / 255),
+    umbra.staerke * srgbKanalZuLinear((n & 255) / 255),
   ];
 }
 
@@ -294,6 +297,7 @@ ${SCHATTEN_GLSL_FUNKTIONEN}`;
 
 export const SCHATTEN_GLSL_KOERPER_ANWENDUNG = `
 float schattenFaktor = 1.0;
+// Die Okkluderfarbe skaliert das Fuelllicht im Kernschatten; Schwarz = dunkel wie das direkte Licht.
 vec3 fuellFarbe = vec3(1.0);
 for (int i = 0; i < 4; i++) {
   if (i >= uOkkluderAnzahl) break;
@@ -314,6 +318,11 @@ if (uRingAktiv > 0.5) {
 }
 reflectedLight.directDiffuse *= schattenFaktor;
 reflectedLight.directSpecular *= schattenFaktor;
+// Das Fuelllicht daempft der Schatten nur auf der Tagseite: auf der Nachtseite ist es die einzige
+// Helligkeit, und der durch den Koerper verlaengerte Schattenkegel soll dort keinen Fleck erzeugen.
+// normal liegt im Sichtraum; uSonnenRichtung (zur Sonne) im Weltraum, daher die Rueckdrehung.
+float fuellTag = smoothstep(-0.05, 0.05, dot(transformDirectionByInverseViewMatrix(normal, viewMatrix), uSonnenRichtung));
+fuellFarbe = mix(vec3(1.0), fuellFarbe, fuellTag);
 totalEmissiveRadiance *= fuellFarbe;
 `;
 

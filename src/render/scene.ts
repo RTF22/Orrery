@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import type { RenderContext } from './renderer';
 import type { AppState } from '../store/types';
 import { createBodyViews } from './bodies';
+import { createAtmosphaeren } from './atmosphaeren';
 import { createRingViews } from './rings';
 import { createBeltViews } from './belts';
 import { createOrbitLines } from './orbits';
+import { erzeugeSystemradien, fremdFaktor, FREMD_TREFFER_AB } from './bahnverlauf';
+import type { Systemradien } from './bahnverlauf';
 import { createStarfield, sternfeldPixeldichte } from './starfield';
+import { msaaProbenFuer } from './postfx';
 import { createHimmelsLinien } from './himmelslinien';
 import { createLichtpunkte, zeigtLichtpunkt } from './lichtpunkte';
 import { createSonnenschein } from './sonnenschein';
@@ -19,6 +23,9 @@ import { createExposureMeter } from './exposure';
 import type { LightingSettings } from './lighting';
 import { scaledPositionAt } from '../sim/scale';
 import { bodies, bodyIndex } from '../data/index';
+import { erzeugeZentrallinie } from './zentrallinie';
+import { erzeugeFinsternisgebiet } from './finsternisgebiet';
+import { erzeugeErdoberflaeche } from './erdoberflaeche';
 import { AU_KM } from '../sim/orbit';
 import { kmToUnits, worldToRender } from './units';
 import { findeTreffer, projiziereZug, FANG_PX } from './treffer';
@@ -49,10 +56,14 @@ export interface SceneHandle {
   hervorgehoben: () => string | null;
   /** Trefferprüfung gegen die Kandidaten des zuletzt berechneten Bildes, für Tippen/Klick. */
   trefferBei: (x: number, y: number, art: Zeigerart) => string | null;
+  /** Faktor 0 bis 1 auf die Deckkraft der Bahnlinien; flüchtig, nicht im Store. Bei 0 sind sie weder zu sehen noch zu treffen. */
+  setBahnstaerke: (faktor: number) => void;
   /** Geladene Texturbreite je Körper, für Messungen (window.texturStand im DEV-Build). */
   texturStand: () => Record<string, number>;
   /** Geladene Breite der Himmelskarte, 0 = noch keine (window.himmelStand im DEV-Build). */
   himmelStand: () => number;
+  /** Geladene Breite der Zusatzkarte der Erde, 0 = noch keine (window.erdkartenStand im DEV-Build). */
+  erdkartenStand: () => number;
 }
 
 /**
@@ -68,20 +79,29 @@ export function buildScene(
   // Textur, die die Ringscheibe selbst zeichnet, und bekommt sie hier als
   // Abfrage gereicht (siehe RingViews.ringTextur).
   const ringe = createRingViews(ctx.scene);
-  const koerper = createBodyViews(ctx.scene, (id) => ringe.ringTextur(id));
+  const finsternisgebiet = erzeugeFinsternisgebiet(bodyIndex);
+  // Der Lader bleibt in einer eigenen Konstante, damit dispose() ihn (und
+  // seinen Worker-Pool) beim Szenenabbau freigeben kann.
+  const texturLader = erzeugeKtx2Lader(ctx.renderer);
+  const erdoberflaeche = erzeugeErdoberflaeche(texturLader);
+  const koerper = createBodyViews(
+    ctx.scene, (id) => ringe.ringTextur(id), finsternisgebiet.uniforms, erdoberflaeche.uniforms,
+  );
+  // Eigene Netze neben den Körpern: Beschriftung, Trefferscheiben und
+  // Texturbedarf rechnen weiter nur mit den Körpern selbst.
+  const atmosphaeren = createAtmosphaeren(ctx.scene, (id) => koerper.schattenUniforms(id));
 
   // Texturstufen (Entwurf Phase 5 §5.4): Start mit der ersten Stufe jedes
-  // Körpers, danach Nachladen nach dargestelltem Durchmesser. Der Lader bleibt
-  // in einer eigenen Konstante, damit dispose() ihn (und seinen Worker-Pool)
-  // beim Szenenabbau freigeben kann.
-  const texturLader = erzeugeKtx2Lader(ctx.renderer);
+  // Körpers, danach Nachladen nach dargestelltem Durchmesser.
   const texturen = erzeugeTexturSteuerung(
     texturLader, TEXTUREN,
     (id, textur, breite) => koerper.setzeTextur(id, textur, breite),
   );
   texturen.start();
+  /** Bildhöhe in Gerätepixeln. */
+  const geraeteHoehe = (): number => overlay.clientHeight * ctx.renderer.getPixelRatio();
   const texturBedarf = (): TexturBedarf[] => {
-    const hoehePx = overlay.clientHeight * ctx.renderer.getPixelRatio();
+    const hoehePx = geraeteHoehe();
     const bedarf: TexturBedarf[] = [];
     for (const [id, mesh] of koerper.meshes) {
       if (!mesh.visible) continue;
@@ -106,6 +126,7 @@ export function buildScene(
   const himmelsLinien = createHimmelsLinien(ctx.scene);
   const lichtpunkte = createLichtpunkte(ctx.scene);
   const sonnenschein = createSonnenschein(ctx.scene);
+  const zentrallinie = erzeugeZentrallinie(bodyIndex);
 
   // Beschriftungen und Ersatzglyphen liegen als HTML über der Canvas.
   const labels = createLabelOverlay(overlay, name);
@@ -129,12 +150,19 @@ export function buildScene(
   const blick = new THREE.Matrix4();
   const bahnPuffer = new Map<string, Float64Array>();
 
-  /** Kandidaten des zuletzt berechneten Bildes; Bahnen aus den gezeichneten Puffern. */
+  /** Radien, nach denen die Bahnen zuletzt zurücktraten; null in der Himmelsansicht (alle voll). */
+  let bahnradien: Systemradien | null = null;
+
+  /**
+   * Kandidaten des zuletzt berechneten Bildes; Bahnen aus den gezeichneten
+   * Puffern, ohne die vor einem großen Körper weit zurückgetretenen.
+   */
   const kandidaten = (): Kandidaten => {
     blick.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse);
     const zuege: Bahnzug[] = [];
     for (const [id, linie] of bahnen.lines) {
       if (!linie.visible) continue;
+      if (bahnradien !== null && fremdFaktor(bahnradien.fremdRadius(id)) < FREMD_TREFFER_AB) continue;
       const attr = linie.geometry.getAttribute('position');
       let ziel = bahnPuffer.get(id);
       if (ziel === undefined) {
@@ -145,6 +173,19 @@ export function buildScene(
       zuege.push({ id, punkte: ziel });
     }
     return { scheiben: labels.trefferScheiben(), namen: labels.namensRechtecke(), bahnen: zuege };
+  };
+
+  const systemradien = erzeugeSystemradien();
+  /** Scheinbare Radien der sichtbaren Körper in diesem Bild, unabhängig von der Blickrichtung. */
+  const messeSystemradien = (): void => {
+    const hoehePx = overlay.clientHeight;
+    systemradien.leeren();
+    for (const [id, mesh] of koerper.meshes) {
+      if (!mesh.visible) continue;
+      systemradien.melde(
+        id, apparentRadiusPixels(mesh.scale.x, mesh.position.length(), ctx.camera.fov, hoehePx),
+      );
+    }
   };
 
   return {
@@ -171,17 +212,41 @@ export function buildScene(
         ...state.display, brightness: state.display.brightness * exposure,
       };
 
+      himmelsLinien.update(himmel, jd, state.display);
+
+      // Vor den Körpern, damit Wolkenblende und Albedofaktor im selben Bild
+      // zusammenpassen; die Größe der Erde stammt aus dem vorigen Bild.
+      const obergrenze = obergrenzeFuer(state.quality.tier, ctx.renderer.capabilities.maxTextureSize);
+      const erde = koerper.meshes.get('earth');
+      erdoberflaeche.update({
+        durchmesserPx: erde === undefined || !erde.visible || erde.position.lengthSq() === 0 ? 0
+          : 2 * apparentRadiusPixels(erde.scale.x, erde.position.length(), ctx.camera.fov, geraeteHoehe()),
+        obergrenze, startFertig: texturen.startFertig(), wolken: state.display.wolken, dt,
+      });
+
+      koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+      koerper.passeFeinheitAn(ctx.camera.fov, geraeteHoehe());
+      atmosphaeren.update(
+        jd, massstab, koerper.meshes, belichtet, ctx.camera.fov, overlay.clientHeight,
+      );
+
       // Die momentane Bahnellipse je Bild — ohne Kepler-Löser, siehe orbits.ts.
       // In der Himmelsansicht bleibt nur die Mondbahn: Vom Erdmittelpunkt aus
       // ist sie der Weg des Mondes am Himmel, ein Großkreis nahe der Ekliptik
       // (Entwurf §11.1). Die Planetenbahnen lägen quer über den Himmel.
-      bahnen.update(cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null);
-      himmelsLinien.update(himmel, jd, state.display);
-
-      koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+      // Erst nach den Körpern: Wie weit fremde Bahnen zurücktreten, hängt an der
+      // Größe der Körper in diesem Bild, nicht am gewählten Ziel — so bleibt die
+      // Stärke bei Zielwechsel und Flugbeginn stetig.
+      messeSystemradien();
+      bahnradien = himmel ? null : systemradien;
+      bahnen.update(
+        cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null,
+        bahnradien,
+      );
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
+      zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));
+      finsternisgebiet.update(jd, state.ui.zentrallinie);
 
-      const obergrenze = obergrenzeFuer(state.quality.tier, ctx.renderer.capabilities.maxTextureSize);
       texturen.pruefe(performance.now(), texturBedarf, state.camera.targetId, obergrenze);
       milchstrasse.update(state.display.milchstrasse, obergrenze, texturen.ruhig());
 
@@ -204,11 +269,13 @@ export function buildScene(
       // Maßstab: Größen gibt es bei Punkten keine. Die Pixeldichte kommt
       // vom Renderer, damit ein Teilchen auf jedem Bildschirm gleich groß
       // erscheint.
+      const dichte = ctx.renderer.getPixelRatio();
+      const proben = msaaProbenFuer(state.quality.tier);
       guertel.update(
         jd, massstab.distanceExponent, cameraKm, state.quality.tier,
-        state.display.belts, belichtet, ctx.renderer.getPixelRatio(),
+        state.display.belts, belichtet, dichte, proben,
       );
-      sternfeldPixeldichte(sternfeld, ctx.renderer.getPixelRatio());
+      sternfeldPixeldichte(sternfeld, dichte, proben);
 
       // Kalibrierung: Bei 1 AE Abstand vom Licht soll die Bestrahlungsstärke
       // exakt die belichtete Helligkeit betragen — `brightness` mal
@@ -263,7 +330,7 @@ export function buildScene(
       // vor dem nächsten Animationsframe, sodass Kennung und Tabelle hier
       // nie auseinanderlaufen.
       labels.update(
-        eintraege, ctx.camera, state.display.labels, state.display.markers, state.ui.language, hover,
+        eintraege, ctx.camera, state.display.labels, state.display.markers, state.ui.language, hover, himmel,
       );
 
       // Treffer erst nach dem Projizieren; die Hervorhebung folgt im nächsten
@@ -276,11 +343,16 @@ export function buildScene(
       // Lader selbst seinen Worker-Pool schließt.
       texturen.beenden();
       milchstrasse.dispose();
+      erdoberflaeche.dispose();
       texturLader.freigeben();
       labels.dispose();
       ringe.dispose();
       guertel.dispose();
-      // Körper, Bahnlinien, Sternfeld und Licht haben kein eigenes dispose:
+      zentrallinie.dispose();
+      finsternisgebiet.dispose();
+      koerper.dispose();
+      // Bahnlinien, Sternfeld und Licht haben kein eigenes dispose, die Körper
+      // geben selbst nur ihre Kugeln frei:
       // Ohne diesen Schritt bliebe bei jedem Hot Reload und unter StrictMode
       // eine Kopie samt Texturen bis 8192 px im Grafikspeicher.
       szeneFreigeben(ctx.scene);
@@ -291,7 +363,9 @@ export function buildScene(
     },
     hervorgehoben: () => hover,
     trefferBei: (x, y, art) => findeTreffer({ x, y }, kandidaten(), FANG_PX[art]),
+    setBahnstaerke: (faktor) => bahnen.setStaerke(faktor),
     texturStand: () => texturen.stand(),
     himmelStand: () => milchstrasse.stand(),
+    erdkartenStand: () => erdoberflaeche.stand(),
   };
 }

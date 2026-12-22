@@ -1,8 +1,8 @@
 # Grenzen des Modells
 
 Orrery trennt zwei Dinge, die eine Bildschirmsimulation sonst gern vermischt: Wo ein Körper
-in Wirklichkeit steht, rechnet die Software physikalisch, aus Bahnelementen, Rotationsmodellen
-und Massen. Wie groß und wie hell er auf dem Bildschirm erscheint, ist dagegen Darstellung und
+in Wirklichkeit steht, rechnet die Software physikalisch, aus Bahnelementen, Reihenentwicklungen,
+Rotationsmodellen und Massen. Wie groß und wie hell er auf dem Bildschirm erscheint, ist dagegen Darstellung und
 darf überhöhen — ein Größenregler vergrößert Körper weit über ihr wahres Verhältnis zum
 Bahnabstand hinaus, eine Belichtungsrechnung hebt schwaches Licht in den sichtbaren Bereich,
 damit ein Planet in 30 AE Abstand nicht im Schwarz verschwindet. Diese zweite Freiheit ändert
@@ -21,13 +21,18 @@ Orrery zählt julianische Tage im Bereich vom 1. Januar 1, 0 Uhr, bis zum 31. De
 ungebremst linear fortgeschriebene Exzentrizität Folgen — Saturns $e$ erreichte im Jahr 12 563
 null und würde danach negativ, rückwärts Neptuns $e$ im Jahr −14 828, Werte, die der Keplerlöser
 zurückweist ([Entstehung des Sonnensystems](thema:entstehung)). Innerhalb
-dieses Bereichs stellt die Uhr das Datum als UTC dar, setzt dieselbe Zahl aber ohne Umrechnung
-als TDB in die Bahnrechnung ein. Seit dem 1. Januar 2017 gilt
+dieses Bereichs zeigt die Uhr das Datum als UTC; die Bahnen rechnen in Terrestrischer Zeit,
+$\mathrm{TT} = \mathrm{UTC} + \Delta T$. Seit dem 1. Januar 2017 gilt
 $\mathrm{TT} - \mathrm{UTC} = 32{,}184\,\mathrm{s} + 37\,\mathrm{s} = 69{,}184\,\mathrm{s}$, und
-TDB weicht von TT nur um Millisekunden ab — der [heutige Fehler](thema:bezugssysteme) verschiebt
-die Erde deshalb um 2,8″ in ekliptikaler Länge, den Mond um 38″. Für frühere und spätere Zeiten
-wächst die Differenz ΔT = TT − UT zwischen der gleichförmigen
-Bahnzeit und der aus der Erdrotation gemessenen Weltzeit: Für das Jahr −500 gibt der
+TDB weicht von TT nur um Millisekunden ab. ΔT folgt den Polynomen von Espenak und Meeus von −500
+bis 2150, davor und danach der Parabel $-20 + 32\,u^2$ mit $u = (y - 1820)/100$ und $y$ als Jahr
+([Espenak und Meeus 2006](literatur:espenak-2006), Abschnitt 2.7); für 2026 liefert das Polynom
+rund 75,5 s statt gemessener rund 69 s. Die Bahnen laufen damit rund 6 s vor — der
+[heutige Restfehler](thema:bezugssysteme) verschiebt die Erde um 0,25″ (rund 180 km) in
+ekliptikaler Länge, den Mond um 3″ bis 4″ (rund 6 km). Die Erdrotation rechnet in UT; UT1 und UTC
+unterscheiden sich um weniger als 0,9 s. Die Differenz ΔT = TT − UT zwischen der gleichförmigen
+Bahnzeit und der aus der Erdrotation gemessenen Weltzeit wächst für frühere und spätere Zeiten:
+Für das Jahr −500 gibt der
 Sonnenfinsterniskanon ΔT = 17 190 ± 430 s an
 ([Espenak und Meeus 2006](literatur:espenak-2006)) — fast fünf Stunden, in denen sich die Erde
 um rund 72° weiterdreht. Finsternisberichte und Sternbedeckungen belegen diese Abweichung von
@@ -38,40 +43,49 @@ beobachtete Tageslängenzunahme (+1,78 ± 0,03 ms je Jahrhundert gegenüber +2,3
 Gezeitenreibung allein, [Stephenson et al. 2016](literatur:stephenson-2016)) mit einer Periode
 von etwa 14 Jahrhunderten um ihren Mittelwert ([Morrison et al. 2021](literatur:morrison-2021));
 eine einfache Fortschreibung über Jahrtausende hinaus wäre deshalb nur eine grobe eigene
-Abschätzung, keine belegte Zahl. Orrery rechnet mit keiner dieser Korrekturen; das Programm markiert stattdessen
+Abschätzung, keine belegte Zahl. Orrerys Polynome sind nur bis 2015 belegt, danach bis 2150 Vorhersage
+nach Espenak und Meeus, und die Parabel außerhalb von −500 bis 2150 ist Fortschreibung; das Programm markiert außerdem
 den Zeitraum, für den seine Bahnelemente überhaupt geprüft sind: Außerhalb von 1800 bis 2050
-zeigen sowohl der Datenblock eines Körpers als auch das Zeit-Bedienfeld einen Warnhinweis auf
+zeigen sowohl der Datenblock eines Körpers als auch die Zeitleiste am Datum einen Warnhinweis auf
 das eingeschränkte Genauigkeits- beziehungsweise Gültigkeitsfenster — diese Warnung ist also,
 anders als man vermuten könnte, kein bloßer Programmtext, sondern an eine geprüfte Schwelle im
-Code gebunden. Unabhängig vom Kalenderdatum dreht sich die Erde im Modell gleichförmig mit
-23,9345 h, das sind 0,101 s mehr als ein Umlauf des tatsächlichen Erdrotationswinkels; zur
-Epoche J2000 steht der Kartennullmeridian deshalb schon um 79,5° gegenüber Greenwich verdreht,
-am 17. September 2026 um 75,4° — für die Erde gibt es seit dem IAU-Bericht 2015 überhaupt kein
-amtliches Rotationsmodell mehr, die alten Näherungen wurden als ungenau gestrichen
-([Archinal et al. 2018](literatur:archinal-2018)); Orrerys gleichförmige Drehung ist insofern
-nicht falsch angewandt, sondern ersetzt ein Modell, das es amtlich nicht mehr gibt.
+Code gebunden. Die Erde dreht sich im Modell nach der mittleren Sternzeit Greenwich aus UT (Meeus, Gl. 12.4,
+IAU 1982; 1900 bis 2100 höchstens 0,02 s vom Polynom IAU 2006 entfernt, [Petit und Luzum
+2010](literatur:petit-2010), Gl. 5.32) um den Pol des Datums, und der Nullmeridian der Karte
+steht über Greenwich ([Erde](objekt:earth)). Für die Erde gibt es seit dem IAU-Bericht 2015
+überhaupt kein amtliches Rotationsmodell mehr, die alten Näherungen wurden als ungenau gestrichen
+([Archinal et al. 2018](literatur:archinal-2018)). Nutation und Polbewegung fehlen.
 
 ## Planetenbahnen
 
-Die acht Planeten bewegen sich nach der JPL-Näherungstafel für 1800 bis 2050, mit linearen
+Sieben Planeten bewegen sich nach der JPL-Näherungstafel für 1800 bis 2050, mit linearen
 Raten gegen die feste Ekliptik J2000 fortgeschrieben ([JPL Approximate
 Positions](quelle:jpl-approx-pos)). Innerhalb des Fensters nennt die Tafel selbst nominelle
-Fehler in heliozentrischer Länge von 15″ bei Merkur bis 400″ bei Jupiter und 600″ bei Saturn,
-für die Erde — im Modell der Erde-Mond-Schwerpunkt — 20″ in Länge, 8″ in Breite und 6000 km im
-Abstand. Wie schnell diese Näherung außerhalb des Fensters unbrauchbar wird, zeigt der
+Fehler in heliozentrischer Länge von 15″ bei Merkur bis 400″ bei Jupiter und 600″ bei Saturn.
+Den Erdmittelpunkt rechnet Orrery nach der gekürzten Reihe VSOP87D mit 195 Gliedern ([Bretagnon
+und Francou 1988](literatur:bretagnon-1988); Tafeln nach [Meeus 1998](literatur:meeus-1998),
+Anhang III), den Mond relativ dazu nach Meeus, Kap. 47 ([Erde](objekt:earth),
+[Mond](objekt:moon)). Bei richtiger TT weicht die Erde gegen JPL Horizons von 1900 bis 2044 höchstens 295 km
+ab, der Mond von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und
+7,0 km in der Entfernung. Gezeichnet
+werden dagegen mittlere Ellipsen: für die Erde die Ellipse der Tafel für den
+Erde-Mond-Schwerpunkt, bis zu rund 11 700 km neben der Erde (1800 bis 2050), und für den Mond
+eine mittlere Kepler-Ellipse, im Mittel rund 2900 km und höchstens rund 7000 km neben dem Mond
+(1800 bis 2050). Wie schnell diese Näherung außerhalb des Fensters unbrauchbar wird, zeigt der
 Vergleich mit einer zweiten JPL-Tafel für 3000 v. Chr. bis 3000 n. Chr.: Bei Saturn geben beide
 Tafeln für dieselbe Apsidenrate $-0{,}419^\circ$ beziehungsweise $+0{,}542^\circ$ je Jahrhundert
 an — nicht nur andere Zahlen, sondern entgegengesetztes Vorzeichen, weil jede Tafel nur die im
 jeweiligen Fenster wirksame säkulare Drift auffängt, keine echte Mittelung ist
-([Bahnelemente](thema:bahnelemente)). Gegenseitige Störungen zwischen den Planeten rechnet
-Orrery nicht; jeder Körper läuft für sich allein um die im Ursprung ruhende Sonne. Diese
+([Bahnelemente](thema:bahnelemente)). Bei den sieben Tafelplaneten rechnet Orrery keine
+gegenseitigen Störungen; jeder läuft für sich allein um die im Ursprung ruhende Sonne. Die Reihen
+für Erde und Mond enthalten Störungsglieder. Diese
 Vereinfachung trifft die Sonne selbst am stärksten: Mit den tatsächlichen Positionen und Massen
 aus Orrerys eigenen Datensätzen lag ihr Mittelpunkt 1800 bis 2050 zwischen 0,06 und 2,11
 $R_\odot$ vom Schwerpunkt des Sonnensystems entfernt, im Mittel 1,21 $R_\odot$; Jupiter allein
 verschiebt den Schwerpunkt um 1,07 $R_\odot$, den größten Einzelanteil unter den vier
 Riesenplaneten (fachgeprüfte Mehrkörper-Nachrechnung, [Sonne](objekt:sun)).
-Innerhalb der Bahn wandelt der Newton-gestützte Keplerlöser die mittlere in die exzentrische
-Anomalie um; für die größte Exzentrizität im Katalog, $e = 0{,}438$ bei Eris, genügen ihm
+Bei Körpern mit Bahnelementen wandelt der Newton-gestützte Keplerlöser die mittlere in die
+exzentrische Anomalie um; für die größte Exzentrizität im Katalog, $e = 0{,}438$ bei Eris, genügen ihm
 höchstens fünf Schritte, bei $e = 0{,}99$ höchstens zehn. Bei $e = 0{,}999$ — deutlich über
 jedem im Katalog vorkommenden Wert, aber ein Grenzfall, an dem sich die Robustheit des Lösers
 prüfen lässt — verfehlen 943 von 200 001 gleichabständig getesteten Werten der mittleren
@@ -117,10 +131,12 @@ Sichtbarkeit im Bild ohnehin fraglich wäre.
 
 ## Rotation und Pole
 
-Alle Rotationspole im Katalog stehen als feste Rektaszension und Deklination, ohne Präzession
-und ohne die periodischen Glieder, die der IAU-Bericht bei manchen Monden zusätzlich angibt
+Alle Rotationspole im Katalog außer dem der Erde stehen als feste Rektaszension und
+Deklination, ohne Präzession und ohne die periodischen Glieder, die der IAU-Bericht bei manchen Monden zusätzlich angibt
 ([Archinal et al. 2011](literatur:archinal-2011)); [Miranda und Triton](thema:achsneigung)
-behalten deshalb nur die konstanten Anteile ihrer amtlich komplizierteren Polbahn. Wo überhaupt
+behalten deshalb nur die konstanten Anteile ihrer amtlich komplizierteren Polbahn. Der Pol der
+Erde folgt dagegen der Präzession des Äquators (Meeus, Kap. 21); alle anderen Körper drehen
+gleichförmig mit fester Periode um ihren festen Pol. Wo überhaupt
 keine Messung vorliegt, weicht der Datensatz auf einen Behelf aus: [Eris'](objekt:eris) Pol
 steht senkrecht auf ihrer eigenen heliozentrischen Bahn, entspricht also einem angenommenen
 Kippwinkel von 0°, während die einzige tatsächliche Messung — aus der Bahn ihres Mondes Dysnomia
@@ -174,26 +190,40 @@ streut lambertsch mal einem Fresnel-Faktor $F$, der am Halbvektor zwischen Licht
 Blickrichtung gilt und deshalb mit dem Phasenwinkel wächst — 0,04 bei voller Phase, 0,13 bei
 135° und 0,41 bei 160° —, dazu kommt ein kleiner ungefärbter Glanz. Eine Kugel der linearen
 Reflexion $p$ erreicht dadurch, ohne Glanz und Fülllicht, nur die geometrische Albedo
-$0{,}640\,p$: Die Erdkugel zeigt so 0,278 und 0,415 statt der gemessenen 0,434 und 0,293,
-Enceladus 0,64 statt der gemessenen 1,24 ([Albedo und Helligkeit](thema:photometrie)).
-Die Nachtseite bleibt trotzdem nie ganz schwarz: Ein Fülllicht (`nightFill`), im Standard ein
-Viertel des Tagniveaus, hellt sie mit derselben Textur, aber ohne den Streufaktor auf — eine
-gestalterische Zugabe ohne physikalisches Vorbild, notwendig, damit die verdeckte Seite eines
-Körpers im Bild nicht spurlos verschwindet. Schatten zeichnet Orrery nur zwischen Kugeln, mit
-höchstens vier gleichzeitigen Verdeckern (`MAX_OKKLUDER`); wo ein System mehr Kandidaten hat als
-diese Grenze erlaubt, entscheidet der größte dargestellte Winkelradius — bei Saturn bleiben so
-Titan, Tethys, Dione und Rhea übrig, bei Uranus fällt Oberon als kleinster heraus
-([Finsternisse](thema:finsternis)). Ob ein Mond überhaupt einen Schatten auf seinen Planeten
-werfen kann, folgt geometrisch aus $\arcsin(R_\mathrm{p}/a)$ mit dem Planetenradius $R_\mathrm{p}$
-und dem Bahnradius $a$ des Monds, verglichen mit der Achsneigung des Planeten; für die vier
-Galileischen Monde und Jupiters Achsneigung von rund 3,1°
-bedeutet das etwa, dass nur Kallisto zeitweise ganz ohne eigenen Schatten bleibt. Insgesamt
-findet die Mondfinsternis-Suche gegen den NASA-Katalog 1951 bis 2050 135 von 143
-Kernschattenfinsternissen, mit einer maximalen zeitlichen Abweichung von 3,0 h und einem
-quadratischen Mittel von 1,8 h — die Ursache ist dieselbe Kepler-Ellipse ohne periodische
-Störungen, die auch die Planetenbahnen vereinfacht. Der Sternhintergrund schließlich zeigt
-5070 Sterne der HYG-Datenbank als reine Punktgrößen ohne Spektrum jenseits der Farbindex-Färbung
-und ohne veränderliche Helligkeit.
+$0{,}640\,p$: Die Erdkugel zeigt so ohne Wolken 0,278 und 0,415, mit den Wolken der
+Standardansicht 0,200 und 0,299 statt der gemessenen 0,434 und 0,293, Enceladus 0,64 statt der
+gemessenen 1,24 ([Albedo und Helligkeit](thema:photometrie)).
+Die Nachtseite bleibt im Standard trotzdem nicht ganz schwarz: Ein Fülllicht (`nightFill`) von 0,12
+des Tagniveaus, bei der Erde 0,066, hellt sie mit derselben Textur, aber ohne den Streufaktor auf –
+eine gestalterische Zugabe ohne physikalisches Vorbild, notwendig, damit die verdeckte Seite eines
+Körpers im Bild nicht spurlos verschwindet.
+
+Gestaltet und nicht gerechnet sind auch Luft, Wolken und Lichter: Erde, Venus, Mars und Titan tragen
+am Rand einen farbigen Schimmer, bei der Erde 223 km hoch und wie bei Venus und Mars überhöht, bei
+Titan mit 180 km niedriger als der wirkliche Dunst. Die Wolken der Erde sind ein Musterbild, nicht
+das Wetter des Tages; ihre Stadtlichter und der Glanz ihrer Meere sind heller gesetzt, als sie im
+Verhältnis zur Tagseite wären. Lichtbrechung, wellenlängenabhängige Streuung und Dämmerungsfarben
+fehlen.
+
+Schatten zeichnet Orrery nur zwischen Kugeln, mit höchstens vier gleichzeitigen Verdeckern
+(`MAX_OKKLUDER`); der Schatten, der zur Zeit $t$ auf einen Körper fällt, stammt vom Werfer zur Zeit
+$t - d/c$ (Lichtlaufzeit zwischen Werfer und Empfänger), die Körperpositionen selbst bleiben
+geometrisch, ohne Lichtlaufzeit zum Betrachter und ohne Aberration; wo ein System mehr Kandidaten
+hat als diese Grenze erlaubt, entscheidet der größte dargestellte Winkelradius — bei Saturn bleiben
+so Titan, Tethys, Dione und Rhea übrig, bei Uranus fällt Oberon als kleinster heraus
+([Finsternisse](thema:finsternis)). Ob ein Mond überhaupt einen Schatten auf seinen Planeten werfen
+kann, folgt geometrisch aus $\arcsin(R_\mathrm{p}/a)$ mit dem Planetenradius $R_\mathrm{p}$ und dem
+Bahnradius $a$ des Monds, verglichen mit der Achsneigung des Planeten; für die vier Galileischen
+Monde und Jupiters Achsneigung von rund 3,1° bedeutet das etwa, dass nur Kallisto zeitweise ganz
+ohne eigenen Schatten bleibt. Gegen den NASA-Kanon findet die Mondfinsternis-Suche 1951 bis 2050
+alle 143 Kernschattenfinsternisse mit der richtigen Art und meldet zwei Halbschattenfinsternisse
+zusätzlich als partiell; die Maxima liegen im Mittel +0,02 min neben den Kanonzeiten und höchstens
+0,24 min ([Finsternisse](thema:finsternis)). Außerhalb von 1951 bis 2050 ist die Suche nicht gegen
+den Kanon geprüft. Die Sonnenfinsternis-Rechnung weicht an acht Fällen von 1999 bis 2030 in der Zeit
+höchstens 0,23 min vom Kanon ab, in sieben zentralen Fällen im Ort um 0,7 bis 5,2 km
+([Espenak und Meeus 2006](literatur:espenak-2006)). Der Sternhintergrund schließlich zeigt 5070
+Sterne der HYG-Datenbank als reine Punktgrößen ohne Spektrum jenseits der Farbindex-Färbung und ohne
+veränderliche Helligkeit.
 
 ## Maßstab
 
@@ -249,7 +279,8 @@ Kuipergürtel mischt 60 % kalte klassische Objekte (Neigungsstreuung 3°), 25 % 
 - **$\Delta T$ für ferne Jahrhunderte.** Finsternisberichte und Sternbedeckungen belegen die
   Differenz zwischen gleichförmiger Bahnzeit und Erdrotation nur von 720 v. Chr. bis 2015
   ([Stephenson et al. 2016](literatur:stephenson-2016)); für Orrerys vollen Zeitbereich vom
-  Jahr 1 bis 9999 gibt es keine vergleichbar belegte Reihe, und ob die beobachtete
+  Jahr 1 bis 9999 gibt es keine vergleichbar belegte Reihe, dort sind die Polynome und die Parabel
+  Extrapolation, und ob die beobachtete
   Tageslängenzunahme über solche Zeiträume überhaupt gleichmäßig bliebe, ist unbekannt.
 - **Haumeas wahre Form und Dichte.** Je nach zugrunde gelegter Formbestimmung ergeben sich rund
   1859 oder rund 2050 kg/m³ mittlere Dichte; ein homogener Körper passt nicht zur gemessenen
@@ -264,4 +295,4 @@ Kuipergürtel mischt 60 % kalte klassische Objekte (Neigungsstreuung 3°), 25 % 
   aussteht ([Archinal et al. 2018](literatur:archinal-2018)); Orrerys Datensatz kann diesem
   Beschluss frühestens mit seiner Veröffentlichung folgen.
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

@@ -279,11 +279,11 @@ flights of up to eight kilometers.
   and is normalized to the catalog albedo as for every body
   ([Albedo and brightness](thema:photometrie)). The texture is a surface map composited from
   Cassini RADAR and infrared imagery (`ASSETS.md`) – a view that, because of the haze described in
-  this text, is never actually seen in visible light. Orrery's renderer, moreover, has no
-  atmosphere or haze layer at all: `render/` contains no such module, so Titan appears as a
-  sharply bounded, directly lit sphere carrying this surface map, without scattered light, limb
-  haze glow, or reddening of transmitted light. What is missing is exactly the property that makes
-  Titan unique among moons.
+  this text, is never actually seen in visible light. Orrery only hints at the haze: around the
+  sphere carrying this surface map lies an orange glow at the limb (`render/atmosphaeren.ts`), which
+  brightens in backlight. It is designed, not computed from scattering, and at 180 km reaches less
+  high than the [real haze](szene:titan-dunst). It does not hide the surface and does not redden
+  transmitted light; the property that makes Titan unique among moons is thus largely missing.
 - **Shadows:** Titan is one of the four occluders `waehleOkkluder` selects for Saturn (alongside
   Tethys, Dione and Rhea; figures as under [Eclipses](thema:finsternis)); its shadow on Saturn and
   Saturn's own shadow and the rings' shadow on it follow the same geometry. The threshold angle set
@@ -299,4 +299,4 @@ flights of up to eight kilometers.
   [Interior structure](thema:innerer-aufbau)). Further simplifications:
   [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

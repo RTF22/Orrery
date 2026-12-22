@@ -356,10 +356,12 @@ coherently in [Murray and Dermott 2000](literatur:murray-2000), chapter 5.
 
 ## In the model
 
-Orrery rotates every body uniformly: the rotation phase is zero at epoch for all 35 bodies and
-grows with the fixed rotation period of the data set about a fixed pole; a negative period rotates
-retrograde. There is no IAU model $W(t)$, no periodic terms, no physical libration and no Cassini
-states. Nor does the phase count from the node $Q$; it counts from the direction into which the
+Orrery rotates every body except the Earth uniformly: the rotation phase is zero at epoch for all
+34 bodies and grows with the fixed rotation period of the data set about a fixed pole; a negative
+period rotates retrograde. The Earth rotates by the mean sidereal time at Greenwich about the pole
+of date ([Earth](objekt:earth)). There is no IAU model $W(t)$, no periodic terms, no physical
+libration and no Cassini states. Nor does the phase count from the node $Q$; it counts from the
+direction into which the
 shortest rotation of the sphere onto the body's pole carries the centre of the map. The table below
 gives the angle between that centre of the map — on an equirectangular map with the prime meridian
 in the middle of the image, therefore the prime meridian — and the direction to the parent body.
@@ -373,12 +375,16 @@ in the middle of the image, therefore the prime meridian — and the direction t
   $360^\circ/\dot{L}$ by 0.54 % for Mimas, 0.32 % for Enceladus, −0.11 % for the Moon and by less
   than 0.21 % for the remaining moons. The displayed orbital period is therefore not exactly the
   one the rotation is locked to.
-- **Libration.** In the model it arises only from the eccentricity — longitude swings with
-  amplitude $2e$, for the Moon therefore over a range of 12.6°, for Titan over 6.6° — and from the
-  inclination of the orbit against the
-  fixed pole, which makes latitude swing. The swing in latitude is exactly the angle between pole
-  and orbit normal: for the Moon ±6.7° at epoch, for Miranda ±4.3°, for Triton ±21.4°. For the
-  latter two the orbital node does not move in the data set, so the swing stays fixed. For Triton
+- **Libration.** For the moons other than the Moon it arises in the model only from the
+  eccentricity — longitude swings with amplitude $2e$, for Titan therefore over a range of 6.6° —
+  and from the inclination of the orbit against the fixed pole, which makes latitude swing. The
+  Moon instead follows the true position from the Meeus series ([Moon](objekt:moon)); its Earth
+  direction contains evection and variation and swings in longitude over 16.3° (28.9° to 45.2°, 1800
+  to 2050) instead of the 12.6° that $2e$ alone would give, and in latitude by ±3.5° to ±6.9° per
+  month. For the moons with a fixed orbit the swing in latitude is exactly the angle between pole
+  and orbit normal: for Miranda ±4.3°, for Triton ±21.4°, for the mean orbit of the Moon at epoch
+  ±6.7°. For Miranda and Triton the orbital node does not move in the data set, so the swing stays
+  fixed. For Triton
   and Miranda this also adds a swing in longitude, ±2.1° for Triton, although $2e$ there is only
   0.02°: it is the reduction to the equator, not the orbital eccentricity.
   For Triton and Miranda this swing is an artefact of the data set: the IAU report gives their
@@ -393,12 +399,14 @@ in the middle of the image, therefore the prime meridian — and the direction t
   pericentre exceeds that of the mean longitude in the data set, the mean anomaly therefore runs
   backwards, and the libration in longitude has the right amplitude but a period of 57.8 instead of
   1.89 days.
-- **Moon.** Rotation period 655.71984 h $= 360^\circ/\dot{L} = 27.32166$ days, hence no deviation;
-  the Keplerian orbital period in the data block is 0.11 % shorter. The angle between the centre of
-  the map and the direction to the Earth is 41.7° at epoch, 37.5° on 19 September 2026, 31.2° in
-  1900 and 34.1° in 2100; on average the Earth stands over 37.0° east longitude of the map, and
-  over a month between 30.5° and 43.5°. The pole stays fixed while the orbital node moves: pole and
-  orbit normal are 6.72° apart at epoch, 3.57° at minimum and 3.76° on 19 September 2026. This is
+- **Moon.** Rotation period 655.71984 h $= 360^\circ/\dot{L} = 27.32166$ days, hence no deviation
+  from the mean longitude of the data set; against the Meeus series the annual means of the Earth
+  direction on the map drift by −0.025° per century (1800 to 2126). The Keplerian orbital period in
+  the data block is 0.11 % shorter. The angle between the centre of the map and the direction to
+  the Earth is 42.5° at epoch, 37.6° on 19 September 2026, 31.9° in 1900 and 35.2° in 2100; on
+  average the Earth stands over 37.0° east longitude of the map, and from 1800 to 2050 between
+  28.9° and 45.2°. The pole stays fixed while the orbital node moves: pole and orbit normal of the
+  mean orbit are 6.72° apart at epoch, 3.57° at minimum and 3.76° on 19 September 2026. This is
   not a Cassini state, even if the configuration at epoch comes close to one.
 - **Mercury.** The rotation period of 1407.6 h $= 58.65$ days is the rounded fact sheet value. Two
   thirds of the sidereal orbital period of the data set would be 58.6461709 days; the rotation
@@ -426,22 +434,22 @@ The following table is computed from the code. The angle measures the separation
 of the map and the direction to the parent body, for Pluto to Charon; for Pluto the orbital period
 in the first column is Charon's too, not its own around the Sun. "+100 a" is 1 January 2100. Both
 angle columns are snapshots: their difference is usually not the drift but the libration phase at
-the respective moment — for the Moon the drift is zero and the angle still differs by 7.6°, for
-Triton by 7.4° at a drift of 0.06° per century. For Mercury the sub-solar point travels around the
-whole body under the 3:2 coupling anyway.
+the respective moment — for the Moon the period drift is zero and the angle still differs by 7.3°,
+for Triton by 7.4° at a drift of 0.06° per century. For Mercury the sub-solar point travels around
+the whole body under the 3:2 coupling anyway.
 
 | Body | $P_\mathrm{rot}/P_\mathrm{sid} - 1$ in $10^{-6}$ | angle J2000 | angle +100 a |
 |---|---|---|---|
 | Mercury | −333,290 | 79.4° | 143.4° |
-| Moon | 0.000 | 41.7° | 34.1° |
-| Phobos | 0.000 | 103.7° | 102.5° |
+| Moon | 0.000 | 42.5° | 35.2° |
+| Phobos | 0.000 | 103.6° | 102.5° |
 | Deimos | 0.660 | 149.6° | 156.4° |
 | Io | −0.047 | 162.8° | 163.1° |
 | Europa | 0.070 | 31.5° | 31.2° |
 | Ganymede | −0.012 | 39.0° | 39.1° |
 | Callisto | 0.055 | 101.2° | 102.5° |
 | Mimas | 0.088 | 143.6° | 145.7° |
-| Enceladus | −0.061 | 136.2° | 135.8° |
+| Enceladus | −0.061 | 136.2° | 135.9° |
 | Tethys | 0.044 | 140.8° | 141.0° |
 | Dione | −0.061 | 130.5° | 130.0° |
 | Rhea | −0.018 | 5.9° | 5.8° |
@@ -461,4 +469,4 @@ inclination against the equator of the parent body exceeds 90° in the data set,
 pole retrograde as well: rotation and orbit remain in the same sense. The table therefore compares
 the magnitudes.
 
-*As of September 2026*
+*As of October 2026*

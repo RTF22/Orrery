@@ -4,7 +4,7 @@ The camera stands behind [Neptune](objekt:neptune), on its side facing away from
 looks back at it; the [Sun](objekt:sun) stands next to it in the frame. In reality Neptune is
 almost entirely dark from here, with only a narrow crescent lit by the Sun, and the Sun itself is
 just a point of light about 64″ across — in the image, the display's fill light brightens
-Neptune's night side to grey, and in "Diagram" the Sun itself appears as a clear disc.
+Neptune's night side to dark blue, and in "Diagram" the Sun itself appears as a clear disc.
 
 ## What the view shows
 
@@ -63,21 +63,21 @@ light.
 
 - **Sun enlarged:** in "Diagram" it appears 1.2° across instead of 64″
   ([the Sun](objekt:sun)) — about 68 times too large (own calculation).
-- **Exposure now on Neptune:** for `path: 'sichtlinie'`, `blickzielVon` returns the standing
-  body, here Neptune, instead of the Sun; `exposureTargetId` therefore exposes on the body actually
-  looked at, as in practically every other scene. `targetExposure` (`render/lighting.ts`) comes out
-  to about 24 in "Realistic" (Neptune's true distance of 30.12 au) and about 11 in "Diagram"
+- **Exposure now on Neptune:** for `path: 'sichtlinie'`, `blickzielVon` returns the standing body,
+  here Neptune, instead of the Sun; `exposureTargetId` therefore exposes on the body actually looked
+  at, as in practically every other scene. `targetExposure` (`render/lighting.ts`) comes out to
+  about 24 in "Realistic" (Neptune's true distance of 30.12 au) and about 11 in "Diagram"
   (compressed to 7.7 au, $r^{0.6}$) — against the value π at 1 au, that is about 7.7 and 3.4 times,
   respectively (own calculation: $30.12^{0.6}=7.7$, $7.7^{0.6}=3.4$). Neptune's lit side therefore
   lands, unlike before, exactly on the reference value (`dayLevel`/π equal to
   `EXPOSURE_REFERENCE`·`brightness`) regardless of scale. This factor has no effect on the Sun
   visible in the same frame, because its material is unlit and ignores exposure
-  ([the Sun](objekt:sun)). The night-side fill light, which
-  is independent of scale ($\mathrm{nightFill}=0.25$, `store/index.ts`; emissive equal to
-  $\mathrm{nightFill}\cdot\mathrm{dayLevel}/\pi$, `render/lighting.ts`), raises Neptune's
-  physically near-black night side to a quarter of the now correctly set day level — in the image
-  Neptune therefore appears mostly as a grey disc (median around 153 of 255) with the narrow,
-  brighter crescent on top, instead of the near-black night side of reality.
+  ([the Sun](objekt:sun)). The night-side fill light, which is independent of scale
+  ($\mathrm{nightFill}=0.12$, `store/index.ts`; emissive equal to
+  $\mathrm{nightFill}\cdot\mathrm{dayLevel}/\pi$, `render/lighting.ts`), raises Neptune's physically
+  near-black night side to a good tenth of the now correctly set day level — in the image Neptune
+  therefore appears mostly as a dark blue disc (median of the brightest channel, blue, around 101 of
+  255) with the narrow, brighter crescent on top, instead of the near-black night side of reality.
 - **No scattering, no glare** beyond the bloom pass (`render/postfx.ts`): only objects on the
   bloom layer get the extra glow; no atmospheric or optical scattering model exists.
 - **Star background without real luminosities:** catalogue magnitude only sets point size and,
@@ -87,4 +87,4 @@ light.
   with $r^{0.6}$; the camera's distance from Neptune itself is unaffected by this, further
   simplifications in [Model limitations](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

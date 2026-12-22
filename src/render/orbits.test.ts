@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
-  createOrbitLines, ORBIT_SEGMENTS, BAHN_DECKKRAFT, BAHN_DECKKRAFT_HERVOR,
+  createOrbitLines, ORBIT_SEGMENTS, BAHN_DECKKRAFT_HIMMEL, BAHN_DECKKRAFT_HERVOR,
 } from './orbits';
+import type { OrbitLines } from './orbits';
+import { verlaufDeckkraft, erzeugeSystemradien } from './bahnverlauf';
 import { bodies, bodyIndex } from '../data/index';
 import { SCALE_PRESETS, scaledPositionAt, isSatellite } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
@@ -100,8 +102,12 @@ describe('createOrbitLines', () => {
           // Eine Linie aus lauter Nullpunkten läge ebenfalls „auf" dem Körper
           // in der Bildmitte — sie muss sich deshalb wirklich um ihn spannen.
           expect(Math.max(...zug.map(betrag)), kennung).toBeGreaterThan(radius);
+          // Der Mond rechnet nach Meeus Kap. 47 und weicht von der gezeichneten
+          // mittleren Ellipse ab (Evektion, Variation): gemessen höchstens 1,84 %
+          // der Entfernung (±3650 Tage). Alle anderen Körper bleiben bei 1e-3.
+          const grenze = id === 'moon' ? 0.025 : 1e-3;
           expect(abstandZumLinienzug({ x: 0, y: 0, z: 0 }, zug) / radius, kennung)
-            .toBeLessThan(1e-3);
+            .toBeLessThan(grenze);
         }
       }
     });
@@ -119,15 +125,161 @@ describe('createOrbitLines', () => {
   });
 });
 
-describe('createOrbitLines — Hervorhebung', () => {
-  it('hebt nur die Bahn des Körpers unter dem Zeiger hervor', () => {
+/** Deckkraft des Materials: die Stärke, mit der der Verlauf malgenommen wird. */
+const staerke = (linien: OrbitLines, id: string): number =>
+  (linien.lines.get(id)!.material as THREE.LineBasicMaterial).opacity;
+
+/** Shader und Uniforms, wie three.js sie beim Übersetzen des Materials bekäme. */
+function shaderVon(linien: OrbitLines, id: string) {
+  const material = linien.lines.get(id)!.material as THREE.LineBasicMaterial;
+  const shader = {
+    uniforms: {} as Record<string, THREE.IUniform<number>>,
+    vertexShader: THREE.ShaderLib.basic.vertexShader,
+    fragmentShader: THREE.ShaderLib.basic.fragmentShader,
+  };
+  material.onBeforeCompile(
+    shader as unknown as THREE.WebGLProgramParametersWithUniforms, null as unknown as THREE.WebGLRenderer,
+  );
+  return shader;
+}
+
+describe('createOrbitLines — Verlauf', () => {
+  const jd = 2461396;
+  const s = SCALE_PRESETS.schaubild;
+
+  it('baut den Verlauf in ein weiterhin durchsichtiges Linienmaterial ein', () => {
     const linien = createOrbitLines(new THREE.Scene());
-    const deckkraft = (id: string): number => (linien.lines.get(id)!.material as THREE.LineBasicMaterial).opacity;
-    linien.update(new THREE.Vector3(), {}, true, J2000, SCALE_PRESETS.realistisch, 'mars');
-    expect(deckkraft('mars')).toBe(BAHN_DECKKRAFT_HERVOR);
-    expect(deckkraft('venus')).toBe(BAHN_DECKKRAFT);
-    linien.update(new THREE.Vector3(), {}, true, J2000, SCALE_PRESETS.realistisch, null);
-    expect(deckkraft('mars')).toBe(BAHN_DECKKRAFT);
+    for (const linie of linien.lines.values()) {
+      expect(linie.material).toBeInstanceOf(THREE.LineBasicMaterial);
+      expect((linie.material as THREE.LineBasicMaterial).transparent).toBe(true);
+    }
+    const shader = shaderVon(linien, 'mars');
+    expect(shader.vertexShader).toContain('attribute float aPhase;');
+    expect(shader.vertexShader).toContain('vPhase = aPhase;');
+    expect(shader.fragmentShader).toContain('fract(uSinn * (uPhase - vPhase))');
+    expect(shader.fragmentShader).toContain(
+      `mix(${verlaufDeckkraft(0).toFixed(4)}, ${verlaufDeckkraft(1).toFixed(4)}, rueckstand)`,
+    );
+  });
+
+  it('schreibt keine Tiefe, prüft sie aber', () => {
+    // Sonst fiele der Atmosphärenschimmer hinter einer Linie durch den Tiefentest.
+    for (const linie of createOrbitLines(new THREE.Scene()).lines.values()) {
+      const material = linie.material as THREE.LineBasicMaterial;
+      expect(material.depthWrite).toBe(false);
+      expect(material.depthTest).toBe(true);
+    }
+  });
+
+  it('nummeriert die Stützpunkte von 0 bis 1', () => {
+    const attr = createOrbitLines(new THREE.Scene()).lines.get('mars')!.geometry.getAttribute('aPhase');
+    expect(attr.count).toBe(ORBIT_SEGMENTS + 1);
+    expect(attr.getX(0)).toBe(0);
+    expect(attr.getX(ORBIT_SEGMENTS / 4)).toBe(0.25);
+    expect(attr.getX(ORBIT_SEGMENTS)).toBe(1);
+  });
+
+  it('setzt den Kopf des Verlaufs auf den dargestellten Körper', () => {
+    for (const id of ['mercury', 'mars', 'pluto', 'io', 'triton', 'tethys']) {
+      const koerper = scaledPositionAt(id, bodyIndex, jd, s);
+      const linien = createOrbitLines(new THREE.Scene());
+      linien.update(new THREE.Vector3(koerper.x, koerper.y, koerper.z), {}, true, jd, s);
+      const { uniforms } = shaderVon(linien, id);
+      const stelle = uniforms['uPhase']!.value * ORBIT_SEGMENTS;
+      const i = Math.floor(stelle);
+      const attr = linien.lines.get(id)!.geometry.getAttribute('position');
+      const a = new THREE.Vector3().fromBufferAttribute(attr, i);
+      const b = new THREE.Vector3().fromBufferAttribute(attr, i + 1);
+      // Die Kamera steht im Körper: Der Punkt an der Phase liegt im Ursprung.
+      const radius = kmToUnits(bahnradiusKm(id, jd, s));
+      expect(a.lerp(b, stelle - i).length() / radius, id).toBeLessThan(1e-3);
+      expect(Math.abs(uniforms['uSinn']!.value), id).toBe(1);
+      expect(uniforms['uVerlauf']!.value, id).toBe(1);
+    }
+  });
+});
+
+describe('createOrbitLines — Stärke', () => {
+  const k = new THREE.Vector3();
+  const s = SCALE_PRESETS.realistisch;
+
+  it('hebt nur die Bahn des Körpers unter dem Zeiger gleichmäßig hervor', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    linien.update(k, {}, true, J2000, s, 'mars');
+    expect(staerke(linien, 'mars')).toBe(BAHN_DECKKRAFT_HERVOR);
+    expect(shaderVon(linien, 'mars').uniforms['uVerlauf']!.value).toBe(0);
+    expect(staerke(linien, 'venus')).toBe(1);
+    expect(shaderVon(linien, 'venus').uniforms['uVerlauf']!.value).toBe(1);
+    linien.update(k, {}, true, J2000, s, null);
+    expect(staerke(linien, 'mars')).toBe(1);
+    expect(shaderVon(linien, 'mars').uniforms['uVerlauf']!.value).toBe(1);
+  });
+
+  const radienAus = (px: Record<string, number>) => {
+    const radien = erzeugeSystemradien();
+    for (const [id, wert] of Object.entries(px)) radien.melde(id, wert);
+    return radien;
+  };
+
+  it('nimmt Bahnen zurück, wenn ein Körper eines anderen Systems groß im Bild steht', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    const jupiter = radienAus({ jupiter: 200 });
+    linien.update(k, {}, true, J2000, s, null, null, jupiter);
+    expect(staerke(linien, 'mars')).toBeCloseTo(0.15);
+    expect(staerke(linien, 'io')).toBe(1);
+    expect(staerke(linien, 'jupiter')).toBe(1);
+    linien.update(k, {}, true, J2000, s, 'mars', null, jupiter);
+    expect(staerke(linien, 'mars')).toBe(BAHN_DECKKRAFT_HERVOR);
+    linien.update(k, {}, true, J2000, s, null, 'moon', jupiter);
+    expect(staerke(linien, 'moon')).toBe(BAHN_DECKKRAFT_HIMMEL);
+  });
+
+  it('lässt alle Bahnen stehen, wenn nur die Sonne groß ist oder Radien fehlen', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    for (const radien of [radienAus({ sun: 500 }), null]) {
+      linien.update(k, {}, true, J2000, s, null, null, radien);
+      for (const id of linien.lines.keys()) expect(staerke(linien, id), id).toBe(1);
+    }
+  });
+
+  it('vervielfacht jede Deckkraft mit der eingestellten Stärke', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    const jupiter = radienAus({ jupiter: 200 });
+    const messe = (faktor: number, nurId: string | null = null) => {
+      linien.setStaerke(faktor);
+      linien.update(k, {}, true, J2000, s, 'venus', nurId, jupiter);
+      return new Map([...linien.lines.keys()].map((id) => [id, staerke(linien, id)]));
+    };
+    const voll = messe(1);
+    expect(voll.get('venus')).toBe(BAHN_DECKKRAFT_HERVOR);
+    for (const [id, wert] of messe(0.25)) expect(wert, id).toBe(voll.get(id)! * 0.25);
+    expect(messe(0.5, 'moon').get('moon')).toBe(BAHN_DECKKRAFT_HIMMEL * 0.5);
+    // Ohne Aufsummieren: zurück auf 1 ist wieder der alte Stand.
+    expect(messe(1)).toEqual(voll);
+  });
+
+  it('blendet bei Stärke 0 alle Bahnen aus und danach wieder ein', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    linien.setStaerke(0);
+    linien.update(k, {}, true, J2000, s, 'mars');
+    expect([...linien.lines.values()].some((l) => l.visible)).toBe(false);
+    linien.setStaerke(1);
+    linien.update(k, {}, true, J2000, s);
+    expect([...linien.lines.values()].every((l) => l.visible)).toBe(true);
+  });
+
+  it('nimmt bei zwei großen Körpern beide Bahnen zurück', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    linien.update(k, {}, true, J2000, s, null, null, radienAus({ earth: 200, mars: 150 }));
+    expect(staerke(linien, 'earth')).toBeCloseTo(0.15);
+    expect(staerke(linien, 'mars')).toBeCloseTo(0.15);
+  });
+
+  it('zeichnet die Mondbahn der Himmelsansicht gleichmäßig', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    linien.update(k, {}, true, J2000, s, null, 'moon');
+    expect(staerke(linien, 'moon')).toBe(BAHN_DECKKRAFT_HIMMEL);
+    expect(shaderVon(linien, 'moon').uniforms['uVerlauf']!.value).toBe(0);
   });
 });
 

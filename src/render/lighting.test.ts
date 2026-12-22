@@ -129,25 +129,26 @@ describe('Standardeinstellung — kein Körper bleibt schwarz', () => {
   // Systemschau (Ziel Sonne, Faktor π, den Three mit 1/π wieder kürzt):
   // die eine Ansicht, in der alle Körper mit einer gemeinsamen Belichtung
   // nebeneinander stehen. Dort und nur dort entscheidet der Ausgleich über
-  // Sichtbarkeit. Kriterium des Entwurfs (Abschnitt 5) für diese Ansicht:
-  // fernster Planet über 40 von 255 auf der Tagseite, über 12 auf der
-  // Nachtseite — nach ACES und sRGB entspricht das linear rund 0,039 bzw.
-  // 0,013 für eine weiße Fläche.
+  // Sichtbarkeit. Kriterium für die Tagseite: fernster Planet über 40 von
+  // 255, nach ACES und sRGB linear rund 0,039 für eine weiße Fläche. Für die
+  // Nachtseite gilt seit der dunkleren Voreinstellung (nightFill 0,12) nur
+  // noch: nicht schwarz. Linear 0,007 sind bei einer weißen Fläche rund 4 von 255;
+  // wer einen Körper ansteuert, sieht ihn mit eigener Belichtung.
   //
   // Nachgerechnet mit DEFAULT_STATE.display (lightCompensation 0,7) bei
   // Preset „Realistisch", jd = J2000 — dem Preset mit den größten Abständen
   // und genau dem von STANDARD/abstandKm verwendeten Zustand:
   //
-  //   Körper     Abstand [AE]  dayLevel  Nachtseite  Schranke 0,06 / 0,015
-  //   Ceres      2,55          0,5708    0,1427      besteht deutlich
-  //   Neptun     30,12         0,1296    0,0324      besteht
-  //   Pluto      30,20         0,1294    0,0324      besteht
-  //   Haumea     51,35         0,0941    0,0235      besteht
-  //   Makemake   51,45         0,0940    0,0235      besteht
-  //   Eris       97,23         0,0642    0,0160      besteht, 7 % Reserve
+  //   Körper     Abstand [AE]  dayLevel  Nachtseite  Schranke 0,06 / 0,007
+  //   Ceres      2,55          0,5708    0,0685      besteht deutlich
+  //   Neptun     30,12         0,1296    0,0156      besteht
+  //   Pluto      30,20         0,1294    0,0155      besteht
+  //   Haumea     51,35         0,0941    0,0113      besteht
+  //   Makemake   51,45         0,0940    0,0113      besteht
+  //   Eris       97,23         0,0642    0,0077      besteht, 7 % Reserve
   //
-  // Die Schranken liegen über dem Kriterium des Entwurfs (0,039 / 0,013)
-  // und 7 % unter Eris, dem fernsten Körper des Katalogs. Damit prüft der
+  // Die Schranken liegen über dem Kriterium der Tagseite (0,039)
+  // und 7 bis 10 % unter Eris, dem fernsten Körper des Katalogs. Damit prüft der
   // Block ALLE Körper — die frühere Ausnahme für Eris (bei 0,85 kalibrierte
   // 30-%-Schranke, die Eris mit 0,2533 verfehlte) entfällt. Ein künftiger
   // Fehler, der das Niveau eines fernen Körpers um mehr als diese Reserve
@@ -179,11 +180,11 @@ describe('Standardeinstellung — kein Körper bleibt schwarz', () => {
     }
   });
 
-  it('hält jede Nachtseite bei jedem Preset über 1,5 % der Helligkeit — auch Eris', () => {
+  it('hält jede Nachtseite bei jedem Preset über 0,7 % der Helligkeit — auch Eris', () => {
     for (const preset of presets) {
       for (const body of koerper) {
         const l = bodyLighting(abstandKm(body.id, SCALE_PRESETS[preset]), STANDARD);
-        expect(l.emissiveIntensity * Math.PI / STANDARD.brightness, `${body.id} @ ${preset}`).toBeGreaterThan(0.015);
+        expect(l.emissiveIntensity * Math.PI / STANDARD.brightness, `${body.id} @ ${preset}`).toBeGreaterThan(0.007);
       }
     }
   });

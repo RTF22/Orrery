@@ -249,20 +249,36 @@ validity; how they differ from osculating elements is explained in
 
 ## In the model
 
-- **Time:** The clock keeps Julian days, displays them as a date in UTC and uses the same number
-  as TDB in the orbital elements and as the time argument of rotation. Without a link or a saved
-  session it starts at JD 2,451,545.0, displayed as 1 January 2000, 12 h UTC; J2000.0, however, is
-  12 h TT ([Petit and Luzum 2010](literatur:petit-2010), section 5.3.1). The orbits therefore miss
-  TT − UTC = 69.184 s today, and TDB differs from TT by milliseconds only: the Earth lags 2.8″ in
-  longitude, the Moon 38″. For the rotation of the Earth, UT1 would be the correct argument, which
-  differs from UTC by at most 0.9 s.
-- **Frame:** All orbits and poles are computed in JPL's fixed ecliptic of J2000, the ICRF rotated
-  by 84,381.448″ without frame bias. The elements of the planets, the dwarf planets and all moons
-  except the Earth's Moon come from JPL sources ([Orbital elements](thema:bahnelemente)); Orrery
-  rotates the equatorial poles by the same angle and so stays within the frame of its data.
-  Precession and nutation are missing. For orbits in the fixed frame this is correct; the Earth's
-  pole, however, stands still as a result (see Earth), and the lunar rates after Meeus are reduced
-  by the precession (see lunar node).
+- **Time:** The clock keeps Julian days and displays them as a date in UTC. The orbits are computed
+  in TT $= \mathrm{UTC} + \Delta T$, with ΔT from the polynomials of Espenak and Meeus from −500 to
+  2150 and from the parabola $-20 + 32\,u^2$ with $u = (y - 1820)/100$ and $y$ the year outside
+  that range ([Espenak and Meeus 2006](literatur:espenak-2006), section 2.7); TDB is taken as TT,
+  the two differ by at most 2 ms. The rotation of the Earth is computed in UT with UT1 ≈ UTC
+  (difference below 0.9 s), that of all other bodies in TT because the IAU elements count in TDB
+  days. Without a link or a saved session the clock starts at the computer's current time. Only a link
+  whose parameter `p` names no time and which contains no `date` either sets it to JD 2,451,545.0,
+  displayed as 1 January 2000, 12 h UTC; J2000.0, however, is 12 h TT
+  ([Petit and Luzum 2010](literatur:petit-2010), section 5.3.1), so at that moment the orbits are
+  evaluated 63.9 s after J2000.0. For 2026 the polynomial for 2005 to 2050 gives about 75.5 s instead of the
+  measured about 69 s; the orbits therefore run about 6 s ahead, the Earth by 0.25″ (about 180 km)
+  in heliocentric and the Moon by 3″ to 4″ (about 6 km) in geocentric longitude.
+- **Frame:** Orbits and poles are computed in JPL's fixed ecliptic of J2000, the ICRF rotated
+  by 84,381.448″ without frame bias. The elements of the planets (those of the Earth only for the
+  drawn orbit), the dwarf planets and all moons except the Earth's Moon come from JPL sources
+  ([Orbital elements](thema:bahnelemente)); Orrery rotates the equatorial poles by the same angle
+  and so stays within the frame of its data. Nutation is missing. Precession is contained in the
+  pole and prime meridian of the Earth and in the positions of the Earth and the Moon (Meeus,
+  ch. 21); all other bodies have fixed poles.
+- **Positions of Earth and Moon:** Orrery computes the centre of the Earth from the truncated series
+  VSOP87D with 195 terms ([Bretagnon and Francou 1988](literatur:bretagnon-1988); tables after
+  [Meeus 1998](literatur:meeus-1998), appendix III) and the Moon relative to it after Meeus, ch. 47
+  (tables 47.A and 47.B with 60 terms each); both series refer to the mean equinox of date and are
+  rotated into the fixed ecliptic of J2000 with the ecliptic precession (eqs. 21.5 to 21.7).
+  With correct TT the Earth deviates from JPL Horizons by at most 295 km from 1900 to 2044 (25
+  epochs, about 0.4″), the Moon by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from
+  2000 to 2050 (26 epochs). A shadow that falls on a body at time $t$ comes from the caster at time
+  $t - d/c$; the positions themselves stay geometric, without light time to the observer and
+  without aberration. All other bodies move on orbital elements.
 - **Reference planes:** The planets, the Moon and five dwarf planets including Pluto have elements
   referred to the ecliptic of J2000; the other 20 moons are referred to the equator of their parent
   body with its fixed pole. There is no separate Laplace plane (details in
@@ -276,18 +292,22 @@ validity; how they differ from osculating elements is explained in
   and +4067.6168° per century.
   Against the fixed ecliptic of J2000, the osculating elements from DE441 for 1900 to 2100 give
   rates of −1935.53° and +4067.63° per century. The mean longitude grows at the rate from the
-  sidereal month and thus likewise in the fixed frame.
+  sidereal month and thus likewise in the fixed frame. These rates determine the drawn ellipse and
+  the axial tilt of the Moon; its position follows the series of Meeus without a rate reduction.
 - **Poles and rotation:** Poles are stored as fixed right ascension and declination without rates
-  or periodic terms. The rotation phase is zero at the epoch for all 35 bodies and grows with a
-  fixed period. It is counted not from $Q$ but from the direction into which the shortest rotation
-  of the sphere onto the body's pole carries the centre of the map; excluding the Earth, depending
-  on the pole this lies between 2° (Callisto) and 173° (Pluto and Charon) from $Q$. $W_0$ from the
-  IAU model is not used: from 2026 to 2036 the map centre of the Moon points between 31° and 44°
-  away from the direction to the Earth.
-- **Earth:** Orrery rotates the Earth uniformly with 23.9345 h, 0.101 s longer than one cycle of
-  the Earth rotation angle, about the fixed ICRF pole; by now the celestial pole has moved about
-  0.15° away from it (see precession). At JD 2,451,545.0 Greenwich points to right
-  ascension 0° instead of 280.46°: the globe is rotated 79.5° too far east, on 17 September 2026 by
-  75.4°. Further simplifications: [Limits of the model](thema:modell).
+  or periodic terms. For the 34 bodies other than the Earth the rotation phase is zero at the epoch
+  and grows with a fixed period. It is counted not from $Q$ but from the direction into which the
+  shortest rotation of the sphere onto the body's pole carries the centre of the map; depending on
+  the pole this lies between 2° (Callisto) and 173° (Pluto and Charon) from $Q$. $W_0$ from the
+  IAU model is not used: from 2026 to 2036 the map centre of the Moon points between 29.0° and
+  45.4° away from the direction to the Earth (longitude 29.0° to 45.1°).
+- **Earth:** Orrery rotates the Earth by the mean sidereal time of Greenwich from UT (Meeus,
+  eq. 12.4, IAU 1982; 1900 to 2100 at most 0.02 s from the IAU 2006 polynomial,
+  [Petit and Luzum 2010](literatur:petit-2010), eq. 5.32) about the pole of date, which on
+  17 September 2026 lies about 0.15° from the J2000 pole (see precession). The prime meridian of
+  the map lies over Greenwich, latitudes are geodetic after WGS84, and the display stays a sphere.
+  Polar motion is missing, as is nutation, whose largest term is 17.2″ in longitude
+  ([Petit and Luzum 2010](literatur:petit-2010), table 5.3a). Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
+  latitude from those of JPL Horizons. Further simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

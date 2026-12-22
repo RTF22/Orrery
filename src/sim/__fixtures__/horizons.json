@@ -4,7 +4,7 @@
   "toleranzKm": {
     "mercury": 12000,
     "venus": 20000,
-    "earth": 25000,
+    "earth": 500,
     "mars": 80000,
     "jupiter": 2500000,
     "saturn": 9000000,

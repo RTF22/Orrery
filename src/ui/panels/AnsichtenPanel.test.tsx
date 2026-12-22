@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { Activity } from 'react';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { AnsichtenPanel } from './AnsichtenPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
@@ -9,6 +10,7 @@ import { setSprache } from '../i18n';
 import { ablageFake } from '../../test/ablageFake';
 import { flugWiederherstellungMelden } from '../../render/camera/controller';
 import { startCinema } from '../cinemaControl';
+import { useInfoWahl } from '../info/infoWahl';
 
 vi.mock('../../render/camera/controller', async (original) => ({
   ...(await original<typeof import('../../render/camera/controller')>()),
@@ -73,6 +75,7 @@ describe('AnsichtenPanel: speichern und laden', () => {
     const ablage = mitAnsichten([
       { name: 'Saturn', state: { scale: { sizeScale: 7, preset: null }, camera: { targetId: 'saturn', mode: 'attached' } } },
     ]);
+    useInfoWahl.setState({ gewaehlt: false });
     const s = useStore.getState();
     s.setTime({ jd: 2461294.5, paused: true });
     s.setDisplay({ orbits: false });
@@ -89,6 +92,7 @@ describe('AnsichtenPanel: speichern und laden', () => {
     expect(z.time.paused).toBe(true);
     expect(z.quality.tier).toBe('high');
     expect(z.ui.language).toBe('en');
+    expect(useInfoWahl.getState().gewaehlt).toBe(true);
   });
 
   it('meldet der Kamera beim Laden eine Wiederherstellung, damit ein laufender Flug ruhig hinübergleitet (Abnahme Flug Etappe 2, §7 Frage 4)', () => {
@@ -98,9 +102,11 @@ describe('AnsichtenPanel: speichern und laden', () => {
     ]);
     useStore.getState().setCamera({ mode: 'fly' });
     render(<AnsichtenPanel ablage={ablage} />);
+    useInfoWahl.setState({ gewaehlt: false });
     expect(flugWiederherstellungMelden).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Ansicht laden: Flug' }));
     expect(useStore.getState().camera.fly.x).toBe(4e7);
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
     expect(flugWiederherstellungMelden).toHaveBeenCalledTimes(1);
   });
 
@@ -169,6 +175,18 @@ describe('AnsichtenPanel: umbenennen', () => {
   });
 });
 
+it('zeigt nach der Demo keine schwebenden Löschungen mehr', () => {
+  const ablage = mitAnsichten([{ name: 'Saturn', state: {} }, { name: 'Mars', state: {} }]);
+  const panel = (mode: 'visible' | 'hidden'): React.JSX.Element => <Activity mode={mode}><AnsichtenPanel ablage={ablage} /></Activity>;
+  const { rerender } = render(panel('visible'));
+  fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+  rerender(panel('hidden'));
+  expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Mars']);
+  rerender(panel('visible'));
+  expect(screen.queryByText(/Saturn/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Ansicht laden: Mars' })).toBeTruthy();
+});
+
 describe('AnsichtenPanel: löschen mit Rückgängig', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
@@ -197,6 +215,27 @@ describe('AnsichtenPanel: löschen mit Rückgängig', () => {
     // Beide Fristen laufen im selben Zug ab, ohne Render dazwischen.
     act(() => { vi.advanceTimersByTime(5000); });
     expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus']);
+  });
+
+  it('löscht sofort, wenn das Menü vor Ablauf der Frist schließt', () => {
+    const ablage = mitAnsichten([{ name: 'Saturn', state: {} }, { name: 'Venus', state: {} }]);
+    const { unmount } = render(<AnsichtenPanel ablage={ablage} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    unmount();
+    expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus']);
+  });
+
+  it('schreibt beim Aushängen mitten im Import den gelöschten Eintrag nicht zurück', async () => {
+    const ablage = mitAnsichten([{ name: 'Saturn', state: {} }, { name: 'Venus', state: {} }]);
+    const { unmount, container } = render(<AnsichtenPanel ablage={ablage} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    let fertig: (text: string) => void = () => {};
+    const datei = { name: 'a.json', size: 10, text: () => new Promise<string>((r) => { fertig = r; }) };
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [datei] } });
+    unmount();
+    fertig(JSON.stringify({ format: EXPORT_FORMAT, version: 1, ansichten: [{ name: 'Mars', state: {} }] }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus', 'Mars']);
   });
 
   it('Rückgängig stellt die Zeile wieder her', () => {

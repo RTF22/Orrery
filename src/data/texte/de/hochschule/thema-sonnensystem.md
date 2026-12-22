@@ -158,7 +158,7 @@ Planetarium, Planetenmaschine oder, wenn sie nur Sonne, Erde und Mond zeigen, Te
 ([Wikipedia](quelle:wikipedia-de-orrery)). Kein bekanntes Orrery ist maßstabsgetreu — bei echten
 Größenverhältnissen blieben die Planetenkugeln unsichtbar klein —, und auch dieses Programm
 vergrößert Körper und staucht Abstände; anders als ein Räderwerk berechnet es die Stellungen aber
-laufend aus Bahnelementen statt sie über feste Zahnradverhältnisse anzunähern.
+laufend aus Bahnelementen (Erde und Erdmond aus Reihen) statt sie über feste Zahnradverhältnisse anzunähern.
 
 ## Offene Fragen
 
@@ -192,7 +192,10 @@ Zwergplaneten (gezählt in `src/data/index.ts`). Es fehlen praktisch alle übrig
 Wolke sowie die Heliosphäre als eigene Struktur — deckt sich mit dem, was
 [Entstehung des Sonnensystems](thema:entstehung) im eigenen Abschnitt „Im Modell" schon für die
 beiden Gürtel beschreibt. Die Sonne steht fest im Ursprung, nicht im tatsächlichen, wandernden
-Schwerpunkt (oben); jeder Körper läuft für sich allein, ohne gegenseitige Störungen.
+Schwerpunkt (oben); jeder Körper läuft für sich allein, ohne gegenseitige Störungen. Ausnahmen
+sind Erde und Erdmond: Die Erde folgt der VSOP87D, einer an die numerische Integration DE200
+angepassten Lösung der Planetenbewegung, der Erdmond der Reihe von Meeus mit Evektion, Variation
+und jährlicher Gleichung.
 
 Kameraszenen, die sich an der Ausdehnung des Systems orientieren, beziehen ihren Radius
 ausdrücklich auf den äußersten *Planeten* — Neptun, `AEUSSERSTER_PLANET` in
@@ -206,11 +209,11 @@ rund 38,2 zu 1 beziehungsweise 21,8 zu 1 sinkt (eigene Nachrechnung mit der Form
 `src/sim/scale.ts`; Einzelheiten unter [Grenzen des Modells](thema:modell)).
 
 Dieser Text ist zugleich der Starttext des Hochschul-Tabs: Ohne einen Link und ohne eine
-gemerkte Sitzung, nach einem Klick auf „Zurücksetzen" und nach einem Klick auf die Wurzel des
-Objektbaums setzt der Code das Thema ausdrücklich auf `sonnensystem` (`SYSTEM_THEMA` in
+gemerkte Sitzung, nach einem Klick auf „Zurücksetzen" und nach einem Klick auf „Ganzes System" in
+der Körperliste setzt der Code das Thema ausdrücklich auf `sonnensystem` (`SYSTEM_THEMA` in
 `src/data/themen.ts`, verwendet für Start und Zurücksetzen in `src/app/persistenz.ts` und
-`src/store/persist.ts`, für den Wurzelklick in `src/ui/kamerafahrt.ts`) — wer das Programm
-öffnet, ohne ein bestimmtes Ziel mitzubringen, liest zuerst diesen Text. Eine Draufsicht
+`src/store/persist.ts`, für „Ganzes System" in `src/ui/kamerafahrt.ts`) — solange die Startansicht
+gilt, zeigt der Infotext diesen Text. Eine Draufsicht
 in Bewegung zeigt [Das System von oben](szene:systemblick).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

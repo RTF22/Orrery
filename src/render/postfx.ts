@@ -23,6 +23,26 @@ export function bloomStrengthFor(tier: QualityTier): number {
   }
 }
 
+/**
+ * Proben je Pixel für die Kantenglättung im Zwischenpuffer. Das `antialias`
+ * des Renderers wirkt nur auf die Leinwand, die Szene entsteht aber in einem
+ * Zwischenziel des Composers.
+ */
+export function msaaProbenFuer(tier: QualityTier): number {
+  return tier === 'low' ? 0 : 4;
+}
+
+/**
+ * Proben je Pixel im Zwischenpuffer des Leuchtens. Er enthält neben dem
+ * Streulicht das Sonnenbild selbst; ungeglättet addiert, bringt er einen Teil
+ * der Stufen am Sonnenrand zurück. Geglättet wird er trotzdem nur auf hoher
+ * Stufe: Ein zweiter Puffer mit vier Proben belegt bei 2560×1440 rund 180 MB
+ * Grafikspeicher, zu viel für Handys, die auf mittlerer Stufe laufen.
+ */
+export function msaaProbenLeuchten(tier: QualityTier): number {
+  return tier === 'high' ? msaaProbenFuer(tier) : 0;
+}
+
 export interface PostFx {
   render: () => void;
   setBloom: (an: boolean, tier?: QualityTier) => void;
@@ -86,7 +106,7 @@ export type MaterialSicherung = Map<THREE.Object3D, THREE.Material | THREE.Mater
  * Bahnlinie, künftiger Zusatz) nie vergessen wird.
  *
  * Durchsichtige Objekte (Ringe mit ihrem Alphakanal aus der Ringtextur,
- * Bahnlinien mit fester Deckkraft 0,45, das Sternenfeld mit weichen
+ * Bahnlinien mit ihrem Deckkraftverlauf, das Sternenfeld mit weichen
  * Punktkreisen) werden bewusst NICHT geschwärzt, sondern für den Durchgang
  * ausgeblendet: Ein deckend schwarzes Ersatzmaterial hätte eine feste
  * Deckkraft und würde ihre echte — bei den Ringen sogar pixelgenau aus der
@@ -176,6 +196,24 @@ export function createPostFx(ctx: RenderContext): PostFx {
   let an = true;
   let stufe: QualityTier = 'medium';
 
+  // Geglättet wird in beiden Composern nur renderTarget2: Ihr RenderPass
+  // schreibt in den Lesepuffer (needsSwap = false), und das ist in jedem Bild
+  // renderTarget2 — im letzten Composer, weil Kombinieren und Ausgabe die Puffer
+  // zusammen zweimal tauschen, im Leucht-Composer, weil dort kein Durchgang
+  // tauscht. Ein Durchgang mehr oder weniger mit Tausch würde das brechen (siehe
+  // postfx.test.ts).
+  const glaette = (ziel: THREE.WebGLRenderTarget, proben: number): void => {
+    if (ziel.samples === proben) return;
+    ziel.samples = proben;
+    // Erst das Freigeben lässt three.js das Ziel mit der neuen Probenzahl anlegen.
+    ziel.dispose();
+  };
+  const glaetteFuer = (tier: QualityTier): void => {
+    glaette(bloomComposer.renderTarget2, msaaProbenLeuchten(tier));
+    glaette(finalComposer.renderTarget2, msaaProbenFuer(tier));
+  };
+  glaetteFuer(stufe);
+
   const bloomAktiv = (): boolean => an && bloomStrengthFor(stufe) > 0;
 
   // Über die Frames hinweg wiederverwendet statt pro Bild neu angelegt —
@@ -203,6 +241,7 @@ export function createPostFx(ctx: RenderContext): PostFx {
       stufe = tier;
       bloom.strength = bloomStrengthFor(tier);
       bloom.enabled = bloomAktiv();
+      glaetteFuer(tier);
     },
     resize: () => {
       ctx.renderer.getSize(groesse);

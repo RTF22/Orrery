@@ -1,4 +1,5 @@
 import { bodyIndex } from '../data';
+import { ereignisZuKennung } from '../data/ereignisse';
 import { SCENES } from '../data/scenes';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../sim/geozentrisch';
 import { positionAt } from '../sim/orbit';
@@ -6,11 +7,12 @@ import { fokusAbstand } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
 import type { Body } from '../sim/types';
 import { dateToJd, jdToDate, imZeitbereich } from '../sim/time';
+import { ankunftsWinkel } from './ankunft';
 import { DEFAULT_STATE } from './index';
 import { decodePatch, encodePatch, mergePatch } from './serialize';
 import { istPlain } from './pruefer';
 import type { Plain } from './pruefer';
-import { patchFuer } from './persist';
+import { patchFuer, startJd } from './persist';
 import type { AppState } from './types';
 
 /**
@@ -19,11 +21,13 @@ import type { AppState } from './types';
  * einziger der bekannten Schlüssel einen gültigen Wert trug — dann verhält
  * sich das Fragment wie ein beschädigter Link und der Aufrufer fällt auf die
  * gemerkte Sitzung zurück. `szeneId` ist die Kennung aus `scene`, wenn sie im
- * Szenenkatalog vorkommt.
+ * Szenenkatalog vorkommt. `ereignisId` ist die Kennung aus `event`, wenn sie
+ * im Ereigniskatalog vorkommt und kein gültiges `scene` Vorrang hat.
  */
 export interface FragmentErgebnis {
   patch: Plain | null;
   szeneId: string | null;
+  ereignisId: string | null;
 }
 
 /**
@@ -31,7 +35,9 @@ export interface FragmentErgebnis {
  * Schlüssel und Wert werden einzeln URL-dekodiert; scheitert das (kaputte
  * Prozent-Folge), bleibt der rohe Text stehen — er fällt dann ohnehin bei der
  * Feldprüfung durch. Bei doppeltem Schlüssel zählt der erste Eintrag, ein
- * Paar ohne „=" gilt als Schlüssel mit leerem Wert.
+ * Paar ohne „=" gilt als Schlüssel mit leerem Wert. Was beim Kopieren aus
+ * einem Text an den Wert geraten ist (Leerzeichen, Satz- und
+ * Anführungszeichen am Ende), fällt weg; kein gültiger Wert endet so.
  */
 function paare(inhalt: string): Map<string, string> {
   const ergebnis = new Map<string, string>();
@@ -49,7 +55,7 @@ function paare(inhalt: string): Map<string, string> {
       }
     };
     const schluessel = dekodieren(rohSchluessel);
-    if (!ergebnis.has(schluessel)) ergebnis.set(schluessel, dekodieren(rohWert));
+    if (!ergebnis.has(schluessel)) ergebnis.set(schluessel, dekodieren(rohWert).trim().replace(/[^\w-]+$/, ''));
   }
   return ergebnis;
 }
@@ -141,14 +147,17 @@ function wirksamerMassstab(grundlage: Plain): ScaleSettings {
  * Kamerapatch für `body`: Ziel und Modus wie beim Klick in der Körperliste
  * (ui/kamerafahrt.ts, `fahreZu`) — geheftet, kein eingefrorener Zeitpunkt,
  * Abstand nach `fokusAbstand` (sim/scale.ts, derselbe Weg wie beim Klick).
- * Azimut und Elevation bleiben unangetastet, genau wie beim Klick. Ein
- * gewähltes Thema verfällt dabei wie beim Klick auch.
+ * Ohne eigenen Blickwinkel in der Grundlage zeigt der Link wie der Klick die
+ * beleuchtete Seite zum wirksamen Zeitpunkt; ein Winkel aus `p` bleibt. Ein
+ * gewähltes Thema verfällt wie beim Klick.
  */
-function koerperPatch(koerper: Body, massstab: ScaleSettings): Plain {
+function koerperPatch(koerper: Body, massstab: ScaleSettings, jd: number, winkelVorhanden: boolean): Plain {
+  const winkel = winkelVorhanden || koerper.id === 'sun'
+    ? {} : ankunftsWinkel(koerper.id, jd, massstab, DEFAULT_STATE.camera.elevation);
   return {
     camera: {
       targetId: koerper.id, mode: 'attached', freezeJd: null,
-      distance: fokusAbstand(koerper, massstab),
+      distance: fokusAbstand(koerper, massstab), ...winkel,
     },
     ui: { info: { thema: null } },
   };
@@ -175,14 +184,17 @@ function himmelsKoerperPatch(koerper: Body, jd: number): Plain {
 
 /**
  * Wertet ein URL-Fragment mit lesbaren Parametern aus (`p`, `date`, `body`,
- * `scene`, `lang`, `ui`, `view`, Reihenfolge beliebig, unbekannte Schlüssel werden
+ * `scene`, `event`, `lang`, `ui`, `view`, Reihenfolge beliebig, unbekannte Schlüssel werden
  * ignoriert). `p` ist die Grundlage; `date` und `body` überschreiben ihre
  * Felder nur, wenn sie vom Zeitpunkt bzw. Körper aus `p` abweichen — stimmen
  * sie überein, bleibt `p` maßgeblich (Kamera, Abstand, Winkel, Uhrstand samt
  * Pause), weil der Knopf (`lesbarerLink`) `date`/`body` immer als lesbares
  * Abbild desselben Zustands daneben legt. `lang` überschreibt immer. Bei
  * gültigem `scene` zählen `date` und `body` nicht, das Kino startet
- * stattdessen mit dieser Szene. `ui=off` (Präsentationsmodus, Feature
+ * stattdessen mit dieser Szene. Ein gültiges `event` (Kennung aus dem
+ * Ereigniskatalog) startet die Ereignisansicht und verdrängt `date`, `body`
+ * und `view`; ein gültiges `scene` hat vor `event` Vorrang, eine unbekannte
+ * Kennung zählt nicht. `ui=off` (Präsentationsmodus, Feature
  * Einbettung Schritt 1 — nur dieser eine Wert zählt, wie bei jedem anderen
  * Schlüssel mit ungültigem Wert) setzt `ui.hidden: true` und überschreibt
  * damit ein `p`, das die Oberfläche zeigen wollte; es gilt wie `lang`
@@ -195,17 +207,22 @@ function himmelsKoerperPatch(koerper: Body, jd: number): Plain {
  * enthält es eines, ist `patch` nur dann `null`, wenn kein einziger
  * Schlüssel einen gültigen Wert ergab. Wirft die Auswertung, gilt das
  * Fragment ebenso als ungültig: Ein Link darf den Start nie verhindern.
+ *
+ * `jetztJd` ist der Zeitpunkt für Fragmente ohne gültiges `p`: Er gilt, soweit
+ * kein `date` ihn ersetzt, mit laufender Uhr, und macht für sich allein kein
+ * Fragment gültig. Ein `p` ohne `time.jd` meint dagegen J2000, weil der Link
+ * nur Abweichungen vom Standard führt. Ohne `jetztJd` bleibt es beim Standard.
  */
-export function fragmentAuswerten(hash: string): FragmentErgebnis | null {
+export function fragmentAuswerten(hash: string, jetztJd?: number): FragmentErgebnis | null {
   if (!hash.startsWith('#')) return null;
   try {
-    return fragmentLesen(hash);
+    return fragmentLesen(hash, jetztJd);
   } catch {
-    return { patch: null, szeneId: null };
+    return { patch: null, szeneId: null, ereignisId: null };
   }
 }
 
-function fragmentLesen(hash: string): FragmentErgebnis {
+function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgebnis {
   const eintraege = paare(hash.slice(1));
   let gueltig = false;
 
@@ -218,9 +235,17 @@ function fragmentLesen(hash: string): FragmentErgebnis {
   const szeneId = szeneWert !== undefined && SCENES.some((s) => s.id === szeneWert) ? szeneWert : null;
   if (szeneId !== null) gueltig = true;
 
-  let overlay: Plain = {};
+  const ereignisRoh = szeneId === null ? eintraege.get('event') : undefined;
+  const ereignisId = ereignisRoh !== undefined && ereignisZuKennung(ereignisRoh) ? ereignisRoh : null;
+  if (ereignisId !== null) gueltig = true;
 
-  if (szeneId === null) {
+  // Steht vor der Auswertung von view und body, damit die Blickrichtung zum
+  // eingesetzten Zeitpunkt gehört.
+  let overlay: Plain = patchGrundlage === null && jetztJd !== undefined
+    ? { time: { jd: startJd(jetztJd) } }
+    : {};
+
+  if (szeneId === null && ereignisId === null) {
     // Blick von der Erde (Entwurf geozentrische Sicht §4.4): nur dieser eine Wert zählt.
     const himmel = eintraege.get('view') === 'geo';
     if (himmel) {
@@ -263,9 +288,12 @@ function fragmentLesen(hash: string): FragmentErgebnis {
       const basisZiel = istPlain(grundKamera) && typeof grundKamera.targetId === 'string'
         ? grundKamera.targetId : null;
       if (basisZiel !== koerper.id) {
+        const jdWirksam = wirksamesJd(mergePatch(grundlage, overlay));
+        const winkelVorhanden = istPlain(grundKamera)
+          && (grundKamera.azimuth !== undefined || grundKamera.elevation !== undefined);
         overlay = mergePatch(overlay, himmel
-          ? himmelsKoerperPatch(koerper, wirksamesJd(mergePatch(grundlage, overlay)))
-          : koerperPatch(koerper, wirksamerMassstab(grundlage)));
+          ? himmelsKoerperPatch(koerper, jdWirksam)
+          : koerperPatch(koerper, wirksamerMassstab(grundlage), jdWirksam, winkelVorhanden));
       }
     } else if (himmel) {
       // Weder body noch Blick in p: der Blick zeigt wie beim Knopf zur
@@ -296,8 +324,8 @@ function fragmentLesen(hash: string): FragmentErgebnis {
     gueltig = true;
   }
 
-  if (!gueltig) return { patch: null, szeneId: null };
-  return { patch: mergePatch(grundlage, overlay), szeneId };
+  if (!gueltig) return { patch: null, szeneId: null, ereignisId: null };
+  return { patch: mergePatch(grundlage, overlay), szeneId, ereignisId };
 }
 
 /**

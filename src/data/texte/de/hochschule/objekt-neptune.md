@@ -180,7 +180,7 @@ stehen dort.
 ## Entstehung und Entwicklung
 
 Wie die übrigen Riesenplaneten entstand Neptun vermutlich näher an der Sonne und wanderte im
-Nizza-Modell nach außen. Nach der Übersicht, die diese Etappe zugrunde legt, begann Neptun bei etwa
+Nizza-Modell nach außen. Nach der Übersicht, die dieser Text zugrunde legt, begann Neptun bei etwa
 20 bis 25 AE, ein möglicher zusätzlicher, seither aus dem System geworfener fünfter Eisriese bei etwa
 10 AE, und die alles auslösende Instabilität setzte ein, als Neptun etwa 27,7 AE erreichte
 ([Entstehung](thema:entstehung)). Bei dieser Auswanderung fing Neptun Pluto und die übrigen Plutinos in

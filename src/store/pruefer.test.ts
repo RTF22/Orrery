@@ -188,3 +188,23 @@ describe('pruefeZustand — ton', () => {
     expect(pruefeZustand({ display: { spuren: 'ja' } })).toEqual({});
   });
 });
+
+describe('pruefeZustand: ui.zentrallinie ist nie extern setzbar', () => {
+  it('verwirft ui.zentrallinie unabhängig vom Wert', () => {
+    expect(pruefeZustand({ ui: { zentrallinie: true } })).toEqual({});
+    expect(pruefeZustand({ ui: { zentrallinie: true, language: 'en' } })).toEqual({ ui: { language: 'en' } });
+  });
+});
+
+describe('pruefeZustand: ui.ereignis ist nie extern setzbar', () => {
+  it('verwirft ui.ereignis samt Objektwert und Unterpfaden', () => {
+    expect(pruefeZustand({ ui: { ereignis: { kennung: 'sofi-2027-08-02', stopJd: 5 } } })).toEqual({});
+    expect(pruefeZustand({ ui: { ereignis: null } })).toEqual({});
+    expect(pruefeZustand({ ui: { ereignis: { kennung: 'x', stopJd: null }, language: 'en' } })).toEqual({ ui: { language: 'en' } });
+  });
+});
+
+it('pruefeZustand — ui.demoBeiRuhe: nur Wahrheitswerte', () => {
+  expect(pruefeZustand({ ui: { demoBeiRuhe: false } })).toEqual({ ui: { demoBeiRuhe: false } });
+  expect(pruefeZustand({ ui: { demoBeiRuhe: 'nein' } })).toEqual({});
+});

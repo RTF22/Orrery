@@ -103,6 +103,8 @@ describe('Szenenkatalog — Invarianten über alle Szenen', () => {
   });
 });
 
+const HEUTE = 2461396.5; // 22.12.2026
+
 describe('Szenen — Stichproben', () => {
   it('stellt die Ringkantenszene tatsächlich in die Ringebene', () => {
     const s = SCENES.find((x) => x.id === 'saturn-ringkante')!;
@@ -148,39 +150,30 @@ describe('Szenen — Stichproben', () => {
     expect(Math.abs(s.variation.azimuthDeg[1])).toBeLessThanOrEqual(10);
   });
 
-  it('richtet Enceladus-hell auf die berechnete Sonnenrichtung aus', () => {
-    const s = SCENES.find((x) => x.id === 'enceladus-hell')!;
-    // Richtung Saturn→Sonne zur Epoche J2000 (aus Saturns Bahnelementen über
-    // positionInParentFrame nachgerechnet, siehe Szenen-Kommentar): Azimut
-    // 225,58°. Enge Streuung, sonst zeigt die Kamera bei rund der Hälfte
-    // der Ziehungen die unbeleuchtete Seite (der behobene Fehler).
-    expect(s.params.azimuthDeg).toBeCloseTo(225.58, 1);
-    expect(s.variation.azimuthDeg[0]).toBe(-20);
-    expect(s.variation.azimuthDeg[1]).toBe(20);
-  });
-
-  it('richtet Triton-rückwärts auf die berechnete Sonnenrichtung aus', () => {
-    const s = SCENES.find((x) => x.id === 'triton-rueckwaerts')!;
-    // Richtung Neptun→Sonne zur Epoche J2000, dieselbe Herleitung wie bei
-    // Enceladus (siehe Szenen-Kommentar): Azimut 123,92°.
-    expect(s.params.azimuthDeg).toBeCloseTo(123.92, 1);
-    expect(Math.abs(s.variation.azimuthDeg[0])).toBeLessThanOrEqual(20);
-    expect(Math.abs(s.variation.azimuthDeg[1])).toBeLessThanOrEqual(20);
-  });
-
-  it('richtet Pluto–Charon auf die berechnete Sonnenrichtung aus', () => {
-    const s = SCENES.find((x) => x.id === 'pluto-charon')!;
-    // Anders als bei Enceladus und Triton wird die Sonnenrichtung hier nicht
-    // als Zahl hinterlegt, sondern aus Plutos Bahnelementen zur Epoche J2000
-    // gerechnet — dieselbe Konvention wie aufKugel() in render/camera/
-    // cinema.ts: Azimut ekliptikal von +x nach +y. Der Befund der Abnahme
-    // (docs/phase3a-abnahme.md): Mit Azimut 0° und Variation 0–360° zeigte
-    // die Szene das Paar in beiden geprüften Ziehungen nahezu unbeleuchtet.
-    const pluto = positionAt('pluto', bodyIndex, J2000);
-    const azimutSonne = ((Math.atan2(-pluto.y, -pluto.x) * 180) / Math.PI + 360) % 360;
-    expect(s.params.azimuthDeg).toBeCloseTo(azimutSonne, 1);
-    expect(Math.abs(s.variation.azimuthDeg[0])).toBeLessThanOrEqual(20);
-    expect(Math.abs(s.variation.azimuthDeg[1])).toBeLessThanOrEqual(20);
+  // Azimut ab der Sonnenrichtung (azimutBezug), Elevation ekliptikal. Der
+  // Phasenwinkel Sonne–Körper–Kamera wird an den Ecken der Streuung geprüft;
+  // unter 70° ist mehr als zwei Drittel der sichtbaren Scheibe beleuchtet.
+  it.each([
+    ['pluto-charon', J2000], ['pluto-charon', HEUTE],
+    ['enceladus-hell', J2000], ['enceladus-hell', HEUTE],
+    ['triton-rueckwaerts', J2000], ['triton-rueckwaerts', HEUTE],
+    ['iapetus-schief', J2000], ['iapetus-schief', HEUTE],
+  ] as const)('%s zeigt die beleuchtete Seite (JD %d)', (id, jd) => {
+    const s = SCENES.find((x) => x.id === id)!;
+    expect(s.azimutBezug).toBe('sonne');
+    expect(s.params.azimuthDeg).toBe(0);
+    expect(s.variation.azimuthDeg).toEqual([-20, 20]);
+    const p = positionAt(s.targetId, bodyIndex, jd);
+    const sonnenElevation = Math.asin(-p.z / Math.hypot(p.x, p.y, p.z));
+    const grad = Math.PI / 180;
+    for (const az of s.variation.azimuthDeg) {
+      for (const versatz of s.variation.elevationDeg) {
+        const el = (s.params.elevationDeg + versatz) * grad;
+        const cosPhase = Math.sin(el) * Math.sin(sonnenElevation)
+          + Math.cos(el) * Math.cos(sonnenElevation) * Math.cos(az * grad);
+        expect(Math.acos(cosPhase) / grad).toBeLessThan(70);
+      }
+    }
   });
 
   it('baut Triton-rückwärts und Iapetus-schief planetenzentriert auf', () => {

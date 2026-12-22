@@ -2,14 +2,6 @@ import { useRef } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 
 interface Props {
-  /** senkrecht: stehender Balken (Breite, dx); waagerecht: liegender Balken (Teilung, dy). */
-  richtung: 'senkrecht' | 'waagerecht';
-  /**
-   * Nur senkrecht: An welcher Kante des Panels sitzt der Griff? Links
-   * (Infopanel, Standard) vergrößert Pfeil links, rechts (Seitenleiste)
-   * Pfeil rechts — die Kante wandert jeweils nach außen.
-   */
-  kante?: 'links' | 'rechts';
   wert: number;
   min: number;
   max: number;
@@ -22,26 +14,23 @@ interface Props {
 }
 
 /**
- * Trenn- und Breitengriff (Entwurf 4c §3.2): role="separator" mit Wert und
+ * Breitengriff (Entwurf 4c §3.2): role="separator" mit Wert und
  * Grenzen, Ziehen per Pointer-Capture, Pfeiltasten in Schritten, Pos1/Ende
- * an die Grenzen. Beim Breitengriff vergrößert der Pfeil nach außen
- * (Infopanel links, Seitenleiste rechts, siehe `kante`), beim Teilungsgriff
- * vergrößert Pfeil runter. Pointer-Ereignisse kommen im Browser ohnehin
- * höchstens einmal je Bild, deshalb keine eigene Drosselung (Ruling 6).
+ * an die Grenzen. Pfeil links vergrößert: Die Kante des Infotexts wandert
+ * nach außen. Pointer-Ereignisse kommen im Browser ohnehin höchstens einmal
+ * je Bild, deshalb keine eigene Drosselung.
  */
 export function Griff(p: Props): React.JSX.Element {
   const start = useRef<{ pos: number; wert: number } | null>(null);
-  const senkrecht = p.richtung === 'senkrecht';
   const begrenze = (w: number): number => Math.min(Math.max(w, p.min), p.max);
   const runde = (w: number): number => Number(w.toFixed(4));
-  const position = (e: PointerEvent): number => (senkrecht ? e.clientX : e.clientY);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>): void => {
     if (e.button !== 0) return;
     // jsdom kennt kein Pointer-Capture; im Browser hält es den Griff auch
     // dann, wenn der Zeiger über die Canvas wandert.
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    start.current = { pos: position(e), wert: p.wert };
+    start.current = { pos: e.clientX, wert: p.wert };
     // preventDefault unterdrückt auch die Standard-Fokussierung eines
     // <div tabIndex={0}> durch den Klick (sonst würde hier die
     // Textauswahl starten) — deshalb den Fokus von Hand setzen, damit
@@ -51,7 +40,7 @@ export function Griff(p: Props): React.JSX.Element {
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>): void => {
     if (start.current === null) return;
-    p.onWert(runde(begrenze(p.ausVersatz(start.current.wert, position(e) - start.current.pos))));
+    p.onWert(runde(begrenze(p.ausVersatz(start.current.wert, e.clientX - start.current.pos))));
   };
   const onPointerUp = (e: PointerEvent<HTMLDivElement>): void => {
     if (start.current === null) return;
@@ -60,12 +49,9 @@ export function Griff(p: Props): React.JSX.Element {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
-    const rechts = p.kante === 'rechts';
-    const groesser = senkrecht ? (rechts ? 'ArrowRight' : 'ArrowLeft') : 'ArrowDown';
-    const kleiner = senkrecht ? (rechts ? 'ArrowLeft' : 'ArrowRight') : 'ArrowUp';
     let neu: number | null = null;
-    if (e.key === groesser) neu = p.wert + p.schritt;
-    else if (e.key === kleiner) neu = p.wert - p.schritt;
+    if (e.key === 'ArrowLeft') neu = p.wert + p.schritt;
+    else if (e.key === 'ArrowRight') neu = p.wert - p.schritt;
     else if (e.key === 'Home') neu = p.min;
     else if (e.key === 'End') neu = p.max;
     if (neu === null) return;
@@ -77,7 +63,7 @@ export function Griff(p: Props): React.JSX.Element {
   return (
     <div
       role="separator"
-      aria-orientation={senkrecht ? 'vertical' : 'horizontal'}
+      aria-orientation="vertical"
       aria-valuenow={p.wert}
       aria-valuemin={p.min}
       aria-valuemax={p.max}
@@ -88,9 +74,7 @@ export function Griff(p: Props): React.JSX.Element {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
-      className={`touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-sky-300/70 ${
-        senkrecht ? 'cursor-col-resize' : 'cursor-row-resize'
-      } ${p.className ?? ''}`}
+      className={`cursor-col-resize touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-sonne/70 ${p.className ?? ''}`}
     />
   );
 }

@@ -6,16 +6,9 @@
  * ohne Seiteneffekt; `baue()` in doku-bauen.ts ruft `seite()` je Seite auf und
  * schreibt die übrigen drei Ausgaben einmal.
  *
- * Farben: aus den Tailwind-Klassen der Panels in src/ui/ abgeleitet (kein
- * eigenes Tailwind-Theme im Projekt, daher die Standardpalette) —
- * Hintergrund `bg-slate-900` (#0f172a) und Text `text-slate-100` (#f1f5f9)
- * aus src/ui/karte/Kartendialog.tsx (Zeile mit `bg-slate-900 text-sm
- * text-slate-100`, der einzige *deckende* Panel-Hintergrund der App — die
- * übrigen Panels legen `bg-slate-900/70` über die 3D-Szene, für eine
- * eigenständige Seite ohne Szene passt die deckende Fassung), gedämpfter Text
- * `text-slate-300` (#cbd5e1) aus src/ui/Kopfzeile.tsx (Statuszeile), Akzent
- * `border-sky-300`/`bg-sky-400` (#7dd3fc/#38bdf8) aus den aktiven Reitern in
- * src/ui/info/InfoPanel.tsx und src/ui/ueberschrift.ts.
+ * Farben: eigene Palette der Doku-Seiten, unabhängig von der Bedienoberfläche
+ * in src/ui/: Hintergrund #0f172a, Text #f1f5f9, gedämpfter Text #cbd5e1,
+ * Akzent #7dd3fc/#38bdf8.
  * Die helle Palette (Entwurf 2026-10-10) steht in doku-farbschema.ts.
  */
 import { FARBSCHEMA_CSS, FARBSCHEMA_SKRIPT, farbschemaKnopf, farbschemaKopf } from './doku-farbschema.ts';
@@ -34,6 +27,11 @@ export const GITHUB_STAMM = 'https://github.com/RTF22/Orrery';
 // 27.09.2026 per 301 dorthin um): einzige Quelle für Canonical, Hreflang, og:url/og:image
 // hier sowie für robots.txt und die Sitemap (doku-bauen.ts).
 export const SEITEN_STAMM = 'https://orrery3d.de';
+
+/** Adresse der Ereignisseite (Finsternisliste) in einer Sprache, absolut wie die Rechtslinks der Fußzeile. */
+export function ereignisAdresse(sprache: Sprache): string {
+  return `${SEITEN_STAMM}/ereignisse/${sprache}/`;
+}
 
 export const DATEI_JE_DOKUMENT: Record<Dokument, string> = {
   entstehung: 'index.html',
@@ -72,6 +70,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       `© Jens Fricke · Code MIT, Texte CC BY-SA 4.0 · Texturen siehe ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.de.md">ASSETS.de.md</a> · ` +
       `<a href="${GITHUB_STAMM}">Quelltext bei GitHub</a> · ` +
+      `<a href="${ereignisAdresse('de')}">Finsternisse 2026–2035</a> · ` +
       `<a href="${RECHTSSEITEN.de.impressum}">Impressum</a> · ` +
       `<a href="${RECHTSSEITEN.de.datenschutz}">Datenschutz</a>`,
   },
@@ -85,6 +84,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       `© Jens Fricke · code MIT, texts CC BY-SA 4.0 · textures see ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.md">ASSETS.md</a> · ` +
       `<a href="${GITHUB_STAMM}">source on GitHub</a> · ` +
+      `<a href="${ereignisAdresse('en')}">Eclipses 2026–2035</a> · ` +
       `<a href="${RECHTSSEITEN.en.impressum}">Legal notice</a> · ` +
       `<a href="${RECHTSSEITEN.en.datenschutz}">Privacy</a>`,
   },
@@ -133,6 +133,77 @@ function bilderVerzoegern(html: string): string {
   });
 }
 
+/** Fußzeile (Absatz mit Lizenz-, Quell-, Ereignis- und Rechtslinks) in einer Sprache. */
+export function fussZeile(sprache: Sprache): string {
+  return `<footer class="fuss">
+<p>${WOERTER[sprache].fuss}</p>
+<p class="fuss-hinweis">${WOERTER[sprache].leseansicht}</p>
+</footer>`;
+}
+
+/**
+ * Sprachumschalter (Inhalt von `nav.sprachwahl`): die andere Sprache verlinkt `../<sprache>/<datei>`;
+ * die Startseite `index.html` verlinkt auf das Verzeichnis `../<sprache>/` (ohne Dateinamen).
+ */
+export function sprachwahlLinks(sprache: Sprache, datei: string): string {
+  const ziel = datei === 'index.html' ? '' : datei;
+  return sprache === 'de'
+    ? `<span aria-current="true">DE</span> | <a href="../en/${ziel}">EN</a>`
+    : `<a href="../de/${ziel}">DE</a> | <span aria-current="true">EN</span>`;
+}
+
+/** Beschriftung des Sprachumschalters (aria-label). */
+export function sprachLabel(sprache: Sprache): string {
+  return WOERTER[sprache].sprachLabel;
+}
+
+export interface KopfDaten {
+  /** Bereits maskierter Seitentitel samt Zusatz, etwa `Chronik · Orrery`. */
+  titelSeite: string;
+  /** Bereits maskierte Beschreibung. */
+  beschreibung: string;
+  adresseEigen: string;
+  adresseDe: string;
+  adresseEn: string;
+  /** Relativer Weg zur Wurzel des Webauftritts (`../../../`), für das Symbol. */
+  wurzel: string;
+  /** Adresse des Stylesheets (relativ). */
+  stylesheet: string;
+  /** Zusätzliches Markup unmittelbar vor `</head>`. */
+  extra?: string;
+}
+
+/** Gemeinsamer `<head>`: Canonical, hreflang, og:*, Symbol, Stylesheet. */
+export function seitenKopf(k: KopfDaten): string {
+  return `<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${k.titelSeite}</title>
+<meta name="description" content="${k.beschreibung}">
+<link rel="canonical" href="${k.adresseEigen}">
+<link rel="alternate" hreflang="de" href="${k.adresseDe}">
+<link rel="alternate" hreflang="en" href="${k.adresseEn}">
+<link rel="alternate" hreflang="x-default" href="${k.adresseEn}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${k.titelSeite}">
+<meta property="og:description" content="${k.beschreibung}">
+<meta property="og:url" content="${k.adresseEigen}">
+<meta property="og:image" content="${SEITEN_STAMM}/doku/making-of/bilder/orrery-saturn.jpg">
+${farbschemaKopf()}
+<link rel="icon" type="image/png" href="${k.wurzel}symbole/orrery-192.png">
+<link rel="stylesheet" href="${k.stylesheet}">
+${k.extra ?? ''}</head>`;
+}
+
+const NOSCRIPT_STIL = `<noscript><style>
+.navknopf{display:none}
+.toc .toc-3{display:list-item!important}
+@media (max-width: 899px){
+.nav{position:static!important;display:block!important;transform:none!important;max-height:none!important;width:auto!important;padding:1rem!important}
+}
+</style></noscript>
+`;
+
 /** Die Seitenvorlage: Kopf, Navigation mit Inhaltsverzeichnis, Inhalt, Fuß. */
 export function seite(d: SeitenDaten): string {
   const datei = DATEI_JE_DOKUMENT[d.dokument];
@@ -154,40 +225,22 @@ export function seite(d: SeitenDaten): string {
     })
     .join('\n');
 
-  const sprachwahl =
-    d.sprache === 'de'
-      ? `<span aria-current="true">DE</span> | <a href="../en/${datei}">EN</a>`
-      : `<a href="../de/${datei}">DE</a> | <span aria-current="true">EN</span>`;
+  const sprachwahl = sprachwahlLinks(d.sprache, datei);
 
   const inhalt = bilderVerzoegern(tabellenEinrahmen(d.html));
 
   return `<!doctype html>
 <html lang="${d.sprache}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${titelSeite}</title>
-<meta name="description" content="${beschreibung}">
-<link rel="canonical" href="${adresseEigen}">
-<link rel="alternate" hreflang="de" href="${adresseDe}">
-<link rel="alternate" hreflang="en" href="${adresseEn}">
-<link rel="alternate" hreflang="x-default" href="${adresseEn}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="${titelSeite}">
-<meta property="og:description" content="${beschreibung}">
-<meta property="og:url" content="${adresseEigen}">
-<meta property="og:image" content="${SEITEN_STAMM}/doku/making-of/bilder/orrery-saturn.jpg">
-${farbschemaKopf()}
-<link rel="icon" type="image/png" href="../../../symbole/orrery-192.png">
-<link rel="stylesheet" href="../doku.css?v=${stylesheetKennung()}">
-<noscript><style>
-.navknopf{display:none}
-.toc .toc-3{display:list-item!important}
-@media (max-width: 899px){
-.nav{position:static!important;display:block!important;transform:none!important;max-height:none!important;width:auto!important;padding:1rem!important}
-}
-</style></noscript>
-</head>
+${seitenKopf({
+  titelSeite,
+  beschreibung,
+  adresseEigen,
+  adresseDe,
+  adresseEn,
+  wurzel: '../../../',
+  stylesheet: `../doku.css?v=${stylesheetKennung(DOKU_CSS)}`,
+  extra: NOSCRIPT_STIL,
+})}
 <body>
 <header class="kopf">
 <div class="kopf-links">
@@ -214,10 +267,7 @@ ${tocListe(d.toc)}
 <h1>${titel}</h1>
 ${inhalt}
 </main>
-<footer class="fuss">
-<p>${w.fuss}</p>
-<p class="fuss-hinweis">${w.leseansicht}</p>
-</footer>
+${fussZeile(d.sprache)}
 ${FARBSCHEMA_SKRIPT}
 <script>
 (function () {
@@ -349,10 +399,10 @@ export function dokuWurzelSeite(): string {
  * Kennung des Stylesheets aus seinem Inhalt (8 Hex-Zeichen), angehängt als `doku.css?v=…`.
  * `doku.css` hat keinen eigenen Cache-Header; Firefox nahm nach dem Deploy vom 10.10.2026
  * das alte Stylesheet aus dem Cache (Farbschalter ohne Wirkung). Neuer Inhalt ergibt eine
- * neue Adresse, die Seiten selbst werden nicht gecacht.
+ * neue Adresse, die Seiten selbst werden nicht gecacht. Ebenso für `ereignisse.css`.
  */
-function stylesheetKennung(): string {
-  return createHash('sha256').update(DOKU_CSS).digest('hex').slice(0, 8);
+export function stylesheetKennung(inhalt: string): string {
+  return createHash('sha256').update(inhalt).digest('hex').slice(0, 8);
 }
 
 /**
@@ -490,6 +540,8 @@ main.inhalt {
 }
 main.inhalt :is(h1, h2, h3, h4) { line-height: 1.25; }
 main.inhalt :is(h2, h3, h4)[id] { scroll-margin-top: 4.5rem; }
+/* Schmal: Überschrift nach einem Sprung unter dem Knopf „Inhalt“ (4,5rem + 44px). */
+@media (max-width: 899px) { main.inhalt :is(h2, h3, h4)[id] { scroll-margin-top: 8rem; } }
 main.inhalt img { max-width: 100%; height: auto; }
 main.inhalt .tabelle { overflow-x: auto; border: 1px solid var(--rand); border-radius: 0.4rem; margin: 1rem 0; }
 main.inhalt .tabelle table { width: 100%; border-collapse: collapse; }

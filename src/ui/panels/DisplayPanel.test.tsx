@@ -3,60 +3,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DisplayPanel } from './DisplayPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
-import { SCHLUESSEL_MERKEN, SCHLUESSEL_SITZUNG } from '../../store/persist';
-
-describe('DisplayPanel: Sitzung merken', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
-  });
-
-  const kasten = (): HTMLInputElement =>
-    screen.getByRole('checkbox', { name: 'Sitzung merken' }) as HTMLInputElement;
-
-  it('ist ohne Eintrag angehakt', () => {
-    render(<DisplayPanel />);
-    expect(kasten().checked).toBe(true);
-  });
-
-  it('Ausschalten schreibt die Präferenz und löscht die gesicherte Sitzung', () => {
-    localStorage.setItem(SCHLUESSEL_SITZUNG, '{"time":{"paused":true}}');
-    render(<DisplayPanel />);
-    fireEvent.click(kasten());
-    expect(kasten().checked).toBe(false);
-    expect(localStorage.getItem(SCHLUESSEL_MERKEN)).toBe('0');
-    expect(localStorage.getItem(SCHLUESSEL_SITZUNG)).toBeNull();
-  });
-
-  it('Einschalten entfernt die Präferenz', () => {
-    localStorage.setItem(SCHLUESSEL_MERKEN, '0');
-    render(<DisplayPanel />);
-    expect(kasten().checked).toBe(false);
-    fireEvent.click(kasten());
-    expect(kasten().checked).toBe(true);
-    expect(localStorage.getItem(SCHLUESSEL_MERKEN)).toBeNull();
-  });
-});
-
-describe('DisplayPanel: Sitzung merken bleibt eingebettet verborgen (Fix-Runde 1)', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
-  });
-
-  it('zeigt den Schalter nicht, wenn ui.eingebettet gesetzt ist', () => {
-    const eingebettetesState = structuredClone(DEFAULT_STATE);
-    eingebettetesState.ui.eingebettet = true;
-    useStore.getState().replaceAll(eingebettetesState);
-    render(<DisplayPanel />);
-    expect(screen.queryByRole('checkbox', { name: 'Sitzung merken' })).toBeNull();
-  });
-
-  it('zeigt ihn wieder, sobald ui.eingebettet false ist', () => {
-    render(<DisplayPanel />);
-    expect(screen.getByRole('checkbox', { name: 'Sitzung merken' })).not.toBeNull();
-  });
-});
 
 describe('DisplayPanel: Milchstraße', () => {
   beforeEach(() => {
@@ -64,12 +10,29 @@ describe('DisplayPanel: Milchstraße', () => {
     useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
   });
 
-  it('zeigt das Kästchen angehakt und schaltet display.milchstrasse', () => {
+  it('zeigt den Schalter an und schaltet display.milchstrasse', () => {
     render(<DisplayPanel />);
-    const kasten = screen.getByRole('checkbox', { name: 'Milchstraße' }) as HTMLInputElement;
-    expect(kasten.checked).toBe(true);
-    fireEvent.click(kasten);
+    const schalter = screen.getByRole('switch', { name: 'Milchstraße' });
+    expect(schalter.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(schalter);
     expect(useStore.getState().display.milchstrasse).toBe(false);
+  });
+});
+
+describe('DisplayPanel: Wolken', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  });
+
+  it('zeigt den Schalter nach der Milchstraße, an, und schaltet display.wolken', () => {
+    render(<DisplayPanel />);
+    const namen = screen.getAllByRole('switch').map((k) => k.textContent);
+    expect(namen.indexOf('Wolken')).toBe(namen.indexOf('Milchstraße') + 1);
+    const schalter = screen.getByRole('switch', { name: 'Wolken' });
+    expect(schalter.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(schalter);
+    expect(useStore.getState().display.wolken).toBe(false);
   });
 });
 
@@ -81,12 +44,25 @@ describe('DisplayPanel: Himmelsschalter', () => {
 
   it('zeigt die Himmelsschalter nur in der Himmelsansicht', () => {
     const { unmount } = render(<DisplayPanel />);
-    expect(screen.queryByLabelText('Planetenspuren (1 Jahr)')).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Planetenspuren (1 Jahr)' })).toBeNull();
     unmount();
     useStore.getState().setCamera({ mode: 'geozentrisch' });
     render(<DisplayPanel />);
-    fireEvent.click(screen.getByLabelText('Planetenspuren (1 Jahr)'));
+    fireEvent.click(screen.getByRole('switch', { name: 'Planetenspuren (1 Jahr)' }));
     expect(useStore.getState().display.spuren).toBe(false);
-    expect((screen.getByLabelText('Himmelsäquator') as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByRole('switch', { name: 'Himmelsäquator' }).getAttribute('aria-checked')).toBe('false');
+  });
+});
+
+describe('DisplayPanel: Lichtregler', () => {
+  it('stehen alle vier unter „Feineinstellung“, die Schalter davor', () => {
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+    render(<DisplayPanel />);
+    const regler = screen.getAllByRole('slider', { hidden: true });
+    expect(regler.map((r) => r.getAttribute('aria-label'))).toEqual(['Helligkeit', 'Lichtabfall', 'Nachtseite', 'Distanzausgleich']);
+    for (const r of regler) expect(r.closest('details')).not.toBeNull();
+    for (const s of screen.getAllByRole('switch')) expect(s.closest('details')).toBeNull();
+    fireEvent.change(regler[2]!, { target: { value: '0.3' } });
+    expect(useStore.getState().display.nightFill).toBe(0.3);
   });
 });

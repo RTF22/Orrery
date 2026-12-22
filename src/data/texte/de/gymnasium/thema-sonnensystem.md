@@ -26,5 +26,5 @@ Planetarium oder Planetenmaschine; eines, das nur Sonne, Erde und Mond zeigt, he
 Tellurium ([Wikipedia](quelle:wikipedia-de-orrery)). Maßstabsgetreu ist praktisch kein
 Orrery, die Planeten wären sonst winzige Punkte. Auch dieses Programm vergrößert in der
 Voreinstellung „Schaubild" die Körper und staucht die Abstände; anders als ein Räderwerk
-berechnet es die Stellungen aber aus [Bahnelementen](thema:bahnelemente)
-([Grenzen des Modells](thema:modell)).
+berechnet es die Stellungen aber aus [Bahnelementen](thema:bahnelemente), nur Erde und
+Mond aus genaueren Reihen ([Grenzen des Modells](thema:modell)).

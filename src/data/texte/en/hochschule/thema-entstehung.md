@@ -319,18 +319,25 @@ Times after the formation of the CAIs:
 
 ## In the model
 
-- **Present state, no evolution:** Orrery moves all bodies on Keplerian orbits with linearly
-  propagated elements ([Orbital elements](thema:bahnelemente)). There is no gas disc, no migration, no
-  instability and no mutual perturbation.
+- **Present state, no evolution:** Orrery moves all bodies except the Earth and the Moon on
+  Keplerian orbits with linearly propagated elements ([Orbital elements](thema:bahnelemente)); the
+  Earth and the Moon follow series (VSOP87D, Meeus, ch. 47). There is no gas disc, no migration, no
+  instability and, except in the series of the Earth and the Moon, no mutual perturbation.
 - **Validity of the rates:** The planetary elements come from the JPL table for 1800 to 2050; they are
   fitted to this interval and, according to JPL, not valid outside it. The data block warns outside 1800
-  to 2050. Only the eight planets have rates for $a$ and $e$. Propagated linearly, Saturn's
+  to 2050. Only the eight planets have rates for $a$ and $e$, for the Earth only for the drawn
+  orbit line. Propagated linearly, Saturn's
   eccentricity would become zero in the year 12,563 and negative thereafter, and going backwards
   Neptune's in the year −14,828; the Kepler solver rejects such values. Orrery therefore limits time
   to 1 January 1 through 31 December 9999, and the time-lapse stops at these limits. All dates are
   in the Gregorian calendar, also before its introduction in 1582; 1 January 1 corresponds to
   3 January 1 in the Julian calendar. Within this range the planets' eccentricities stay between 0
-  and 1; the smallest is Venus's, 0.0035 in the year 9999.
+  and 1; the smallest is Venus's, 0.0035 in the year 9999. The series of the Earth and the Moon have
+  been checked against JPL Horizons, with correct TT, only for the Earth from 1900 to 2044 (at most 295 km) and for the
+  Moon from 2000 to 2050 and in samples at 1800 and 2200 (at most 4.8″ and 8.8″ in longitude); the
+  untruncated VSOP87 is designed for 1″ over 4000 years before and after J2000 for Mercury, Venus, Mars and the
+  Earth–Moon barycentre ([Bretagnon and Francou 1988](literatur:bretagnon-1988)); the truncated version
+  in Orrery has not been checked there.
   Propagated back over 4.5 billion years, the rates would give semi-major axes of 5228
   AU for Jupiter and −16 AU for Mercury.
 - **Chaos:** Even a complete calculation could not trace the path back uniquely: the motion of the
@@ -344,4 +351,4 @@ Times after the formation of the CAIs:
   the scattered disc and the Oort cloud are missing. Further simplifications:
   [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of October 2026*

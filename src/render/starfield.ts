@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Vec3 } from '../sim/types';
 import sterne from '../data/stars/hyg.json';
+import { punktUniforms, setzePunktgroesse } from './punktgroesse';
 
 /** Schiefe der Ekliptik zur Epoche J2000. */
 const EPSILON = 23.4392911 * Math.PI / 180;
@@ -33,6 +34,14 @@ export function colorIndexToRgb(ci: number): [number, number, number] {
 }
 
 /**
+ * Ausgleich der Kantenglättung (punktgroesse.ts): ein fester Zuschlag in
+ * Gerätepixeln, an Pixelmessungen bei den Pixeldichten 1 und 2 kalibriert. Ein
+ * Faktor auf die Größe ginge nicht, weil der Verlust mit der Pixeldichte
+ * schrumpft.
+ */
+export const STERN_ZUSCHLAG_PX = 0.06;
+
+/**
  * Sterne liegen unendlich weit weg — sie werden deshalb auf eine sehr große
  * Kugel um den Ursprung gelegt und nie kamerarelativ verschoben (siehe
  * worldToRender in units.ts, das hier bewusst nicht zum Einsatz kommt): Die
@@ -40,14 +49,9 @@ export function colorIndexToRgb(ci: number): [number, number, number] {
  * die Sterne beim Schwenken keine Parallaxe zeigen dürfen, während Körper das
  * sehr wohl tun.
  */
-/**
- * Größen sind geräteunabhängige Pixel wie bei den Gürteln (belts.ts): Mit
- * der Pixeldichte multipliziert erscheint ein Stern auf jedem Bildschirm
- * gleich groß, statt auf einem 2×-Schirm auf die Hälfte zu schrumpfen.
- */
-export function sternfeldPixeldichte(punkte: THREE.Points, dichte: number): void {
-  const u = (punkte.material as THREE.ShaderMaterial).uniforms['uPixelRatio'];
-  if (u !== undefined) u.value = dichte;
+/** Pixeldichte und Glättungsausgleich der Sterne, siehe setzePunktgroesse. */
+export function sternfeldPixeldichte(punkte: THREE.Points, dichte: number, proben = 0): void {
+  setzePunktgroesse(punkte.material as THREE.ShaderMaterial, dichte, proben, STERN_ZUSCHLAG_PX);
 }
 
 export function createStarfield(scene: THREE.Scene): THREE.Points {
@@ -78,15 +82,16 @@ export function createStarfield(scene: THREE.Scene): THREE.Points {
     vertexColors: true,
     transparent: true,
     depthWrite: false,
-    uniforms: { uPixelRatio: { value: 1 } },
+    uniforms: { ...punktUniforms() },
     vertexShader: `
       attribute float size;
       uniform float uPixelRatio;
+      uniform float uZuschlag;
       varying vec3 vFarbe;
       void main() {
         vFarbe = color;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = size * uPixelRatio;
+        gl_PointSize = size * uPixelRatio + uZuschlag;
       }`,
     fragmentShader: `
       varying vec3 vFarbe;
@@ -103,6 +108,9 @@ export function createStarfield(scene: THREE.Scene): THREE.Points {
   // Kullung deshalb hier abgeschaltet, statt fälschlich sichtbare Sterne zu
   // verlieren.
   punkte.frustumCulled = false;
+  // Als Fernstes zuerst: Bahnlinien und andere durchsichtige Objekte schreiben
+  // keine Tiefe, spätere Sterne deckten sie punktweise zu.
+  punkte.renderOrder = -1;
   scene.add(punkte);
   return punkte;
 }

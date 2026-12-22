@@ -315,11 +315,15 @@ power of 14.098 W m⁻² this gave an internal heat flux of 7.485 instead of 5.4
 - **Map and factor:** The textures are not reflectance maps; the map of Enceladus has a mean of only
   0.172. Orrery averages their linear colour values, the three channels with equal weight, weighted
   with the cosine of latitude and excluding data gaps below 0.005, and scales the material colour by
-  geometric albedo divided by this mean, limited to 0.1 to 30. The Earth map has a mean of 0.134 and
-  is multiplied by 3.24, the Moon map by 0.384, that of Enceladus by 5.80. The mean reflectance of
-  the displayed surface is thus the geometric albedo. Weighted by luminance, the Earth map would
-  have a mean of 0.116. The contrast of the map remains: for Iapetus the hemisphere centred on the
-  darkest viewing direction has a mean reflectance of 0.053, the one centred on the brightest 0.373.
+  geometric albedo divided by this mean, limited to 0.1 to 30. The Moon map is thus multiplied by
+  0.384, that of Enceladus by 5.80, and the day map of the Earth, mean 0.133, by 3.26 without
+  clouds. The mean reflectance of the displayed surface is thus the geometric albedo. The exception
+  is the Earth with clouds, the default view: the map mean rises to 0.2845, and a compensation of
+  0.72, which avoids a jump in brightness after the tone curve, lowers the factor from 1.526 to
+  1.098; the mean reflectance is then 0.3125 instead of 0.434. Weighted by luminance, the day map
+  would have a mean of 0.116. The contrast of the map remains: for Iapetus the hemisphere centred on
+  the darkest viewing direction has a mean reflectance of 0.053, the one centred on the brightest
+  0.373.
 - **Scattering:** The material of three.js 0.186 with roughness 1 and no metalness scatters
   Lambertian times $1 - F$. The Fresnel factor $F$ applies at the half vector between light and
   viewing direction and therefore depends only on the phase angle: 0.04 at full phase, 0.13 at 135°,
@@ -327,15 +331,22 @@ power of 14.098 W m⁻² this gave an internal heat flux of 7.485 instead of 5.4
   A sphere of reflectance $p$ therefore has in the model, computed without gloss and fill light, the
   geometric albedo $0.640\,p$, the phase integral 1.49, slightly below 1.5 because of the growing
   $F$, and the Bond albedo $0.955\,p$; for a target at 1 au the gloss adds about 0.011 to the
-  geometric albedo. The Earth thus appears with 0.278 and 0.415 instead of the measured 0.434 and
-  0.293, Enceladus with 0.64 instead of 1.24. Opposition effect, Lommel–Seeliger or Hapke behaviour,
-  clouds and scattering in atmospheres are missing; the Earth map is cloudless.
-- **Fill light:** The night-side fill, by default a quarter of the day level, lies with the same map
-  over the whole visible disk, on the day side as well. At full phase it raises the disk mean from
-  $0.640\,p$ to $0.890\,p$; at 90° phase angle 55%, at 135° 90% of the disk light comes from it. The
-  phase curve in the image therefore follows no physical law. In the
-  [lunar eclipse](szene:mondfinsternis) only this fill, tinted with the colour value #ff9a5c,
-  remains of the Moon in the umbra, and the camera exposes for the Earth there.
+  geometric albedo. The Earth thus appears with 0.278 and 0.415 without clouds and with 0.200 and
+  0.299 with clouds instead of the measured 0.434 and 0.293, Enceladus with 0.64 instead of 1.24.
+  Opposition effect and Lommel–Seeliger or Hapke behaviour are missing.
+- **Additions:** The Earth's clouds are a pattern image and scatter in a Lambertian way like the
+  ground; the water has roughness 0.35, and its gloss is amplified 1.5 times. The glow at the limb
+  of Earth, Venus, Mars and Titan is designed: it follows the Sun and becomes up to three times as
+  bright in backlight, but Orrery does not compute scattering in the atmosphere. The albedo values
+  above include neither gloss nor glow.
+- **Fill light:** The night-side fill, by default 0.12 of the day level, lies with the same map over
+  the whole visible disk, on the day side as well. At full phase it raises the disk mean from
+  $0.640\,p$ to $0.760\,p$; at 90° phase angle 37%, at 135° 81% of the disk light comes from it. The
+  Earth receives only 0.066 of the day level, which gives 25% and 70%; on its night side the city
+  lights are added, which do not depend on the fill light. The phase curve in the image therefore
+  follows no physical law. In the [lunar eclipse](szene:mondfinsternis) only this fill, doubled and
+  tinted with the colour value #ff9a5c, remains of the Moon in the umbra, and the camera exposes for
+  the Earth there.
 - **Exposure:** The camera sets the illumination so that a white Lambert surface at the target under
   normal incidence, without Fresnel factor and fill, reaches the linear value 1. Every target thus
   appears equally bright, however far it is from the Sun, although on 17 September 2026 Neptune
@@ -345,13 +356,13 @@ power of 14.098 W m⁻² this gave an internal heat flux of 7.485 instead of 5.4
   $r_\mathrm{d} = r^{0.6}$ applies, both in au. With the Earth as target, Neptune appears at 0.295
   of its day level instead of 0.00113, i.e. 261 times too bright, in the "Realistic" view 115 times.
 - **Tone curve:** The image values pass through the ACES curve of three.js and the sRGB encoding.
-  The linear value 1 ends up at 226 of 255, with the fill, i.e. 1.25, at 233. At the subsolar point
-  of a surface of reflectance 0.12, including Fresnel factor and fill, the value is 112, for
-  reflectance 1 it is 232: 8.3 times the luminance becomes 2.1 times the image value, and luminances
+  The linear value 1 ends up at 226 of 255, with the fill, i.e. 1.12, at 230. At the subsolar point
+  of a surface of reflectance 0.12, including Fresnel factor and fill, the value is 104, for
+  reflectance 1 it is 229: 8.3 times the luminance becomes 2.2 times the image value, and luminances
   below 0.0020 turn black. Brightnesses in the image are therefore not measured quantities; neither
   $p$ nor $A$ can be recovered from them.
 - **Rings:** They receive a designed brightening term that acts only in backlight, but no
   backscatter spike; the strong brightening of Saturn's rings at full phase is not shown by Orrery.
   Further simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

@@ -12,9 +12,16 @@ export default defineConfig(({ command }) => ({
   define: { __ORRERY_VERSION__: JSON.stringify(paket.version) },
   plugins: [react(), tailwindcss()],
   server: {
-    // Renderläufe (scripts/video) schreiben Tausende Bilder nach .video/; am
-    // 23.10.2026 brach der Watcher dabei mit „UNKNOWN: scandir“ ab.
-    watch: { ignored: ['**/.video/**'] },
+    watch: {
+      ignored: [
+        // scripts/doku-bauen.test.ts legt hier kurz Seiten an; sonst lüde der Server jede offene
+        // und auch die nächste geöffnete Anwendung neu.
+        '**/doku-rel-*/**',
+        // Renderläufe (scripts/video) schreiben Tausende Bilder nach .video/; am
+        // 23.10.2026 brach der Watcher dabei mit „UNKNOWN: scandir“ ab.
+        '**/.video/**',
+      ],
+    },
   },
   test: {
     environment: 'node',

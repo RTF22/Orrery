@@ -1,16 +1,17 @@
-import { useId } from 'react';
 import { useStore } from '../../store';
 import type { AppState, CameraMode } from '../../store/types';
-import { HIMMEL_FOV_MIN_GRAD, HIMMEL_FOV_MAX_GRAD } from '../../store/types';
+import { HIMMEL_FOV_MIN_GRAD, HIMMEL_FOV_MAX_GRAD, HIMMEL_LUPE_MAX, HIMMEL_LUPE_MIN } from '../../store/types';
 import { bodyIndex } from '../../data';
 import { scaledPositionAt } from '../../sim/scale';
 import { letztePose } from '../../render/camera/controller';
 import { laenge, minus } from '../../render/camera/flug';
 import { flugStarten, heftenUm } from '../steuerung/anwenden';
+import { ausEreignisBlenden } from '../ereignisse/ablauf';
 import { himmelStarten, himmelVerlassen } from '../himmelsmodus';
 import { t } from '../i18n';
+import { ReglerZeile } from '../ReglerZeile';
 import { formatZahl } from '../format';
-import { Panel } from './Panel';
+import { ABSCHNITT_TITEL, WAHL, wahlKnopf } from '../stil';
 
 // Der letzte Modus ist auswählbar, startet den Director aber nicht — das
 // tun das Kino-Panel und die Taste C.
@@ -32,6 +33,19 @@ const reglerZuFov = (v: number): number =>
 const fovZuRegler = (grad: number): number =>
   Math.log(Math.min(Math.max(grad, HIMMEL_FOV_MIN_GRAD), HIMMEL_FOV_MAX_GRAD) / HIMMEL_FOV_MIN_GRAD)
   / Math.log(HIMMEL_FOV_MAX_GRAD / HIMMEL_FOV_MIN_GRAD);
+
+/** Zwilling von 'camera.geo.lupe' in store/pruefer.ts; logarithmisch wie der Bildwinkel. */
+const reglerZuLupe = (v: number): number =>
+  HIMMEL_LUPE_MIN * (HIMMEL_LUPE_MAX / HIMMEL_LUPE_MIN) ** v;
+const lupeZuRegler = (l: number): number =>
+  Math.log(Math.min(Math.max(l, HIMMEL_LUPE_MIN), HIMMEL_LUPE_MAX) / HIMMEL_LUPE_MIN)
+  / Math.log(HIMMEL_LUPE_MAX / HIMMEL_LUPE_MIN);
+
+/** Schreibt Bildwinkel oder Lupe in die aktuelle Himmelslage. */
+const setzeHimmel = (patch: Partial<AppState['camera']['geo']>): void => {
+  const { camera, setCamera } = useStore.getState();
+  setCamera({ geo: { ...camera.geo, ...patch } });
+};
 
 /** Vordefinierte Blickwinkel als Kugelkoordinaten (Azimut, Elevation). */
 const BLICKWINKEL: readonly (readonly [string, number, number])[] = [
@@ -70,99 +84,94 @@ function anzeigeAbstand(camera: AppState['camera']): number {
   return laenge(minus(pose.positionKm, scaledPositionAt(camera.targetId, bodyIndex, pose.jd, scale)));
 }
 
+/** Wechselt den Modus so, wie es Tasten und Schaltflächen gemeinsam verlangen. */
+function waehleModus(modus: CameraMode): void {
+  if (modus === 'geozentrisch') {
+    himmelStarten();
+    return;
+  }
+  if (modus === 'fly') {
+    // Der Flug beginnt an der gezeigten Lage, wie mit W (§4.5).
+    const pose = letztePose();
+    if (pose !== null) flugStarten(pose);
+    return;
+  }
+  // Beim Wechsel in den freien Modus wird der Bezugspunkt auf die aktuelle
+  // Position des Ziels festgelegt; die beiden mitführenden Modi brauchen keinen.
+  setzeUmlauf({ mode: modus, freezeJd: modus === 'free' ? useStore.getState().time.jd : null });
+}
+
 export function CameraPanel(): React.JSX.Element {
   const camera = useStore((s) => s.camera);
-  const abstandId = useId();
-  const fovId = useId();
   const abstand = anzeigeAbstand(camera);
 
   return (
-    <Panel id="camera" title={t('panel.camera')}>
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
+    <>
+      <div role="group" aria-label={t('camera.modus')}>
+        <h3 className={`${ABSCHNITT_TITEL} px-2`}>{t('camera.modus')}</h3>
+        <div className={WAHL}>
           {MODI.map((modus) => (
             <button
               key={modus}
               type="button"
               aria-pressed={camera.mode === modus}
+              title={modus === 'geozentrisch' ? `${t('camera.mode.geozentrisch')} (G)` : undefined}
               onClick={() => {
-                if (modus === 'geozentrisch') {
-                  himmelStarten();
-                  return;
-                }
-                if (modus === 'fly') {
-                  // Der Flug beginnt an der gezeigten Lage, wie mit W (§4.5).
-                  const pose = letztePose();
-                  if (pose !== null) flugStarten(pose);
-                  return;
-                }
-                // Beim Wechsel in den freien Modus wird der Bezugspunkt auf
-                // die aktuelle Position des Ziels festgelegt; die beiden
-                // mitführenden Modi brauchen keinen.
-                setzeUmlauf({
-                  mode: modus,
-                  freezeJd: modus === 'free' ? useStore.getState().time.jd : null,
-                });
+                // Der schon gewählte Modus verlässt eine Ereignisansicht nicht.
+                if (camera.mode === modus) waehleModus(modus);
+                else ausEreignisBlenden(() => { waehleModus(modus); });
               }}
-              className={`rounded border px-2 py-1 ${
-                camera.mode === modus
-                  ? 'border-sky-300/60 bg-sky-400/20'
-                  : 'border-white/15 hover:bg-white/10'
-              }`}
+              className={wahlKnopf(camera.mode === modus)}
             >
               {t(`camera.mode.${modus}`)}
             </button>
           ))}
         </div>
-
-        {camera.mode === 'geozentrisch' ? (
-          <label htmlFor={fovId} className="flex flex-col gap-1">
-            <span className="flex justify-between">
-              <span>{t('camera.fov')}</span>
-              <span className="font-mono tabular-nums">{formatZahl(camera.geo.fovDeg, 1)}°</span>
-            </span>
-            <input
-              id={fovId}
-              type="range"
-              min={0} max={1} step={0.001}
-              value={fovZuRegler(camera.geo.fovDeg)}
-              onChange={(e) => {
-                const { camera: aktuell, setCamera } = useStore.getState();
-                setCamera({ geo: { ...aktuell.geo, fovDeg: reglerZuFov(Number(e.target.value)) } });
-              }}
-            />
-          </label>
-        ) : (
-          <>
-          <label htmlFor={abstandId} className="flex flex-col gap-1">
-            <span className="flex justify-between">
-              <span>{t('camera.distance')}</span>
-              <span className="font-mono tabular-nums">{abstandText(abstand)}</span>
-            </span>
-            <input
-              id={abstandId}
-              type="range"
-              min={0} max={1} step={0.001}
-              value={abstandZuRegler(abstand)}
-              onChange={(e) => { setzeUmlauf({ distance: reglerZuAbstand(Number(e.target.value)) }); }}
-            />
-          </label>
-
-          <div className="flex flex-wrap gap-2">
-            {BLICKWINKEL.map(([schluessel, azimuth, elevation]) => (
-              <button
-                key={schluessel}
-                type="button"
-                onClick={() => { setzeUmlauf({ azimuth, elevation }); }}
-                className="rounded border border-white/15 px-2 py-1 hover:bg-white/10"
-              >
-                {t(schluessel)}
-              </button>
-            ))}
-          </div>
-          </>
-        )}
       </div>
-    </Panel>
+
+      {camera.mode === 'geozentrisch' ? (
+        <div className="flex flex-col gap-2">
+          <ReglerZeile
+            titel={t('camera.fov')}
+            wert={`${formatZahl(camera.geo.fovDeg, 1)}°`}
+            min={0} max={1} step={0.001}
+            value={fovZuRegler(camera.geo.fovDeg)}
+            onChange={(wert) => { setzeHimmel({ fovDeg: reglerZuFov(wert) }); }}
+          />
+          <ReglerZeile
+            titel={t('scale.lupe')}
+            wert={`${formatZahl(camera.geo.lupe, 1)}×`}
+            min={0} max={1} step={0.001}
+            value={lupeZuRegler(camera.geo.lupe)}
+            onChange={(wert) => { setzeHimmel({ lupe: reglerZuLupe(wert) }); }}
+          />
+        </div>
+      ) : (
+        <>
+          <div role="group" aria-label={t('camera.blickwinkel')}>
+            <h3 className={`${ABSCHNITT_TITEL} px-2`}>{t('camera.blickwinkel')}</h3>
+            <div className={WAHL}>
+              {BLICKWINKEL.map(([schluessel, azimuth, elevation]) => (
+                <button
+                  key={schluessel}
+                  type="button"
+                  onClick={() => { setzeUmlauf({ azimuth, elevation }); }}
+                  className={`${wahlKnopf(false)} basis-[45%]`}
+                >
+                  {t(schluessel)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ReglerZeile
+            titel={t('camera.distance')}
+            wert={abstandText(abstand)}
+            min={0} max={1} step={0.001}
+            value={abstandZuRegler(abstand)}
+            onChange={(wert) => { setzeUmlauf({ distance: reglerZuAbstand(wert) }); }}
+          />
+        </>
+      )}
+    </>
   );
 }

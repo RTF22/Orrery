@@ -79,21 +79,24 @@ course of a year; only at the equinoxes does it run through the poles.
 
 ## Model limitations
 
-- **No atmosphere, no clouds:** the only Earth texture is an albedo map in three resolution
-  levels (`public/textures/earth/albedo-{1024,2048,8192}.ktx2`); there is no cloud or
-  atmosphere layer, no refractive bending at the edge, no twilight colours, no Chappuis band
-  and no airglow. The terminator follows the Lambertian part of the material times $1-F$
-  (the Fresnel factor) plus the
-  night-side fill light — by default a quarter of the day level, applied over the whole
-  visible disc and hence on the day side too; the flattened solar disc from the Background
-  section is likewise absent.
-- **Fixed rotation:** Orrery rotates the Earth uniformly with the sidereal period 23.9345 h
-  from a fixed zero point at right ascension 0°
-  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)), without precession, nutation or polar
-  motion; the map's prime meridian is therefore offset from the
-  [Earth rotation angle](thema:bezugssysteme) — by 75.4° on 17 September 2026, as derived in
-  the "In the model" section of `objekt-earth`, and unchanged at 75.4° on 20 September 2026
-  (drift about 0.0004° per day). Day and night therefore lie over the wrong longitudes.
+- **Atmosphere and clouds only designed:** the day map in three resolution levels
+  (`public/textures/earth/albedo-{1024,2048,8192}.ktx2`) is joined by a map of clouds, city lights
+  and water (`zusatz-{1024,2048,4096}.ktx2`). The clouds are a pattern image, not the weather of the
+  day. The blue glow at the limb (`render/atmosphaeren.ts`) is exaggerated at a height of 223 km and
+  becomes up to three times as bright in backlight; no computed scattering lies behind it. There is
+  no refractive bending at the edge, no twilight colours, no Chappuis band and no airglow; the
+  flattened solar disc from the Background section is likewise absent.
+- **Terminator:** it follows the Lambertian part of the material times $1-F$ (the Fresnel factor)
+  plus the fill light — for the Earth by default 0.066 of the day level, applied over the whole
+  visible disc and hence on the day side too. The glow reaches slightly beyond it, and the city
+  lights fade in between a solar altitude of 1.1° and a solar depression of 8.6°, brighter than in
+  reality.
+- **Rotation:** Orrery rotates the Earth by the mean sidereal time at Greenwich about the pole
+  of date (precession included); the map's prime meridian lies over Greenwich, and the rotation
+  angle agrees with the [Earth rotation angle](thema:bezugssysteme) to 0.05″ on 17 September
+  2026. Twelve subsolar points from 2000 to 2034 lie at most 0.0023° in longitude and 0.0025° in
+  latitude from those of JPL Horizons; the derivation is in the "In the model" section of
+  [Earth](objekt:earth). Nutation and polar motion are missing.
 - **Solar disc:** how large the Sun appears depends on the display scale, not only on
   distance (for the radius factor and its cause see `objekt-sun`): seen from the camera's
   actual position, its angular diameter in "Diagram" varies with date and azimuth between
@@ -101,13 +104,13 @@ course of a year; only at the equinoxes does it run through the poles.
   correspondingly about 40 times too large in "Compact"; only "Realistic" shows close to the
   true size.
 - **Exposure and tone mapping:** the camera exposes for the Earth as its target
-  ([Photometry](thema:photometrie)): a white Lambert surface at the target would reach the
-  linear reference value 1 under perpendicular light, without the Fresnel factor and without
-  fill light; the day side of the Earth map stays below that with its own reflectance, while
-  the night side carries only the fill light, a quarter of the day level, and accordingly
-  sits darker in the image after the ACES tone curve. Image brightnesses are therefore not
-  measured quantities. The self-luminous Sun is unaffected by this target exposure, but not
-  by the ACES curve; only its bloom halo additionally depends on the displayed radius.
+  ([Photometry](thema:photometrie)): a white Lambert surface at the target would reach the linear
+  reference value 1 under perpendicular light, without the Fresnel factor and without fill light;
+  the day side of the Earth map stays below that with its own reflectance, while the night side
+  carries only the fill light, 0.066 of the day level, and the city lights, and accordingly sits
+  darker in the image after the ACES tone curve. Image brightnesses are therefore not measured
+  quantities. The self-luminous Sun is unaffected by this target exposure, but not by the ACES
+  curve; only its bloom halo additionally depends on the displayed radius.
 - **Time-lapse:** at the start of the scene it glides geometrically over 2 s from the value
   of the previous scene to the nominal rate of 0.02 days per second. Because this nominal
   rate is itself among the lowest in the catalogue, its origin has an outsized effect:
@@ -117,4 +120,4 @@ course of a year; only at the equinoxes does it run through the poles.
   correspondingly between 0.80 and 3.50 times on its own axis. Further simplifications:
   [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

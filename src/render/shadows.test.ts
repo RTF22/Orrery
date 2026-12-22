@@ -152,6 +152,13 @@ describe('waehleOkkluder — Okkluderauswahl aus dargestellten Positionen/Radien
     return Math.asin(Math.min(r / d, 1));
   }
 
+  it('Der Mond als Okkluder der Erde trägt die Farbe Schwarz', () => {
+    const a = waehleOkkluder(getBody('earth'), bodyIndex, position, radius);
+    const mond = a.kugeln.find((k) => k.id === 'moon');
+    expect(mond).toBeDefined();
+    expect(mond!.farbe).toEqual([0, 0, 0]);
+  });
+
   it('moon: Mutterplanet zuerst, keine Sonne, kein moon selbst, kein Ring', () => {
     const a = waehleOkkluder(getBody('moon'), bodyIndex, position, radius);
     expect(a.kugeln.length).toBeGreaterThan(0);
@@ -234,19 +241,33 @@ describe('waehleOkkluder — Okkluderauswahl aus dargestellten Positionen/Radien
 });
 
 describe('kernschattenFarbeLinear — Blutmond-Farbe', () => {
-  it('Erde aus dem Katalog (#ff9a5c) ≈ linear [1, 0,323, 0,107]', () => {
+  it('Erde aus dem Katalog (#ff9a5c, Stärke 2) ≈ linear [2, 0,646, 0,214]', () => {
     // Seit Task 2 trägt der Datenkatalog selbst appearance.umbra
     // (sim/types.ts, data/bodies/earth.ts) — kein lokal angehängtes
     // Testfeld mehr nötig, kernschattenFarbeLinear liest bodyIndex['earth']
     // direkt.
     const farbe = kernschattenFarbeLinear(bodyIndex['earth']!);
-    expect(farbe[0]).toBeCloseTo(1, 2);
-    expect(farbe[1]).toBeCloseTo(0.323, 2);
-    expect(farbe[2]).toBeCloseTo(0.107, 2);
+    expect(farbe[0]).toBeCloseTo(2, 2);
+    expect(farbe[1]).toBeCloseTo(0.646, 2);
+    expect(farbe[2]).toBeCloseTo(0.214, 2);
   });
 
   it('Mars ohne Umbra-Feld → neutral [1, 1, 1]', () => {
     expect(kernschattenFarbeLinear(bodyIndex['mars']!)).toEqual([1, 1, 1]);
+  });
+});
+
+describe('Kernschattenfarbe der Monde', () => {
+  it('Mond ohne umbra-Eintrag wirft schwarzen Kernschatten (kein Streulicht)', () => {
+    expect(kernschattenFarbeLinear(bodyIndex['moon']!)).toEqual([0, 0, 0]);
+  });
+  it('Erde behält die Blutmondfarbe aus appearance.umbra', () => {
+    const f = kernschattenFarbeLinear(bodyIndex['earth']!);
+    expect(f[0]).toBeGreaterThan(f[2]);
+    expect(f).not.toEqual([0, 0, 0]);
+  });
+  it('Planet ohne umbra-Eintrag bleibt neutral', () => {
+    expect(kernschattenFarbeLinear(bodyIndex['jupiter']!)).toEqual([1, 1, 1]);
   });
 });
 
@@ -276,6 +297,15 @@ describe('GLSL-Bausteine — vorhanden und mit den erwarteten Kernzeilen', () =>
     expect(SCHATTEN_GLSL_KOERPER_ANWENDUNG).toContain('reflectedLight.directDiffuse *= schattenFaktor;');
     expect(SCHATTEN_GLSL_KOERPER_ANWENDUNG).toContain('reflectedLight.directSpecular *= schattenFaktor;');
     expect(SCHATTEN_GLSL_KOERPER_ANWENDUNG).toContain('totalEmissiveRadiance *= fuellFarbe;');
+  });
+
+  it('SCHATTEN_GLSL_KOERPER_ANWENDUNG dämpft das Fülllicht nur auf der Tagseite', () => {
+    const a = SCHATTEN_GLSL_KOERPER_ANWENDUNG;
+    expect(a).toContain('smoothstep(-0.05, 0.05, dot(transformDirectionByInverseViewMatrix(normal, viewMatrix), uSonnenRichtung))');
+    expect(a).toContain('fuellFarbe = mix(vec3(1.0), fuellFarbe, fuellTag);');
+    // Der Tagfaktor wirkt vor der Anwendung auf das Emissiv, das direkte Licht bleibt unberührt.
+    expect(a.indexOf('fuellFarbe = mix(vec3(1.0), fuellFarbe, fuellTag);'))
+      .toBeLessThan(a.indexOf('totalEmissiveRadiance *= fuellFarbe;'));
   });
 
   it('Vertex-Bausteine setzen vSchattenPos in Weltkoordinaten', () => {

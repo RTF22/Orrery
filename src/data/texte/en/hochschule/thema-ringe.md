@@ -253,7 +253,7 @@ the inner to the outer edge) and aligned to the pole (`ringAusrichtung`); the D,
 any thickness, any individual particle and any gap other than those of the texture strip are absent,
 as are density waves and self-gravity waves. The visible structure carries an image file (see
 `ASSETS.md`): its alpha channel supplies the radial banding as opacity, its RGB the colour. A
-calculation in the scratchpad gave, for the unlinearised RGB mean over the whole file, about 0.146
+calculation gave, for the unlinearised RGB mean over the whole file, about 0.146
 linear – the code comment "about 0.15 linear" thus does match the mean of the actual file, even
 though Saturn's real ring albedo, at 0.5 to 0.6, lies far above it; the alpha-weighted mean (only the
 actually visible, opaque image regions) is somewhat lower still, at about 0.125.
@@ -271,10 +271,10 @@ contributes ($\gamma$ the angle between the viewing and the sun direction, `RING
 `RING_SCHAERFE` 6): the term reaches its maximum only in exact backlight ($\gamma = 180^\circ$),
 falls to half at $\gamma \approx 153^\circ$ (about 27° from the exact backlit direction), and to a
 hundredth at $\gamma \approx 118^\circ$ – a narrow, but not extremely tight, brightening cone, as seen
-in Cassini's backlit images. Under default settings (brightness 1, night side 0.25) and Saturn's
-semi-major axis, a calculation in the scratchpad gives, for a ring point under everyday illumination
-(no backlight), a direct-light share of 53% against 47% night-side fill; near exact backlight this
-ratio reverses, and scattering alone contributes up to 44% of the total brightness. The planet's
+in Cassini's backlit images. Under default settings (brightness 1, night side 0.12) and Saturn's
+semi-major axis, a calculation gives, for a ring point under everyday illumination
+(no backlight), a direct-light share of 70% against 30% night-side fill; near exact backlight this
+ratio reverses, and scattering alone contributes up to 56% of the total brightness. The planet's
 shadow on its own ring (`RingOkkluder`) removes only the direct light entirely and leaves
 `RING_SCHATTEN_RESTLICHT` (0.3) of the night-side fill standing as planetshine (see the text on
 Saturn); tracing this back with `ringTreffer` further shows that geometry alone – without any further
@@ -283,8 +283,8 @@ model – produces a pronounced seasonal effect: at today's small solar elevatio
 degrees wide near the equator, whereas at the greatest tilt near the solstice (26.7°, the same as the
 obliquity itself) it instead reaches as a broad band all the way to the winter polar cap – just as
 Cassini images of the ring shadow migrating across the cloud tops showed between 2004 and 2017
-([Photojournal Saturn](quelle:jpl-photojournal-saturn)), even though the model has no clouds, only a
-textured sphere. This interaction is known neither to the shadow model for sphere occluders nor
+([Photojournal Saturn](quelle:jpl-photojournal-saturn)), even though Saturn in the model carries no
+clouds and is only a textured sphere. This interaction is known neither to the shadow model for sphere occluders nor
 otherwise to [Eclipses](thema:finsternis), because only the ring, as an occluder, is a plane rather
 than a sphere.
 
@@ -296,4 +296,4 @@ ring to 78% for the dense ε ring. Neptune and Jupiter appear without any rings 
 block shows no values of its own for any ring system. Further simplifications:
 [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

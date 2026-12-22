@@ -235,7 +235,7 @@ under [Formation of the Solar System](thema:entstehung).
   shadowed by Jupiter and the three others. At Jupiter’s 3.12° axial tilt, Io, because of its
   proximity, always casts a shadow, whereas Callisto, because of its greater distance, sometimes
   casts none at all (9.5° versus 2.1° permissible solar elevation above the orbital plane,
-  [Eclipses](thema:finsternis)); like Jupiter’s own shadow, this one too carries no umbra colour.
+  [Eclipses](thema:finsternis)); unlike Jupiter’s colour-neutral shadow, Orrery sets the umbra of the moons to black.
 - **Scale:** Io is a satellite (`isSatellite`, its `parent` is Jupiter, not the Sun); its orbital
   radius around Jupiter therefore scales, like its own and Jupiter’s radius, with `sizeScale`
   rather than with the distance compression applied to planetary orbits (`scaledPositionAt`).

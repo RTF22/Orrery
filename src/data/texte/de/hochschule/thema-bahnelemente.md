@@ -3,8 +3,9 @@
 Bahnelemente sind Koordinaten auf der Lösungsmenge des Zweikörperproblems: Sechs Zahlen
 ersetzen Ort und Geschwindigkeit. Weil kein Körper im Sonnensystem einer exakten Keplerbahn
 folgt, meint derselbe Name je nach Quelle eine Momentaufnahme, einen Mittelwert oder einen
-über ein Zeitfenster angepassten Parametersatz. Orrery bewegt jeden Körper ausschließlich über
-solche Elemente; dieser Text ordnet ein, was sie leisten und wo sie ihre Gültigkeit verlieren.
+über ein Zeitfenster angepassten Parametersatz. Orrery bewegt alle Körper außer Erde und Erdmond
+ausschließlich über solche Elemente; dieser Text ordnet ein, was sie leisten und wo sie ihre
+Gültigkeit verlieren. Erde und Erdmond rechnen nach Reihen (siehe „Im Modell“).
 
 ## Zweikörperproblem und Erhaltungsgrößen
 
@@ -108,6 +109,7 @@ $$T = \frac{\mathrm{JD}_\mathrm{TDB} - 2451545{,}0}{36525}, \quad \varpi = \varp
 
 TT und TDB unterscheiden sich periodisch um höchstens 2 ms. TDB − UTC betrug am 1. Januar 2000
 um 12 Uhr UTC 64,18 s und am 17. September 2026 69,18 s ([JPL Horizons](quelle:jpl-horizons)).
+Orrery rechnet intern in TT (siehe „Im Modell“).
 
 Die [Erde](objekt:earth), in den Tafeln der Erde-Mond-Schwerpunkt, zeigt eine Folge des festen
 Rahmens: Ihre Bahnebene bewegt sich gegen die Ekliptik J2000. Die Tafel für 1800 bis 2050 hält
@@ -214,8 +216,11 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
 ## Im Modell
 
 - **Planeten:** Tafel 1 der JPL-Näherungsbahnen (1800 bis 2050) gegen die Ekliptik J2000 mit
-  linearen Raten, für die Erde der Erde-Mond-Schwerpunkt. Außerhalb des Fensters warnt der
-  Datenblock.
+  linearen Raten, für sieben Planeten. Die Erde rechnet nach der gekürzten Reihe VSOP87D im
+  Erdmittelpunkt (Tafeln nach [Meeus 1998](literatur:meeus-1998), Anhang III) und weicht bei richtiger TT
+  von 1900 bis 2044 höchstens 295 km von JPL Horizons ab (25 Zeitpunkte); die Elemente der Tafel
+  für den Erde-Mond-Schwerpunkt zeichnen nur ihre mittlere Bahnlinie. Außerhalb des Fensters warnt
+  der Datenblock.
 - **Zwergplaneten:** oskulierende heliozentrische Elemente der JPL Small-Body Database zu einer
   eigenen Epoche, alle Raten außer $\dot{L}$ null. Für [Pluto](objekt:pluto) (JD 2457588,5,
   19. Juli 2016) stimmen sie mit der heliozentrischen oskulierenden Bahn des Pluto-Schwerpunkts
@@ -223,12 +228,17 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
   und 1800 um 1,4° ab. Hauptursache ist die mittlere Bewegung der Momentaufnahme: Sie liegt
   0,44 % unter der baryzentrischen, weil $a$ um 0,10 AE größer ist und nur die Sonnenmasse als
   Zentralmasse zählt; bis 1800 summiert sich das auf 1,39°.
-- **Erdmond:** mittlere Elemente gegen die Ekliptik: $a$, $e$ und $I = 5{,}145^\circ$ aus dem
-  NSSDC-Faktenblatt, $\dot{L}$ aus der siderischen Umlaufzeit (dort 27,3217 Tage, im Datensatz
-  mit 27,32166 Tagen gerechnet); $L$ zur Epoche sowie $\varpi$ und $\Omega$ samt ihren Raten
-  nach Meeus (Astronomical Algorithms), die Raten um die allgemeine Präzession von 1,4° je
-  Jahrhundert vermindert, weil Meeus vom Äquinoktium des Datums zählt; ohne periodische Glieder.
-  Daher weicht $I$ von den 5,16° der JPL-Tabelle ab.
+- **Erdmond:** Die Position folgt der Reihe von Meeus (Kap. 47, Tafeln 47.A und 47.B mit je 60
+  Gliedern, darunter Evektion, Variation und jährliche Gleichung); gegen JPL Horizons weicht sie
+  bei richtiger TT von 2000 bis 2050 höchstens 8,25″ in der Länge, 2,32″ in der Breite und 7,0 km in der Entfernung
+  ab (26 Zeitpunkte), ohne Nutation. Die Elemente beschreiben nur die gezeichnete mittlere Bahn
+  und die Achsneigung: mittlere Elemente gegen die Ekliptik, $a$, $e$ und $I = 5{,}145^\circ$ aus
+  dem NSSDC-Faktenblatt, $\dot{L}$ aus der siderischen Umlaufzeit (dort 27,3217 Tage, im
+  Datensatz mit 27,32166 Tagen gerechnet); $L$ zur Epoche sowie $\varpi$ und $\Omega$ samt ihren
+  Raten nach Meeus, die Raten um die allgemeine Präzession von 1,4° je Jahrhundert vermindert,
+  weil Meeus vom Äquinoktium des Datums zählt; ohne periodische Glieder. Daher weicht $I$ dieser
+  Linie von den 5,16° der JPL-Tabelle ab, und der Mond liegt im Mittel rund 2900 km, höchstens
+  rund 7000 km neben ihr (1800 bis 2050).
 - **Übrige Monde:** Elemente gegen den Äquator des Mutterkörpers mit dessen IAU-Pol zur Epoche
   J2000; die Knotenlänge zählt wie bei JPL vom Knoten dieser Ebene auf dem ICRF-Äquator, so
   zeigt sie auch der Datenblock. Mars- und Jupitermonde nutzen die mittleren JPL-Elemente und
@@ -249,15 +259,18 @@ $I = 5{,}16^\circ$, Knotenperiode 18,6 Jahre
 - **Umlaufzeit:** Der Datenblock rechnet sie nach der Formel oben aus $a$ zur Epoche und
   $G\,(M + m)$ mit $G$ nach CODATA 2018. Dieses Produkt liegt für die Sonne um
   $4{,}5 \cdot 10^{-5}$ über dem nominellen Massenparameter, die Umlaufzeiten der Planeten
-  rechnerisch um 0,002 % zu kurz. Bewegt werden die Körper dagegen mit $\dot{L}$. Für Uranus und
+  rechnerisch um 0,002 % zu kurz. Bewegt werden die Körper außer Erde und Mond dagegen mit
+  $\dot{L}$. Für Uranus und
   Neptun ist die Kepler-Umlaufzeit um 0,05 % beziehungsweise 0,06 % länger als
   $360^\circ/\dot{L}$; zählt man die Massen der weiter innen laufenden Planeten, vor allem Jupiter und Saturn,
   zur Zentralmasse, wie es für weit außen laufende Bahnen näherungsweise gilt, bleiben −0,016 %
-  und −0,006 %. Für den Erdmond ist sie um 0,11 % kürzer.
-- **Zeit:** Die Uhr zählt julianische Tage in UTC und setzt sie ohne Umrechnung als TDB ein. Der
-  Versatz TDB − UT beträgt laut Horizons 18,6 s für 1800, −1,9 s für 1900 und 69,2 s heute
-  ([JPL Horizons](quelle:jpl-horizons)); heute verschiebt er Merkur um 8″ bis 18″ in
-  heliozentrischer Länge, in der Größenordnung des nominellen Fehlers der Tafel. Weitere
+  und −0,006 %. Für die gezeichnete Bahn des Erdmonds ist sie um 0,11 % kürzer.
+- **Zeit:** Die Uhr zählt julianische Tage in UTC. Die Bahnen rechnen in TT $= \mathrm{UTC} +
+  \Delta T$, mit ΔT nach den Polynomen von Espenak und Meeus von −500 bis 2150, davor und danach
+  nach der Parabel $-20 + 32\,u^2$ ([Espenak und Meeus 2006](literatur:espenak-2006)); TDB gilt
+  als TT. Die Rotation der Erde rechnet in UT (UT1 ≈ UTC, Unterschied unter 0,9 s). Das Polynom
+  für 2005 bis 2050 liefert für 2026 rund 75,5 s statt gemessener rund 69 s; die Bahnen laufen
+  damit rund 6 s vor, die Erde um 0,25″ in heliozentrischer, der Mond um 3″ bis 4″ in geozentrischer Länge. Weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

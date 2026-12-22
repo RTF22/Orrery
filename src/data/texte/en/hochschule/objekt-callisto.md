@@ -244,8 +244,8 @@ before finally entering orbit around Ganymede itself
   the 2.1° from [Eclipses](thema:finsternis). Because Jupiter's obliquity, at 3.1200° (computed) or
   3.13° (fact sheet), exceeds this, Callisto — unlike the three inner moons — casts a shadow on Jupiter
   only some of the time: whenever the Sun is closer than 2.1° to Jupiter's equatorial plane, that is,
-  near the equinoxes of its not quite twelve-year orbit around the Sun. As with Jupiter's own shadow,
-  this one, too, carries no umbra colour.
+  near the equinoxes of its not quite twelve-year orbit around the Sun. Unlike Jupiter's colour-neutral shadow,
+  Orrery sets the umbra of the moons to black.
 - **Albedo and texture:** the albedo of 0.19 is the fact sheet's geometric albedo, matched exactly. The
   texture is a USGS global mosaic (`ASSETS.md`) and is normalised to the catalogue albedo like every
   body's ([Albedo and brightness](thema:photometrie)); when fitted to the target resolution its height

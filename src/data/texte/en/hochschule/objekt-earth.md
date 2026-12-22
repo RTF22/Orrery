@@ -238,16 +238,24 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
 
 ## In the model
 
-- **Orbit:** elements from JPL's Table 1 (1800 to 2050) relative to the J2000 ecliptic with
-  linear rates, valid for the Earth–Moon barycentre, with nominal errors of 20″ in longitude, 8″
-  in latitude and 6000 km in distance ([JPL Approximate Positions](quelle:jpl-approx-pos)).
-  Orrery puts the Earth's centre at this barycentre and the Moon relative to it with fixed $a$,
-  $e$, $I$ and linearly advancing angles. The true centre of the Earth is offset by
-  $\mu/(1 + \mu)$ of the lunar distance, 4415 to 4928 km with the model’s lunar elements, or up
-  to 6.9″ as seen from the Sun; the vector from Earth to Moon is not affected.
-- **Time:** the clock counts Julian days in UTC and uses them as TDB without conversion. Since
-  2017, $\mathrm{TT} - \mathrm{UTC} = 32.184\,\mathrm{s} + 37\,\mathrm{s} = 69.184\,\mathrm{s}$,
-  and TDB differs from TT only by milliseconds; the Earth therefore lags by 2.8″ in longitude.
+- **Orbit:** Orrery computes the centre of the Earth from the truncated series VSOP87D with 195
+  terms ([Bretagnon and Francou 1988](literatur:bretagnon-1988); tables after
+  [Meeus 1998](literatur:meeus-1998), Appendix III) in the mean ecliptic of date and turns it
+  into the fixed J2000 ecliptic with the ecliptic precession (Meeus, Eqs. 21.5 to 21.7). Against
+  JPL Horizons (Earth's centre, 25 epochs from 1900 to 2044) it deviates by at most 295 km, about
+  0.4″ as seen from the Sun. The Moon stands relative to this Earth centre, no longer relative
+  to the Earth–Moon barycentre. The drawn orbit line remains the mean ellipse from the elements
+  of JPL's Table 1 for the barycentre
+  ([JPL Approximate Positions](quelle:jpl-approx-pos)); from 1800 to 2050 the Earth lies up to
+  about 11,700 km beside it.
+- **Time:** the clock shows UTC, the orbits are computed in TT = UTC + ΔT. Since 2017,
+  $\mathrm{TT} - \mathrm{UTC} = 32.184\,\mathrm{s} + 37\,\mathrm{s} = 69.184\,\mathrm{s}$,
+  and TDB differs from TT only by milliseconds. ΔT follows the polynomials of Espenak and Meeus
+  from −500 to 2150, before and after that the parabola $-20 + 32\,u^2$ with
+  $u = (y - 1820)/100$ and $y$ the year ([Espenak and Meeus 2006](literatur:espenak-2006),
+  Section 2.7). For 2026 the polynomial gives about 75.5 s instead of the measured about 69 s, so the orbits
+  run about 6 s ahead. The Earth's rotation is computed in UT; UT1 and UTC differ by less
+  than 0.9 s.
 - **Data block:** the diameter of 12,742 km is twice the mean radius, not the equatorial
   diameter; the sphere is not flattened. The data block computes the orbital period of 365.2
   days with Kepler’s law from $a$ at epoch and $G\,(M_\odot + M_\oplus)$: 365.2495 days, about
@@ -257,27 +265,44 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   would be 365.2578 days. The eccentricity 0.017 is the table value at the clock time.
 - **Rotation:** there is no longer an IAU rotation model for the Earth; the earlier
   approximations were poor, failed near J2000.0 and were removed in favour of the IERS models
-  ([Archinal et al. 2018](literatur:archinal-2018)). Orrery rotates the Earth uniformly with the
-  sidereal period of 23.9345 h ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)), 0.101 s longer
-  than one rotation of the Earth Rotation Angle. At JD 2,451,545.0 the prime meridian of the map
-  points to right ascension 0°, but the Earth Rotation Angle was 280.46°. The globe is therefore
-  rotated by 79.5°, by 75.4° on 17 September 2026; day and night lie over the wrong longitudes.
-- **Pole and axial tilt:** the pole is fixed at right ascension 0° and declination 90°, without
-  precession, nutation or polar motion; according to $\delta_0 = 90.00^\circ - 0.557^\circ\,T$
-  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)) it would have moved by about 0.15° by 2026.
-  Converting pole directions to the ecliptic uses the obliquity 84,381.448″ of IAU 2000 instead
-  of 84,381.406″ ([Petit and Luzum 2010](literatur:petit-2010)). The axial tilt of 23.4° in the
-  data block is the angle to the orbit normal at epoch, 23.43928°; on 17 September 2026 the mean
-  obliquity is 23.4358°.
-- **Albedo:** a factor of about 3.2 raises the mean linear reflectance of the cloud-free day
-  map, about 0.13, to the geometric albedo of 0.434, so the brightness of the clouds lies on
-  land and sea. The material scatters Lambertian times $1 - F$, with the
-  [Fresnel factor](thema:photometrie) $F$ at the half vector; such a sphere of reflectance 0.434
-  has in the model, computed without gloss and fill light, the geometric albedo 0.278 and the
-  Bond albedo 0.415, matching neither measured value, 0.434 or 0.294. Clouds and atmosphere are
-  missing; only the umbra is tinted for lunar eclipses.
+  ([Archinal et al. 2018](literatur:archinal-2018)). Orrery rotates the Earth by the mean sidereal
+  time at Greenwich from UT (Meeus, Eq. 12.4, IAU 1982; 1900 to 2100 at most 0.02 s from the IAU
+  2006 polynomial, [Petit and Luzum 2010](literatur:petit-2010), Eq. 5.32) about the pole of
+  date; the prime meridian of the map lies over Greenwich. Twelve subsolar points from 2000 to
+  2034 lie at most 0.0023° in longitude and 0.0025° in latitude from those of JPL Horizons
+  (geodetic latitude, WGS84). Pole and prime meridian differ from the IAU 2006 precession and
+  Earth Rotation Angle by at most 0.16″ from 1900 to 2100 (Eqs. 5.14 and 5.16, without
+  nutation). Nutation and polar motion are missing.
+- **Pole and axial tilt:** the pole follows the precession of the equator (Meeus, Ch. 21) and on 17 September 2026 stands 0.149° from the J2000 pole at right ascension 0° and
+  declination 90°; according to $\delta_0 = 90.00^\circ - 0.557^\circ\,T$
+  ([NSSDC Earth Fact Sheet](quelle:nssdc-earth)) it is likewise 0.149°. Converting pole
+  directions to the ecliptic uses the obliquity 84,381.448″ of IAU 2000 instead of 84,381.406″
+  ([Petit and Luzum 2010](literatur:petit-2010)). The axial tilt of 23.4° in the data block is
+  the angle of the J2000 pole to the orbit normal at epoch, 23.43928°; on 17 September 2026 the
+  mean obliquity is 23.4358°.
+- **Albedo:** without clouds, a factor of 3.26 raises the mean linear reflectance of the day map,
+  0.133, to the geometric albedo of 0.434. With clouds, the default view, the mean reflectance is
+  0.3125, so that the Earth does not look brighter when they are switched on. The material scatters
+  Lambertian times $1 - F$, with the [Fresnel factor](thema:photometrie) $F$ at the half vector; such
+  a sphere has in the model, computed without gloss and fill light, the geometric albedo 0.278 and
+  the Bond albedo 0.415 without clouds, and 0.200 and 0.299 with clouds. The measured values are
+  0.434 and 0.294; that the Bond albedo with clouds almost matches is a coincidence.
+- **Clouds, lights, air:** the clouds are a fixed pattern image with a mean cover of 23.1%, not the
+  weather of the day, and turn rigidly with the Earth. City lights appear on the night side, fully
+  from a solar depression of 8.6°, and are set brighter than in reality; the glint of the seas is
+  amplified as well. The glow at the limb is 223 km high and thus exaggerated. It is designed, not
+  computed: refraction, wavelength-dependent scattering and twilight colours are missing.
+- **Eclipses:** the shadow that falls on the Earth at time $t$ comes from the caster at time
+  $t - d/c$ (light time); the body positions themselves remain geometric, without light time to
+  the observer and without aberration. For solar eclipses Orrery determines the shadow axis, the
+  central point on the WGS84 ellipsoid and the greatest eclipse; in eight cases from 1999 to 2030
+  the time differs from the canon of Espenak and Meeus by at most 0.23 min and, in seven of them,
+  the place by 0.7 to 5.2 km ([Espenak and Meeus 2006](literatur:espenak-2006)). The Earth remains a sphere; the
+  drawn shadow lies up to about 20 km from the computed one; the central line lies on it (a purely partial eclipse has none), and
+  the penumbral region is darkened and carries a boundary line. The umbra is tinted for lunar
+  eclipses; for eclipses see [Eclipses](thema:finsternis).
 - The day–night boundary seen from close by is shown in
   [Sunrise over the limb of the Earth](szene:erdaufgang); further simplifications:
   [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

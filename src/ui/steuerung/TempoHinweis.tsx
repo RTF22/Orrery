@@ -22,8 +22,8 @@ export const HINWEIS_MS = 1500;
  * Mausrad-Dreh — der einzige Auslöser dieser Einblendung — zählt zugleich als
  * Eingabe für den Ruhewächter der Minileiste (`ui/idle.ts`, dieselbe Liste an
  * Ereignissen inklusive `wheel`), die Leiste ist also in genau diesem
- * Augenblick sichtbar. Der Hinweis rückt dann höher, damit sich beide nicht
- * überlappen.
+ * Augenblick sichtbar. Der Hinweis steht dann über ihr, damit sich beide nicht
+ * überlappen. Mit Oberfläche steht er über der Zeit und dem Knopf „Text lesen“ am unteren Rand.
  */
 export function TempoHinweis(): React.JSX.Element {
   const [wert, setWert] = useState<number | null>(null);
@@ -43,13 +43,13 @@ export function TempoHinweis(): React.JSX.Element {
   }, []);
 
   const sichtbar = wert !== null;
-  const lage = versteckt ? 'bottom-16' : 'bottom-6';
+  const lage = versteckt ? 'bottom-16' : 'bottom-48';
   return (
     <div
       role="status"
       className={
         sichtbar
-          ? `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-slate-100`
+          ? `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-schrift`
           : `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2`
       }
     >

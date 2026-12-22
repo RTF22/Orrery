@@ -1,6 +1,7 @@
 import { useStore } from '../../store';
 import { t } from '../i18n';
 import { useGrob } from '../fenster';
+import { demoStarten } from '../demo/ablauf';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { usePadVerbunden } from '../steuerung/padVerbunden';
 import { laeuftAlsApp } from './geraet';
@@ -15,7 +16,7 @@ const REPO = 'https://github.com/RTF22/Orrery';
 const ASSETS_DATEI: Record<'de' | 'en', string> = { de: 'ASSETS.de.md', en: 'ASSETS.md' };
 
 /** Linkstil wie `LINK` in ui/info/Literaturkarten.tsx — gemeinsame Konstante statt zweier gleicher Zeichenketten. */
-const LINKSTIL = 'text-sky-300 underline decoration-sky-300/50 underline-offset-2 hover:text-sky-200';
+const LINKSTIL = 'text-sonne underline decoration-sonne/50 underline-offset-2 hover:brightness-110';
 
 /** Externer Link: immer neuer Tab, sichtbares ↗, Hinweis für Screenreader. */
 export function ExternerLink({ href, children }: { href: string; children: React.ReactNode }): React.JSX.Element {
@@ -46,7 +47,7 @@ export function ReiterApp(): React.JSX.Element {
         <button
           type="button"
           onClick={() => { void installieren(); }}
-          className="self-start rounded border border-sky-300/60 bg-sky-400/20 px-3 py-1.5 font-semibold"
+          className="self-start rounded border border-sonne/60 bg-sonne-matt px-3 py-1.5 font-semibold"
         >
           {t('infokarte.app.installieren')}
         </button>
@@ -60,6 +61,8 @@ const TASTEN: readonly (readonly [string | { key: string }, string])[] = [
   [{ key: 'infokarte.bedienung.tastenLeer' }, 'shortcuts.pause'],
   ['← →', 'shortcuts.rate'],
   ['C', 'shortcuts.cinema'],
+  ['K', 'shortcuts.ereignisse'],
+  ['/', 'suche.feld'],
   ['I', 'shortcuts.info'],
   ['H', 'shortcuts.toggleUi'],
   ['F', 'shortcuts.fullscreen'],
@@ -71,6 +74,13 @@ export function ReiterBedienung(): React.JSX.Element {
   const grob = useGrob();
   const schliessen = useInfoKarte((s) => s.schliessen);
   const padVerbunden = usePadVerbunden();
+
+  // demoStarten schließt die Karte selbst.
+  const demo = (
+    <button type="button" onClick={() => { demoStarten({ merken: true, vonHand: true }); }} className={`self-start pointer-coarse:min-h-11 ${LINKSTIL}`}>
+      {t('demo.ansehen')}
+    </button>
+  );
 
   if (grob) {
     const controllerKarte = (): void => {
@@ -86,6 +96,7 @@ export function ReiterBedienung(): React.JSX.Element {
           <li>{t('infokarte.bedienung.touchTippen')}</li>
           <li>{t('infokarte.bedienung.touchBoegen')}</li>
         </ul>
+        {demo}
         {padVerbunden ? (
           <button type="button" onClick={controllerKarte} className={`self-start ${LINKSTIL}`}>
             {t('infokarte.bedienung.controllerKarte')}
@@ -116,9 +127,12 @@ export function ReiterBedienung(): React.JSX.Element {
           </div>
         ))}
       </dl>
-      <button type="button" onClick={alleKuerzel} className={`self-start ${LINKSTIL}`}>
-        {t('infokarte.bedienung.alleKuerzel')}
-      </button>
+      <div className="flex flex-wrap gap-x-5 gap-y-1">
+        <button type="button" onClick={alleKuerzel} className={LINKSTIL}>
+          {t('infokarte.bedienung.alleKuerzel')}
+        </button>
+        {demo}
+      </div>
     </div>
   );
 }

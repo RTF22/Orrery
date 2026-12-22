@@ -10,6 +10,14 @@ export interface OrbitElements {
   node: number; nodeDot: number;  // Länge des aufsteigenden Knotens [Grad]
   /** Bezugsebene: Ekliptik J2000 oder Äquatorebene des Mutterkörpers. */
   frame: 'ecliptic' | 'parentEquator';
+  /**
+   * Rechenverfahren der Position. Fehlt es, gilt die Kepler-Bahn aus den
+   * Elementen. 'meeus47': geozentrischer Mond nach Meeus Kap. 47 (sim/mond.ts);
+   * die Elemente bleiben dann die mittlere Bahn für die gezeichnete Bahnlinie.
+   * 'vsop87-erde': heliozentrische Erde nach VSOP87 (sim/erde-vsop.ts); die
+   * Elemente bleiben die mittlere Bahn für die Bahnlinie.
+   */
+  modell?: 'meeus47' | 'vsop87-erde';
 }
 
 export interface PhysicalData {
@@ -27,6 +35,14 @@ export interface PhysicalData {
   /** Rotationsphase zur Epoche J2000 in Grad. */
   rotationAtEpochDeg: number;
   /**
+   * Rechenverfahren der Drehung. Fehlt es, gilt die gleichförmige Drehung aus
+   * rotationPeriodH und rotationAtEpochDeg. 'erde': Sternzeit Greenwich mit
+   * Präzession (sim/erde.ts, greenwichWinkelRad für `rotationAt`; die Darstellung
+   * richtet die Erde über `erdQuaternion` aus); rotationPeriodH bleibt für
+   * die Datenzeile im Infopanel, rotationAtEpochDeg wird nicht gelesen.
+   */
+  rotationModell?: 'erde';
+  /**
    * Geometrische Albedo im V-Band, dimensionslos. Quelle je Datensatz im
    * Kommentar. Sie wird in render/bodies.ts als Normalalbedo der
    * Lambert-Fläche verwendet: Die Albedo-Textur wird beim Laden so
@@ -43,7 +59,14 @@ export interface PhysicalData {
 export interface Appearance {
   /** Fallback-Farbe sowie Farbe von Marker und Bahnlinie. */
   color: string;
-  atmosphere?: { colorInner: string; colorOuter: string; heightKm: number };
+  /**
+   * Schimmer am Rand (render/atmosphaeren.ts): `farbe` als sRGB-Hex, `hoehe` als
+   * Anteil des Körperradius, `staerke` als Helligkeit relativ zum gemeinsamen
+   * Bezugswert dort. Gestaltungswerte: Bei Erde, Venus und Mars ist die Höhe
+   * überhöht, maßstäblich wäre die Lufthülle der Erde nur gut ein Prozent des
+   * Radius dick und im Bild kaum zu sehen. Bei Titan ist sie es nicht.
+   */
+  atmosphaere?: { farbe: string; hoehe: number; staerke: number };
   /**
    * Ringsystem. `texture` ist ein radialer Streifen (u = 0 Innenkante,
    * u = 1 Außenkante) oder leer. `profil` beschreibt die Ringe als Daten,
@@ -58,8 +81,10 @@ export interface Appearance {
    * (Entwurf docs/superpowers/specs/2026-09-13-schatten-design.md, §2
    * „Blutmond" und §5 „Datenkatalog"); Körper ohne Eintrag färben ihren
    * Kernschatten neutral (render/shadows.ts, kernschattenFarbeLinear).
+   * `staerke` vervielfacht darin das Fülllicht der Nachtseite: Das durch die
+   * Atmosphäre gebrochene Sonnenlicht hellt den Kernschatten eigens auf.
    */
-  umbra?: { color: string };
+  umbra?: { color: string; staerke: number };
 }
 
 /**
@@ -82,6 +107,14 @@ export interface Body {
   kind: 'star' | 'planet' | 'moon' | 'dwarf';
   /** null genau dann, wenn der Körper im Ursprung ruht (die Sonne). */
   orbit: OrbitElements | null;
+  /**
+   * Die Bahnelemente beschreiben den gemeinsamen Schwerpunkt mit diesem
+   * Trabanten (die JPL-Tafel führt für „Earth“ das Erde-Mond-Baryzentrum; die
+   * Erde selbst rechnet seit VSOP87 den Mittelpunkt direkt und nutzt das nicht).
+   * positionAt zieht dann den Massenanteil des Trabanten ab und liefert den
+   * Körpermittelpunkt.
+   */
+  schwerpunktMit?: string;
   physical: PhysicalData;
   appearance: Appearance;
   info: { nameKey: string };

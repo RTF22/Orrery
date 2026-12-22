@@ -1,7 +1,7 @@
 # Limits of the model
 
 Orrery keeps apart two things a screen simulation usually blurs together: where a body
-actually stands is computed physically, from orbital elements, rotation models and masses. How
+actually stands is computed physically, from orbital elements, series expansions, rotation models and masses. How
 big and how bright it appears on screen is display, and is allowed to exaggerate — a size slider
 enlarges bodies far beyond their true ratio to their orbital distance, and an exposure
 calculation lifts faint light into the visible range so that a planet 30 AU away does not vanish
@@ -20,13 +20,18 @@ Orrery counts Julian days from 1 January 1, 0:00, to 31 December 9999, 0:00 (cod
 eccentricity would have consequences — Saturn's $e$ would reach zero in the year 12,563 and go
 negative thereafter, and Neptune's $e$ going backwards in the year −14,828, values the Kepler
 solver rejects ([Formation of the Solar System](thema:entstehung)). Within the range, the clock displays the date
-as UTC but feeds the same number into the orbit calculation as TDB, unconverted. Since
-1 January 2017,
+as UTC; the orbits are computed in Terrestrial Time, $\mathrm{TT} = \mathrm{UTC} + \Delta T$.
+Since 1 January 2017,
 $\mathrm{TT} - \mathrm{UTC} = 32.184\,\mathrm{s} + 37\,\mathrm{s} = 69.184\,\mathrm{s}$,
-and TDB differs from TT only by milliseconds — this [present-day
-error](thema:bezugssysteme) shifts the Earth by 2.8″ in ecliptic longitude, the Moon by 38″. For
-earlier and later times, the difference ΔT = TT − UT between uniform
-orbital time and the time measured from Earth's rotation grows: for the year −500 the solar
+and TDB differs from TT only by milliseconds. ΔT follows the polynomials of Espenak and Meeus
+from −500 to 2150, and before and after that the parabola $-20 + 32\,u^2$ with
+$u = (y - 1820)/100$ and $y$ the year ([Espenak and Meeus 2006](literatur:espenak-2006),
+Section 2.7); for 2026 the polynomial gives about 75.5 s against a measured value of about 69 s.
+The orbits thus run about 6 s ahead — the [present-day residual error](thema:bezugssysteme)
+shifts the Earth by 0.25″ (about 180 km) in ecliptic longitude, the Moon by 3″ to 4″ (about
+6 km). Earth's rotation is computed in UT; UT1 and UTC differ by less than 0.9 s. The
+difference ΔT = TT − UT between uniform orbital time and the time measured from Earth's rotation
+grows for earlier and later times: for the year −500 the solar
 eclipse canon gives ΔT = 17,190 ± 430 s ([Espenak and Meeus
 2006](literatur:espenak-2006)) — nearly five hours, in which Earth turns by roughly 72°. Eclipse
 records and stellar occultations document this offset from 720 BC to 2015 ([Stephenson et al.
@@ -36,38 +41,46 @@ record. Even within the documented period, the observed increase in day length (
 per century against +2.3 ± 0.1 ms from tidal friction alone, [Stephenson et al.
 2016](literatur:stephenson-2016)) oscillates with a period of about 14 centuries around its mean
 ([Morrison et al. 2021](literatur:morrison-2021)); a simple extrapolation over millennia would
-therefore be only a rough estimate of our own, not a documented figure. Orrery applies none of
-these corrections; instead, the program flags the period for which its orbital elements are
-actually checked: outside 1800 to 2050, both a body's data panel and the time control show a
+therefore be only a rough estimate of our own, not a documented figure. Orrery's polynomials are
+documented only up to 2015, forecast after that up to 2150 according to Espenak and Meeus, and
+the parabola outside −500 to 2150 is extrapolation; the program also flags the period for which its orbital elements are
+actually checked: outside 1800 to 2050, both a body's data panel and, at the date, the time bar show a
 warning about the reduced accuracy or validity window — this warning is, contrary to
 what one might expect, not mere program text but tied to a tested threshold in the code.
-Regardless of the calendar date, Earth spins uniformly in the model at 23.9345 h, 0.101 s longer
-than one turn of the actual Earth rotation angle; at epoch J2000 the map's null meridian is
-already offset from Greenwich by 79.5°, on 17 September 2026 by 75.4° — there has in fact been
-no official rotation model for Earth since the 2015 IAU report, which struck the older
-approximations as inaccurate ([Archinal et al. 2018](literatur:archinal-2018)); Orrery's uniform
-rotation is thus not a misapplied model, but a replacement for one that no longer officially
-exists.
+In the model, Earth rotates according to the mean sidereal time at Greenwich from UT (Meeus,
+Eq. 12.4, IAU 1982; 1900 to 2100 at most 0.02 s from the IAU 2006 polynomial, [Petit and Luzum
+2010](literatur:petit-2010), Eq. 5.32) about the pole of date, and the map's null meridian stands
+above Greenwich ([Earth](objekt:earth)). There has in fact been no official rotation model for
+Earth since the 2015 IAU report, which struck the older approximations as inaccurate ([Archinal et
+al. 2018](literatur:archinal-2018)). Nutation and polar motion are missing.
 
 ## Planetary orbits
 
-The eight planets move according to the JPL approximate table for 1800 to 2050, extrapolated
+Seven planets move according to the JPL approximate table for 1800 to 2050, extrapolated
 linearly against the fixed J2000 ecliptic ([JPL Approximate
 Positions](quelle:jpl-approx-pos)). Within the window, the table itself states nominal errors in
-heliocentric longitude from 15″ for Mercury up to 400″ for Jupiter and 600″ for Saturn, and for
-Earth — the Earth-Moon barycenter in the model — 20″ in longitude, 8″ in latitude and 6000 km in
-distance. How quickly this approximation becomes unusable outside the window shows in a
+heliocentric longitude from 15″ for Mercury up to 400″ for Jupiter and 600″ for Saturn.
+Orrery computes the Earth's center from the truncated series VSOP87D with 195 terms ([Bretagnon
+and Francou 1988](literatur:bretagnon-1988); tables after [Meeus 1998](literatur:meeus-1998),
+Appendix III) and the Moon relative to it after Meeus, Ch. 47 ([Earth](objekt:earth),
+[Moon](objekt:moon)). With the correct TT, the Earth deviates from JPL Horizons by at most 295 km from 1900 to
+2044, the Moon by at most 8.25″ in longitude, 2.32″ in latitude and 7.0 km in distance from 2000
+to 2050. What is drawn, by contrast, are mean ellipses: for the Earth the ellipse of the table for
+the Earth-Moon barycenter, up to about 11,700 km from the Earth (1800 to 2050), and for the Moon
+a mean Kepler ellipse, on average about 2900 km and at most about 7000 km from the Moon (1800 to
+2050). How quickly this approximation becomes unusable outside the window shows in a
 comparison with a second JPL table for 3000 BC to 3000 AD: for Saturn, the two tables give
 $-0.419^\circ$ and $+0.542^\circ$ per century respectively for the same apsidal rate — not
 merely different numbers, but opposite signs, because each table only captures the secular drift
 effective within its own window, not a true average ([Orbital
-elements](thema:bahnelemente)). Orrery computes no mutual perturbations between the planets;
-each body moves alone around the Sun, which rests at the origin. This simplification affects the
+elements](thema:bahnelemente)). For the seven table planets Orrery computes no mutual
+perturbations; each moves alone around the Sun, which rests at the origin. The series for Earth
+and Moon contain perturbation terms. This simplification affects the
 Sun itself most strongly: with the actual positions and masses from Orrery's own datasets, its
 center lay between 0.06 and 2.11 $R_\odot$ from the Solar System's barycenter from 1800 to 2050,
 1.21 $R_\odot$ on average; Jupiter alone shifts the barycenter by 1.07 $R_\odot$, the largest
 single share among the four giant planets (fact-checked many-body calculation,
-[Sun](objekt:sun)). Within an orbit, the Newton-based Kepler solver converts
+[Sun](objekt:sun)). For bodies with orbital elements, the Newton-based Kepler solver converts
 mean into eccentric anomaly; for the largest eccentricity in the catalog, $e = 0.438$ at Eris, it
 needs at most five steps, at $e = 0.99$ at most ten. At $e = 0.999$ — well above any value that
 occurs in the catalog, but a limiting case suited to testing the solver's robustness — 943 of
@@ -111,10 +124,12 @@ the image would be doubtful anyway.
 
 ## Rotation and poles
 
-Every rotation pole in the catalog stands as a fixed right ascension and declination, without
-precession and without the periodic terms the IAU report adds for some moons ([Archinal et al.
+Every rotation pole in the catalog except Earth's stands as a fixed right ascension and
+declination, without precession and without the periodic terms the IAU report adds for some moons ([Archinal et al.
 2011](literatur:archinal-2011)); [Miranda and Triton](thema:achsneigung) therefore keep only the
-constant part of their officially more complicated pole path. Where no measurement exists at
+constant part of their officially more complicated pole path. Earth's pole, by contrast,
+follows the precession of the equator (Meeus, Ch. 21); all other bodies rotate uniformly with a
+fixed period about their fixed pole. Where no measurement exists at
 all, the dataset falls back on a substitute: [Eris'](objekt:eris) pole stands perpendicular to
 its own heliocentric orbit, corresponding to an assumed tilt of 0°, while the one actual
 measurement — from the orbit of its moon Dysnomia — gives a tilt of about 78.3°; Makemake's pole
@@ -158,30 +173,44 @@ without thickness, and without density waves ([Ring systems](thema:ringe)).
 
 ## Light and image
 
-Every body except the Sun carries a geometric albedo, mostly from V-band measurements; only the
-Sun itself emits its own light, every other body scatters it. The material model scatters
-Lambertian times a Fresnel factor $F$ that applies at the half-vector between light and view
-direction and therefore grows with phase angle — 0.04 at full phase, 0.13 at 135°, and 0.41 at
-160° — plus a small uncolored specular term. A sphere of linear reflectance $p$ therefore
-reaches, without specular and fill light, only the geometric albedo $0.640\,p$: the Earth sphere
-shows 0.278 and 0.415 instead of the measured 0.434 and 0.293, Enceladus 0.64 instead of the
-measured 1.24 ([Albedo and brightness](thema:photometrie)). The night side is never fully black
-regardless: a fill light (`nightFill`), a quarter of the day level by default, brightens it with
-the same texture but without the scattering factor — a design addition without a physical model,
-needed so the hidden side of a body does not vanish without a trace on screen. Orrery draws
-shadows only between spheres, with at most four simultaneous occluders (`MAX_OKKLUDER`); where a
-system has more candidates than this limit allows, the largest displayed angular radius decides
-— for Saturn, Titan, Tethys, Dione and Rhea remain, for Uranus Oberon drops out as the smallest
-([Eclipses](thema:finsternis)). Whether a moon can cast a shadow on its planet at all follows
-geometrically from $\arcsin(R_\mathrm{p}/a)$ with planet radius $R_\mathrm{p}$ and the moon's
-orbital radius $a$, compared against the planet's obliquity; for
-the four Galilean moons and Jupiter's obliquity of about 3.1°, that means only Callisto is
-sometimes entirely without its own shadow. Overall, the lunar-eclipse search finds 135 of 143
-umbral eclipses from 1951 to 2050 against the NASA catalog, with a maximum time offset of 3.0 h
-and a root-mean-square of 1.8 h — the cause is the same Kepler ellipse without periodic
-perturbations that also simplifies the planetary orbits. The star background, finally, shows
-5070 stars from the HYG database as pure point sizes, with no spectrum beyond color-index tinting
-and no variable brightness.
+Every body except the Sun carries a geometric albedo, mostly from V-band measurements; only the Sun
+itself emits its own light, every other body scatters it. The material model scatters Lambertian
+times a Fresnel factor $F$ that applies at the half-vector between light and view direction and
+therefore grows with phase angle — 0.04 at full phase, 0.13 at 135°, and 0.41 at 160° — plus a small
+uncolored specular term. A sphere of linear reflectance $p$ therefore reaches, without specular and
+fill light, only the geometric albedo $0.640\,p$: the Earth sphere shows 0.278 and 0.415 without
+clouds, and 0.200 and 0.299 with the clouds of the default view, instead of the measured 0.434 and
+0.293, Enceladus 0.64 instead of the measured 1.24 ([Albedo and brightness](thema:photometrie)). By
+default the night side is still not fully black: a fill light (`nightFill`) of 0.12 of the day
+level, 0.066 for the Earth, brightens it with the same texture but without the scattering factor — a
+design addition without a physical model, needed so the hidden side of a body does not vanish
+without a trace on screen.
+
+Air, clouds and lights are likewise designed, not computed: Earth, Venus, Mars and Titan carry a
+coloured glow at the limb, 223 km high for the Earth and exaggerated there as for Venus and Mars,
+but at 180 km lower than the real haze for Titan. The Earth's clouds are a pattern image, not the
+weather of the day; its city lights and the glint of its seas are set brighter than they would be
+relative to the day side. Refraction, wavelength-dependent scattering and twilight colours are
+missing.
+
+Orrery draws shadows only between spheres, with at most four simultaneous occluders
+(`MAX_OKKLUDER`); the shadow that falls on a body at time $t$ comes from the caster at time
+$t - d/c$ (light time between caster and receiver), while body positions themselves stay geometric,
+with no light time to the observer and no aberration; where a system has more candidates than this
+limit allows, the largest displayed angular radius decides — for Saturn, Titan, Tethys, Dione and
+Rhea remain, for Uranus Oberon drops out as the smallest ([Eclipses](thema:finsternis)). Whether a
+moon can cast a shadow on its planet at all follows geometrically from $\arcsin(R_\mathrm{p}/a)$
+with planet radius $R_\mathrm{p}$ and the moon's orbital radius $a$, compared against the planet's
+obliquity; for the four Galilean moons and Jupiter's obliquity of about 3.1°, that means only
+Callisto is sometimes entirely without its own shadow. Against the NASA canon, the lunar-eclipse
+search finds all 143 umbral eclipses from 1951 to 2050 with the correct type and reports two
+penumbral eclipses additionally as partial; the maxima lie on average +0.02 min from the canon times
+and at most 0.24 min ([Eclipses](thema:finsternis)). Outside 1951 to 2050 the search is not checked
+against the canon. The solar-eclipse calculation deviates from the canon in eight cases from 1999 to
+2030 by at most 0.23 min in time and, in seven central cases, by 0.7 to 5.2 km in position
+([Espenak and Meeus 2006](literatur:espenak-2006)). The star background, finally, shows 5070 stars
+from the HYG database as pure point sizes, with no spectrum beyond color-index tinting and no
+variable brightness.
 
 ## Scale
 
@@ -238,7 +267,8 @@ individual orbits over time.
 - **$\Delta T$ for distant centuries.** Eclipse records and stellar occultations document the
   difference between uniform orbital time and Earth's rotation only from 720 BC to 2015
   ([Stephenson et al. 2016](literatur:stephenson-2016)); for Orrery's full time range from
-  year 1 to 9999 there is no comparably documented series, and whether the observed increase
+  year 1 to 9999 there is no comparably documented series, where the polynomials and the parabola
+  are extrapolation, and whether the observed increase
   in day length would even stay uniform over such spans is unknown.
 - **Haumea's true shape and density.** Depending on the adopted shape determination, the
   derived mean density is about 1859 or about 2050 kg/m³; a homogeneous body does not fit the
@@ -253,4 +283,4 @@ individual orbits over time.
   group is still pending ([Archinal et al. 2018](literatur:archinal-2018)); Orrery's dataset
   can follow that decision only once it is published.
 
-*As of September 2026*
+*As of December 2026*

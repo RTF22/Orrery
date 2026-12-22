@@ -129,7 +129,7 @@ describe('Anzeige ohne Erbe', () => {
   it('display ist App-Standard plus Patch', () => {
     const z = zustandFuer(basis('kamera', { punkte: [punkt(0, 0, 3)], anzeige: { labels: false } }), 0);
     for (const k of Object.keys(DEFAULT_STATE.display)) expect(z.display).toHaveProperty(k);
-    expect(z.display.nightFill).toBe(0.25);
+    expect(z.display.nightFill).toBe(DEFAULT_STATE.display.nightFill);
     expect(z.display.labels).toBe(false);
   });
 
@@ -139,7 +139,7 @@ describe('Anzeige ohne Erbe', () => {
     wendeAn(zustandFuer(a, 0));
     expect(useStore.getState().display.nightFill).toBe(0.02);
     wendeAn(zustandFuer(b, 0));
-    expect(useStore.getState().display.nightFill).toBe(0.25);
+    expect(useStore.getState().display.nightFill).toBe(DEFAULT_STATE.display.nightFill);
     expect(useStore.getState().display.belts).toBe(true);
   });
 

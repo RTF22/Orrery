@@ -302,11 +302,15 @@ und langsam auf Mars ([Black und Mittal 2015](literatur:black-2015)).
 
 ## Im Modell
 
-- **Keine Gezeitenkräfte:** Orrery bewegt alle Körper über Bahnelemente mit linearen Raten
-  ([Bahnelemente](thema:bahnelemente)). Bei allen 21 Monden sind große Halbachse und Exzentrizität
-  fest. Der Erdmond bleibt bei 384 467 km; die gemessenen 38,30 mm je Jahr ergäben über das
-  Tafelfenster 1800 bis 2050 nur 9,6 m. Auch das Gezeitenglied der Mondlänge fehlt, das nach einem
-  Jahrhundert rund 13″ ausmacht.
+- **Keine Gezeitenkräfte:** Orrery bewegt die Körper außer Erde und Erdmond über Bahnelemente mit linearen Raten
+  ([Bahnelemente](thema:bahnelemente)); die Position der Erde kommt aus der Reihe VSOP87D, die des
+  Erdmondes aus der Reihe von Meeus ([Bezugssysteme](thema:bezugssysteme), [Mond](objekt:moon)). Bei allen 21 Monden sind große Halbachse und Exzentrizität der
+  Elemente fest. Der Erdmond bleibt in der gezeichneten Ellipse bei 384 467 km, doch der Abstand
+  der Reihe schwankt zwischen 356 512 und 406 706 km (1990 bis 2030); die gemessenen 38,30 mm je
+  Jahr ergäben über das Tafelfenster 1800 bis 2050 nur 9,6 m. Das Gezeitenglied der Mondlänge,
+  $(\dot{n}/2)\,T^2$ mit $T$ in Jahrhunderten, macht nach einem Jahrhundert rund 13″ und bei 1800
+  und 2200 rund 52″ aus; die Reihe liegt dort höchstens 4,8″ und 8,8″ neben Horizons, die Beschleunigung
+  ist in ihr also enthalten.
 - **Phobos:** Die Bahn bleibt bei 9375 km, der Bahnverfall fehlt. Das quadratische Glied der Länge,
   $(\dot{n}/2)\,t^2$ mit $t$ in Jahren seit J2000, ergäbe gegenüber der linearen Fortschreibung am
   17. September 2026 schon 0,9° und nach hundert Jahren 12,6°. Die gemessene physische Libration
@@ -314,14 +318,16 @@ und langsam auf Mars ([Black und Mittal 2015](literatur:black-2015)).
 - **Gebundene Rotation:** Sie steckt allein in den Rotationsperioden der Datensätze. Bei allen 21
   Monden gleicht die Rotationsperiode der Umlaufzeit $360^\circ/\dot{L}$ bis auf höchstens
   0,0001 % (Deimos); die Richtung zum Planeten wandert auf der Karte dadurch um höchstens 6,9° je
-  Jahrhundert, bei allen anderen Monden um weniger als 1,3°. [Pluto](objekt:pluto) und
+  Jahrhundert, bei allen anderen Monden um weniger als 1,3°.
+  [Pluto](objekt:pluto) und
   [Charon](objekt:charon) drehen sich beide in 153,29335 Stunden, der Umlaufzeit Charons, und
   zeigen einander dauerhaft dieselbe Seite. Weil die Rotation gleichförmig ist und die Bahn
   exzentrisch, pendelt die Richtung zum Planeten wie bei der optischen Libration um etwa $\pm 2e$
-  in Länge, beim Mond über 12,6°, bei Titan über 6,6°.
-- **Welche Seite zum Planeten zeigt:** Die Rotationsphase ist zur Epoche bei allen Körpern null,
-  nicht nach dem IAU-Modell gesetzt. Die Richtung zur Erde liegt deshalb auf der Mondkarte von 1800
-  bis 2050 zwischen 30,5° und 43,5° östlicher Länge, im Mittel bei 37° (siehe
+  in Länge, bei Titan über 6,6°; der Erdmond folgt der Reihe von Meeus und pendelt über 16,3°
+  (28,9° bis 45,2°, 1800 bis 2050).
+- **Welche Seite zum Planeten zeigt:** Die Rotationsphase ist zur Epoche bei allen Körpern außer
+  der Erde null, nicht nach dem IAU-Modell gesetzt. Die Richtung zur Erde liegt deshalb auf der
+  Mondkarte von 1800 bis 2050 zwischen 28,9° und 45,2° östlicher Länge, im Mittel bei 37° (siehe
   [Bezugssysteme](thema:bezugssysteme)).
 - **Merkur:** Die Rotationsperiode von 58,65 Tagen ist nicht genau zwei Drittel der Umlaufzeit
   (58,646 Tage); die Drehung bleibt hinter der 3:2-Kopplung um 14,6° je Jahrhundert zurück.
@@ -330,4 +336,4 @@ und langsam auf Mars ([Black und Mittal 2015](literatur:black-2015)).
   fehlen. Saturns Ringe sind eine flache Scheibe von 74 658 bis 136 780 km ohne Einzelteilchen.
   Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

@@ -341,7 +341,7 @@ der Spitze des Riesenasts verschluckt werden, die Erde also wahrscheinlich auch
 
 - **Ort:** Orrery setzt die Sonne fest in den Ursprung und rechnet alle Bahnen heliozentrisch,
   passend zu den heliozentrischen Elementen; die Lage der Körper zur Sonne stimmt damit im Rahmen
-  der Tafeln. Der Schwerpunkt, um den die Sonne bis zu 2,1 $R_\odot$ oder 1,47 Millionen km
+  der Tafeln und, für die [Erde](objekt:earth), der Reihe VSOP87. Der Schwerpunkt, um den die Sonne bis zu 2,1 $R_\odot$ oder 1,47 Millionen km
   pendelt, kommt nicht vor.
 - **Rotation:** Die Sonne dreht starr mit der Periode des Datensatzes, 609,12 h, der
   Carrington-Rate bis auf $3 \cdot 10^{-6}$ Grad je Tag, also wie die Oberfläche bei 16° Breite;
@@ -388,9 +388,11 @@ der Spitze des Riesenasts verschluckt werden, die Erde also wahrscheinlich auch
   Winkelradius aus echtem Radius und Abstand und zählt den verdeckten Flächenanteil. Mit der
   Randverdunklung nach Eddington hielte ein kleiner Körper vor der Scheibenmitte 25 % mehr Licht
   zurück, als seine Fläche ausmacht, am Rand nur die Hälfte
-  ([Finsternisse](thema:finsternis)).
+  ([Finsternisse](thema:finsternis)). Der Schatten, der zur Zeit $t$ fällt, stammt vom Werfer zur Zeit
+  $t - d/c$; Sonnenfinsternisse rechnet Orrery außerdem eigens (ebenfalls
+  [Finsternisse](thema:finsternis)).
 - Die Bestrahlungsstärke in W m⁻² und ihre Schwankung, Zyklus, Flecken, Korona, Wind und
   Heliosphäre rechnet Orrery nicht; die Beleuchtung nutzt nur die Bestrahlung relativ zu 1 AE.
   Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

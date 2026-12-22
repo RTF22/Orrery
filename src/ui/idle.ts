@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useStore } from '../store';
 import { noteUserInput, resumeIfIdle } from './cinemaControl';
 
 /** Nach so vielen Sekunden ohne Eingabe verschwinden UI und Mauszeiger. */
@@ -13,17 +14,20 @@ interface IdleOptionen {
   onTick: (jetztMs: number) => void;
 }
 
+/** Zeitpunkt der letzten Eingabe, für den Ruhewächter und die Ruhefrist der Demo. */
+let letzteEingabeMs = Date.now();
+
 /**
- * Zählt die Zeit seit der letzten Eingabe. Bewusst ohne eigene Zeitquelle:
- * Der Aufrufer übergibt den Zeitstempel, wodurch der Wächter ohne Timer
- * prüfbar ist.
+ * Meldet Ruhe und Rückkehr anhand der letzten Eingabe. Bewusst ohne eigene
+ * Zeitquelle: Der Aufrufer übergibt den Zeitstempel, wodurch der Wächter ohne
+ * Timer prüfbar ist.
  */
 export function createIdleWatcher(optionen: IdleOptionen): {
   handleInput(jetztMs: number): void;
   tick(jetztMs: number): void;
   dispose(): void;
 } {
-  let letzteEingabeMs = Date.now();
+  letzteEingabeMs = Date.now();
   let untaetig = false;
 
   return {
@@ -58,6 +62,16 @@ let zeigerAus = false;
 /** Ist der Mauszeiger gerade wegen Untätigkeit ausgeblendet? */
 export const zeigerAusgeblendet = (): boolean => zeigerAus;
 
+/** Steht die Bedienoberfläche im Bild? H blendet sie aus, im laufenden Film auch die Ruhe. */
+export const oberflaecheSichtbar = (versteckt: boolean, laeuftKino: boolean, untaetig: boolean): boolean =>
+  !(versteckt || (laeuftKino && untaetig));
+
+/** Dieselbe Frage außerhalb von React, für Tasten und Controller. */
+export function oberflaecheJetztSichtbar(): boolean {
+  const { ui, cinema } = useStore.getState();
+  return oberflaecheSichtbar(ui.hidden, cinema.running, zeigerAus);
+}
+
 /** Weckt den eingehängten Wächter; null, solange useIdleHide nicht läuft. */
 let melden: ((jetztMs: number) => void) | null = null;
 
@@ -67,8 +81,17 @@ let melden: ((jetztMs: number) => void) | null = null;
  * Fadenkreuz sichtbar. Ohne eingehängten Wächter geschieht nichts.
  */
 export function eingabeMelden(): void {
-  melden?.(Date.now());
+  eingabeVermerken();
+  melden?.(letzteEingabeMs);
 }
+
+/** Vermerkt eine Eingabe, ohne die ausgeblendete Oberfläche zu wecken (ui/demo/ausloeser.ts). */
+export function eingabeVermerken(): void {
+  letzteEingabeMs = Date.now();
+}
+
+/** Millisekunden seit der letzten Eingabe, gleich welcher Art. */
+export const ruheMs = (): number => Date.now() - letzteEingabeMs;
 
 /**
  * Verbindet den Wächter mit den Ereignissen des Fensters und liefert, ob

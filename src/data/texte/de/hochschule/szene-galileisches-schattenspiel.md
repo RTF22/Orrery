@@ -83,8 +83,8 @@ Kallisto und Europa ausgelegt ([Juice bei ESA](quelle:esa-juice)) – Io gehört
 
 ## Modellgrenzen
 
-- **Kepler-Bahnen ohne Störungen:** Wie jeder Körper im Katalog bewegen sich die vier Monde auf
-  Ellipsen mit linear fortgeschriebenen Elementen aus der JPL-Tafel für das Jupitersystem
+- **Kepler-Bahnen ohne Störungen:** Wie alle Körper des Katalogs außer Erde und Mond bewegen sich die
+  vier Monde auf Ellipsen mit linear fortgeschriebenen Elementen aus der JPL-Tafel für das Jupitersystem
   ([Bahnelemente](thema:bahnelemente)); Libration, Resonanzeinfang und die reale, langsame
   Auswanderung aus der exakten Resonanz fehlen.
 - **Laplace-Winkel und Perijoven:** $\varphi_\mathrm{L}$ steht zur Epoche J2000 exakt bei 180,0°
@@ -97,8 +97,14 @@ Kallisto und Europa ausgelegt ([Juice bei ESA](quelle:esa-juice)) – Io gehört
   dessen drei Geschwister als Schattenwerfer an; bei `MAX_OKKLUDER` 4 reicht das ohne Kürzung –
   anders als bei Saturns sieben großen Monden –, echte gegenseitige Mondverfinsterungen sind also
   im Modell angelegt. Die Rechnung ist stufenlos (echter Halbschatten aus den vollen
-  Winkelgrößen von Sonne und Okkluder) und farbneutral, da keiner der fünf Körper eine eigene
-  Kernschattenfarbe trägt.
+  Winkelgrößen von Sonne und Okkluder). Keiner der fünf Körper trägt eine eigene
+  Kernschattenfarbe: Jupiter als Werfer gibt einen farbneutralen Schatten, ein Mond als Werfer einen
+  schwarzen, der auch das Fülllicht auf der Tagseite dämpft
+  ([Finsternisse](thema:finsternis)). Der Schatten, der zur Zeit $t$ fällt, stammt vom Werfer zur
+  Zeit $t - d/c$; bei Laufzeiten von 1,4 s (Io) bis 6,3 s (Kallisto) liegt der Werfer dadurch,
+  über 2026 bis 2038 und im Rahmen der Sonne (mit Jupiters eigener Bewegung von 13 km/s), im
+  Mittel 28 km (Io), 38 km (Europa), 55 km (Ganymed) und 90 km (Kallisto) anders, höchstens 44, 62,
+  88 und 137 km, jeweils unter 0,2 % des Jupiterradius.
 - **Belichtung:** Ohne `lookAtId` belichtet die Kamera auf Jupiter selbst (`exposureTargetId`,
   `render/exposure.ts`) – wie beim Vorbeiflug an Jupiter.
 - **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,5 Tage/s
@@ -106,4 +112,4 @@ Kallisto und Europa ausgelegt ([Juice bei ESA](quelle:esa-juice)) – Io gehört
   statt der nominellen 22,5 – entsprechend zwischen 52,5 und 87,4 Jupiterumdrehungen. Weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Oktober 2026*

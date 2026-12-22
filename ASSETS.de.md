@@ -369,6 +369,48 @@ derselben Quelle wie die 2k-Karten oben (Solar System Scope, CC BY 4.0), nur in
 höherer Auflösung; die Angaben zu Urheberschaft und Lizenz aus dem ersten
 Abschnitt gelten unverändert.
 
+## Erde: Karte für Wolken, Stadtlichter und Wasser
+
+Zusätzlich zur Albedokarte hat die Erde eine zweite Karte mit eigenen
+KTX2-Stufen (`src/data/erdkarten.ts`). Ihre drei Kanäle tragen Daten, keine
+Farben: Rot = Wolkendeckung, Grün = Stadtlicht, Blau = Wasser (255 = Meer).
+Sie entsteht aus drei weiteren Dateien von Solar System Scope. Die Wolken sind
+ein festes Musterbild, nicht das Wetter des gezeigten Tages; die helle Fläche
+über der Antarktis ist Teil der Quelle.
+
+Urheber und Lizenz gelten für alle drei Quelldateien gleich: Urheber Solar
+System Scope, Lizenz CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>).
+
+| Karte | Quelle (URL) | Maße |
+|---|---|---|
+| Wolken | [8k_earth_clouds.jpg](https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg) | 8192×4096 |
+| Nacht | [8k_earth_nightmap.jpg](https://www.solarsystemscope.com/textures/download/8k_earth_nightmap.jpg) | 8192×4096 |
+| Wasser | [8k_earth_specular_map.tif](https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif) | 8192×4096 |
+
+Die SHA-256-Prüfsummen der drei Quelldateien; die Dateien selbst liegen nicht
+im Repository, nur im git-ignorierten Ordner `.cache/erdkarten/`:
+
+| Karte | SHA-256 |
+|---|---|
+| Wolken | `c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5` |
+| Nacht | `9894e83a585a22c1c425e7ca4f987a9ba625bf08ecee45d3c9dcacae3c2ad5f7` |
+| Wasser | `194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb` |
+
+**Bearbeitung** (`npm run erdkarten`, `scripts/erdkarten-bauen.ts` und
+`scripts/erdkarten.py`): Rot ist der Grauwert der Wolkenkarte, Blau der
+Grauwert der Wasserkarte. Grün ist der Rot- minus den Blaukanal der
+Nachtkarte, in linearen Werten gerechnet und auf den hellsten Wert gestreckt;
+so verschwindet der blaue Grund der Nachtkarte, und die warmen Lichter
+bleiben. Jede Stufe wird mit Lanczos-Filter verkleinert, senkrecht gespiegelt
+und mit KTX-Software 4.4.2 als UASTC mit Zstandard-Nachkompression kodiert,
+im linearen Farbraum (`R8G8B8_UNORM`), mit Mipmaps.
+
+| Datei | Maße | Größe | Bearbeitung |
+|---|---|---|---|
+| `public/textures/earth/zusatz-1024.ktx2` | 1024×512 | 479 233 Bytes | siehe oben, UASTC |
+| `public/textures/earth/zusatz-2048.ktx2` | 2048×1024 | 1 792 905 Bytes | siehe oben, UASTC |
+| `public/textures/earth/zusatz-4096.ktx2` | 4096×2048 | 6 742 357 Bytes | siehe oben, UASTC |
+
 ## Basis-Transcoder
 
 Der KTX2-Lader (`three/examples/jsm/loaders/KTX2Loader.js`) braucht zur
@@ -400,3 +442,25 @@ im Ordner `musik/` der ausgelieferten Seite hinterlegen (Anleitung in
 Lizenz, Namensnennung und Nutzungsrechte dieser Stücke ist allein der Betreiber
 verantwortlich. Die Anwendung zeigt beim laufenden Stück Titel, Urheber und Link
 aus seiner Liste `musik/stuecke.json` an.
+
+## Finsternisdaten
+
+`src/data/ereignisse.ts` führt die Sonnen- und Mondfinsternisse der Jahre 2026
+bis 2035 auf (Sonnenfinsternisse aller Arten, Mondfinsternisse nur total und
+partiell, keine Halbschattenfinsternisse). Datum, Terrestrische Zeit der
+größten Finsternis und Art stammen aus den Dekadentabellen von Fred Espenak
+(NASA GSFC, Eclipse Web Site)
+<https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html>,
+<https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2031.html>,
+<https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html> und
+<https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2031.html>; der Wert für ΔT
+je Finsternis stammt aus den Katalogen
+<https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html> und
+<https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html>.
+
+Urheber: Fred Espenak, NASA Goddard Space Flight Center. Die Seiten verlangen:
+„Permission is freely granted to reproduce this data when accompanied by an
+acknowledgment: "Eclipse Predictions by Fred Espenak, NASA's GSFC"“.
+
+Die kurzen Sätze dazu, wo die jeweilige Finsternis zu sehen ist, sind eine
+eigene Zusammenfassung der Regionenangaben dieser Tabellen.
