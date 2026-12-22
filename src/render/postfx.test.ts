@@ -297,14 +297,19 @@ describe('createPostFx: Kantenglättung', () => {
     fx.dispose();
   });
 
-  it('lässt den Zwischenpuffer des Leuchtens ungeglättet', () => {
-    const { fx, szene } = aufbau();
-    fx.setBloom(true, 'high');
-    fx.render();
-    expect(szene.mock.calls).toHaveLength(2);
-    expect(szene.mock.calls[0]![2].samples).toBe(0);
-    fx.dispose();
-  });
+  it.each([['high', 4], ['medium', 4]] as const)(
+    'glättet auf Stufe %s auch den Zwischenpuffer des Leuchtens, der das Sonnenbild enthält',
+    (stufe, proben) => {
+      const { fx, szene } = aufbau();
+      fx.setBloom(true, stufe);
+      for (let bild = 1; bild <= 2; bild++) {
+        fx.render();
+        expect(szene.mock.calls).toHaveLength(2 * bild);
+        expect(szene.mock.calls[2 * bild - 2]![2].samples).toBe(proben);
+      }
+      fx.dispose();
+    },
+  );
 
   it('legt das Ziel nur bei geänderter Probenzahl neu an', () => {
     const { fx, szenenZiel } = aufbau();

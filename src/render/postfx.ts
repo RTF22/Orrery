@@ -185,18 +185,25 @@ export function createPostFx(ctx: RenderContext): PostFx {
   let an = true;
   let stufe: QualityTier = 'medium';
 
-  // Geglättet wird nur renderTarget2 des letzten Composers: Sein RenderPass
+  // Geglättet wird in beiden Composern nur renderTarget2: Ihr RenderPass
   // schreibt in den Lesepuffer (needsSwap = false), und das ist in jedem Bild
-  // wieder renderTarget2, weil Kombinieren und Ausgabe die Puffer zusammen
-  // zweimal tauschen. Ein Durchgang mehr oder weniger mit Tausch würde das
-  // brechen (siehe postfx.test.ts).
+  // renderTarget2 — im letzten Composer, weil Kombinieren und Ausgabe die Puffer
+  // zusammen zweimal tauschen, im Leucht-Composer, weil dort kein Durchgang
+  // tauscht. Ein Durchgang mehr oder weniger mit Tausch würde das brechen (siehe
+  // postfx.test.ts). Der Puffer des Leuchtens zählt mit, weil er neben dem
+  // Streulicht das Sonnenbild selbst enthält: Ungeglättet addiert, brächte er
+  // die Stufen am Sonnenrand zurück.
   const glaette = (ziel: THREE.WebGLRenderTarget, proben: number): void => {
     if (ziel.samples === proben) return;
     ziel.samples = proben;
     // Erst das Freigeben lässt three.js das Ziel mit der neuen Probenzahl anlegen.
     ziel.dispose();
   };
-  glaette(finalComposer.renderTarget2, msaaProbenFuer(stufe));
+  const glaetteBeide = (proben: number): void => {
+    glaette(bloomComposer.renderTarget2, proben);
+    glaette(finalComposer.renderTarget2, proben);
+  };
+  glaetteBeide(msaaProbenFuer(stufe));
 
   const bloomAktiv = (): boolean => an && bloomStrengthFor(stufe) > 0;
 
@@ -225,7 +232,7 @@ export function createPostFx(ctx: RenderContext): PostFx {
       stufe = tier;
       bloom.strength = bloomStrengthFor(tier);
       bloom.enabled = bloomAktiv();
-      glaette(finalComposer.renderTarget2, msaaProbenFuer(tier));
+      glaetteBeide(msaaProbenFuer(tier));
     },
     resize: () => {
       ctx.renderer.getSize(groesse);
