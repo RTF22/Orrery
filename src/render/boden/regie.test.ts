@@ -107,6 +107,19 @@ describe('Ablauf einer totalen Finsternis', () => {
     }
   });
 
+  it('hält den Diamantring je 2 bis 3,5 s', () => {
+    for (const e of SOFIS) {
+      const q = plan(e.kennung);
+      if (q.art !== 'total') continue;
+      const vor = sekundeZu(q, q.kontakte.c2!) - sekundeZu(q, q.kontakte.c2! - 5 / 86400);
+      const nach = sekundeZu(q, q.kontakte.c3! + 5 / 86400) - sekundeZu(q, q.kontakte.c3!);
+      for (const dauer of [vor, nach]) {
+        expect(dauer, e.kennung).toBeGreaterThan(2);
+        expect(dauer, e.kennung).toBeLessThan(3.5);
+      }
+    }
+  });
+
   it('gibt der Totalität rund 20 s, dazwischen einmal weit', () => {
     const von = sekundeZu(p, c2!);
     const bis = sekundeZu(p, c3!);
@@ -127,10 +140,11 @@ describe('weites Bild', () => {
     for (const sv of [16 / 9, 412 / 915]) {
       const b = bildBei(p, p.kontakte.max, sv);
       expect(b.fovDeg).toBeGreaterThanOrEqual(60 - 1e-9);
-      expect(b.fovDeg).toBeLessThanOrEqual((sv > 1 ? 85 : 95) + 1e-9);
+      expect(b.fovDeg).toBeLessThanOrEqual((sv > 1 ? 92 : 95) + 1e-9);
       expect(y(h, b)).toBeGreaterThan(0.15);
-      // Bei 82° quer liegt der Horizont genau am unteren Rand, die Hügel ragen darüber.
-      expect(y(0, b)).toBeGreaterThan(sv > 1 && hoehe === 82 ? -1.01 : -0.75);
+      expect(y(h, b)).toBeLessThan(0.75);
+      // Bei 82° rückt der Horizont zum unteren Rand, damit über der Sonne Luft bleibt.
+      expect(y(0, b)).toBeGreaterThan(hoehe === 82 ? -1 : -0.75);
     }
   });
 

@@ -26,8 +26,11 @@ export const NAH_KORONA_FOV_DEG = 4;
 /** So viel davon zeigt ein schmales Hochformat in der Breite. */
 export const NAH_HOCH = 0.65;
 
+/** Bei ringförmigen enger, damit der Ring erkennbar bleibt, soweit der Horizont ins Bild passt. */
+export const WEIT_RING_FOV_DEG = { quer: 38, hoch: 50 } as const;
+
 /** Vertikaler Bildwinkel der weiten Einstellung, in Grad; hochkant größer, weil das Bild sonst zu schmal wäre. */
-export const WEIT_FOV_DEG = { quer: [60, 85], hoch: [75, 95] } as const;
+export const WEIT_FOV_DEG = { quer: [60, 92], hoch: [75, 95] } as const;
 
 export type BodenArt = 'total' | 'ringfoermig' | 'partiell';
 
@@ -89,6 +92,8 @@ const SONNE_MIN_DEG = 1.5;
 
 /** Abstand der Knoten vor C2 und nach C3: so viel Echtzeit zeigt der Diamantring außerhalb der Totalität. */
 const DIAMANT_TAGE = 20 * SEKUNDE;
+/** So lange vor C2 und nach C3 ist der Sonnenrest auf einen Punkt geschrumpft. */
+const STEIN_TAGE = 5 * SEKUNDE;
 const RING_TAGE = 30 * SEKUNDE;
 
 const nah = (von: number, bis: number, nahFovDeg: number, filter: 0 | 1): Einstellung =>
@@ -148,8 +153,9 @@ function zeitpunkte(art: BodenArt, { c2, max, c3 }: Kontakte, start: number, sto
       [REGIE_SEKUNDEN, stop]];
   }
   const innen = Math.min(3 * SEKUNDE, 0.15 * (c3 - c2));
-  return [[0, start], [20, c2 - DIAMANT_TAGE], [25, c2 + innen], [45, c3 - innen], [50, c3 + DIAMANT_TAGE],
-    [REGIE_SEKUNDEN, stop]];
+  // Die letzten und die ersten Sekunden Sonnenlicht laufen langsam: Der Diamantring steht rund 3 s.
+  return [[0, start], [19.8, c2 - DIAMANT_TAGE], [22.3, c2 - STEIN_TAGE], [25.3, c2], [26.5, c2 + innen],
+    [43.5, c3 - innen], [44.7, c3], [47.7, c3 + STEIN_TAGE], [50.2, c3 + DIAMANT_TAGE], [REGIE_SEKUNDEN, stop]];
 }
 
 /** Steigungen eines monotonen kubischen Verlaufs: innen das gewichtete harmonische Mittel der Nachbarstücke. */
@@ -278,14 +284,16 @@ const sanft = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
 /** Lage der Sonne im weiten Bild als Anteil der halben Bildhöhe über der Mitte: tiefe und hohe Sonne, Grenze. */
 const SONNE_TIEF = 0.2;
 const SONNE_HOCH = 0.6;
-const SONNE_GRENZE = 0.9;
+const SONNE_GRENZE = 0.74;
 /** So weit unter der Mitte darf der Horizont liegen, quer und hochkant; darunter verdeckte ihn die Zeitleiste. */
 const HORIZONT = { quer: -0.72, hoch: -0.55 } as const;
 
 /** Weites Bild: Die Sonne steht oben, der Horizont unten, soweit der größte Bildwinkel reicht. */
-function weitesBild(sonneDeg: number, seitenverhaeltnis: number): { fovDeg: number; sonneY: number } {
+function weitesBild(sonneDeg: number, seitenverhaeltnis: number, ring: boolean): { fovDeg: number; sonneY: number } {
   const hoch = begrenzt((1 - seitenverhaeltnis) / 0.5);
-  const kleinster = mische(WEIT_FOV_DEG.quer[0], WEIT_FOV_DEG.hoch[0], hoch);
+  const kleinster = ring
+    ? mische(WEIT_RING_FOV_DEG.quer, WEIT_RING_FOV_DEG.hoch, hoch)
+    : mische(WEIT_FOV_DEG.quer[0], WEIT_FOV_DEG.hoch[0], hoch);
   const groesster = mische(WEIT_FOV_DEG.quer[1], WEIT_FOV_DEG.hoch[1], hoch);
   const horizont = mische(HORIZONT.quer, HORIZONT.hoch, hoch);
   const sonneY = mische(SONNE_TIEF, SONNE_HOCH, begrenzt((sonneDeg - 6) / 34));
@@ -337,7 +345,7 @@ export function bildBei(
   const { weite, nahFovDeg, filter } = einstellungBei(plan, sekundeZu(plan, jd), ohneFahrt);
   const sonne = richtungAmOrt(bodyIndex, plan.ort, jd, 'sun');
   const hoehe = Math.max(0, sonne.hoeheDeg);
-  const w = weitesBild(hoehe, seitenverhaeltnis);
+  const w = weitesBild(hoehe, seitenverhaeltnis, plan.art === 'ringfoermig');
   // Hochkant gilt der Bildwinkel der Nahaufnahme für die Breite und ist enger, sonst bliebe die Sonne klein.
   const breiteDeg = nahFovDeg * (1 - (1 - NAH_HOCH) * begrenzt((1 - seitenverhaeltnis) / 0.5));
   const nahFov = (2 * Math.atan(Math.tan((breiteDeg / 2) * GRAD) / Math.min(1, seitenverhaeltnis))) / GRAD;

@@ -28,9 +28,11 @@ uniform float uSonnenradius; // Tangens
 uniform vec3 uMond;         // Mitte und glatter Radius
 uniform float uMondDrehung, uSonneDrehung;
 uniform vec3 uLicht[${LICHTQUELLEN}]; // Ort und Stärke der Lichtquellen am Sonnenrand
+uniform vec3 uDiamant;      // Ort und Stärke des letzten Lichtpunkts
 uniform float uFrei;        // unbedeckter Anteil der Sonne
 uniform float uTag;         // Tageslicht
 uniform float uNacht;       // Himmel der Totalität
+uniform float uStrahler;    // davon äußere Korona mit den Strahlern
 uniform float uKorona;      // Sichtbarkeit von Korona und Saum
 uniform float uFilter;
 uniform vec3 uTiefrot;      // Durchlass der Luft zur Sonne
@@ -73,40 +75,58 @@ vec3 himmel(float hoehe, float azimut) {
   tag = mix(tag, grau * vec3(0.72, 0.92, 1.25), 0.55 * (1.0 - uTag));
 
   float seite = 1.0 + uSchatten.y * cos((azimut - uSchatten.x) / GRAD);
-  vec3 nacht = mix(vec3(0.0035, 0.010, 0.040), vec3(0.008, 0.024, 0.078), exp(-e / 28.0));
+  vec3 nacht = mix(vec3(0.0010, 0.0050, 0.0190), vec3(0.0018, 0.0120, 0.0400), exp(-e / 26.0));
   nacht += seite * (exp(-e / 2.8) * vec3(1.15, 0.36, 0.035)
-    + exp(-e / 7.0) * vec3(0.30, 0.095, 0.045) + exp(-e / 15.0) * vec3(0.012, 0.012, 0.022));
+    + exp(-e / 5.2) * vec3(0.28, 0.090, 0.040) + exp(-e / 13.0) * vec3(0.004, 0.010, 0.022));
   return tag * uTag + nacht * uNacht;
 }
 
-/** Korona bei q; pixel ist die Größe eines Pixels in Sonnenradien. */
+/**
+ * Korona bei q; pixel ist die Größe eines Pixels in Sonnenradien. Weiches
+ * inneres Leuchten, wenige Helmstrahler, die zur Spitze zulaufen, kurze Büschel
+ * an den Polen; Fasern liegen nur als leichte Zeichnung darin.
+ */
 vec3 korona(vec2 q, float pixel) {
   float r = length(q);
-  if (r < 0.95 || r > 14.0) return vec3(0.0);
-  float l = log(max(r, 1.0));
-  // Winkel vom Sonnenäquator; nach außen biegen sich die Strahlen zu ihm hin.
-  float w = atan(q.y, q.x) - uSonneDrehung;
-  w += 0.55 * l / (1.0 + l) * sin(2.0 * w);
-  vec2 d = vec2(cos(w), sin(w));
-  float pol = smoothstep(0.45, 0.98, abs(d.y));
+  if (r < 0.95 || r > 12.0) return vec3(0.0);
+  float h = max(r - 1.0, 0.0);
+  float w = atan(q.y, q.x) - uSonneDrehung; // 0 und Pi: Sonnenäquator
+  float s = sin(w);
+  float pol = smoothstep(0.62, 0.97, abs(s));
 
-  float a1 = rauschen(vec3(d * 2.1, 3.0 + 0.25 * l));
-  float a2 = rauschen(vec3(d * 5.5, 11.0 + 0.4 * l));
-  float a3 = rauschen(vec3(d * 15.0, 23.0 + 0.7 * l));
-  float a4 = rauschen(vec3(d * 37.0, 31.0 + 0.9 * l));
-  float a5 = rauschen(vec3(d * 88.0, 47.0 + 1.2 * l));
-  float fein = 1.0 - smoothstep(0.02, 0.12, pixel);
+  // Fasern: Winkel folgt den Feldlinien, nach außen zum Äquator und leicht gewellt.
+  float wf = w + 0.42 * h / (1.0 + 0.8 * h) * sin(2.0 * w)
+    + 0.035 * (rauschen(vec3(q * 0.7, 3.0)) - 0.5) * h;
+  vec2 f = vec2(cos(wf), sin(wf));
+  float fein = 1.0 - smoothstep(0.02, 0.10, pixel);
+  float faser = 0.6 * (rauschen(vec3(f * 11.0, 0.9 * h)) - 0.5)
+    + fein * (0.5 * (rauschen(vec3(f * 27.0, 5.0 + 1.1 * h)) - 0.5) + 0.32 * (rauschen(vec3(f * 62.0, 9.0 + 1.4 * h)) - 0.5));
 
-  // Reichweite: lange Helmstrahlen am Äquator, kurze feine Büschel an den Polen.
-  float weit = mix(0.62 + 1.15 * smoothstep(0.30, 0.75, 0.62 * a1 + 0.38 * a2), 0.50 + 0.25 * a2, pol);
-  float hell = pow(max(r, 1.0), -2.35 / weit - 0.35);
-  float strahl = 1.0 + smoothstep(0.0, 0.35, l) * (0.85 * (a3 - 0.5) + fein * (0.85 * (a4 - 0.5) + 0.55 * (a5 - 0.5)));
-  strahl += pol * fein * 0.9 * (a4 - 0.45);
-  float innen = 1.25 * exp(-(max(r, 1.0) - 1.0) * 6.5);
-  float hof = 0.030 * exp(-r / 4.0) * smoothstep(14.0, 7.0, r);
-  // Nach außen verlieren sich die Strahlen weich, am Äquator später.
-  float aus = exp(-pow(r / (3.2 + 2.6 * weit), 2.0));
-  return vec3(0.93, 0.965, 1.0) * (0.95 * hell * aus * max(strahl, 0.12) + innen * (0.75 + 0.5 * a3) + hof);
+  float innen = 1.9 * exp(-4.6 * h) + mix(0.08, 0.46, uStrahler) * exp(-1.7 * h);
+  innen *= mix(1.0, 0.62, pol) * (0.80 + 0.40 * rauschen(vec3(cos(w) * 1.7, s * 1.7, 0.5 * h + 2.0)));
+
+  float helm = 0.0;
+  for (int i = 0; i < 7; i++) {
+    float k = float(i);
+    float ort = i == 0 ? 0.16 : i == 1 ? -0.42 : i == 2 ? 0.74 : i == 3 ? 2.72 : i == 4 ? 3.30 : i == 5 ? 3.86 : -1.02;
+    float breite = i == 0 ? 0.30 : i == 1 ? 0.36 : i == 2 ? 0.20 : i == 3 ? 0.27 : i == 4 ? 0.24 : i == 5 ? 0.38 : 0.17;
+    float lang = i == 0 ? 3.1 : i == 1 ? 5.4 : i == 2 ? 2.0 : i == 3 ? 4.6 : i == 4 ? 2.5 : i == 5 ? 3.9 : 1.7;
+    float staerke = i == 0 ? 0.70 : i == 1 ? 0.95 : i == 2 ? 0.60 : i == 3 ? 0.90 : i == 4 ? 0.60 : i == 5 ? 0.85 : 0.50;
+    float bogen = 0.16 * sin(2.3 * k + 0.7);
+    float x = mod(w - ort - bogen * h / (1.0 + 0.35 * h) + 3.14159265, 6.2831853) - 3.14159265;
+    float t = h / lang;
+    // Bauchiger Fuß, dann zusammenlaufend, zuletzt ein dünner Stiel; Maß quer zum Strahl.
+    float quer = breite * (1.0 + 0.7 * h) * exp(-1.9 * t) + 0.05 + 0.035 * h;
+    float y = x * r / quer;
+    float profil = exp(-y * y) * (1.0 + 0.22 * smoothstep(0.3, 0.9, abs(y)));
+    helm += staerke * profil * exp(-2.3 * t) / (1.0 + 0.9 * h);
+  }
+
+  float bueschel = pol * exp(-2.4 * h) * (0.10 + 0.9 * smoothstep(0.42, 0.72, rauschen(vec3(f * 17.0, 13.0 + 0.3 * h))) * mix(0.7, 1.0, fein));
+  float hof = 0.022 * exp(-r / 2.4);
+  float zeichnung = 1.0 + faser * smoothstep(0.02, 0.5, h);
+  float licht = innen * (1.0 + 0.35 * faser) + mix(0.10, 1.0, uStrahler) * (0.80 * helm * zeichnung + 0.42 * bueschel + hof);
+  return vec3(0.95, 0.975, 1.0) * licht * smoothstep(12.0, 6.0, r);
 }
 
 /** Chromosphäre und Protuberanzen am Sonnenrand. */
@@ -133,8 +153,8 @@ float saum(vec2 q) {
 vec3 landschaft(vec3 farbe, float hoehe, float azimut, float pixelGrad) {
   if (hoehe > 7.0 * uHuegel) return farbe;
   // In der Totalität stehen die Hügel fast schwarz vor dem Dämmerring.
-  vec3 dunst = himmel(0.6, azimut) * mix(1.0, 0.16, uNacht);
-  vec3 licht = uTag * mix(vec3(1.0), uTiefrot, 0.5) + uNacht * vec3(0.045, 0.050, 0.075);
+  vec3 dunst = himmel(0.6, azimut) * mix(1.0, 0.022, uNacht);
+  vec3 licht = uTag * mix(vec3(1.0), uTiefrot, 0.5) + uNacht * vec3(0.010, 0.012, 0.020);
   for (int i = 0; i < 6; i++) {
     float k = float(i);
     // Von den fernen Bergen bis zum Wiesenhang vor den Füßen.
@@ -203,19 +223,31 @@ void main() {
   farbe = landschaft(farbe, hoehe, azimut, uPixel * GRAD);
 
   // Überstrahlung: ein scharfer Kern, ein weicher Hof, dazu Streulicht der Luft.
+  // Vor der Mondscheibe liegt davon nur der Hof des letzten Lichts, sonst wäre
+  // sie heller als der Himmel ringsum.
   float summe = 0.0;
   float weit = 0.0;
-  float kern = 0.045 + 0.09 * smoothstep(0.004, 0.08, uFrei);
+  float kern = 0.031 + 0.055 * smoothstep(0.002, 0.08, uFrei);
   for (int i = 0; i < ${LICHTQUELLEN}; i++) {
     float s = uLicht[i].z;
     if (s <= 0.0) continue;
     float g = length(q - uLicht[i].xy) * uSonnenradius * GRAD;
     float x = g / kern;
-    summe += s * pow(1.0 + x * x, -1.45);
+    summe += s * (pow(1.0 + x * x, -1.9) + 0.09 * exp(-g / 0.055));
     weit += s * exp(-g / 0.8);
   }
+  vec2 d = q - uDiamant.xy;
+  float g = length(d) * uSonnenradius * GRAD;
+  if (uDiamant.z > 0.0 && g < 1.0) {
+    // Feine kurze Strahlen, wie sie Auge und Blende an einem grellen Punkt zeigen.
+    vec2 n = d / max(length(d), 1e-5);
+    float zacken = pow(rauschen(vec3(n * 7.0, 4.0)), 3.0) + 0.7 * pow(rauschen(vec3(n * 19.0, 8.0)), 5.0);
+    summe += uDiamant.z * mix(2.4, 0.5, mond) * zacken * exp(-g / 0.045);
+  }
+  float vorMond = mix(1.0, smoothstep(0.02, 0.12, uFrei), mond);
   float schein = 0.35 * uTag * exp(-gradAb / 7.0);
-  farbe += (34.0 * summe * vec3(1.0, 0.985, 0.95) + 0.17 * weit * vec3(0.72, 0.88, 1.15) + schein) * uTiefrot * smoothstep(-6.0, 0.5, hoehe);
+  farbe += (70.0 * summe * vec3(1.0, 0.985, 0.95) + vorMond * (0.07 * weit * vec3(0.72, 0.88, 1.15) + schein))
+    * uTiefrot * smoothstep(-6.0, 0.5, hoehe);
 
   if (uFilter > 0.0) {
     // Wie durch eine Finsternisbrille: nur die Scheibe, zum Rand hin dunkler.
@@ -223,8 +255,8 @@ void main() {
     float rand = 1.0 - 0.62 * (1.0 - mu);
     vec3 glas = frei * rand * vec3(2.3, 0.86, 0.13) * uTiefrot.g / max(uTiefrot.r, 0.01);
     glas += vec3(0.0045, 0.0030, 0.0022) + vec3(0.055, 0.017, 0.002) * exp(-abs(r - 0.95) * 2.6) * smoothstep(0.0, 0.05, uFrei);
-    // Beim Wechsel hellt erst spät der Himmel auf, sonst wirkte er trüb.
-    farbe = mix(farbe, glas, 1.0 - pow(1.0 - uFilter, 2.5));
+    // Der Wechsel läuft über die Belichtung: Der Himmel taucht aus dem Dunkel auf, statt grau durchzuscheinen.
+    farbe = farbe * exp(-7.5 * uFilter) * (1.0 - smoothstep(0.85, 1.0, uFilter)) + glas * uFilter * uFilter;
   }
 
   farbe = 1.0 - exp(-farbe);

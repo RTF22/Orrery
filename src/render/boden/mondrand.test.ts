@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { bodyIndex } from '../../data/index';
 import { EREIGNISSE, istSonnenfinsternis } from '../../data/ereignisse';
-import { mondlage } from './bild';
+import { mondBei } from './bild';
 import { bodenPlan } from './regie';
 import { LICHTQUELLEN, perlen, randprofil, RAND_HOEHE, restlicht } from './mondrand';
 
@@ -23,14 +22,14 @@ describe('Mondrand', () => {
       let mehrere = 0;
       let dunkelAb = Infinity;
       for (let t = 6; t >= -1; t -= 0.1) {
-        const n = perlen(mondlage(bodyIndex, p.ort, kontakt + richtung * t * S));
+        const n = perlen(mondBei(p, kontakt + richtung * t * S));
         expect(n).toBeLessThanOrEqual(5);
         if (n > 0) { letzte = n; dunkelAb = t; }
         if (n >= 2 && n <= 5) mehrere++;
       }
       expect(letzte).toBe(1);
       expect(mehrere).toBeGreaterThan(3);
-      expect(Math.abs(dunkelAb)).toBeLessThan(3);
+      expect(Math.abs(dunkelAb)).toBeLessThan(0.5);
     }
   });
 });

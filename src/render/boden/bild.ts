@@ -9,7 +9,7 @@ import type { AppState } from '../../store/types';
 import { bildMerken } from './blick';
 import { bildBei, bildMitBlick, bodenPlan } from './regie';
 import type { BodenBild, BodenPlan } from './regie';
-import { LICHTQUELLEN, restlicht } from './mondrand';
+import { LICHTQUELLEN, randAusgleich, restlicht } from './mondrand';
 import type { Mondlage } from './mondrand';
 import { FRAGMENT, PLANETEN_MAX, VERTEX } from './shader';
 
@@ -33,6 +33,22 @@ export function mondlage(index: BodyIndex, ort: Ort, jd: number): Mondlage {
   };
 }
 
+const ausgleiche = new Map<string, readonly [c2: number, c3: number]>();
+
+/** Mondlage des Plans; bei totalen so nachgerückt, dass das letzte Licht am Kontakt erlischt. */
+export function mondBei(plan: BodenPlan, jd: number): Mondlage {
+  const m = mondlage(bodyIndex, plan.ort, jd);
+  const { c2, c3 } = plan.kontakte;
+  if (plan.art !== 'total' || c2 === null || c3 === null) return m;
+  let a = ausgleiche.get(plan.kennung);
+  if (a === undefined) {
+    a = [randAusgleich(mondlage(bodyIndex, plan.ort, c2)), randAusgleich(mondlage(bodyIndex, plan.ort, c3))];
+    ausgleiche.set(plan.kennung, a);
+  }
+  const t = Math.min(1, Math.max(0, (jd - c2) / (c3 - c2)));
+  return { ...m, radius: m.radius * (1 - a[0] * (1 - t) - a[1] * t) };
+}
+
 function polVon(index: BodyIndex, id: string): Vec3 {
   const { raDeg, decDeg } = index[id]!.physical.pole;
   return poleVector(raDeg, decDeg);
@@ -46,6 +62,8 @@ export interface Himmelslicht {
   nacht: number;
   /** Korona und Saum; sie treten Sekunden vor der Totalität hervor. */
   korona: number;
+  /** Äußere Korona mit den Strahlern; solange der Diamant blendet, steht nur der helle innere Ring. */
+  strahler: number;
   /** Stärke der Überstrahlung je Anteil Restlicht. */
   blendung: number;
 }
@@ -55,8 +73,9 @@ export function himmelslicht(frei: number): Himmelslicht {
     tag: (1.05 * frei) / (frei + 0.05),
     nacht: 1 / (1 + frei / 0.005),
     korona: 1 / (1 + frei / 0.0006),
-    // Insgesamt frei^0,13: Auch das letzte Stück Sonne blendet noch, erst der letzte Rest verlischt weich.
-    blendung: Math.max(frei, 1e-9) ** -0.87 * (frei / (frei + 3e-6)),
+    strahler: 1 / (1 + frei / 9e-6),
+    // Insgesamt frei^0,2: Auch das letzte Stück Sonne blendet noch, sein Hof wird dabei kleiner.
+    blendung: Math.max(frei, 1e-9) ** -0.8 * (frei / (frei + 1e-6)),
   };
 }
 
@@ -66,6 +85,9 @@ function tiefrot(hoeheDeg: number): [number, number, number] {
   const luft = 1 / (Math.sin(h * GRAD) + 0.15 * (h + 3.885) ** -1.253) - 1;
   return [Math.exp(-0.010 * luft), Math.exp(-0.048 * luft), Math.exp(-0.120 * luft)];
 }
+
+interface Feld { x0: number; x1: number; y0: number; y1: number }
+const schneiden = (a: Feld, b: Feld): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /** Richtung in Kamerakoordinaten: rechts, oben, voraus. */
 function zurKamera(azimutDeg: number, hoeheDeg: number, bild: BodenBild): THREE.Vector3 {
@@ -123,9 +145,11 @@ export function erzeugeBodenBild(
     uSonneDrehung: { value: 0 },
     uLicht: { value: new Float32Array(3 * LICHTQUELLEN) },
     uFrei: { value: 1 },
+    uDiamant: { value: new THREE.Vector3() },
     uTag: { value: 1 },
     uNacht: { value: 0 },
     uKorona: { value: 0 },
+    uStrahler: { value: 0 },
     uFilter: { value: 0 },
     uTiefrot: { value: new THREE.Vector3(1, 1, 1) },
     uSchatten: { value: new THREE.Vector2() },
@@ -175,7 +199,7 @@ export function erzeugeBodenBild(
     uniforms.uSonneOben.value.copy(zurKamera(sonne.azimutDeg, sonne.hoeheDeg + 90, bild));
     uniforms.uSonnenradius.value = Math.tan(sonne.radiusDeg * GRAD);
 
-    const mond = mondlage(bodyIndex, plan.ort, jd);
+    const mond = mondBei(plan, jd);
     // Positionswinkel zählen vom Zenit, die Winkel im Bild von rechts.
     uniforms.uMond.value.set(mond.x, mond.y, mond.radius);
     uniforms.uMondDrehung.value = mond.drehung;
@@ -184,10 +208,23 @@ export function erzeugeBodenBild(
     const frei = restlicht(mond, quellen);
     const licht = himmelslicht(frei);
     uniforms.uFrei.value = frei;
-    for (let i = 2; i < quellen.length; i += 3) quellen[i]! *= licht.blendung;
+    // Strahlen gehen nur vom Diamanten aus: letztes Licht, auf eine Stelle vereint.
+    let x = 0;
+    let y = 0;
+    let q = 0;
+    for (let i = 0; i < quellen.length; i += 3) {
+      const s = quellen[i + 2]!;
+      x += s * quellen[i]!;
+      y += s * quellen[i + 1]!;
+      q += s;
+      quellen[i + 2] = s * licht.blendung;
+    }
+    if (q > 0 && plan.art === 'total') uniforms.uDiamant.value.set(x / q, y / q, (q * licht.blendung) / (1 + (q / 4e-4) ** 2));
+    else uniforms.uDiamant.value.set(0, 0, 0);
     uniforms.uTag.value = licht.tag;
     uniforms.uNacht.value = licht.nacht;
     uniforms.uKorona.value = licht.korona;
+    uniforms.uStrahler.value = licht.strahler;
     uniforms.uTiefrot.value.set(...tiefrot(sonne.hoeheDeg));
 
     // Beim zweiten Kontakt liegt der Schattenrand in Zugrichtung nahe, beim dritten hinten.
@@ -208,35 +245,50 @@ export function erzeugeBodenBild(
     return { x: breite / 2 + mitte.x + (v.x / v.z) * f, y: hoehe / 2 + mitte.y - (v.y / v.z) * f };
   };
 
+  /** Rechteck eines Namens neben dem Planeten, in CSS-Pixeln. */
+  const namensfeld = (ort: { x: number; y: number }, text: string, links: boolean): Feld => {
+    const breite = 7.2 * text.length;
+    const x = links ? ort.x - 10 - breite : ort.x + 10;
+    return { x0: x, x1: x + breite, y0: ort.y - 9, y1: ort.y + 9 };
+  };
+
   const stellePlaneten = (
     plan: BodenPlan, s: AppState, bild: BodenBild, nacht: number, dichte: number, breite: number, hoehe: number,
     mitte: { x: number; y: number },
   ): void => {
     const werte = uniforms.uPlanet.value;
+    const gezeigt: { i: number; ort: { x: number; y: number }; hell: number; m: number }[] = [];
     PLANETEN.forEach((id, i) => {
-      const { el, key } = namen[i]!;
-      let hell = 0;
-      let ort: { x: number; y: number } | null = null;
-      if (nacht > 0.02 && bild.filter < 1 && s.visible[id] !== false) {
-        const richtung = richtungAmOrt(bodyIndex, plan.ort, s.time.jd, id);
-        const m = scheinbareHelligkeit(id, bodyIndex, s.time.jd) ?? 99;
-        // Mit dem Dunkel steigt die Grenzgröße; tief am Horizont schluckt der Dunst.
-        const grenze = -5 + 8.5 * nacht;
-        hell = Math.min(1, Math.max(0, (grenze - m) / 3)) * Math.min(1, Math.max(0, (richtung.hoeheDeg - 1) / 5)) * (1 - bild.filter);
-        if (hell > 0) ort = imBild(richtung, bild, breite, hoehe, mitte);
-        werte[4 * i + 2] = dichte * Math.min(2.4, Math.max(0.9, 1.5 - 0.22 * m));
-      }
-      const zeigt = ort !== null && ort.x > -20 && ort.x < breite + 20 && ort.y > -20 && ort.y < hoehe + 20;
-      werte[4 * i + 3] = zeigt ? hell : 0;
-      if (zeigt && ort !== null) {
-        werte[4 * i] = ort.x * dichte;
-        werte[4 * i + 1] = (hoehe - ort.y) * dichte;
-        el.style.transform = `translate(${ort.x.toFixed(1)}px, ${ort.y.toFixed(1)}px)`;
-        const text = name(key);
-        if (el.textContent !== text) el.textContent = text;
-      }
-      el.style.opacity = zeigt && s.display.labels ? String(Math.round(hell * 65) / 100) : '0';
+      werte[4 * i + 3] = 0;
+      if (nacht <= 0.02 || bild.filter >= 1 || s.visible[id] === false) return;
+      const richtung = richtungAmOrt(bodyIndex, plan.ort, s.time.jd, id);
+      const m = scheinbareHelligkeit(id, bodyIndex, s.time.jd) ?? 99;
+      // Mit dem Dunkel steigt die Grenzgröße; tief am Horizont schluckt der Dunst.
+      const grenze = -5 + 8.5 * nacht;
+      const hell = Math.min(1, Math.max(0, (grenze - m) / 3)) * Math.min(1, Math.max(0, (richtung.hoeheDeg - 1) / 5)) * (1 - bild.filter);
+      const ort = hell > 0 ? imBild(richtung, bild, breite, hoehe, mitte) : null;
+      if (ort === null || ort.x < -20 || ort.x > breite + 20 || ort.y < -20 || ort.y > hoehe + 20) return;
+      werte.set([ort.x * dichte, (hoehe - ort.y) * dichte, dichte * Math.min(2.4, Math.max(0.9, 1.5 - 0.22 * m)), hell], 4 * i);
+      gezeigt.push({ i, ort, hell, m });
     });
+    // Die helleren zuerst: rechts, sonst links vom Punkt; passt keines von beiden, bleibt der Name weg.
+    const belegt: Feld[] = gezeigt.map(({ ort }) => ({ x0: ort.x - 4, x1: ort.x + 4, y0: ort.y - 4, y1: ort.y + 4 }));
+    const sichtbar = new Set<number>();
+    for (const { i, ort, hell } of s.display.labels ? gezeigt.sort((a, b) => a.m - b.m) : []) {
+      const { el, key } = namen[i]!;
+      const text = name(key);
+      const links = [false, true].find((l) => {
+        const f = namensfeld(ort, text, l);
+        return f.x0 > 4 && f.x1 < breite - 4 && f.y0 > 4 && f.y1 < hoehe - 4 && !belegt.some((b) => schneiden(f, b));
+      });
+      if (links === undefined) continue;
+      belegt.push(namensfeld(ort, text, links));
+      sichtbar.add(i);
+      if (el.textContent !== text) el.textContent = text;
+      el.style.transform = `translate(${ort.x.toFixed(1)}px, ${ort.y.toFixed(1)}px)${links ? ' translateX(calc(-100% - 1.2rem))' : ''}`;
+      el.style.opacity = String(Math.round(hell * 65) / 100);
+    }
+    namen.forEach(({ el }, i) => { if (!sichtbar.has(i)) el.style.opacity = '0'; });
   };
 
   return {

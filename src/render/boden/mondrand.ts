@@ -4,8 +4,10 @@
  * und y zum Zenit; Winkel zählen von +x gegen den Uhrzeigersinn.
  *
  * Der glatte Kreis der Rechnung (sim/beobachter.ts) berührt die tiefsten Täler,
- * die Berge ragen darüber hinaus. So erlischt das letzte Licht beim zweiten
- * Kontakt, und Perlschnur und Diamantring entstehen von selbst.
+ * die Berge ragen darüber hinaus; Perlschnur und Diamantring entstehen so von
+ * selbst. `randAusgleich` rückt den Kreis um Bruchteile einer Bogensekunde
+ * nach, damit das letzte Licht genau beim Kontakt erlischt, auch wenn dort
+ * gerade kein Tal liegt.
  */
 
 /** Höhe der Berge über den tiefsten Tälern in Mondradien, rund 2″. */
@@ -45,7 +47,7 @@ export interface Mondlage {
 }
 
 /** Grenzen der Lichtquellen beiderseits der Stelle, an der zuletzt Licht steht, in rad. */
-const GRENZEN = [0, 3, 8, 15, 25, 38, 54, 72, 92, 114, 136, 158, 180].map((g) => (g * Math.PI) / 180);
+const GRENZEN = [0, 1.5, 3.5, 6, 9, 13, 18, 25, 34, 45, 58, 72, 88, 105, 124, 145, 180].map((g) => (g * Math.PI) / 180);
 export const LICHTQUELLEN = 2 * (GRENZEN.length - 1);
 const PROBEN = 24;
 
@@ -95,6 +97,19 @@ export function restlicht(m: Mondlage, ziel: Float32Array): number {
     }
   }
   return Math.min(1, gesamt);
+}
+
+/** Anteil des Mondradius, um den er bei dieser Lage kleiner sein muss, damit gerade noch kein Licht vorbeikommt. */
+export function randAusgleich(m: Mondlage): number {
+  const mitte = lichtseite(m);
+  let frei = -Infinity;
+  for (let i = -3000; i <= 3000; i++) {
+    const w = mitte + i * 0.0001;
+    const b = m.x * Math.cos(w) + m.y * Math.sin(w);
+    const aussen = -b + Math.sqrt(Math.max(0, 1 - m.x * m.x - m.y * m.y + b * b));
+    frei = Math.max(frei, aussen - m.radius * (1 + RAND_HOEHE * randprofil(w - m.drehung)));
+  }
+  return Math.max(0, -frei / m.radius);
 }
 
 /** Zahl der getrennten hellen Stücke am Rand (Perlen); für die Prüfung des Profils. */
