@@ -5,6 +5,7 @@ import { createBodyViews } from './bodies';
 import { createRingViews } from './rings';
 import { createBeltViews } from './belts';
 import { createOrbitLines } from './orbits';
+import type { Bahnziel } from './orbits';
 import { createStarfield, sternfeldPixeldichte } from './starfield';
 import { msaaProbenFuer } from './postfx';
 import { createHimmelsLinien } from './himmelslinien';
@@ -16,7 +17,7 @@ import { createLabelOverlay, apparentRadiusPixels } from './labels';
 import type { LabelEintrag } from './labels';
 import { createCameraController } from './camera/controller';
 import { himmelsansicht, dargestellterMassstab } from '../store/himmelsansicht';
-import { createExposureMeter } from './exposure';
+import { createExposureMeter, exposureTargetId } from './exposure';
 import type { LightingSettings } from './lighting';
 import { scaledPositionAt } from '../sim/scale';
 import { bodies, bodyIndex } from '../data/index';
@@ -152,6 +153,24 @@ export function buildScene(
     return { scheiben: labels.trefferScheiben(), namen: labels.namensRechtecke(), bahnen: zuege };
   };
 
+  /**
+   * Der Körper, auf den die Kamera schaut (im Kino der der Szene), mit seinem
+   * scheinbaren Radius. Im Flug und bei ausgeblendetem Ziel null: Dann bleiben
+   * alle Bahnen gleich stark.
+   */
+  const bahnziel = (state: AppState): Bahnziel | null => {
+    if (state.camera.mode === 'fly') return null;
+    const id = exposureTargetId(state);
+    const mesh = koerper.meshes.get(id);
+    if (mesh === undefined || !mesh.visible) return null;
+    return {
+      id,
+      radiusPx: apparentRadiusPixels(
+        mesh.scale.x, mesh.position.length(), ctx.camera.fov, overlay.clientHeight,
+      ),
+    };
+  };
+
   return {
     update(jd, dt, state) {
       // Himmelsansicht (Entwurf geozentrische Sicht §3, §10): gezeichnet wird
@@ -176,14 +195,20 @@ export function buildScene(
         ...state.display, brightness: state.display.brightness * exposure,
       };
 
+      himmelsLinien.update(himmel, jd, state.display);
+
+      koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+
       // Die momentane Bahnellipse je Bild — ohne Kepler-Löser, siehe orbits.ts.
       // In der Himmelsansicht bleibt nur die Mondbahn: Vom Erdmittelpunkt aus
       // ist sie der Weg des Mondes am Himmel, ein Großkreis nahe der Ekliptik
       // (Entwurf §11.1). Die Planetenbahnen lägen quer über den Himmel.
-      bahnen.update(cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null);
-      himmelsLinien.update(himmel, jd, state.display);
-
-      koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+      // Erst nach den Körpern: Wie weit fremde Bahnen zurücktreten, hängt an der
+      // Größe des Ziels in diesem Bild.
+      bahnen.update(
+        cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null,
+        himmel ? null : bahnziel(state),
+      );
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
       zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));
       finsternisgebiet.update(jd, state.ui.zentrallinie);

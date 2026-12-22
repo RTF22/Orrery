@@ -95,7 +95,7 @@ export type MaterialSicherung = Map<THREE.Object3D, THREE.Material | THREE.Mater
  * Bahnlinie, künftiger Zusatz) nie vergessen wird.
  *
  * Durchsichtige Objekte (Ringe mit ihrem Alphakanal aus der Ringtextur,
- * Bahnlinien mit fester Deckkraft 0,45, das Sternenfeld mit weichen
+ * Bahnlinien mit ihrem Deckkraftverlauf, das Sternenfeld mit weichen
  * Punktkreisen) werden bewusst NICHT geschwärzt, sondern für den Durchgang
  * ausgeblendet: Ein deckend schwarzes Ersatzmaterial hätte eine feste
  * Deckkraft und würde ihre echte — bei den Ringen sogar pixelgenau aus der

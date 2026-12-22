@@ -2,16 +2,17 @@ import { describe, it, expect, vi } from 'vitest';
 import { dargestellterMassstab } from '../store/himmelsansicht';
 import * as THREE from 'three';
 import type { LightingSettings } from './lighting';
-import { exposureFor } from './exposure';
+import { exposureFor, exposureTargetId } from './exposure';
 import { SCALE_PRESETS } from '../sim/scale';
 import { projiziereZug } from './treffer';
 
 // Die Körper laden nichts mehr selbst (siehe texturen.ts unten); hier
 // interessiert nur die Bahnlinien-Verdrahtung, daher ein leerer Ersatz.
 const koerperUpdateSpion = vi.fn();
+let testMeshes = new Map<string, THREE.Mesh>();
 vi.mock('./bodies', () => ({
   createBodyViews: () => ({
-    meshes: new Map(), update: koerperUpdateSpion, setzeTextur: vi.fn(), texturBreite: () => 0,
+    meshes: testMeshes, update: koerperUpdateSpion, setzeTextur: vi.fn(), texturBreite: () => 0,
   }),
 }));
 
@@ -44,7 +45,8 @@ vi.mock('./belts', () => ({
 // nicht aus.
 const labelsUpdateSpion = vi.fn();
 let testScheiben: import('./treffer').Scheibe[] = [];
-vi.mock('./labels', () => ({
+vi.mock('./labels', async (original) => ({
+  ...(await original<typeof import('./labels')>()),
   createLabelOverlay: () => ({
     update: labelsUpdateSpion,
     dispose: vi.fn(),
@@ -103,8 +105,59 @@ describe('buildScene — Bahnlinien', () => {
     expect(updateSpion).toHaveBeenCalledTimes(50);
     expect(updateSpion).toHaveBeenLastCalledWith(
       expect.any(THREE.Vector3), DEFAULT_STATE.visible, DEFAULT_STATE.display.orbits,
-      2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null,
+      2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null, null,
     );
+  });
+
+  describe('Ziel im Bild', () => {
+    const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
+    const mitZiel = (camera: Partial<typeof DEFAULT_STATE.camera>) => ({
+      ...DEFAULT_STATE, camera: { ...DEFAULT_STATE.camera, ...camera },
+    });
+    const kugel = (radius: number, abstand: number): THREE.Mesh => {
+      const mesh = new THREE.Mesh();
+      mesh.scale.setScalar(radius);
+      mesh.position.set(0, 0, -abstand);
+      return mesh;
+    };
+    /** Das Ziel, das die Linien im letzten Bild bekommen haben. */
+    const letztesZiel = (): unknown => updateSpion.mock.lastCall?.[7];
+
+    it('reicht Kameraziel und scheinbaren Radius aus dem laufenden Bild durch', () => {
+      const mesh = kugel(1, 1000);
+      testMeshes = new Map([['mars', mesh]]);
+      // Erst das Update der Körper setzt die Lage dieses Bildes.
+      koerperUpdateSpion.mockImplementationOnce(() => { mesh.position.set(0, 0, -10); });
+      const ctx = fakeContext();
+      buildScene(ctx, overlay, (k) => k).update(2451545.0, 0.016, mitZiel({ mode: 'attached', targetId: 'mars' }));
+      const radiusPx = 600 / (20 * Math.tan((ctx.camera.fov * Math.PI) / 360));
+      expect(letztesZiel()).toEqual({ id: 'mars', radiusPx: expect.closeTo(radiusPx, 6) });
+      testMeshes = new Map();
+    });
+
+    it('nimmt im Kino den Körper der Szene statt des Kameraziels', () => {
+      const kino = mitZiel({ mode: 'cinema', targetId: 'mars' });
+      const id = exposureTargetId(kino);
+      testMeshes = new Map([['mars', kugel(1, 10)], [id, kugel(1, 10)]]);
+      buildScene(fakeContext(), overlay, (k) => k).update(2451545.0, 0.016, kino);
+      expect(id).not.toBe('mars');
+      expect(letztesZiel()).toMatchObject({ id });
+      testMeshes = new Map();
+    });
+
+    it('bleibt in Himmelsansicht, Flug und bei ausgeblendetem Ziel leer', () => {
+      const mesh = kugel(1, 10);
+      testMeshes = new Map([['mars', mesh]]);
+      const szene = buildScene(fakeContext(), overlay, (k) => k);
+      for (const mode of ['geozentrisch', 'fly'] as const) {
+        szene.update(2451545.0, 0.016, mitZiel({ mode, targetId: 'mars' }));
+        expect(letztesZiel(), mode).toBeNull();
+      }
+      mesh.visible = false;
+      szene.update(2451545.0, 0.016, mitZiel({ mode: 'attached', targetId: 'mars' }));
+      expect(letztesZiel()).toBeNull();
+      testMeshes = new Map();
+    });
   });
 });
 
