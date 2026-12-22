@@ -113,7 +113,7 @@ Kein Bild dauerte länger als die 16,9 ms eines Bildes bei 59 Hz.
   412×892): Lage höchstens 0,2 % des Abstands, Blick höchstens 0,005°. Die schnellste Bewegung ist das Herausziehen von
   Neptun: 3,3 % des Abstands und 0,48° Blick (Hochformat 0,53°) je Bild. Live aufgezeichnet änderte sich der Blickschritt
   von Bild zu Bild um höchstens 0,003°.
-- **Wecken aus Ruhe** (Taste, Klick, Mausrad; Saturn mit Infotext, Uhr angehalten, Bahnlinien aus): Rückflug 3,5 s,
+- **Wecken aus Ruhe** (Stand vor der Nacharbeit; Taste, Klick, Mausrad; Saturn mit Infotext, Uhr angehalten, Bahnlinien aus): Rückflug 3,5 s,
   danach Kamera, Zeit, Darstellung, Sichtbarkeit, Infotext und Maßstab Feld für Feld wie vorher.
 - **Erstbesuch:** Nach dem Wecken bleibt die Kamera an der Erde, Zeit läuft mit dem Tempo der Station, der Hinweis
   „Ziehen dreht, Mausrad zoomt, Klick auf einen Körper fliegt hin“ erscheint; keine Karte.
@@ -167,7 +167,7 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
 | Firefox | Maus bewegen, dann klicken | Bewegung zeigt nur den Hinweis; der Klick weckt und löst nichts aus | |
 | Firefox | Datum anklicken, Tag im Kalender wählen, „Übernehmen“ | Kalender öffnet lesbar (dunkel), Datum gilt | |
 | Firefox | Während der Demo den Tab wechseln, nach einer Minute zurück | Die Fahrt läuft ohne Sprung weiter | |
-| Chrome | Saturn wählen, Zeit anhalten, zwei Minuten warten (Infotext offen: fünf), Taste drücken | Demo startet; Rückflug zu Saturn, Datum, Tempo, Pause und Text wie vorher | |
+| Chrome | Saturn wählen, Zeit anhalten, zwei Minuten warten (Infotext offen: fünf), Taste drücken | Demo startet; Blende zurück zu Saturn, Datum, Tempo, Pause und Text wie vorher | |
 | Chrome | Alle fünf Werkzeuge, ⤴ und ? öffnen; Esc | Immer nur ein Fenster; Esc schließt erst das Fenster, dann Kino, Ereignis, Himmelsansicht | |
 | Chrome | Suchfeld: „tit“, Eingabetaste | Flug zu Titan auf der beleuchteten Seite | |
 | Chrome | Tasten H, F, K, G, C, N, I, L, Leertaste, Pfeile | Wirken wie bisher | |
@@ -177,13 +177,13 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
 | A55 | Einen Körper im Bild doppelt antippen | Flug dorthin, Ankunft auf der Tagseite, kein zweites Ziel | |
 | A55 quer | Werkzeuge und Infotext öffnen und schließen | Bogen von links, nichts überlappt, Fokus kehrt zurück | |
 | A55 | ⤴ → Link kopieren | Teilen-Dialog des Geräts | |
-| Controller | In der Demo eine Taste drücken (auch während des Rückflugs) | Demo endet mit dem ersten Druck, sonst keine Wirkung; im Rückflug wirkt er sofort | |
+| Controller | In der Demo eine Taste drücken (auch während des Abblendens) | Demo endet mit dem ersten Druck, sonst keine Wirkung; nach dem Abblenden wirkt der nächste | |
 | Controller | Karte oder Werkzeug offen, B drücken, dann nochmals | Zuerst schließt Karte bzw. Werkzeug, danach Draufsicht | |
 
 ## 6. Entscheidungen
 
 1. **Demo im selben Plan wie die Bedienung:** beides wird gemeinsam abgenommen.
-2. **Kein Rückflug aus Flug, Verfolgung, Himmel oder Kino:** der seltene Fall wird gesetzt, die Kameradämpfung gleitet.
+2. *(ersetzt, siehe „Nacharbeit nach der Handprüfung“)* **Kein Rückflug aus Flug, Verfolgung, Himmel oder Kino:** der seltene Fall wird gesetzt, die Kameradämpfung gleitet.
 3. **Ereignisse als Werkzeug, Ankunft auf der Tagseite:** so im Klickmodell abgenommen, geht Entwurf §6.1 vor.
 4. **Eigene Arbeitsordner von der Codeprüfung ausgenommen:** nicht versioniert.
 5. **Kinostart lässt den Infobogen offen:** Szenen starten aus seinem Text.
@@ -196,9 +196,9 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
 12. **Modus „frei“ zählt als nicht gewählt:** die Fahrt führt zur Tagseite.
 13. **Bildmitte in der wirklich freien Fläche** statt halber Bogenhöhe: besseres Bild.
 14. **× und Öffnen des Textes sind eine Wahl für alles, auch im Kino:** vorhersehbar.
-15. **Rückflug 3,5 s, zu Monden mit Planet im Weg bis 6 s:** ruhiges Bild geht vor fester Zahl.
+15. *(ersetzt, siehe „Nacharbeit nach der Handprüfung“)* **Rückflug 3,5 s, zu Monden mit Planet im Weg bis 6 s:** ruhiges Bild geht vor fester Zahl.
 16. **Nach dem ersten Wecken bleibt das Tempo der Station:** mit 1 Tag/s drehte sich die Erde einmal je Sekunde.
-17. **Startdemo mit gemerkter Sitzung fährt ab heute:** der Rückflug führt zum Sitzungsdatum.
+17. **Startdemo mit gemerkter Sitzung fährt ab heute:** das Aufwachen führt zum Sitzungsdatum.
 18. **Ein Link übernimmt „Demo bei Ruhe“ aus der Sitzung:** die Einstellung gehört dem Besucher.
 
 ## 7. Unschärfen
@@ -212,7 +212,6 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
   eingeblendeter Adressleiste voneinander abweichen.
 - Schließt ein Erstbesucher die Seite in der Demo, wird keine Sitzung gesichert; der nächste Besuch beginnt wieder wie
   der erste.
-- Wecken mitten im Flug: die Lage springt nicht, die neue Bewegung beginnt aber aus dem Stand.
 - Controller und Tab-Wechsel während der Demo sind nur durch Tests geprüft. Bilder je Station stammen aus der Umsetzung.
 
 ## 8. Fragen an Jens
@@ -233,6 +232,26 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
 - Die drei Korrekturen der Doku-Seiten von `master` sind eingemischt, die Ereignisseite bindet ihr Stylesheet ebenso
   mit Inhaltskennung ein. Die Making-of-Seiten sind nachgeführt (`docs/entstehung-abnahme.md`).
 - Endstand: 6713 Tests, Typprüfung und Lint ohne Befund, Hauptchunk 1 675,40 kB (gzip 471,92 kB).
+
+## Nacharbeit nach der Handprüfung
+
+**Befunde:** Ein Klick in die Demo löste einen schnellen Rückflug aus. Ein Link in einem schon offenen Tab blieb ohne
+Wirkung. In der Ereignisansicht sprang die Kamera beim Klick auf den gezeigten Körper von 22 299 auf 2 548 400 km, und
+Betreten wie Verlassen wechselten schlagartig.
+
+**Behebung:** Eine Blende (0,5 s ab, 0,9 s auf) ersetzt Rückflug und gleitendes Datum und deckt auch die Wechsel der
+Ereignisansicht. Der Klick auf deren Körper bewegt die Kamera nicht mehr. Ein gültiger Link im offenen Tab lädt neu.
+
+**Messwerte** (1280×720, Bildstrom mit rund 100 Bildern je Sekunde, mittlere Helligkeit 0–255):
+
+- **Wecken** (vorher Saturn): 35 → 8,4 → 21,5, zwischen zwei Bildern höchstens 1,2. Der Zustand wechselt bei
+  Deckkraft 1, ganz dunkel ist es 0,12 s. Kamera, Zeit, Anzeige, Sichtbarkeit, Infotext und Maßstab danach gleich.
+- **Esc im Ereignis** (`sofi-2026-08-12`): 28,1 → 9,9 → 20,3, höchstens 1,1 zwischen zwei Bildern, Wechsel bei Deckkraft 1.
+- **Klick auf die Erde im Ereignis:** Abstand vor und nach dem Klick 22 298,5 km.
+- **Mars aus der Suche, Ereignis aus der Liste, „Beenden“:** alle über die Blende, Mars danach in 1 355 800 km.
+- **Links im offenen Tab:** aus Demo und Kino, zweimal derselbe, im iframe: je einmal neu geladen; `#abschnitt` lädt
+  nicht. Während der Demo gesichert war die Ansicht davor (Jupiter).
+- **Ohne Bildschleife** steht die Fläche nach 3,5 s wieder offen; mit weniger Bewegung wechselt alles sofort.
 
 ## Entscheidungen (22.12.2026)
 

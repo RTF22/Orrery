@@ -113,7 +113,17 @@ ignoriert:
 Ein gültiges Fragment ersetzt beim Start eine gemerkte Sitzung und wird
 anschließend aus der Adresszeile entfernt, damit ein späteres Neuladen die
 Sitzung nimmt statt immer wieder denselben Link. Auswertung und Erzeugung stehen
-in `src/store/deeplink.ts`.
+in `src/store/deeplink.ts`. Öffnet jemand einen gültigen Link in einem Tab, in
+dem die Anwendung schon läuft, lädt sie neu (`src/app/linkwechsel.ts`); ein
+ungültiges Fragment bleibt ohne Wirkung.
+
+## Ereignisansicht
+
+Sie zeigt eine Finsternis im echten Maßstab (`src/ui/ereignisse/ablauf.ts`).
+Betreten aus der Liste, Beenden (Knopf, Esc) und die Wahl eines anderen Körpers
+wechseln Maßstab, Datum und Kamera im Dunkeln einer Blende (`src/ui/blende.ts`);
+beim Laden mit einem Link steht die Ansicht sofort. Wählt man den Körper, den sie
+zeigt, bleibt die Kamera stehen; der Infotext öffnet sich nach dem Beenden.
 
 ## Einbettung
 
@@ -187,14 +197,17 @@ dem eingestellten Datum. Eine Mausbewegung zeigt nur einen
 Hinweis. Klick, Tippen, Taste, Mausrad oder Controller beenden die Demo; diese
 erste Eingabe löst sonst nichts aus. Die Demo hält den Bildschirm nicht wach.
 
-**Danach:** Beim Start ohne gemerkte Sitzung bleibt man beim gezeigten Körper;
-mitten im Flug fliegt die Kamera zum näheren der beiden. Das ruhige Tempo dieser
-Station bleibt eingestellt (`tageProSek` in `src/data/demo.ts`), und das Datum
-gleitet auf das vorherige zurück.
-Sonst, und nach einer Demo aus Ruhe oder von Hand, fliegt die Kamera zur
-vorherigen Ansicht zurück; Datum, Tempo und Pause stehen wieder wie zuvor.
-Kreiste diese Ansicht nicht um einen Körper (etwa Flug, Verfolgung oder
-Himmelsansicht), gibt es keinen Rückflug.
+**Danach:** Das Bild blendet in 0,5 s ab, die Fahrt läuft bis dahin weiter; im
+Dunkeln gilt in einem Zug wieder der Zustand von vorher: Kamera, Datum, Tempo,
+Pause, Anzeige und Thema. Ist sein erstes Bild gezeichnet, blenden Szene und
+Oberfläche in 0,9 s auf. Beim Start ohne gemerkte Sitzung bleibt man stattdessen
+beim gezeigten Körper, mitten im Flug beim näheren der beiden, mit dem ruhigen
+Tempo dieser Station (`tageProSek` in `src/data/demo.ts`).
+
+**Blende:** `blenden()` in `src/ui/blende.ts` führt einen Wechsel im Dunkeln aus,
+auch für die Ereignisansicht. Solange das Bild abdunkelt, bewirken Eingaben
+nichts. Uhren sichern den Ablauf ab, im verborgenen Tab und beim Schließen gilt
+der neue Zustand sofort, bei `prefers-reduced-motion` entfällt die Blende.
 
 **Sitzung, Links, Aufnahmen:** `ui.demoBeiRuhe` (Standard an, Schalter „Demo beim
 Start und bei Ruhe“ im Werkzeug „Kino“ unter „Mehr“) liegt in der gemerkten
