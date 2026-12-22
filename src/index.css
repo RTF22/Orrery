@@ -478,6 +478,9 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   .werkzeugfenster a { display: flex; align-items: center; min-height: 44px; }
   .info-panel details a { display: inline-flex; flex-direction: column; justify-content: center; min-width: 44px; min-height: 44px; }
   .info-panel details a[data-quelle] { display: flex; }
+  /* Verweise im Fließtext: Die Zeilen bleiben gleichmäßig, der ausgeglichene Innenabstand
+     vergrößert nur die Trefferfläche (nach oben und unten je halber Durchschuss). */
+  .info-panel :is(p, li, td) :is(button, a)[data-verweis] { display: inline; min-width: 0; min-height: 0; margin-block: -8px; padding-block: 8px; }
   .ui-ebene input[type="checkbox"] { width: 24px; height: 24px; }
   .ui-ebene [role="separator"][aria-orientation="vertical"] { width: 24px; }
 }

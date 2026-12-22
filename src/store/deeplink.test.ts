@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { fragmentAuswerten, lesbarerLink, einbettCode } from './deeplink';
 import { encodePatch, fromShareable } from './serialize';
 import { DEFAULT_STATE } from './index';
+import { ankunftsWinkel } from './ankunft';
 import { J2000, JD_MIN, JD_MAX, jdToDate, dateToJd } from '../sim/time';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../sim/geozentrisch';
 import { positionAt } from '../sim/orbit';
@@ -125,9 +126,20 @@ describe('fragmentAuswerten: body', () => {
   it('wählt den Körper aus und richtet die Kamera auf ihn, wie ein Klick in der Körperliste', () => {
     const ergebnis = fragmentAuswerten('#body=mars');
     expect(ergebnis?.patch).toEqual({
-      camera: { targetId: 'mars', mode: 'attached', freezeJd: null, distance: erwarteterAbstand('mars') },
+      camera: {
+        targetId: 'mars', mode: 'attached', freezeJd: null, distance: erwarteterAbstand('mars'),
+        ...ankunftsWinkel('mars', DEFAULT_STATE.time.jd, DEFAULT_STATE.scale, DEFAULT_STATE.camera.elevation),
+      },
       ui: { info: { thema: null } },
     });
+  });
+
+  it('zeigt die beleuchtete Seite zum Zeitpunkt des Links, bei der Sonne ohne eigenen Winkel', () => {
+    const jd = dateToJd(new Date(Date.UTC(2040, 5, 1, 12)));
+    const winkel = ankunftsWinkel('saturn', jd, DEFAULT_STATE.scale, DEFAULT_STATE.camera.elevation);
+    expect(fragmentAuswerten('#body=saturn&date=2040-06-01')?.patch?.camera).toMatchObject(winkel);
+    expect(fragmentAuswerten('#body=saturn', jd)?.patch?.camera).toMatchObject(winkel);
+    expect(fragmentAuswerten('#body=sun')?.patch?.camera).not.toHaveProperty('azimuth');
   });
 
   it('unbekannter Körper (katalogfremde Kennung) wird ignoriert', () => {

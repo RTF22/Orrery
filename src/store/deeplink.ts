@@ -7,6 +7,7 @@ import { fokusAbstand } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
 import type { Body } from '../sim/types';
 import { dateToJd, jdToDate, imZeitbereich } from '../sim/time';
+import { ankunftsWinkel } from './ankunft';
 import { DEFAULT_STATE } from './index';
 import { decodePatch, encodePatch, mergePatch } from './serialize';
 import { istPlain } from './pruefer';
@@ -144,15 +145,17 @@ function wirksamerMassstab(grundlage: Plain): ScaleSettings {
  * Kamerapatch für `body`: Ziel und Modus wie beim Klick in der Körperliste
  * (ui/kamerafahrt.ts, `fahreZu`) — geheftet, kein eingefrorener Zeitpunkt,
  * Abstand nach `fokusAbstand` (sim/scale.ts, derselbe Weg wie beim Klick).
- * Azimut und Elevation bleiben unangetastet: Anders als der Klick wählt ein
- * Link die beleuchtete Seite nicht selbst. Ein gewähltes Thema verfällt dabei
- * wie beim Klick auch.
+ * Ohne eigenen Blickwinkel in der Grundlage zeigt der Link wie der Klick die
+ * beleuchtete Seite zum wirksamen Zeitpunkt; ein Winkel aus `p` bleibt. Ein
+ * gewähltes Thema verfällt wie beim Klick.
  */
-function koerperPatch(koerper: Body, massstab: ScaleSettings): Plain {
+function koerperPatch(koerper: Body, massstab: ScaleSettings, jd: number, winkelVorhanden: boolean): Plain {
+  const winkel = winkelVorhanden || koerper.id === 'sun'
+    ? {} : ankunftsWinkel(koerper.id, jd, massstab, DEFAULT_STATE.camera.elevation);
   return {
     camera: {
       targetId: koerper.id, mode: 'attached', freezeJd: null,
-      distance: fokusAbstand(koerper, massstab),
+      distance: fokusAbstand(koerper, massstab), ...winkel,
     },
     ui: { info: { thema: null } },
   };
@@ -283,9 +286,12 @@ function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgeb
       const basisZiel = istPlain(grundKamera) && typeof grundKamera.targetId === 'string'
         ? grundKamera.targetId : null;
       if (basisZiel !== koerper.id) {
+        const jdWirksam = wirksamesJd(mergePatch(grundlage, overlay));
+        const winkelVorhanden = istPlain(grundKamera)
+          && (grundKamera.azimuth !== undefined || grundKamera.elevation !== undefined);
         overlay = mergePatch(overlay, himmel
-          ? himmelsKoerperPatch(koerper, wirksamesJd(mergePatch(grundlage, overlay)))
-          : koerperPatch(koerper, wirksamerMassstab(grundlage)));
+          ? himmelsKoerperPatch(koerper, jdWirksam)
+          : koerperPatch(koerper, wirksamerMassstab(grundlage), jdWirksam, winkelVorhanden));
       }
     } else if (himmel) {
       // Weder body noch Blick in p: der Blick zeigt wie beim Knopf zur

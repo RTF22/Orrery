@@ -4,8 +4,9 @@ import { QUER_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
 import { useWerkzeug } from './werkzeug';
 import {
   fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, fokusAbstand, systemAbstand, FAHRT_MS,
-  SYSTEM_RAND, DRAUFSICHT_ELEVATION, ankunftsWinkel,
+  SYSTEM_RAND, DRAUFSICHT_ELEVATION,
 } from './kamerafahrt';
+import { ankunftsWinkel } from '../store/ankunft';
 import { useStore, DEFAULT_STATE } from '../store';
 import { bodyIndex } from '../data';
 import { systemRadiusKm } from '../render/camera/cinema';

@@ -2,6 +2,7 @@ import { useStore, ereignisNachKamera, kameraOhneEreignis } from '../store';
 import { bodyIndex } from '../data';
 import { scaledPositionAt, FOKUS_FAKTOR, FOKUS_MIN_KM, fokusAbstand } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
+import { ankunftsWinkel } from '../store/ankunft';
 import { systemRadiusKm } from '../render/camera/cinema';
 import { KAMERA_FOV_GRAD } from '../render/renderer';
 import { easeInOutCubic } from './tween';
@@ -9,7 +10,7 @@ import { cinemaAktiv, stopCinema } from './cinemaControl';
 import { himmelAusrichten } from './himmelsmodus';
 import { SYSTEM_THEMA } from '../data/themen';
 import { letztePose } from '../render/camera/controller';
-import { begrenze, kugelUm } from '../render/camera/flug';
+import { kugelUm } from '../render/camera/flug';
 import type { GezeigtePose } from '../render/camera/flug';
 import { useInfoWahl } from './info/infoWahl';
 import { infoVersatzJetzt } from './info/spalte';
@@ -25,29 +26,6 @@ export const FAHRT_MS = 1500;
 export const SYSTEM_RAND = 1.15;
 /** Blick senkrecht von oben, wie „Draufsicht" im Kamera-Panel. */
 export const DRAUFSICHT_ELEVATION = Math.PI / 2;
-
-/**
- * Seitlicher Versatz zur Sonnenrichtung bei der Ankunft: Rund 85 % der Scheibe
- * sind beleuchtet, der Rest gibt ihr Tiefe.
- */
-export const ANKUNFT_VERSATZ_RAD = 0.7;
-export const ANKUNFT_ELEVATION_MIN = 0.12;
-export const ANKUNFT_ELEVATION_MAX = 0.4;
-
-/**
- * Kamerawinkel auf der beleuchteten Seite eines Körpers. Die Sonne steht im
- * Ursprung, ihre Richtung ist also die Gegenrichtung der dargestellten Lage.
- * Bei der Sonne selbst gibt es keine solche Seite; Aufrufer lassen sie aus.
- */
-export function ankunftsWinkel(
-  id: string, jd: number, scale: ScaleSettings, elevation: number,
-): { azimuth: number; elevation: number } {
-  const p = scaledPositionAt(id, bodyIndex, jd, scale);
-  return {
-    azimuth: Math.atan2(-p.y, -p.x) + ANKUNFT_VERSATZ_RAD,
-    elevation: begrenze(elevation, ANKUNFT_ELEVATION_MIN, ANKUNFT_ELEVATION_MAX),
-  };
-}
 
 /** Drehung von `von` nach `nach` auf dem kürzeren Weg, in −π bis π. */
 const kuerzesteDrehung = (von: number, nach: number): number =>
