@@ -11,8 +11,8 @@ import { SYSTEM_THEMA } from '../data/themen';
 import { letztePose } from '../render/camera/controller';
 import { begrenze, kugelUm } from '../render/camera/flug';
 import type { GezeigtePose } from '../render/camera/flug';
-import { bildmitteZiel } from './bildmitte';
-import { infoOffenJetzt, useInfoWahl } from './info/infoWahl';
+import { useInfoWahl } from './info/infoWahl';
+import { infoVersatzJetzt } from './info/spalte';
 
 // FOKUS_FAKTOR, FOKUS_MIN_KM und fokusAbstand stehen in sim/scale.ts (dort
 // auch von store/deeplink.ts genutzt); hier nur durchgereicht, damit
@@ -137,7 +137,7 @@ export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
  */
 function freiesSeitenverhaeltnis(): number {
   if (typeof window === 'undefined') return 1;
-  const v = infoOffenJetzt() ? bildmitteZiel() : { x: 0, y: 0 };
+  const v = infoVersatzJetzt();
   const breite = window.innerWidth - 2 * Math.abs(v.x);
   const hoehe = window.innerHeight - 2 * Math.abs(v.y);
   return Math.min(breite, hoehe) / Math.max(window.innerHeight, 1);
@@ -153,8 +153,8 @@ function freiesSeitenverhaeltnis(): number {
  */
 export function fahreZuSystem(optionen: FahrtOptionen = {}): void {
   useInfoWahl.setState({ gewaehlt: false });
-  const seiten = freiesSeitenverhaeltnis();
-  fahre('sun', (jd, scale) => systemAbstand(jd, scale, seiten), () => ({ elevation: DRAUFSICHT_ELEVATION }), SYSTEM_THEMA, optionen);
+  // `fahre` fragt den Abstand erst, wenn ein laufendes Kino beendet ist.
+  fahre('sun', (jd, scale) => systemAbstand(jd, scale, freiesSeitenverhaeltnis()), () => ({ elevation: DRAUFSICHT_ELEVATION }), SYSTEM_THEMA, optionen);
 }
 
 /** Winkel, in die sich eine Fahrt dreht; ein fehlender Winkel bleibt, wie er ist. */

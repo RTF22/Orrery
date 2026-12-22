@@ -273,7 +273,6 @@ export const en: Record<Key, string> = {
   'info.neuerTab': 'opens in a new tab',
   'info.keineQuellen': 'No sources for this text.',
   'info.griff.breite': 'Width of the info text',
-  'panel.info': 'Info',
   'leiste.zeitStart': 'Start time',
   'leiste.zeitStopp': 'Pause time',
   'leiste.einblenden': 'Show interface',

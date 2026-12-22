@@ -32,8 +32,8 @@ describe('LupenHinweis', () => {
       const { rerender } = render(<LupenHinweis />);
       const hinweis = screen.getByRole('status');
       expect(hinweis.classList).toContain('top-3');
-      rerender(<LupenHinweis infoPx={394} />);
-      expect(hinweis.style.left).toBe('calc(0.5 * (100% - 412px))');
+      rerender(<LupenHinweis verdecktPx={402} />);
+      expect(hinweis.style.left).toBe('calc(0.5 * (100% - 402px))');
       expect(hinweis.classList).toContain('top-[4.25rem]');
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: breite });

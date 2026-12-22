@@ -11,7 +11,7 @@ import { bodies } from '../../data/index';
  * Controller → Controller).
  */
 const GLEICH_ERLAUBT = new Set<string>([
-  'app.title', 'infokarte.titel', 'infokarte.reiter.app', 'infokarte.ueber.version', 'panel.info', 'language.de', 'language.en',
+  'app.title', 'infokarte.titel', 'infokarte.reiter.app', 'infokarte.ueber.version', 'language.de', 'language.en',
   'steuerkarte.reiter.controller',
   'key.arrows', 'time.pause', 'time.zone',
   'literatur.doi', 'literatur.ads', 'literatur.preprint',

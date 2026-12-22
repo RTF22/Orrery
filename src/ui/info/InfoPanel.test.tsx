@@ -12,12 +12,12 @@ import { bodyIndex } from '../../data';
 import { J2000 } from '../../sim/time';
 import { themaVerfallStarten } from './themaVerfall';
 import { useWerkzeug } from '../werkzeug';
-import { INFO_PANEL, SCHMAL_ABFRAGE } from './konstanten';
+import { INFO_PANEL, QUER_ABFRAGE, SCHMAL_ABFRAGE } from './konstanten';
 
-/** Kompaktmodus an: nur SCHMAL_ABFRAGE trifft zu. */
-function kompakt(): void {
+/** Kompaktmodus an, im Hoch- oder Querformat. */
+function kompakt(quer = false): void {
   vi.stubGlobal('matchMedia', (abfrage: string) => ({
-    matches: abfrage === SCHMAL_ABFRAGE, media: abfrage,
+    matches: abfrage === SCHMAL_ABFRAGE || (quer && abfrage === QUER_ABFRAGE), media: abfrage,
     addEventListener: () => {}, removeEventListener: () => {},
   }));
 }
@@ -244,6 +244,28 @@ describe('InfoPanel', () => {
       expect(bildmitteZiel()).toEqual({ x: 0, y: 0 });
     } finally {
       kante.mockRestore();
+    }
+  });
+
+  it.each([
+    ['Hochformat: unten', false, { x: 0, y: -200 }],
+    ['Querformat: links', true, { x: 192, y: 0 }],
+  ])('meldet den Bogen im %s', (_name, quer, versatz) => {
+    bildmitteZuruecksetzen();
+    kompakt(quer);
+    // Oberkante bei 368 von 768 px, Breite 384 px.
+    const oben = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(368);
+    const breite = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(384);
+    try {
+      infoOeffnen();
+      const { unmount } = render(<InfoPanel />);
+      expect(bildmitteZiel()).toEqual(versatz);
+      unmount();
+    } finally {
+      oben.mockRestore();
+      breite.mockRestore();
+      useWerkzeug.getState().schliessen();
+      vi.unstubAllGlobals();
     }
   });
 

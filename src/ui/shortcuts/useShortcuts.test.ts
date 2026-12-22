@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { handleShortcut, useShortcuts, vollbildUmschalten } from './useShortcuts';
+import { useInfoWahl } from '../info/infoWahl';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { cinemaAktiv, noteUserInput, startCinema, stopCinema } from '../cinemaControl';
 import { useWerkzeug } from '../werkzeug';
@@ -171,6 +172,14 @@ describe('handleShortcut', () => {
     expect(useStore.getState().ui.panels.info).toBe(true);
     handleShortcut('i');
     expect(useStore.getState().ui.panels.info).toBe(false);
+  });
+
+  it('I bei ausgeblendeter Oberfläche verlangt keinen Fokus', () => {
+    useInfoWahl.setState({ fokusWunsch: null });
+    useStore.getState().setUi({ hidden: true });
+    handleShortcut('i');
+    expect(useStore.getState().ui.panels.info).toBe(true);
+    expect(useInfoWahl.getState().fokusWunsch).toBeNull();
   });
 
   it('kippt im Kompaktmodus den Infobogen statt ui.panels.info', () => {

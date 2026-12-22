@@ -31,6 +31,13 @@ export function istSchmal(): boolean {
     && window.matchMedia(SCHMAL_ABFRAGE).matches;
 }
 
+/** Querformat (QUER_ABFRAGE)? Ohne `matchMedia` gilt „nein“. */
+export function istQuer(): boolean {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia(QUER_ABFRAGE).matches;
+}
+
 /** Grober Zeiger (Finger) — Zwilling der Medienabfrage in `src/index.css` (Entwurf Phase 5 §4.2). */
 export const GROB_ABFRAGE = '(pointer: coarse)';
 

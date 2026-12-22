@@ -34,6 +34,8 @@ export function versatzFuer(
 
 let gemeldet: { lage: InfoLage | null; versatz: Versatz } = { lage: null, versatz: NULL };
 let gesperrt = false;
+/** Steht die Oberfläche? Bis dahin gilt eine Meldung ohne Übergang. */
+let geladen = false;
 let von: Versatz = NULL;
 let ziel: Versatz = NULL;
 let zielLage: InfoLage | null = null;
@@ -45,7 +47,7 @@ function fuehre(jetztMs: number): void {
   // Infotext seine Größe (Griff, Fenster), folgt das Bild sofort.
   if (lage !== zielLage) {
     von = bildmitteBei(jetztMs);
-    startMs = wenigerBewegung() ? Number.NEGATIVE_INFINITY : jetztMs;
+    startMs = !geladen || wenigerBewegung() ? Number.NEGATIVE_INFINITY : jetztMs;
     zielLage = lage;
   }
   ziel = lage === null ? NULL : gemeldet.versatz;
@@ -55,6 +57,11 @@ function fuehre(jetztMs: number): void {
 export function bildmitteMelden(lage: InfoLage | null, versatz: Versatz = NULL, jetztMs = performance.now()): void {
   gemeldet = { lage, versatz };
   fuehre(jetztMs);
+}
+
+/** Die Oberfläche steht: Ab jetzt gleitet das Bild beim Öffnen und Schließen. */
+export function bildmitteGeladen(): void {
+  geladen = true;
 }
 
 /** Hält die Verschiebung auf null, gleich was gemeldet ist; danach gilt wieder die Meldung. */
@@ -78,6 +85,7 @@ export const bildmitteZiel = (): Versatz => ziel;
 export function bildmitteZuruecksetzen(): void {
   gemeldet = { lage: null, versatz: NULL };
   gesperrt = false;
+  geladen = false;
   von = NULL;
   ziel = NULL;
   zielLage = null;

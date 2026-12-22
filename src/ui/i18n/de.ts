@@ -275,7 +275,6 @@ export const de = {
   'info.neuerTab': 'öffnet neuen Tab',
   'info.keineQuellen': 'Keine Quellen zu diesem Text.',
   'info.griff.breite': 'Breite des Infotexts',
-  'panel.info': 'Info',
   'leiste.zeitStart': 'Zeit starten',
   'leiste.zeitStopp': 'Zeit anhalten',
   'leiste.einblenden': 'Oberfläche einblenden',

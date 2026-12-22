@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { useStore } from '../store';
 import { useSprache } from './i18n/useSprache';
 import { t } from './i18n';
@@ -9,6 +10,7 @@ import { useWerkzeug } from './werkzeug';
 import { useQuer, useSchmal } from './fenster';
 import { Zeitleiste } from './Zeitleiste';
 import { InfoPanel } from './info/InfoPanel';
+import { bildmitteGeladen } from './bildmitte';
 import { useInfoSpalte } from './info/spalte';
 import { useShortcuts } from './shortcuts/useShortcuts';
 import { oberflaecheSichtbar, useIdleHide } from './idle';
@@ -42,7 +44,9 @@ export function App(): React.JSX.Element {
   const karteOffen = infoOffen || steuerOffen;
   const bogenOffen = useWerkzeug((s) => s.infoBogen || (s.offen !== null && s.offen !== 'teilen'));
   const teilenOffen = useWerkzeug((s) => s.offen === 'teilen');
-  const infoPx = useInfoSpalte().platzPx;
+  const infoVerdecktPx = useInfoSpalte().verdecktPx;
+  // Läuft nach dem Effekt des Infotexts: Seine erste Meldung gilt ohne Übergang.
+  useLayoutEffect(bildmitteGeladen, []);
   // Solange der Film läuft, darf der Bildschirm nicht abschalten.
   useWakeLock(laeuftKino);
 
@@ -85,7 +89,7 @@ export function App(): React.JSX.Element {
           aufzurufen. Im Kompaktmodus liegt am unteren Rand die
           Werkzeugleiste — der Knopf zurück rückt dann darüber. */}
       <Minileiste untaetig={untaetig} />
-      <LupenHinweis verdeckt={hinweisVerdeckt} infoPx={sichtbar ? infoPx : 0} />
+      <LupenHinweis verdeckt={hinweisVerdeckt} verdecktPx={sichtbar ? infoVerdecktPx : 0} />
       {/* Mit Oberfläche nennt die Zeitleiste das Ereignis. */}
       {sichtbar ? null : <EreignisHinweis />}
       <KnopfZurueck ueberLeiste={sichtbar && schmal} />

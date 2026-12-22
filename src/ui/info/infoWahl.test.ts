@@ -88,6 +88,17 @@ describe('Öffnen und Schließen von Hand', () => {
     expect([panelInfo(), infoOffenJetzt()]).toEqual([true, true]);
   });
 
+  it('bei ausgeblendeter Oberfläche bleibt kein Fokuswunsch für später stehen', () => {
+    useStore.getState().setUi({ hidden: true });
+    infoUmschalten();
+    expect(infoOffenJetzt()).toBe(true);
+    expect(useInfoWahl.getState().fokusWunsch).toBeNull();
+    useStore.getState().setUi({ hidden: false });
+    infoSchliessen();
+    infoOeffnen();
+    expect(useInfoWahl.getState().fokusWunsch).toBe('text');
+  });
+
   it('im Kompaktmodus kippt nur der Bogen; eine Fahrt öffnet ihn nicht', () => {
     vi.stubGlobal('matchMedia', (a: string) => ({ matches: a === SCHMAL_ABFRAGE }));
     fahreZu('mars');

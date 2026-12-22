@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { useStore } from '../../store';
 import type { AppState } from '../../store/types';
+import { oberflaecheJetztSichtbar } from '../idle';
 import { useWerkzeug } from '../werkzeug';
 import { INFO_PANEL, infoOffen, istSchmal } from './konstanten';
 
@@ -43,7 +44,9 @@ function stelle(offen: boolean): void {
 }
 
 export function infoOeffnen(): void {
-  useInfoWahl.setState({ fokusWunsch: 'text' });
+  // Ausgeblendet gäbe es kein Ziel; der Wunsch bliebe stehen und risse den
+  // Fokus beim Einblenden mit.
+  useInfoWahl.setState({ fokusWunsch: oberflaecheJetztSichtbar() ? 'text' : null });
   stelle(true);
 }
 

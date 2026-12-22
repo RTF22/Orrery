@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
-import { bildmitteMelden, bildmitteZuruecksetzen } from './bildmitte';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { QUER_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
+import { useWerkzeug } from './werkzeug';
 import {
   fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, fokusAbstand, systemAbstand, FAHRT_MS,
   SYSTEM_RAND, DRAUFSICHT_ELEVATION, ankunftsWinkel,
@@ -363,20 +364,52 @@ describe('fahreZuSystem', () => {
     expect(fahrtLaeuft()).toBe(false);
   });
 
-  it('passt das System in die Fläche neben einem offen gehaltenen Infotext', () => {
-    const p = planer();
-    bildmitteMelden('rechts', { x: -window.innerWidth / 4, y: 0 }, 0);
-    try {
-      useStore.getState().setUi({ panels: { info: true } });
+  describe('mit offen gehaltenem Infotext', () => {
+    const abstandZu = (breite: number, hoehe: number): number => {
+      const { camera, scale, time } = useStore.getState();
+      return camera.distance / systemAbstand(time.jd, scale, Math.min(breite, hoehe) / window.innerHeight);
+    };
+    beforeEach(() => { useStore.getState().setUi({ panels: { info: true }, info: { ...DEFAULT_STATE.ui.info, breiteRem: 24 } }); });
+    afterEach(() => { vi.unstubAllGlobals(); useWerkzeug.getState().schliessen(); });
+    // 24 rem und der Rand von 18 px sind belegt.
+    const frei = window.innerWidth - 24 * 16 - 18;
+
+    it('passt das System in die freie Fläche', () => {
+      const p = planer();
       fahreZuSystem(p.optionen);
       p.vor(FAHRT_MS);
-      const { camera, scale, time } = useStore.getState();
-      const frei = window.innerWidth / 2 / window.innerHeight;
-      expect(frei).toBeLessThan(1);
-      expect(camera.distance / systemAbstand(time.jd, scale, frei)).toBeCloseTo(1, 9);
-    } finally {
-      bildmitteZuruecksetzen();
-    }
+      expect(frei).toBeLessThan(window.innerHeight);
+      expect(abstandZu(frei, window.innerHeight)).toBeCloseTo(1, 9);
+    });
+
+    it('auch aus dem Kino, das das Bild noch nicht verschiebt', () => {
+      const p = planer();
+      startCinema();
+      fahreZuSystem(p.optionen);
+      p.vor(FAHRT_MS);
+      expect(abstandZu(frei, window.innerHeight)).toBeCloseTo(1, 9);
+    });
+
+    it('bei ausgeblendeter Oberfläche ins ganze Fenster', () => {
+      const p = planer();
+      useStore.getState().setUi({ hidden: true });
+      fahreZuSystem(p.optionen);
+      p.vor(FAHRT_MS);
+      expect(abstandZu(window.innerWidth, window.innerHeight)).toBeCloseTo(1, 9);
+    });
+
+    it.each([
+      ['unten', false, () => [window.innerWidth, window.innerHeight * 0.54 - 62]],
+      ['links', true, () => [window.innerWidth - 384, window.innerHeight]],
+    ] as const)('neben dem Bogen %s', (_lage, quer, flaeche) => {
+      vi.stubGlobal('matchMedia', (a: string) => ({ matches: a === SCHMAL_ABFRAGE || (quer && a === QUER_ABFRAGE) }));
+      useWerkzeug.getState().kippenInfo();
+      const p = planer();
+      fahreZuSystem(p.optionen);
+      p.vor(FAHRT_MS);
+      const [b, h] = flaeche() as [number, number];
+      expect(abstandZu(b, h)).toBeCloseTo(1, 9);
+    });
   });
 
   it('beendet ein laufendes Kino', () => {

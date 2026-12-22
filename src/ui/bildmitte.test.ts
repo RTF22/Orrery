@@ -1,12 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  BILDMITTE_MS, bildmitteBei, bildmitteMelden, bildmitteSperren, bildmitteZiel, bildmitteZuruecksetzen, versatzFuer,
+  BILDMITTE_MS, bildmitteBei, bildmitteGeladen, bildmitteMelden, bildmitteSperren, bildmitteZiel, bildmitteZuruecksetzen, versatzFuer,
 } from './bildmitte';
 
 const FENSTER = { breite: 1600, hoehe: 900 };
 const RECHTS = { x: -200, y: 0 };
 
-beforeEach(bildmitteZuruecksetzen);
+beforeEach(() => {
+  bildmitteZuruecksetzen();
+  bildmitteGeladen();
+});
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('versatzFuer: Mitte der freien Fläche', () => {
@@ -27,6 +30,22 @@ describe('Verlauf', () => {
     bildmitteMelden(null, { x: 0, y: 0 }, 1000 + BILDMITTE_MS / 2);
     expect(bildmitteBei(1000 + BILDMITTE_MS / 2).x).toBeCloseTo(-100, 9);
     expect(bildmitteBei(1000 + 2 * BILDMITTE_MS)).toEqual({ x: 0, y: 0 });
+  });
+
+  it('beim Laden schon offen: ohne Übergang, danach gleitet es', () => {
+    bildmitteZuruecksetzen();
+    bildmitteMelden('rechts', RECHTS, 1000);
+    expect(bildmitteBei(1000)).toEqual(RECHTS);
+    bildmitteGeladen();
+    bildmitteMelden(null, { x: 0, y: 0 }, 2000);
+    expect(bildmitteBei(2000 + BILDMITTE_MS / 2).x).toBeCloseTo(-100, 9);
+  });
+
+  it('beim Laden zu: Das erste Öffnen gleitet', () => {
+    bildmitteZuruecksetzen();
+    bildmitteGeladen();
+    bildmitteMelden('rechts', RECHTS, 9000);
+    expect(bildmitteBei(9000).x).toBeCloseTo(0, 9);
   });
 
   it('folgt einer Größenänderung des offenen Infotexts sofort', () => {

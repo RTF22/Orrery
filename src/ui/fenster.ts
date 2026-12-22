@@ -6,6 +6,9 @@ import { SCHMAL_ABFRAGE, GROB_ABFRAGE, QUER_ABFRAGE } from './info/konstanten';
  * grober Zeiger, an einer Stelle gemessen.
  */
 
+/** Abstand der Fenster zum Fensterrand in px — Zwilling von --spacing-rand in `src/index.css`. */
+export const RAND_PX = 18;
+
 /** Pixel je rem; ohne Dokument (Tests in node) 16. */
 export const remPx = (): number =>
   (typeof document === 'undefined' ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);

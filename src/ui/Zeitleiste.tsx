@@ -12,7 +12,7 @@ import { useLiveJd } from './info/useLiveJd';
 import { useInfoSpalte } from './info/spalte';
 import { infoUmschalten } from './info/infoWahl';
 import { useFokusWunsch } from './info/useFokusWunsch';
-import { useFensterbreite, useSchmal } from './fenster';
+import { RAND_PX, useFensterbreite, useSchmal } from './fenster';
 import { nextScene, stopCinema } from './cinemaControl';
 import { beendeEreignis } from './ereignisse/ablauf';
 import { useWerkzeug } from './werkzeug';
@@ -38,8 +38,6 @@ const rateZuRegler = (rate: number): number =>
 
 /** So viel Breite in px braucht die Leiste mit allen Bedienelementen. */
 const VOLLE_BREITE_PX = 690;
-/** Abstand zum Fensterrand (--spacing-rand). */
-const RAND_PX = 18;
 
 /**
  * Laufende Zeit, höchstens viermal je Sekunde (useLiveJd). Nur die Bausteine
