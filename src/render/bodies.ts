@@ -19,12 +19,27 @@ import {
 } from './shadows';
 import { TEXTUREN } from '../data/texturen';
 import type { GebietUniforms } from './finsternisgebiet';
+import { baueErdoberflaecheEin, erdMaterialfaktor, type ErdUniforms } from './erdoberflaeche';
+import { apparentRadiusPixels } from './labels';
 
 /** Untergrenze, damit Geometrie nie auf null kollabiert. */
 export const MIN_RADIUS_UNITS = 1e-4;
 
 export function pickRadiusUnits(body: Body, s: ScaleSettings): number {
   return Math.max(kmToUnits(scaledRadius(body, s)), MIN_RADIUS_UNITS);
+}
+
+/**
+ * Ab diesem Scheibenradius (Gerätepixel) bekommt ein Körper die feine Kugel:
+ * Der Rand der groben liegt zwischen zwei Ecken 0,12 % des Radius zu weit
+ * innen und ist aus der Nähe als Vieleck zu sehen. Der Abstand der beiden
+ * Schwellen verhindert ein Hin und Her an der Grenze.
+ */
+const FEIN_AB_PX = 150;
+const FEIN_BIS_PX = 120;
+
+export function feineKugelNoetig(radiusPx: number, bisherFein: boolean): boolean {
+  return radiusPx >= (bisherFein ? FEIN_BIS_PX : FEIN_AB_PX);
 }
 
 const ERD_BASIS = new THREE.Matrix4();
@@ -89,6 +104,7 @@ if (uGebietAktiv > 0.5) {
   gebietKante = 1.0 - smoothstep(0.5 * gebietBreiteFw, 1.5 * gebietBreiteFw, abs(gebiet - 0.5));
   float gebietDunkel = mix(1.0, 0.8, step(0.5, gebiet));
   reflectedLight.directDiffuse *= gebietDunkel;
+  reflectedLight.directSpecular *= gebietDunkel;
   totalEmissiveRadiance *= gebietDunkel;
 }`;
 const GEBIET_GLSL_RAND = 'outgoingLight = mix(outgoingLight, uRandFarbe, gebietKante * uGebietAktiv);';
@@ -123,6 +139,13 @@ export interface BodyViews {
    * im selben Schatten. undefined bei der Sonne.
    */
   schattenUniforms(id: string): SchattenUniforms | undefined;
+  /**
+   * Nach update: tauscht bei großen Scheiben die grobe gegen die feine Kugel
+   * und zurück. Größe, Lage und Texturkoordinaten bleiben gleich.
+   */
+  passeFeinheitAn(fovGrad: number, hoehePx: number): void;
+  /** Gibt die beiden Kugeln frei; szeneFreigeben kennt nur die gerade eingesetzten. */
+  dispose(): void;
 }
 
 /**
@@ -217,10 +240,13 @@ interface KoerperEintrag {
  */
 export function createBodyViews(
   scene: THREE.Scene, ringTextur?: (bodyId: string) => THREE.Texture | undefined,
-  erdGebiet?: GebietUniforms,
+  erdGebiet?: GebietUniforms, erdOberflaeche?: ErdUniforms,
 ): BodyViews {
   const meshes = new Map<string, THREE.Mesh>();
   const eintraege = new Map<string, KoerperEintrag>();
+  // Einheitskugeln, von allen Körpern geteilt; die Größe kommt über scale.
+  const grobeKugel = new THREE.SphereGeometry(1, 64, 32);
+  const feineKugel = new THREE.SphereGeometry(1, 256, 128);
   // Eine einzige leere Textur für alle Körper ohne Ringträger.
   const leereTextur = leereRingTextur();
   // Genau der Wert, den das Sonnenmaterial beim Aufbau trägt.
@@ -257,8 +283,9 @@ export function createBodyViews(
     // — ohne den Schlüssel übersetzte three den Baustein je Material neu.
     const schatten = eintrag.schatten;
     if (schatten !== null) {
-      // Nur die Erde zeigt das Finsternisgebiet; sie bekommt ein eigenes Programm.
+      // Nur die Erde zeigt Wolken, Lichter und das Finsternisgebiet; sie bekommt ein eigenes Programm.
       const gebiet = body.id === 'earth' ? erdGebiet : undefined;
+      const oberflaeche = body.id === 'earth' ? erdOberflaeche : undefined;
       material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, schatten);
         shader.vertexShader = shader.vertexShader
@@ -274,6 +301,7 @@ ${SCHATTEN_GLSL_KOERPER_PARS}`)
             `#include <lights_fragment_end>
 ${SCHATTEN_GLSL_KOERPER_ANWENDUNG}`,
           );
+        if (oberflaeche !== undefined) baueErdoberflaecheEin(shader, oberflaeche);
         if (gebiet !== undefined) {
           Object.assign(shader.uniforms, gebiet);
           shader.vertexShader = shader.vertexShader
@@ -293,11 +321,11 @@ ${GEBIET_GLSL_ANWENDUNG}`,
 #include <opaque_fragment>`);
         }
       };
-      material.customProgramCacheKey = () => (gebiet !== undefined ? 'schatten-erde' : 'schatten');
+      const schluessel = `schatten${gebiet !== undefined ? '-erde' : ''}${oberflaeche !== undefined ? '-oberflaeche' : ''}`;
+      material.customProgramCacheKey = () => schluessel;
     }
 
-    // Einheitskugel; die tatsächliche Größe kommt über scale.
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), material);
+    const mesh = new THREE.Mesh(grobeKugel, material);
     // Der Name macht das Mesh für Messungen per scene.getObjectByName auffindbar.
     mesh.name = body.id;
     // Selbstleuchtende Körper zusätzlich auf die Bloom-Ebene: Nur sie
@@ -344,6 +372,17 @@ ${GEBIET_GLSL_ANWENDUNG}`,
     },
     texturBreite: (id) => eintraege.get(id)?.texturBreite ?? 0,
     schattenUniforms: (id) => eintraege.get(id)?.schatten ?? undefined,
+    passeFeinheitAn(fovGrad, hoehePx) {
+      for (const mesh of meshes.values()) {
+        const radiusPx = apparentRadiusPixels(mesh.scale.x, mesh.position.length(), fovGrad, hoehePx);
+        const fein = mesh.visible && feineKugelNoetig(radiusPx, mesh.geometry === feineKugel);
+        mesh.geometry = fein ? feineKugel : grobeKugel;
+      }
+    },
+    dispose() {
+      grobeKugel.dispose();
+      feineKugel.dispose();
+    },
     update(jd, s, cameraKm, visible, licht, schatten, ohneNetz = null, sonneWeiss = false) {
       positionen.clear();
       radien.clear();
@@ -382,6 +421,11 @@ ${GEBIET_GLSL_ANWENDUNG}`,
         if (eintrag !== undefined && body.kind !== 'star') {
           const sonnenabstandKm = Math.sqrt(weltKm.x ** 2 + weltKm.y ** 2 + weltKm.z ** 2);
           const l = bodyLighting(sonnenabstandKm, licht);
+          // Die Wolken hellen die Tageskarte auf; ihr Mittel wandert mit der
+          // Blende. Ohne Tageskarte zeichnet der Shader keine Wolken.
+          if (body.id === 'earth' && erdOberflaeche !== undefined && eintrag.texturBreite > 0) {
+            eintrag.albedoFaktor = erdMaterialfaktor(erdOberflaeche.uWolken.value);
+          }
           eintrag.material.color.copy(eintrag.basisFarbe)
             .multiplyScalar(l.colorGain * eintrag.albedoFaktor);
           if (eintrag.material instanceof THREE.MeshStandardMaterial) {
@@ -408,6 +452,11 @@ ${GEBIET_GLSL_ANWENDUNG}`,
         const u = eintraege.get(body.id)?.schatten;
         if (u === undefined || u === null) continue;
 
+        // Auch ohne Schatten: Die Stadtlichter der Erde brauchen die Richtung.
+        const sonne = sonnenGeometrie(body.id, bodyIndex, jd);
+        u.uSonnenRichtung.value.set(sonne.richtung.x, sonne.richtung.y, sonne.richtung.z);
+        u.uSonnenWinkel.value = sonne.winkelRad;
+
         if (!schatten) {
           // Der Schalter schaltet nur die Uniforms ab, nicht das Programm —
           // so wird beim Umlegen nichts neu übersetzt (Entwurf §2, "Schalter").
@@ -415,10 +464,6 @@ ${GEBIET_GLSL_ANWENDUNG}`,
           u.uRingAktiv.value = 0;
           continue;
         }
-
-        const sonne = sonnenGeometrie(body.id, bodyIndex, jd);
-        u.uSonnenRichtung.value.set(sonne.richtung.x, sonne.richtung.y, sonne.richtung.z);
-        u.uSonnenWinkel.value = sonne.winkelRad;
 
         // Lichtlaufzeit: Der Schatten, der zur Zeit jd den Empfänger trifft,
         // stammt vom Werfer zur Zeit jd − d/c (d = echter Abstand Werfer–

@@ -203,6 +203,12 @@ describe('decodeState — Prüfung (Pflichtpunkt 4b)', () => {
     expect(s.time.rateDaysPerSec).toBe(7);
   });
 
+  it('ergänzt display.wolken bei alten Ständen als an und behält ein gespeichertes Aus', () => {
+    expect(decodeState(encodePatch({ display: { belts: false } })).display.wolken).toBe(true);
+    expect(decodeState(encodePatch({ display: { wolken: 1 } })).display.wolken).toBe(true);
+    expect(decodeState(encodePatch({ display: { wolken: false } })).display.wolken).toBe(false);
+  });
+
   it('ergänzt display.milchstrasse bei alten Links und verwirft einen falschen Typ', () => {
     expect(decodeState(encodePatch({ display: { belts: false } })).display.milchstrasse).toBe(true);
     const s = decodeState(encodePatch({ display: { milchstrasse: 'ja', orbits: false } }));

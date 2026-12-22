@@ -77,6 +77,7 @@ export const de = {
   'display.markers': 'Marker',
   'display.belts': 'Gürtel',
   'display.milchstrasse': 'Milchstraße',
+  'display.wolken': 'Wolken',
   'display.shadows': 'Schatten',
   'display.bloom': 'Leuchten',
   'display.himmel': 'Himmel von der Erde',

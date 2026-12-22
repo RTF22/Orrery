@@ -15,6 +15,7 @@ const SCHALTER: readonly (readonly [keyof AppState['display'], string])[] = [
   ['markers', 'display.markers'],
   ['belts', 'display.belts'],
   ['milchstrasse', 'display.milchstrasse'],
+  ['wolken', 'display.wolken'],
   ['shadows', 'display.shadows'],
   ['bloom', 'display.bloom'],
 ];

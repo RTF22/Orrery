@@ -78,6 +78,7 @@ export const en: Record<Key, string> = {
   'display.markers': 'Markers',
   'display.belts': 'Belts',
   'display.milchstrasse': 'Milky Way',
+  'display.wolken': 'Clouds',
   'display.shadows': 'Shadows',
   'display.bloom': 'Glow',
   'display.himmel': 'Sky from Earth',

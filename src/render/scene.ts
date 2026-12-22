@@ -25,6 +25,7 @@ import { scaledPositionAt } from '../sim/scale';
 import { bodies, bodyIndex } from '../data/index';
 import { erzeugeZentrallinie } from './zentrallinie';
 import { erzeugeFinsternisgebiet } from './finsternisgebiet';
+import { erzeugeErdoberflaeche } from './erdoberflaeche';
 import { AU_KM } from '../sim/orbit';
 import { kmToUnits, worldToRender } from './units';
 import { findeTreffer, projiziereZug, FANG_PX } from './treffer';
@@ -75,23 +76,28 @@ export function buildScene(
   // Abfrage gereicht (siehe RingViews.ringTextur).
   const ringe = createRingViews(ctx.scene);
   const finsternisgebiet = erzeugeFinsternisgebiet(bodyIndex);
-  const koerper = createBodyViews(ctx.scene, (id) => ringe.ringTextur(id), finsternisgebiet.uniforms);
+  // Der Lader bleibt in einer eigenen Konstante, damit dispose() ihn (und
+  // seinen Worker-Pool) beim Szenenabbau freigeben kann.
+  const texturLader = erzeugeKtx2Lader(ctx.renderer);
+  const erdoberflaeche = erzeugeErdoberflaeche(texturLader);
+  const koerper = createBodyViews(
+    ctx.scene, (id) => ringe.ringTextur(id), finsternisgebiet.uniforms, erdoberflaeche.uniforms,
+  );
   // Eigene Netze neben den Körpern: Beschriftung, Trefferscheiben und
   // Texturbedarf rechnen weiter nur mit den Körpern selbst.
   const atmosphaeren = createAtmosphaeren(ctx.scene, (id) => koerper.schattenUniforms(id));
 
   // Texturstufen (Entwurf Phase 5 §5.4): Start mit der ersten Stufe jedes
-  // Körpers, danach Nachladen nach dargestelltem Durchmesser. Der Lader bleibt
-  // in einer eigenen Konstante, damit dispose() ihn (und seinen Worker-Pool)
-  // beim Szenenabbau freigeben kann.
-  const texturLader = erzeugeKtx2Lader(ctx.renderer);
+  // Körpers, danach Nachladen nach dargestelltem Durchmesser.
   const texturen = erzeugeTexturSteuerung(
     texturLader, TEXTUREN,
     (id, textur, breite) => koerper.setzeTextur(id, textur, breite),
   );
   texturen.start();
+  /** Bildhöhe in Gerätepixeln. */
+  const geraeteHoehe = (): number => overlay.clientHeight * ctx.renderer.getPixelRatio();
   const texturBedarf = (): TexturBedarf[] => {
-    const hoehePx = overlay.clientHeight * ctx.renderer.getPixelRatio();
+    const hoehePx = geraeteHoehe();
     const bedarf: TexturBedarf[] = [];
     for (const [id, mesh] of koerper.meshes) {
       if (!mesh.visible) continue;
@@ -204,7 +210,18 @@ export function buildScene(
 
       himmelsLinien.update(himmel, jd, state.display);
 
+      // Vor den Körpern, damit Wolkenblende und Albedofaktor im selben Bild
+      // zusammenpassen; die Größe der Erde stammt aus dem vorigen Bild.
+      const obergrenze = obergrenzeFuer(state.quality.tier, ctx.renderer.capabilities.maxTextureSize);
+      const erde = koerper.meshes.get('earth');
+      erdoberflaeche.update({
+        durchmesserPx: erde === undefined || !erde.visible || erde.position.lengthSq() === 0 ? 0
+          : 2 * apparentRadiusPixels(erde.scale.x, erde.position.length(), ctx.camera.fov, geraeteHoehe()),
+        obergrenze, startFertig: texturen.startFertig(), wolken: state.display.wolken, dt,
+      });
+
       koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+      koerper.passeFeinheitAn(ctx.camera.fov, geraeteHoehe());
       atmosphaeren.update(
         jd, massstab, koerper.meshes, belichtet, ctx.camera.fov, overlay.clientHeight,
       );
@@ -226,7 +243,6 @@ export function buildScene(
       zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));
       finsternisgebiet.update(jd, state.ui.zentrallinie);
 
-      const obergrenze = obergrenzeFuer(state.quality.tier, ctx.renderer.capabilities.maxTextureSize);
       texturen.pruefe(performance.now(), texturBedarf, state.camera.targetId, obergrenze);
       milchstrasse.update(state.display.milchstrasse, obergrenze, texturen.ruhig());
 
@@ -323,13 +339,16 @@ export function buildScene(
       // Lader selbst seinen Worker-Pool schließt.
       texturen.beenden();
       milchstrasse.dispose();
+      erdoberflaeche.dispose();
       texturLader.freigeben();
       labels.dispose();
       ringe.dispose();
       guertel.dispose();
       zentrallinie.dispose();
       finsternisgebiet.dispose();
-      // Körper, Bahnlinien, Sternfeld und Licht haben kein eigenes dispose:
+      koerper.dispose();
+      // Bahnlinien, Sternfeld und Licht haben kein eigenes dispose, die Körper
+      // geben selbst nur ihre Kugeln frei:
       // Ohne diesen Schritt bliebe bei jedem Hot Reload und unter StrictMode
       // eine Kopie samt Texturen bis 8192 px im Grafikspeicher.
       szeneFreigeben(ctx.scene);

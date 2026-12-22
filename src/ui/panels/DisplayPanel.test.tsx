@@ -73,6 +73,23 @@ describe('DisplayPanel: Milchstraße', () => {
   });
 });
 
+describe('DisplayPanel: Wolken', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  });
+
+  it('zeigt das Kästchen nach der Milchstraße, angehakt, und schaltet display.wolken', () => {
+    render(<DisplayPanel />);
+    const namen = screen.getAllByRole('checkbox').map((k) => k.closest('label')?.textContent);
+    expect(namen.indexOf('Wolken')).toBe(namen.indexOf('Milchstraße') + 1);
+    const kasten = screen.getByRole('checkbox', { name: 'Wolken' }) as HTMLInputElement;
+    expect(kasten.checked).toBe(true);
+    fireEvent.click(kasten);
+    expect(useStore.getState().display.wolken).toBe(false);
+  });
+});
+
 describe('DisplayPanel: Himmelsschalter', () => {
   beforeEach(() => {
     localStorage.clear();

@@ -8,7 +8,11 @@ import type { TexturStufe } from '../data/texturen';
  * und ohne Netz einen Ersatz einsetzen können.
  */
 export interface TexturLader {
-  lade(pfad: string): Promise<THREE.Texture>;
+  /**
+   * `linear` für Datenkarten ohne sRGB-Kurve (Zusatzkarte der Erde); sonst
+   * dekodierte die Grafikkarte ihre Anteile wie Farben.
+   */
+  lade(pfad: string, linear?: boolean): Promise<THREE.Texture>;
   /** Beendet den Worker-Pool (three `KTX2Loader.dispose()`). */
   freigeben(): void;
 }
@@ -23,9 +27,9 @@ export function erzeugeKtx2Lader(renderer: THREE.WebGLRenderer): TexturLader {
     .setTranscoderPath(`${import.meta.env.BASE_URL}basis/`)
     .detectSupport(renderer);
   return {
-    async lade(pfad) {
+    async lade(pfad, linear = false) {
       const textur = await lader.loadAsync(pfad);
-      textur.colorSpace = THREE.SRGBColorSpace;
+      textur.colorSpace = linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       return textur;
     },
     freigeben() { lader.dispose(); },
@@ -98,6 +102,8 @@ export interface TexturSteuerung {
   beenden(): void;
   /** Keine Start- und keine Nachladung offen — dann darf der Himmel laden (render/milchstrasse.ts). */
   ruhig(): boolean;
+  /** Alle Startladungen beendet; Nachladungen dürfen noch laufen (render/erdoberflaeche.ts). */
+  startFertig(): boolean;
 }
 
 /**
@@ -170,6 +176,7 @@ export function erzeugeTexturSteuerung(
     beenden() {
       beendet = true;
     },
+    startFertig: () => offeneStarts === 0,
     ruhig() {
       return offeneStarts === 0 && laufend.size === 0;
     },

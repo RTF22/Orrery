@@ -49,6 +49,8 @@ export interface AppState {
     belts: boolean;
     /** Band der Milchstraße als Himmelshintergrund (render/milchstrasse.ts). */
     milchstrasse: boolean;
+    /** Wolken auf der Erde, ein Musterbild (render/erdoberflaeche.ts). */
+    wolken: boolean;
     /**
      * Nur in der Himmelsansicht (Entwurf geozentrische Sicht §5): Spuren der
      * Planeten über 365 Tage, Ekliptik und Himmelsäquator (render/himmelslinien.ts).

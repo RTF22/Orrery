@@ -4,7 +4,9 @@
 // Geprüft werden Material, Shader-Einbau, Uniforms und setzeTextur().
 import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
-import { pickRadiusUnits, MIN_RADIUS_UNITS, poleAusrichtung, createBodyViews } from './bodies';
+import {
+  pickRadiusUnits, MIN_RADIUS_UNITS, poleAusrichtung, createBodyViews, feineKugelNoetig,
+} from './bodies';
 import { getBody, bodyIndex } from '../data/index';
 import { SCALE_PRESETS, scaledPositionAt } from '../sim/scale';
 import { kmToUnits, worldToRender } from './units';
@@ -15,6 +17,7 @@ import { positionAt } from '../sim/orbit';
 import { albedoFaktor } from './albedo';
 import { TEXTUREN } from '../data/texturen';
 import { erzeugeFinsternisgebiet } from './finsternisgebiet';
+import { erdMaterialfaktor, erzeugeErdoberflaeche } from './erdoberflaeche';
 
 describe('pickRadiusUnits', () => {
   it('rechnet den skalierten Radius in Render-Einheiten um', () => {
@@ -159,6 +162,18 @@ describe('createBodyViews.update — Okkluder je Bild', () => {
     views.update(J2000, SCALE_PRESETS.schaubild, new THREE.Vector3(0, 0, 0), {}, LICHT, false);
     expect(uniforms['uOkkluderAnzahl']!.value).toBe(0);
     expect(uniforms['uRingAktiv']!.value).toBe(0);
+  });
+
+  it('führt die Sonnenrichtung auch bei ausgeschaltetem Schatten nach', () => {
+    // Die Stadtlichter der Erde hängen an ihr, nicht am Schalter.
+    const views = createBodyViews(new THREE.Scene());
+    const { uniforms } = schattenEinbau(standardMaterial(views, 'earth'));
+    const richtung = uniforms['uSonnenRichtung']!.value as THREE.Vector3;
+    views.update(J2000, SCALE_PRESETS.realistisch, new THREE.Vector3(0, 0, 0), {}, LICHT, false);
+    const p = positionAt('earth', bodyIndex, J2000);
+    const r = Math.hypot(p.x, p.y, p.z);
+    expect(richtung.x).toBeCloseTo(-p.x / r, 9);
+    expect(richtung.y).toBeCloseTo(-p.y / r, 9);
   });
 
   it('gibt dem Saturnmond Titan den Ring des Mutterplaneten', () => {
@@ -310,5 +325,103 @@ describe('Finsternisgebiet im Erd-Shader', () => {
     const erde = standardMaterial(createBodyViews(new THREE.Scene()), 'earth');
     expect(erde.customProgramCacheKey()).toBe('schatten');
     expect(schattenEinbau(erde).fragmentShader).not.toContain('tFinsternisGebiet');
+  });
+});
+
+describe('Erdoberfläche im Erd-Shader', () => {
+  const aufbau = () => {
+    const erde = erzeugeErdoberflaeche({ lade: () => new Promise(() => {}), freigeben: () => {} });
+    const gebiet = erzeugeFinsternisgebiet(bodyIndex);
+    const views = createBodyViews(new THREE.Scene(), undefined, gebiet.uniforms, erde.uniforms);
+    return { erde, views, shader: schattenEinbau(standardMaterial(views, 'earth')) };
+  };
+
+  it('nur die Erde bekommt Karte, Uniforms und ein eigenes Programm', () => {
+    const { erde, views, shader } = aufbau();
+    expect(shader.uniforms['tErdZusatz']).toBe(erde.uniforms.tErdZusatz);
+    expect(shader.uniforms['uWolken']).toBe(erde.uniforms.uWolken);
+    const mars = standardMaterial(views, 'mars');
+    expect(schattenEinbau(mars).fragmentShader).not.toContain('tErdZusatz');
+    expect(standardMaterial(views, 'earth').customProgramCacheKey()).not.toBe(mars.customProgramCacheKey());
+  });
+
+  it('mischt die Wolken vor dem Licht, begrenzt den Glanz vor dem Schatten und legt Lichter zuletzt auf', () => {
+    const f = aufbau().shader.fragmentShader;
+    const orte = [
+      '#include <map_fragment>', 'erdZusatz = texture2D(tErdZusatz', '#include <roughnessmap_fragment>',
+      'roughnessFactor = mix(', '#include <emissivemap_fragment>', 'totalEmissiveRadiance = mix(',
+      '#include <lights_fragment_end>', 'vec3 erdRaum', 'reflectedLight.directSpecular *= schattenFaktor',
+      'reflectedLight.directSpecular *= gebietDunkel', 'vec3 outgoingLight', 'outgoingLight += uStadtlicht',
+      'outgoingLight = mix(outgoingLight, uRandFarbe', '#include <opaque_fragment>',
+    ].map((s) => f.indexOf(s));
+    expect(orte.every((o) => o >= 0)).toBe(true);
+    expect(orte).toEqual([...orte].sort((a, b) => a - b));
+  });
+
+  it('der Albedofaktor folgt der Wolkenblende, sobald die Tageskarte sitzt', () => {
+    const { erde, views } = aufbau();
+    const faktor = (): number => {
+      views.update(J2000, SCALE_PRESETS.realistisch, new THREE.Vector3(0, 0, 0), {}, LICHT, false);
+      return views.meshes.get('earth')!.userData['albedoFaktor'] as number;
+    };
+    const ohneKarte = faktor();
+    erde.uniforms.uWolken.value = 1;
+    expect(faktor()).toBe(ohneKarte);
+    views.setzeTextur('earth', new THREE.Texture(), 1024);
+    expect(faktor()).toBeCloseTo(erdMaterialfaktor(1), 12);
+    erde.uniforms.uWolken.value = 0.3;
+    expect(faktor()).toBeCloseTo(erdMaterialfaktor(0.3), 12);
+  });
+});
+
+describe('Feinere Kugel für große Scheiben', () => {
+  it('schaltet ab 150 px Radius ein und erst unter 120 px zurück', () => {
+    expect(feineKugelNoetig(149, false)).toBe(false);
+    expect(feineKugelNoetig(150, false)).toBe(true);
+    expect(feineKugelNoetig(130, true)).toBe(true);
+    expect(feineKugelNoetig(119, true)).toBe(false);
+  });
+
+  it('tauscht nur die Geometrie, mit Polen auf der y-Achse und gleicher Texturlage', () => {
+    const views = createBodyViews(new THREE.Scene());
+    const erde = views.meshes.get('earth')!;
+    const mars = views.meshes.get('mars')!;
+    const grob = erde.geometry;
+    expect(mars.geometry).toBe(grob);
+    for (const m of views.meshes.values()) { m.scale.setScalar(1); m.position.set(0, 0, -1000); }
+    erde.position.set(0, 0, -4);
+    views.passeFeinheitAn(50, 1000);
+    expect(erde.geometry).not.toBe(grob);
+    expect(mars.geometry).toBe(grob);
+    expect(erde.scale.x).toBe(1);
+
+    const p = erde.geometry.getAttribute('position'), uv = erde.geometry.getAttribute('uv');
+    expect(p.getY(0)).toBeCloseTo(1, 12);
+    expect(p.getY(p.count - 1)).toBeCloseTo(-1, 12);
+    // +x (Nullmeridian) liegt wie bei der groben Kugel auf der Texturmitte.
+    const pg = grob.getAttribute('position'), uvg = grob.getAttribute('uv');
+    const uBeiX = (q: typeof p, t: typeof uv): number => {
+      for (let i = 0; i < q.count; i++) if (q.getX(i) > 1 - 1e-6) return t.getX(i);
+      return NaN;
+    };
+    expect(uBeiX(p, uv)).toBeCloseTo(0.5, 6);
+    expect(uBeiX(pg, uvg)).toBeCloseTo(0.5, 6);
+
+    erde.position.set(0, 0, -1000);
+    views.passeFeinheitAn(50, 1000);
+    expect(erde.geometry).toBe(grob);
+  });
+
+  it('gibt beide Kugeln beim Abbau frei', () => {
+    const views = createBodyViews(new THREE.Scene());
+    const erde = views.meshes.get('earth')!;
+    const grob = vi.fn(), fein = vi.fn();
+    erde.geometry.addEventListener('dispose', grob);
+    erde.position.set(0, 0, -4);
+    views.passeFeinheitAn(50, 1000);
+    erde.geometry.addEventListener('dispose', fein);
+    views.dispose();
+    expect(grob).toHaveBeenCalledOnce();
+    expect(fein).toHaveBeenCalledOnce();
   });
 });
