@@ -9,30 +9,30 @@ resonance with [Dione](objekt:dione) drives the plumes mentioned in the backgrou
 ## What the view shows
 
 The `orbit` path type keeps the camera on a sphere around Enceladus's centre: radius 5 displayed
-Enceladus radii (252 km) times the scatter factor, azimuth fixed at 225.58° (scatter ±20°, rate
-1.5°/s, giving 45° over 30 s), elevation fixed per draw between 2° and 18° (default 10°, scatter
-additive −8° to 8°). At scatter factor 0.8/1.0/1.5, Enceladus's own angular diameter is
-28.955/23.074/15.325°.
+Enceladus radii (252 km) times the scatter factor. The azimuth counts from the momentary direction
+Enceladus→Sun (`azimutBezug: 'sonne'`, scatter ±20°, rate 1.5°/s, giving 45° over 30 s), the
+elevation from the ecliptic, fixed per draw between 2° and 18° (default 10°, scatter additive −8° to
+8°). At scatter factor 0.8/1.0/1.5, Enceladus's own angular diameter is 28.955/23.074/15.325°.
 
-The azimuth 225.58° is the Sun's direction as seen from Saturn at epoch J2000 – recomputed from
-Saturn's position via `positionAt`, this gives azimuth 225.579° and elevation 2.307°, essentially
-exactly the coded value (225.58°/2.31°). The parallax between "direction Saturn→Sun" and "direction
-Enceladus→Sun" is $\arctan(238420/1.37\cdot10^{9})=0.01^\circ$, well below any measurement precision
-used here. By the scene's actual time, though, this fixed value no longer holds: Saturn advances
-along its orbit at its mean motion of $360^\circ/29.4464\,\mathrm{a}=12.23^\circ$ per year; the
-recomputation gives an unwrapped offset of 324.96° between J2000 and 21 September 2026 (26.72 years)
-– equivalent to a remainder of 35.04° by which the coded solar direction now trails the true one. As
-a result the Sun–Enceladus–camera phase angle at the default draw grows from 7.7° (the design value
-at J2000, near full light) to 35.6° (as of 21 September 2026, a visible crescent edge) – see "Model
-limitations".
+The scene recomputes the Sun's direction every frame, from the position via `positionAt`. As seen from
+Saturn, the Sun stands at azimuth 225.58° and elevation 2.31° at epoch J2000, and at 193.69° and 2.45°
+on 22 December 2026. The parallax between "direction Saturn→Sun" and "direction Enceladus→Sun" is
+$\arctan(238420/1.37\cdot10^{9})=0.01^\circ$, well below any measurement precision used here. Saturn
+advances along its orbit at its mean motion of $360^\circ/29.4464\,\mathrm{a}=12.23^\circ$ per year;
+on average the Sun's direction turns just as fast, and with it the zero point of the camera
+azimuth, so the lit side stays in frame at any date. The Sun–Enceladus–camera phase angle at the default draw is 7.7°
+(J2000) or 7.6° (22 December 2026) at the start of the scene, near full light. With the camera drift
+it grows to 45° by the end of the scene, and to about 66° with the least favourable scatter – see
+"Model limitations".
 
 Saturn's own angular diameter as seen from Enceladus is $2\arcsin(58232/238420)=28.3^\circ$, more
 than half the frame height. Because Enceladus is [tidally locked](thema:gebundene-rotation) and the
 scene's 30 seconds at 0.05 days/s amount to 1.5 simulated days, that is 1.095 orbits (orbital period
-1.370218 days), its Saturn-facing side also turns once all the way around relative to the nearly
-fixed camera direction: the angle between the direction Enceladus→Saturn and the direction
-Enceladus→camera ranges from 18° to 165° over the scene – the camera therefore sees, one after
-another, practically every longitude of the surface, not just one fixed hemisphere.
+1.370218 days), its Saturn-facing side also turns almost once all the way around (349°) relative to
+the camera direction, which itself moves along by 45°: the angle between the direction
+Enceladus→Saturn and the direction Enceladus→camera ranges over the scene, depending on the starting
+position, from at most 26° to at least 154° – the camera therefore sees, one after another,
+practically every longitude of the surface, not just one fixed hemisphere.
 
 Because Enceladus's orbit (238,420 km) lies within the shadow threshold
 $\arcsin(58232/238420)=14.14^\circ$ and the Sun on 21 September 2026 stands only $7.54^\circ$ above
@@ -81,10 +81,11 @@ outside the frame.
   `render/exposure.ts`).
 - **Saturn and ring:** a sphere without flattening, the ring a disc without thickness – the same
   simplifications as at [Saturn](objekt:saturn) and [Rings](thema:ringe).
-- **Solar direction fixed from J2000:** as computed above, the azimuth 225.58° has fallen about 35°
-  behind the true solar direction since the year 2000 – at a drift of about 12.2° per year, a
-  deviation that grows with every further decade and shifts the scene's phase angle accordingly.
+- **Solar reference in azimuth only:** the camera's elevation counts from the ecliptic, not from the
+  Sun's direction. Because Saturn's orbit is inclined by only 2.49° to the ecliptic, the Sun as seen
+  from Enceladus never stands more than about 2.5° above or below it; this shifts the scene's phase
+  angle by no more than that amount.
 - **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.05 days/s
   (`RATE_BLEND_SEC`). Further simplifications: [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

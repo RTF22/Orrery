@@ -15,42 +15,52 @@ Der Bahntyp `orbit` hält die Kamera auf einer Kugel um Saturns Mittelpunkt: Rad
 0,8/1,0/1,5 liegt sie $1\,863\,424\,\mathrm{km}$/$2\,329\,280\,\mathrm{km}$/
 $3\,493\,920\,\mathrm{km}$ entfernt; Saturns Winkeldurchmesser $2\arcsin(R_\mathrm{p}/R)$
 schrumpft dabei von 3,58° auf 1,91°, der Ring (Außenkante $136\,780\,\mathrm{km}$) von 8,42°
-auf 4,49°. Azimut liegt fest bei 225,58° (Streuung ±20°, Rate 1°/s über 30 s), Elevation je
-Ziehung fest zwischen 30° und 60° (Basis 45°, additiv ±15°).
+auf 4,49°. Der Azimut zählt ab der momentanen Richtung Saturn→Sonne (`azimutBezug: 'sonne'`,
+Streuung ±20°, Rate 1°/s über 30 s), die Elevation ab der Ekliptik, je Ziehung fest zwischen 30°
+und 60° (Basis 45°, additiv ±15°).
 
 Der Ring-Öffnungswinkel folgt derselben Rechnung wie bei [Saturns Ringen von der
 Kante](szene:saturn-ringkante): $B=\arcsin(|\hat d \cdot \hat n|)$ mit Saturns Pol $\hat n$
-(`poleVector`, 40,589°/83,537°) und der Blickrichtung $\hat d$. Bei Azimut 225,58° und
-Elevation 30°/45°/60° ergibt sich $B=5{,}94^\circ/20{,}38^\circ/34{,}70^\circ$, das scheinbare
-Achsenverhältnis des Rings $\sin B = 0{,}10/0{,}35/0{,}57$ – offen genug, um Ring und Kugel
-klar zu trennen. Dieselbe Rechnung, angewandt auf die Normale von Iapetus' eigener Bahnebene
-statt auf Saturns Pol, ergibt für dieselben drei Elevationen $B=12{,}80^\circ/27{,}80^\circ/42{,}79^\circ$
-und ein Achsenverhältnis von 0,22/0,47/0,68: Die um 15,47° gegen Saturns Äquator geneigte
-Bahnellipse erscheint damit im ganzen Elevationsbereich klar als Ellipse, nie als Linie.
+(`poleVector`, 40,589°/83,537°) und der Blickrichtung $\hat d$. Weil die Kamera der Sonne folgt,
+hängt $B$ vom Datum ab. Zu J2000 steht die Sonne von Saturn aus bei Azimut 225,58°; bei Elevation
+30°/45°/60° ergibt sich $B=5{,}94^\circ/20{,}38^\circ/34{,}70^\circ$, das scheinbare
+Achsenverhältnis des Rings $\sin B = 0{,}10/0{,}35/0{,}57$. Am 22. Dezember 2026 sind es bei Azimut
+193,69° $B=15{,}94^\circ/29{,}21^\circ/41{,}92^\circ$ und $\sin B = 0{,}27/0{,}49/0{,}67$ – offen genug,
+um Ring und Kugel klar zu trennen. Am flachsten erscheint der Ring bei Kameraazimut 259,5°, Saturns
+Polrichtung gegenüber: Bei Elevation 30° bleibt dort nur ein Achsenverhältnis von 0,03. Dieselbe
+Rechnung, angewandt auf die Normale von Iapetus' eigener Bahnebene statt auf Saturns Pol, ergibt für
+dieselben drei Elevationen zu J2000 $B=12{,}80^\circ/27{,}80^\circ/42{,}79^\circ$ und ein
+Achsenverhältnis von 0,22/0,47/0,68, am 22. Dezember 2026
+$B=16{,}49^\circ/31{,}22^\circ/45{,}84^\circ$ und 0,28/0,52/0,72. Unter 0,22 sinkt es bei keinem
+Azimut: Die um 15,47° gegen Saturns Äquator geneigte Bahnellipse erscheint damit im ganzen
+Elevationsbereich klar als Ellipse, nie als Linie.
 
 Weil Saturns Kameraabstand (40 $R_\mathrm{p}$) kleiner ist als Iapetus' eigener Bahnradius
 (rund 61 $R_\mathrm{p}$), gilt diese Achsenverhältnis-Rechnung nur für die Orientierung der
 Ellipse, nicht für ihre vollständige Sichtbarkeit: Eine echte Kegelprüfung entlang der
 Kamerabasis (halbes Sichtfeld 25° vertikal, bei 16:9 rund 39,7° horizontal) zeigt, dass in
-der Grundeinstellung (Azimut 225,58°, Elevation 45°, Faktor 1) 25 von 72 Stützpunkten der
-momentanen Bahnellipse im Bild liegen; über den ganzen Streuungsbereich reicht das von 5 bis
-31 von 72 (rund 7 bis 43 %) – der Rest liegt hinter der Kamera oder außerhalb des
-horizontalen Sichtfelds. Sichtbar bleibt so ein klar gekrümmter, unterschiedlich langer Bogen
-nahe Saturn, nie die vollständige, geschlossene Ellipse; das ist echte Perspektive, keine
-vereinfachte Orthogonalprojektion.
+der Grundeinstellung (Azimut der Sonne, Elevation 45°, Faktor 1) zu Szenenbeginn 25 von 72
+Stützpunkten der momentanen Bahnellipse im Bild liegen, zu J2000 ebenso wie am 22. Dezember 2026;
+über den ganzen Streuungsbereich reicht das an beiden Daten von 4 bis 32 von 72 (rund 6 bis
+44 %) – der Rest liegt hinter der Kamera oder außerhalb des Sichtfelds. Sichtbar bleibt
+so ein klar gekrümmter, unterschiedlich langer Bogen nahe Saturn, nie die vollständige,
+geschlossene Ellipse; das ist echte Perspektive, keine vereinfachte Orthogonalprojektion. Steht die
+Sonne von Saturn aus bei Azimut rund 50°, das nächste Mal um 2044, blickt die Kamera so steil auf die
+Bahnebene, dass die Bahnlinie in der Grundeinstellung ganz aus dem Bild fällt.
 
 Iapetus selbst bleibt dabei unauffällig: Sein eigener scheinbarer Radius erreicht über die
 90 simulierten Tage der Szene (30 s bei 3 Tagen/s, Umlaufzeit 79,331 Tage, rund 1,13
 Umläufe) und den ganzen Streuungsbereich höchstens rund 1 Bildpunkt (Bildhöhe 1080 px,
 Sichtfeld 50°) – weit unter `LABEL_MIN_PIXEL_MOND` (8 Bildpunkte, `render/labels.ts`) und
-auch unter der Marker-Schwelle (3 Bildpunkte, geprüft über 6516 Zeitpunkt-Kamera-Kombinationen
-im 0,5-Tage-Raster): kein Label, kaum ein Punkt, nur die
+auch unter der Marker-Schwelle (3 Bildpunkte, geprüft zu J2000 und ab dem 22. Dezember 2026 über je
+6516 Zeitpunkt-Kamera-Kombinationen im 0,5-Tage-Raster): kein Label, kaum ein Punkt, nur die
 Bahnlinie zeigt ihn. Von den übrigen Monden bleiben [Rhea](objekt:rhea) (9,05
 $R_\mathrm{p}$), [Dione](objekt:dione) (6,49), [Tethys](objekt:tethys) (5,07), Enceladus
 (4,09) und Mimas (3,19) in jeder Ziehung vollständig im Bild, weil ihre Bahnradien selbst
 beim engsten Kameraabstand weit innerhalb der halben Bildbreite liegen; [Titan](objekt:titan)
-(20,98 $R_\mathrm{p}$) liegt nahe der Bildkante und kann bei flacher Elevation und kleinem
-Streufaktor teilweise aus dem Bild wandern.
+(20,98 $R_\mathrm{p}$) liegt nahe der Bildkante und wandert vor allem bei kleinem Streufaktor
+teilweise aus dem Bild; in der Grundeinstellung liegt seine Bahn zu J2000 ganz im Bild, am
+22. Dezember 2026 mit 61 von 72 Stützpunkten.
 
 ## Hintergrund
 
@@ -91,15 +101,16 @@ stehen bei [Iapetus](objekt:iapetus).
   nicht der Belichtungswert.
 - **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 3 Tage/s
   (`RATE_BLEND_SEC`, `app/cinema.ts`).
-- **Sonnenrichtung fest aus J2000:** Azimut 225,58° ist, wie bei [Enceladus im hellen
-  Glanz](szene:enceladus-hell), die Richtung Saturn→Sonne zur Epoche J2000. Saturns mittlere
-  Bewegung ($1222{,}49362201^\circ$ je Jahrhundert, `LDot`) entspricht $12{,}22^\circ$ je Jahr; bis
-  heute (22.09.2026, 26,72 Jahre seit J2000) sind daraus rund 35° Versatz aufgelaufen, nach
-  vollen $29{,}45$ Jahren (ein Saturnjahr) schließt sich der Kreis wieder.
+- **Sonnenbezug nur im Azimut:** Wie bei [Enceladus im hellen Glanz](szene:enceladus-hell) folgt
+  nur der Azimut der Kamera der Sonne, die Elevation zählt ab der Ekliptik. Saturns mittlere
+  Bewegung ($1222{,}49362201^\circ$ je Jahrhundert, `LDot`) entspricht $12{,}22^\circ$ je Jahr; um
+  diesen Betrag wandert der Standort der Kamera von Jahr zu Jahr und mit ihm der Anblick von Ring
+  und Bahn, nach $29{,}45$ Jahren (ein Saturnjahr) schließt sich der Kreis. In den 90 Tagen der
+  Szene macht das rund 3° aus, zusätzlich zur Kameradrift von 30°.
 - **Ringschatten, Jahreszeit:** Die Sonne steht am Referenzdatum (22.09.2026) mit nur rund
   −7,5° über Saturns Ringebene ([Ringe](thema:ringe)) nahe der Tagundnachtgleiche; der Ring
   wirft deshalb nur ein schmales Schattenband nahe Saturns Äquator, bei dieser
   Kameraentfernung kaum wahrnehmbar. Weitere Vereinfachungen:
   [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

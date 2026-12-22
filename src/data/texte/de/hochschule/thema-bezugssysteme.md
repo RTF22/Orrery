@@ -255,10 +255,11 @@ Gültigkeit; wie sie sich von oskulierenden Elementen unterscheiden, erklärt
   Jahr ([Espenak und Meeus 2006](literatur:espenak-2006), Abschnitt 2.7); TDB gilt als TT, beide
   unterscheiden sich höchstens um 2 ms. Die Rotation der Erde rechnet in UT mit UT1 ≈ UTC
   (Unterschied unter 0,9 s), die aller anderen Körper in TT, weil die IAU-Elemente in TDB-Tagen
-  zählen. Ohne Link und gemerkte Sitzung beginnt die Uhr bei JD 2 451 545,0, angezeigt als
+  zählen. Ohne Link und gemerkte Sitzung beginnt die Uhr bei der aktuellen Zeit des Rechners. Nur ein
+  Link, dessen Parameter `p` keine Zeit nennt, stellt sie auf JD 2 451 545,0, angezeigt als
   1. Januar 2000, 12 Uhr UTC; J2000,0 ist aber 12 Uhr TT
-  ([Petit und Luzum 2010](literatur:petit-2010), Abschnitt 5.3.1), die Bahnen werten deshalb
-  63,9 s nach J2000,0 aus. Das Polynom für 2005 bis 2050 liefert für 2026 rund 75,5 s statt
+  ([Petit und Luzum 2010](literatur:petit-2010), Abschnitt 5.3.1), die Bahnen werten zu diesem
+  Zeitpunkt deshalb 63,9 s nach J2000,0 aus. Das Polynom für 2005 bis 2050 liefert für 2026 rund 75,5 s statt
   gemessener rund 69 s; die Bahnen laufen damit rund 6 s vor, die Erde um 0,25″ (rund 180 km) in
   heliozentrischer, der Mond um 3″ bis 4″ (rund 6 km) in geozentrischer Länge.
 - **Rahmen:** Bahnen und Pole rechnen in der festen Ekliptik J2000 von JPL, dem um

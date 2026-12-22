@@ -9,9 +9,10 @@ rückläufige Bahn als solche erkennbar zu machen, statt sie auf eine Linie zusa
 Der Bahntyp `orbit` (`render/camera/cinema.ts`) hält die Kamera auf einer Kugel um Neptun, ohne
 `lookAtId` – die Kamera blickt also auf Neptun selbst, nicht auf Triton. Radius: 45 dargestellte
 Neptunradien ($R_\mathrm{N}=24\,622\,\mathrm{km}$) mal Streufaktor; bei 0,8/1,0/1,5 sind das
-36/45/67,5 Neptunradien, also 886 392/1 107 990/1 661 985 km. Azimut liegt fest bei 123,92° und
-läuft mit 1°/s weiter (35 s Dauer, macht 35° Drift bis zum Szenenende), je Ziehung additiv um
-±20° verstellt; Elevation ist additiv fest zwischen 30° und 60° (Basis 45° ± 15°).
+36/45/67,5 Neptunradien, also 886 392/1 107 990/1 661 985 km. Der Azimut zählt ab der momentanen
+Richtung Neptun→Sonne (`azimutBezug: 'sonne'`) und läuft mit 1°/s weiter (35 s Dauer, macht 35°
+Drift bis zum Szenenende), je Ziehung additiv um ±20° verstellt; die Elevation zählt ab der Ekliptik
+und ist additiv fest zwischen 30° und 60° (Basis 45° ± 15°).
 
 Tritons Bahnradius im Modell beträgt 354 766 km (Bahnelement `a`, Epoche J2000), also 14,41
 Neptunradien. Bei Streufaktor 0,8, der engsten Ziehung, misst die Halbbildbreite am
@@ -31,9 +32,12 @@ Projektionsgeometrie: Das Achsenverhältnis der scheinbaren Ellipse ist der Betr
 zwischen Blickrichtung und der Flächennormalen von Tritons Bahnebene – 0 bei Blick in der
 Bahnebene (Linie), 1 bei Blick senkrecht dazu (Kreis). Aus Tritons Bahnelementen, in die Ekliptik
 gedreht, ergibt eine eigene, feinmaschige Rastersuche (Schrittweite 0,1°) für Elevation 30–60° und
-den gezogenen Azimutbereich ein Achsenverhältnis von praktisch 0 (bei Azimut rund 141°, Elevation
-rund 49°) bis rund 0,35 (bei Elevation 30°, Azimut rund 126°) – bei manchen Ziehungen wirkt die
-Bahn deshalb fast wie eine Linie, nie aber wie ein Kreis.
+den zu Szenenbeginn gezogenen Azimutbereich zu J2000 (104° bis 144°) ein Achsenverhältnis von
+praktisch 0 (bei Azimut rund 141°, Elevation rund 49°) bis rund 0,35 (bei Elevation 30°, Azimut rund
+126°), am 22. Dezember 2026 (163° bis 203°) von praktisch 0 bis rund 0,47, mit der Drift bis zum
+Szenenende bis rund 0,70 – bei manchen Ziehungen wirkt die Bahn deshalb fast wie eine Linie, an
+beiden Daten aber nie wie ein Kreis. Einen Kreis zeigte erst ein Kameraazimut von rund 306° bei
+Elevation 40°, den die Sonnenrichtung erst Jahrzehnte später erreicht.
 
 Die Rückläufigkeit selbst zeigt sich im Umlaufsinn: Die Kamera dreht mit positivem Azimut, also im
 selben Sinn wie Neptuns eigene Drehung und wie alle Planetenbahnen (gegen den Uhrzeigersinn von
@@ -41,13 +45,14 @@ Norden gesehen). Tritons Bahnneigung von 156,83° gegen Neptuns Äquator – üb
 retrograd – lässt ihn im Bild dagegen rückwärts laufen, entgegen Neptuns Drehsinn und entgegen dem
 langsamen Kameraumlauf.
 
-Die Beleuchtungsrichtung ist nicht zufällig gewählt: Aus Neptuns heliozentrischer Position zur
-Epoche J2000 (eigene Rechnung mit `positionAt`: $x=2\,513\,956\,734$, $y=-3\,738\,856\,178$,
-$z=19\,059\,249\,\mathrm{km}$) folgt für die Richtung Neptun–Sonne Azimut 123,92° und Elevation
-−0,24° – exakt der feste Basisazimut der Szene. Tritons Abstand von Neptun (354 766 km) gegen den
-Neptun-Sonne-Abstand (30,12 AE) ergibt eine Parallaxe von
-$\arctan(354\,766/4\,505\,484\,129)\approx0{,}0045^\circ$: Dieselbe Sonnenrichtung gilt also auch
-für Triton, und der enge Streubereich ±20° hält die beleuchtete Seite im Bild.
+Die Beleuchtungsrichtung ist nicht zufällig gewählt: Die Kamera richtet ihren Azimut in jedem Bild
+an der Sonne aus. Aus Neptuns heliozentrischer Position zur Epoche J2000 (eigene Rechnung mit
+`positionAt`: $x=2\,513\,956\,734$, $y=-3\,738\,856\,178$, $z=19\,059\,249\,\mathrm{km}$) folgt für
+die Richtung Neptun–Sonne Azimut 123,92° und Elevation −0,24°; am 22. Dezember 2026 sind es 183,14°
+und 1,38°. Tritons Abstand von Neptun (354 766 km) gegen den Neptun-Sonne-Abstand (30,12 AE zu J2000)
+ergibt eine Parallaxe von $\arctan(354\,766/4\,505\,484\,129)\approx0{,}0045^\circ$: Dieselbe
+Sonnenrichtung gilt also auch für Triton, und der enge Streubereich ±20° hält die beleuchtete Seite zu
+jedem Datum im Bild.
 
 Ohne `lookAtId` belichtet die Kamera auf Neptun selbst (`exposureTargetId`); Triton, bei fast
 demselben Sonnenabstand, erscheint dadurch ähnlich hell. Als Satellit (`isSatellite`) skaliert
@@ -92,4 +97,4 @@ vom JWST.
   Ausgleich wie bei jedem Kameraziel.
 - **Maßstab:** Weitere Vereinfachungen in [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

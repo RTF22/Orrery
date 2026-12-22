@@ -9,9 +9,10 @@ inclined, retrograde orbit recognisable as such instead of collapsing it into a 
 The `orbit` path type (`render/camera/cinema.ts`) keeps the camera on a sphere around Neptune,
 with no `lookAtId` — the camera looks at Neptune itself, not at Triton. Radius: 45 displayed
 Neptune radii ($R_\mathrm{N}=24\,622\,\mathrm{km}$) times a scatter factor; at 0.8/1.0/1.5 that
-is 36/45/67.5 Neptune radii, or 886,392/1,107,990/1,661,985 km. Azimuth is fixed at 123.92° and
-keeps advancing at 1°/s (35 s duration, 35° of drift by the scene's end), offset additively by
-±20° per draw; elevation is fixed additively between 30° and 60° (base 45° ± 15°).
+is 36/45/67.5 Neptune radii, or 886,392/1,107,990/1,661,985 km. The azimuth counts from the
+momentary direction Neptune→Sun (`azimutBezug: 'sonne'`) and keeps advancing at 1°/s (35 s
+duration, 35° of drift by the scene's end), offset additively by ±20° per draw; the elevation
+counts from the ecliptic and is fixed additively between 30° and 60° (base 45° ± 15°).
 
 Triton's orbital radius in the model is 354,766 km (orbital element `a`, epoch J2000), or 14.41
 Neptune radii. At scatter factor 0.8, the closest draw, the half-frame width at Neptune's
@@ -31,10 +32,13 @@ How strongly the near-circular orbit ($e\approx0.00015$) appears as an ellipse i
 geometry: the axis ratio of the apparent ellipse is the absolute cosine of the angle between the
 line of sight and the normal of Triton's orbital plane — 0 when looking within the orbital plane
 (a line), 1 when looking perpendicular to it (a circle). Rotating Triton's orbital elements into
-the ecliptic, an own fine grid search (0.1° steps) for elevation 30–60° and the drawn azimuth
-range gives an axis ratio from practically 0 (at azimuth around 141°, elevation around 49°) up to
-about 0.35 (at elevation 30°, azimuth around 126°) — on some draws the orbit therefore looks
-almost like a line, though never like a circle.
+the ecliptic, an own fine grid search (0.1° steps) for elevation 30–60° and the azimuth range drawn
+at the start of the scene gives, at J2000 (104° to 144°), an axis ratio from practically 0 (at
+azimuth around 141°, elevation around 49°) up to about 0.35 (at elevation 30°, azimuth around 126°),
+and on 22 December 2026 (163° to 203°) from practically 0 up to about 0.47, or up to about 0.70 with
+the drift to the end of the scene — on some draws the orbit therefore looks almost like a line,
+though on neither date like a circle. Only a camera azimuth of about 306° at elevation 40° would show
+a circle, and the Sun's direction does not reach it until decades later.
 
 The retrograde motion itself shows in the sense of revolution: the camera turns with positive
 azimuth, the same sense as Neptune's own spin and as every planetary orbit (counterclockwise seen
@@ -42,13 +46,14 @@ from the north). Triton's orbital inclination of 156.83° against Neptune's equa
 retrograde by definition — instead makes it run backwards in the frame, against Neptune's spin
 and against the camera's own slow revolution.
 
-The lighting direction is not arbitrary: from Neptune's heliocentric position at epoch J2000 (own
-calculation with `positionAt`: $x=2\,513\,956\,734$, $y=-3\,738\,856\,178$,
-$z=19\,059\,249\,\mathrm{km}$), the Neptune–Sun direction works out to azimuth 123.92° and
-elevation −0.24° — exactly the scene's fixed base azimuth. Triton's distance from Neptune
-(354,766 km) against the Neptune–Sun distance (30.12 au) gives a parallax of
-$\arctan(354\,766/4\,505\,484\,129)\approx0.0045^\circ$: the same solar direction therefore
-also holds for Triton, and the narrow ±20° scatter range keeps the lit side in the frame.
+The lighting direction is not arbitrary: the camera aligns its azimuth with the Sun in every frame.
+From Neptune's heliocentric position at epoch J2000 (own calculation with `positionAt`:
+$x=2\,513\,956\,734$, $y=-3\,738\,856\,178$, $z=19\,059\,249\,\mathrm{km}$), the Neptune–Sun
+direction works out to azimuth 123.92° and elevation −0.24°; on 22 December 2026 it is 183.14° and
+1.38°. Triton's distance from Neptune (354,766 km) against the Neptune–Sun distance (30.12 au at
+J2000) gives a parallax of $\arctan(354\,766/4\,505\,484\,129)\approx0.0045^\circ$: the same solar
+direction therefore also holds for Triton, and the narrow ±20° scatter range keeps the lit side in
+the frame at any date.
 
 Without a `lookAtId`, the camera exposes on Neptune itself (`exposureTargetId`); Triton, at
 almost the same solar distance, appears similarly bright as a result. As a satellite
@@ -92,4 +97,4 @@ or from JWST.
   the same compensation applied to any camera target.
 - **Scale:** further simplifications in [Model limitations](thema:modell).
 
-*As of September 2026*
+*As of December 2026*
