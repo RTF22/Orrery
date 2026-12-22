@@ -6,6 +6,7 @@ import { createRingViews } from './rings';
 import { createBeltViews } from './belts';
 import { createOrbitLines } from './orbits';
 import { createStarfield, sternfeldPixeldichte } from './starfield';
+import { msaaProbenFuer } from './postfx';
 import { createHimmelsLinien } from './himmelslinien';
 import { createLichtpunkte, zeigtLichtpunkt } from './lichtpunkte';
 import { createSonnenschein } from './sonnenschein';
@@ -214,7 +215,9 @@ export function buildScene(
         jd, massstab.distanceExponent, cameraKm, state.quality.tier,
         state.display.belts, belichtet, ctx.renderer.getPixelRatio(),
       );
-      sternfeldPixeldichte(sternfeld, ctx.renderer.getPixelRatio());
+      sternfeldPixeldichte(
+        sternfeld, ctx.renderer.getPixelRatio(), msaaProbenFuer(state.quality.tier),
+      );
 
       // Kalibrierung: Bei 1 AE Abstand vom Licht soll die Bestrahlungsstärke
       // exakt die belichtete Helligkeit betragen — `brightness` mal

@@ -23,6 +23,15 @@ export function bloomStrengthFor(tier: QualityTier): number {
   }
 }
 
+/**
+ * Proben je Pixel für die Kantenglättung im Zwischenpuffer. Das `antialias`
+ * des Renderers wirkt nur auf die Leinwand, die Szene entsteht aber in einem
+ * Zwischenziel des Composers.
+ */
+export function msaaProbenFuer(tier: QualityTier): number {
+  return tier === 'low' ? 0 : 4;
+}
+
 export interface PostFx {
   render: () => void;
   setBloom: (an: boolean, tier?: QualityTier) => void;
@@ -176,6 +185,19 @@ export function createPostFx(ctx: RenderContext): PostFx {
   let an = true;
   let stufe: QualityTier = 'medium';
 
+  // Geglättet wird nur renderTarget2 des letzten Composers: Sein RenderPass
+  // schreibt in den Lesepuffer (needsSwap = false), und das ist in jedem Bild
+  // wieder renderTarget2, weil Kombinieren und Ausgabe die Puffer zusammen
+  // zweimal tauschen. Ein Durchgang mehr oder weniger mit Tausch würde das
+  // brechen (siehe postfx.test.ts).
+  const glaette = (ziel: THREE.WebGLRenderTarget, proben: number): void => {
+    if (ziel.samples === proben) return;
+    ziel.samples = proben;
+    // Erst das Freigeben lässt three.js das Ziel mit der neuen Probenzahl anlegen.
+    ziel.dispose();
+  };
+  glaette(finalComposer.renderTarget2, msaaProbenFuer(stufe));
+
   const bloomAktiv = (): boolean => an && bloomStrengthFor(stufe) > 0;
 
   // Über die Frames hinweg wiederverwendet statt pro Bild neu angelegt —
@@ -203,6 +225,7 @@ export function createPostFx(ctx: RenderContext): PostFx {
       stufe = tier;
       bloom.strength = bloomStrengthFor(tier);
       bloom.enabled = bloomAktiv();
+      glaette(finalComposer.renderTarget2, msaaProbenFuer(tier));
     },
     resize: () => {
       ctx.renderer.getSize(groesse);
