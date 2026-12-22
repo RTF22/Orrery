@@ -37,10 +37,12 @@ practically every longitude of the surface, not just one fixed hemisphere.
 Because Enceladus's orbit (238,420 km) lies within the shadow threshold
 $\arcsin(58232/238420)=14.14^\circ$ and the Sun on 21 September 2026 stands only $7.54^\circ$ above
 Saturn's ring plane (the same figure as in [Rings](thema:ringe)), Enceladus crosses Saturn's full
-umbra along an arc of about 24° of its orbit (6.7%). Since the scene's 1.095 orbits cover more than a
-full circle, it hits this arc at least once in every draw – Enceladus visibly darkens for about 1.8 s
-of real time (24° at 0.05 days/s), because `waehleOkkluder` always inserts Saturn as the first
-occluder for its moons, the same geometry as for [eclipses](thema:finsternis) elsewhere.
+umbra along an arc of about 24° of its orbit (6.7%). Since the scene's 1.095 orbits cover more than
+a full circle, it hits this arc at least once in every draw – Enceladus visibly darkens for about
+1.8 s of real time (24° at 0.05 days/s), because `waehleOkkluder` always inserts Saturn as the first
+occluder for its moons, the same geometry as for [eclipses](thema:finsternis) elsewhere. This holds
+as long as the Sun stands less than 14.14° above or below the ring plane, in the model until the end
+of 2027; at J2000 (20.7°) Enceladus passed clear of the umbra.
 
 ## Background
 

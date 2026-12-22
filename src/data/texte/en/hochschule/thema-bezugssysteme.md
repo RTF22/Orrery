@@ -256,8 +256,8 @@ validity; how they differ from osculating elements is explained in
   the two differ by at most 2 ms. The rotation of the Earth is computed in UT with UT1 ≈ UTC
   (difference below 0.9 s), that of all other bodies in TT because the IAU elements count in TDB
   days. Without a link or a saved session the clock starts at the computer's current time. Only a link
-  whose parameter `p` names no time sets it to JD 2,451,545.0, displayed as
-  1 January 2000, 12 h UTC; J2000.0, however, is 12 h TT
+  whose parameter `p` names no time and which contains no `date` either sets it to JD 2,451,545.0,
+  displayed as 1 January 2000, 12 h UTC; J2000.0, however, is 12 h TT
   ([Petit and Luzum 2010](literatur:petit-2010), section 5.3.1), so at that moment the orbits are
   evaluated 63.9 s after J2000.0. For 2026 the polynomial for 2005 to 2050 gives about 75.5 s instead of the
   measured about 69 s; the orbits therefore run about 6 s ahead, the Earth by 0.25″ (about 180 km)

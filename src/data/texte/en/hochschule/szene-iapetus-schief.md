@@ -19,35 +19,34 @@ The azimuth counts from the momentary direction Saturn→Sun (`azimutBezug: 'son
 60° (base 45°, additive ±15°).
 
 The ring's opening angle follows the same formula as in [Saturn's rings
-edge-on](szene:saturn-ringkante): $B=\arcsin(|\hat d \cdot \hat n|)$ with Saturn's pole
-$\hat n$ (`poleVector`, 40.589°/83.537°) and the view direction $\hat d$. Because the camera
-follows the Sun, $B$ depends on the date. At J2000 the Sun as seen from Saturn stands at
-azimuth 225.58°; elevation 30°/45°/60° then gives
-$B=5.94^\circ/20.38^\circ/34.70^\circ$, an apparent ring axis ratio
-$\sin B = 0.10/0.35/0.57$. On 22 December 2026, at azimuth 193.69°, it is
+edge-on](szene:saturn-ringkante): $B=\arcsin(|\hat d \cdot \hat n|)$ with Saturn's pole $\hat n$
+(`poleVector`, 40.589°/83.537°) and the view direction $\hat d$. Because the camera follows the Sun,
+$B$ depends on the date. At J2000 the Sun as seen from Saturn stands at azimuth 225.58°; elevation
+30°/45°/60° then gives $B=5.94^\circ/20.38^\circ/34.70^\circ$, an apparent ring axis ratio
+$\sin B = 0.10/0.35/0.57$. On 22 December 2026, at the start of the scene at azimuth 193.69°, it is
 $B=15.94^\circ/29.21^\circ/41.92^\circ$ and $\sin B = 0.27/0.49/0.67$ – open enough to clearly
-separate ring and globe. The ring appears flattest at camera azimuth 259.5°, opposite the
-direction of Saturn's pole: at elevation 30° only an axis ratio of 0.03 remains there. The same
-calculation, applied to the normal of Iapetus' own orbital plane instead of Saturn's pole, gives
+separate ring and globe; with the drift the ring closes to 0.10/0.34/0.57 by the end of the scene.
+The ring appears flattest at camera azimuth 259.5°, opposite the direction of Saturn's pole: at
+elevation 30° only an axis ratio of 0.03 remains there. The same calculation, applied to the normal
+of Iapetus' own orbital plane instead of Saturn's pole, gives
 $B=12.80^\circ/27.80^\circ/42.79^\circ$ for the same three elevations at J2000 and an axis ratio of
-0.22/0.47/0.68, and on 22 December 2026 $B=16.49^\circ/31.22^\circ/45.84^\circ$ and
-0.28/0.52/0.72. It does not drop below 0.22 at any azimuth: the orbital ellipse, tilted 15.47°
-against Saturn's equator, thus appears as a clear ellipse throughout the elevation range, never
-as a line.
+0.22/0.47/0.68, and on 22 December 2026 $B=16.49^\circ/31.21^\circ/45.84^\circ$ and 0.28/0.52/0.72.
+It does not drop below 0.22 at any azimuth: the orbital ellipse, tilted 15.47° against Saturn's
+equator, thus appears as a clear ellipse throughout the elevation range, never as a line.
 
-Because the camera's distance from Saturn (40 $R_\mathrm{p}$) is smaller than Iapetus'
-own orbital radius (about 61 $R_\mathrm{p}$), this axis-ratio calculation only describes
-the ellipse's orientation, not its full visibility: an actual cone test along the camera
-basis (half field of view 25° vertical, about 39.7° horizontal at 16:9) shows that in the
-base setting (azimuth of the Sun, elevation 45°, factor 1) 25 of 72 sample points of the
-momentary orbital ellipse lie within the frame at the start of the scene, at J2000 as well as on
-22 December 2026; across the full spread of draw parameters this ranges from 4 to 32 of 72
-(about 6 to 44 %) on both dates – the rest lies behind the camera or outside the field of
-view. What remains visible is a clearly curved arc of varying length near Saturn, never
-the complete, closed ellipse; this is genuine perspective, not a simplified orthographic
-projection. When the Sun as seen from Saturn stands at azimuth about 50°, next around 2044, the
-camera looks so steeply onto the orbital plane that in the base setting the orbital line drops out
-of the frame entirely.
+Because the camera's distance from Saturn (40 $R_\mathrm{p}$) is smaller than Iapetus' own orbital
+radius (about 61 $R_\mathrm{p}$), this axis-ratio calculation only describes the ellipse's
+orientation, not its full visibility: an actual cone test along the camera basis (half field of view
+25° vertical, about 39.7° horizontal at 16:9) shows that in the base setting (azimuth of the Sun,
+elevation 45°, factor 1) 25 of 72 sample points of the momentary orbital ellipse lie within the
+frame at the start of the scene, at J2000 as well as on 22 December 2026; across the full spread of
+draw parameters this ranges from 4 to 32 of 72 (about 6 to 44 %) on both dates – the rest lies
+behind the camera or outside the field of view. What remains visible is a clearly curved arc of
+varying length near Saturn, never the complete, closed ellipse; this is genuine perspective, not a
+simplified orthographic projection. When the Sun as seen from Saturn stands at azimuth about 50°,
+next around 2044, the camera looks so steeply onto the orbital plane that in the base setting the
+orbital line lies entirely outside the frame at the start of the scene; only towards the end does
+the drift bring a short piece into view.
 
 Iapetus itself stays inconspicuous: its own apparent radius reaches at most about 1 pixel
 over the scene's 90 simulated days (30 s at 3 days/s, orbital period 79.331 days, about

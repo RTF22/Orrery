@@ -37,12 +37,14 @@ nacheinander praktisch jede Länge der Oberfläche, nicht nur eine feste Hemisph
 
 Weil Enceladus' Bahn (238 420 km) innerhalb der Schattenschwelle
 $\arcsin(58232/238420)=14{,}14^\circ$ liegt und die Sonne am 21.09.2026 nur $7{,}54^\circ$ über
-Saturns Ringebene steht (dieselbe Zahl wie bei [Ringe](thema:ringe)), quert Enceladus auf einem Bogen
-von rund 24° seiner Bahn (6,7 %) Saturns vollen Kernschatten. Die Szene deckt mit 1,095 Umläufen mehr
-als einen vollen Kreis ab, trifft diesen Bogen also in jeder Ziehung mindestens einmal – für rund
-1,8 s Echtzeit (24° bei 0,05 Tagen/s) verdunkelt sich Enceladus dabei, weil `waehleOkkluder` Saturn
-für seine Monde immer als ersten Okkluder einsetzt, dieselbe Geometrie wie bei
-[Finsternissen](thema:finsternis) sonst.
+Saturns Ringebene steht (dieselbe Zahl wie bei [Ringe](thema:ringe)), quert Enceladus auf einem
+Bogen von rund 24° seiner Bahn (6,7 %) Saturns vollen Kernschatten. Die Szene deckt mit 1,095
+Umläufen mehr als einen vollen Kreis ab, trifft diesen Bogen also in jeder Ziehung mindestens einmal
+– für rund 1,8 s Echtzeit (24° bei 0,05 Tagen/s) verdunkelt sich Enceladus dabei, weil
+`waehleOkkluder` Saturn für seine Monde immer als ersten Okkluder einsetzt, dieselbe Geometrie wie
+bei [Finsternissen](thema:finsternis) sonst. Das gilt, solange die Sonne weniger als 14,14° über
+oder unter der Ringebene steht, im Modell noch bis Ende 2027; zu J2000 (20,7°) lief Enceladus am
+Kernschatten vorbei.
 
 ## Hintergrund
 

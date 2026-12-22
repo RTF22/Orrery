@@ -515,7 +515,10 @@ export const SCENES: readonly Scene[] = [
     //
     // Beleuchtung: Azimut auf die Sonnenrichtung (`azimutBezug`) wie bei
     // enceladus-hell; die Streuung bleibt enger als im sonstigen Katalog,
-    // damit die Ringebene nicht zufällig von der Schattenseite gezeigt wird.
+    // damit Saturn selbst von der Tagseite erscheint. Für die Ringe gilt das
+    // nicht zu jedem Datum: Die Kamera steht stets nördlich der Ringebene;
+    // steht die Sonne südlich davon (so am 22.12.2026), zeigt die Szene die
+    // unbeleuchtete Ringseite.
     id: 'iapetus-schief',
     titleKey: 'scene.iapetusSchief',
     targetId: 'saturn',
