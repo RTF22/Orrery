@@ -16,17 +16,18 @@ dem Meer und macht die Nachtseiten dunkler. Commits auf dem Branch `gestaltung`:
 | `5363ce6` | Nachtseite 0,12 statt 0,25; Erde davon 55 %; Kernschatten der Erde mit doppeltem Fülllicht |
 | `fddd54f`, `5b6fd9b` | Texte (DE/EN) und Beleglisten, Nacharbeit nach der Fachprüfung |
 | `3a93802` | Zusatzkarte lädt die kleinste Stufe zuerst; Kleinigkeiten an Schimmer und Ringen |
+| `c478209` | Gürtel werden vor Ringen, Bahnen und Hüllen gezeichnet (Befund der Abnahme, §3.6) |
 
 `sim/` ist bis auf den Typ der Körperdaten (`atmosphaere`) unverändert.
 
-## 2. Prüfläufe (22.12.2026, Stand `5b6fd9b`)
+## 2. Prüfläufe (22.12.2026, Stand `c478209`)
 
 | Prüfung | Ergebnis |
 |---|---|
 | Lint | ohne Befund |
 | Typen (`tsc -b --noEmit`) | ohne Befund |
-| Tests | 6379 bestanden (Etappe 1: 6315) |
-| Build | erfolgreich; Hauptchunk 1 643,98 kB (gzip 458,21 kB), Etappe 1 1 635,61 kB (+8,37 kB, unter der Frageschwelle) |
+| Tests | 6380 bestanden (Etappe 1: 6315) |
+| Build | erfolgreich; Hauptchunk 1 644,00 kB (gzip 458,21 kB), Etappe 1 1 635,61 kB (+8,39 kB, unter der Frageschwelle) |
 | `dist/` | 226 349 065 Byte; darin neu die Zusatzkarte mit 9 014 495 Byte in drei Stufen (die Größe von `dist/` wurde in Etappe 1 nicht festgehalten) |
 
 ## 3. Ergebnis je Task
@@ -75,11 +76,21 @@ Stufen 1024/2048/4096, zusammen 9,0 MB (Grenze 14 MB). Mittlere Abweichung gegen
 | Erde nah | 186 | 4,2 ms | 8,5 ms | 12,6 ms | 202 |
 | Saturn nah | 179 | 4,2 ms | 8,6 ms | 16,7 ms | 203 |
 
-Kein Bild dauerte länger als die 16,9 ms eines Bildes bei 59 Hz. Das Mittel liegt 8 bis 12 % unter Etappe 1; ob das an
-der Etappe oder am Zustand des Rechners liegt, ist nicht geklärt (nicht in derselben Sitzung gegeneinander gemessen).
-Ein erster Durchlauf ergab 182/180/183, mit einem einzelnen Bild von 24,9 ms bei Saturn. GPU-Zeit je Bild in diesem
-ersten Durchlauf (Zeitabfrage um die Renderdurchgänge): Start 3,05 ms, Erde 2,67 ms, Saturn 2,68 ms; sie ist anders
-gemessen als in Etappe 1 und damit nicht vergleichbar.
+Kein Bild dauerte länger als die 16,9 ms eines Bildes bei 59 Hz. Ein erster Durchlauf ergab 182/180/183, mit einem
+einzelnen Bild von 24,9 ms bei Saturn.
+
+**Kosten der Neuerungen**, abwechselnd mit und ohne (Hüllen aus, Wolken aus) in derselben Ladung, je dreimal 10 s bei
+2560×1440, mit Zeitabfrage um die Renderdurchgänge (späterer Lauf, `5b6fd9b`):
+
+| Ansicht | Bilder/s mit | Bilder/s ohne | GPU je Bild mit | GPU je Bild ohne |
+|---|---|---|---|---|
+| Start | 139 / 139 / 131 | 140 / 139 / 138 | 2,66 / 2,65 / 2,77 ms | 2,62 / 2,63 / 2,67 ms |
+| Erde nah | 147 / 143 / 135 | 137 / 137 / 138 | 2,41 / 2,42 / 2,55 ms | 2,54 / 2,51 / 2,52 ms |
+
+Ein Unterschied über die Streuung hinaus zeigt sich nicht. Das Mittel schwankt von Lauf zu Lauf viel stärker (183 und
+rund 140 Bilder/s für dieselben Ansichten); der Abstand zu Etappe 1 (8 bis 12 % in der Tabelle oben) lässt sich damit
+nicht den Neuerungen zuschreiben. Nicht abschaltbar und damit nicht einzeln gemessen sind die feinere Kugel und die
+Erweiterung des Erd-Shaders.
 
 **Erstes Sichtbarwerden** (Sprung von der Startansicht nah an einen Planeten): Beim ersten Erscheinen der Erde samt
 Schimmer 21 ms als längstes Bild (Jupiter ohne Schimmer 17 ms, Merkur 21 ms), also kein spürbarer Ruckler. Nach 3 bis
@@ -113,9 +124,15 @@ großen Karten. Ein Erstbesuch mit leerem Zwischenspeicher des Grafiktreibers wu
   5000 Pixeln um höchstens 1 von 255, zwei Ladungen an derselben Stelle in 2 Pixeln. Das ist Rundungsrauschen. Wolken aus
   und altes Fülllicht ändern dort 115 Pixel um mehr als 8. Die frühere Zahl (6125 Pixel) ist damit plausibel, aber nicht
   Pixel für Pixel nachgewiesen; die Unterschiede in der Mondfinsternis-Szene (3331 Pixel) wurden nicht untersucht.
-- *Beim Nachsehen gefunden:* Nah an Saturn erscheinen Punkte der Gürtel als **dunkle Sprenkel auf den Ringen**. In
-  einem Feld von 160×90 px sind es 34 dunkle Pixel mit Gürteln und 6 ohne. Gürtel- und Ringzeichnung sind in dieser
-  Etappe unverändert, der Fehler ist also älter (am Stand davor nicht nachgemessen). Nicht behoben (§8 Nr. 4).
+- *Beim Nachsehen gefunden und behoben (`c478209`):* Nah an Saturn lagen Punkte der Gürtel als **dunkle Sprenkel auf
+  den Ringen**. Ursache: Durchsichtige Objekte werden nach ihrem Ursprung sortiert, der der Gürtel ist die Sonne; die
+  Teilchen kamen dadurch nach dem Ring an die Reihe, der keine Tiefe schreibt, und übermalten ihn, obwohl sie dahinter
+  liegen. Jetzt zeichnet der Gürtel nach den Sternen und vor allem Übrigen. In einem Feld von 160×90 px: vorher 35
+  dunkle Pixel, nachher 6, ohne Gürtel ebenfalls 6. Gegenprobe in Startansicht und Draufsicht, alte gegen neue
+  Reihenfolge in derselben Ladung: Gürtel ohne Bahnen Pixel für Pixel gleich (Helligkeit ±0 %, keine neuen Löcher vor
+  Sternen oder Milchstraße). Mit Bahnen ändern sich 1002 bzw. 2343 Pixel um mehr als 8 von 255: Die Bahnlinien liegen
+  jetzt über den Teilchen und sind im Gürtel besser sichtbar; in der Draufsicht sind 295 Pixel dunkler, wo ein Teilchen
+  nicht mehr auf einer schwachen Linie liegt.
 
 ## 4. Datenschutz
 
@@ -151,7 +168,7 @@ Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm 
 | Desktop: Kino → „Mondfinsternis“. Der Mond wird kupferrot und bleibt sichtbar | |
 | Desktop: Taste K, bei der Sonnenfinsternis 02.08.2027 „Ansehen“. Kernschatten, Linie und Gebiet trotz Wolken lesbar | |
 | Desktop: Taste G. Himmel wie gewohnt, keine Säume | |
-| Desktop: Saturn wählen und nah heranfahren. Stören die dunklen Sprenkel auf den Ringen (§3.6)? | |
+| Desktop: Saturn wählen und nah heranfahren. Die Ringe sind ohne dunkle Sprenkel; in der Startansicht laufen die Bahnen sichtbar durch die Gürtel | |
 | A55: „Bedienung“ → Erde wählen. Wolken erscheinen nach kurzem Laden, Bedienung bleibt flüssig | |
 | A55: „Bedienung“ → „Darstellung“ → „Wolken“ aus und an | |
 | A55: Taste „◐“ oben rechts, 02.08.2027 ansehen. Schatten und Linie erkennbar | |
@@ -183,8 +200,10 @@ Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm 
 - Phobos und Deimos heben sich auf der Nachtseite vor der hellen Milchstraße kaum ab.
 - Ein halb hinter dem Rand stehender Körper behält Namen und Klickfläche, solange seine Mitte frei ist. Am Rand der
   freigehaltenen Planetenmitte kann ein Mondname ein zweites Mal schalten.
-- Bahnlinien hinter Saturns Ring und die Sprenkel der Gürtel: siehe §3.6.
-- Bildrate gegen Etappe 1 nicht im selben Lauf verglichen; A55, Firefox, Vollbild am Gerät und langsames Netz sind nicht
+- Bahnlinien hinter Saturns Ring: siehe §3.6.
+- Gürtelteilchen, die wirklich vor einem Ring liegen (Kamera außerhalb des Gürtels), werden jetzt vom Ring überdeckt;
+  bei ihrer Größe von einzelnen Pixeln kaum zu bemerken.
+- Bildrate: Der Stand von Etappe 1 selbst wurde nicht erneut gemessen. A55, Firefox, Vollbild am Gerät und langsames Netz sind nicht
   gemessen.
 - Der Helligkeitswert Neptuns im Text „Von Neptun zur fernen Sonne“ ist gerechnet, nicht im Bild gemessen.
 
@@ -195,5 +214,4 @@ Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm 
    im Drehbuch so festschreiben oder mit dem neuen Bild neu aufnehmen?
 3. **Vorschaubilder:** Die Bilder in `docs/bilder`, die Linkvorschau und die Karte auf jensfricke.com zeigen das alte
    Bild. Vor der Veröffentlichung erneuern?
-4. **Sprenkel auf Saturns Ringen:** In der nächsten Etappe beheben? (Empfehlung: ja.)
-5. **Abschluss:** Handprüfung nach §5, dann weiter? Merge, Push, Tag und Deploy bleiben bis zu deinem Ja offen.
+4. **Abschluss:** Handprüfung nach §5, dann weiter? Merge, Push, Tag und Deploy bleiben bis zu deinem Ja offen.
