@@ -96,17 +96,18 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
 :root {
   --akzent: #38bdf8;
   --spur: #64748b;
+  --leiste: color-mix(in srgb, var(--spur) 55%, transparent);
 }
 
 /* Bildlaufleisten: schmal, dunkel, ohne Grund. Wo die beiden Standard-
    eigenschaften gelten, bleiben die WebKit-Regeln ohne Wirkung. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(100 116 139 / 0.55) transparent;
+  scrollbar-color: var(--leiste) transparent;
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(100 116 139 / 0.55); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--leiste); border-radius: 4px; }
 
 /* Regler (ui/Regler.tsx): --anteil ist der gefüllte Teil der Spur. */
 input[type="range"] {

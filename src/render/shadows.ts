@@ -9,7 +9,7 @@ import { poleVector } from '../sim/frames';
  * für den Halbschatten, Ringtreffer, echte Sonnengeometrie und die
  * Okkluderauswahl je Körper. Ohne `three`-Objekte, damit die gesamte Datei
  * unter `node` testbar bleibt — der Einbau ins Material (`onBeforeCompile`)
- * sitzt in bodies.ts/rings.ts.
+ * sitzt in bodies.ts, die Ringe rechnen in ihrem eigenen Shader (rings.ts).
  */
 
 /**

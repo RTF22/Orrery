@@ -138,9 +138,10 @@ export const RING_SCHATTEN_RESTLICHT = 0.3;
  * `aenderungJePixel` die Änderung von e von einem Bildpunkt zum nächsten
  * (im Shader fwidth, also quer zur Schattenkante gemessen). Nah am Ring hat
  * die Rampe die Breite des echten Halbschattens, 2 · sonnenWinkel. Aus der
- * Ferne ist der schmaler als ein Bildpunkt; dann ist die Rampe anderthalb
- * Bildpunkte breit, weil die Kantenglättung des Zwischenpuffers Kanten, die
- * der Shader rechnet, nicht erfasst. Ohne jede Breite bleibt die Kante scharf.
+ * Ferne ist der schmaler als ein Bildpunkt; dann ist die Rampe rund anderthalb
+ * bis zwei Bildpunkte breit (schräge Kanten breiter als gerade), weil die
+ * Kantenglättung des Zwischenpuffers Kanten, die der Shader rechnet, nicht
+ * erfasst. Ohne jede Breite bleibt die Kante scharf.
  *
  * Bewusst nicht sonnenAnteil aus shadows.ts: Dessen Kreisschnitt löscht sich
  * in einfacher Genauigkeit aus, wenn die Sonne viel kleiner ist als der

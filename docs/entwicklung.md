@@ -92,7 +92,8 @@ ignoriert:
 - `date`: `JJJJ-MM-TT` oder `JJJJ-MM-TTTHH:MMZ`, gültig im Zeitbereich vom
   1. Januar des Jahres 1 bis zum 31. Dezember 9999. Ohne Uhrzeit gilt 12:00 UTC,
   die Uhr steht dann still (`time.paused = true`). Ungültige Werte werden
-  ignoriert.
+  ignoriert. Links ohne `date` und ohne `p` starten mit der aktuellen Zeit
+  und laufen; ein `p` ohne Zeitangabe bedeutet J2000 (1. Januar 2000, 12:00 UTC).
 - `body`: Kennung eines Körpers aus dem Katalog. Die Anwendung wählt ihn aus und
   richtet die Kamera auf ihn, genau wie ein Klick in der Körperliste. Unbekannte
   Kennungen werden ignoriert.
