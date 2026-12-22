@@ -33,11 +33,18 @@ const HUELLE_VOLL_PX = 14;
 const SCHIMMER_HELLIGKEIT = 0.2;
 
 /**
- * Die gezeichnete Körperkugel hat 64 Ecken am Umfang (bodies.ts); zwischen ihnen
- * liegt ihr Rand bis auf diesen Anteil des Radius innen. Der Saum beginnt erst
- * dort, sonst stünde aus der Nähe ein dunkler Streifen zwischen Kante und Schimmer.
+ * Die grobe Körperkugel hat 64 Ecken am Umfang (bodies.ts); zwischen ihnen liegt
+ * ihr Rand bis auf diesen Anteil des Radius innen. Der Saum beginnt erst dort,
+ * sonst stünde ein dunkler Streifen zwischen Kante und Schimmer. Ab 150 px Radius
+ * hat die Kugel 256 Ecken und füllt den Kreis fast ganz; der Wert gilt für beide.
  */
 const RAND_INNEN = Math.cos(Math.PI / 64);
+
+/**
+ * Schwächerer Schimmer ist im Bild nicht zu sehen. Der Shader gibt dann Schwarz
+ * aus und spart die Schattenrechnung, die dort nichts mehr ändert.
+ */
+const SCHIMMER_UNSICHTBAR = 0.002;
 
 /**
  * GLSL-Zwillinge von schimmer(), saum() und gegenlicht(). Die Gleichheit prüft
@@ -144,6 +151,11 @@ const FRAGMENT_SHADER = `
     float rand = b < 1.0 ? 1.0 : 1.0 - (b - 1.0) / uHoehe;
     float wert = schimmer(rand, dot(normalize(ort), uSonne)) * saum(steilheit)
       * gegenlicht(dot(blick, uSonne));
+    // Die logarithmische Tiefe ist oben schon geschrieben und bleibt gültig.
+    if (wert < ${SCHIMMER_UNSICHTBAR.toFixed(4)}) {
+      gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+      return;
+    }
 
     vec3 schattenPunkt = uKoerper.xyz + ort * uKoerper.w;
     vec3 normal = normalize(ort);

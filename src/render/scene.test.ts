@@ -19,11 +19,12 @@ vi.mock('./bodies', () => ({
 }));
 
 // Der KTX2-Lader braucht eine echte Grafikkarte und Worker; geprüft wird er
-// im Browser. Hier bleibt jede Ladung offen.
+// im Browser. Hier bleibt jede Ladung offen, wenn ein Test nichts anderes setzt.
 const freigabeSpion = vi.fn();
+let ladeErsatz: (pfad: string) => Promise<THREE.Texture> = () => new Promise(() => {});
 vi.mock('./texturen', async (original) => ({
   ...(await original<typeof import('./texturen')>()),
-  erzeugeKtx2Lader: () => ({ lade: () => new Promise(() => {}), freigeben: freigabeSpion }),
+  erzeugeKtx2Lader: () => ({ lade: (pfad: string) => ladeErsatz(pfad), freigeben: freigabeSpion }),
 }));
 
 // Die Ringe laden ihre Textur weiterhin beim Aufbau über THREE.TextureLoader
@@ -433,6 +434,55 @@ describe('buildScene — Texturstand', () => {
     handle.dispose();
     expect(ctx.scene.children).toHaveLength(0);
     expect(geometrieFrei).toHaveBeenCalled();
+  });
+
+  describe('Zusatzkarte der Erde', () => {
+    const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
+    const offen = (): Promise<THREE.Texture> => new Promise(() => {});
+    afterEach(() => { testMeshes = new Map(); ladeErsatz = offen; koerperUpdateSpion.mockReset(); });
+
+    it('wird erst nach allen Startladungen angefordert, auch wenn die Erde groß im Bild steht', async () => {
+      const erde = new THREE.Mesh();
+      erde.position.set(0, 0, -5);
+      testMeshes = new Map([['earth', erde]]);
+      const pfade: string[] = [];
+      const fertig: (() => void)[] = [];
+      ladeErsatz = (pfad) => {
+        pfade.push(pfad);
+        return new Promise((ok) => { fertig.push(() => { ok(new THREE.Texture()); }); });
+      };
+      const zusatz = () => pfade.filter((p) => p.includes('/zusatz-'));
+      const handle = buildScene(fakeContext(), overlay, (k) => k);
+      const start = fertig.splice(0);
+      expect(start).toHaveLength(29);
+      const ruhe = () => new Promise<void>((r) => { setTimeout(r, 0); });
+
+      for (const f of start.slice(1)) f();
+      await ruhe();
+      handle.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(zusatz()).toEqual([]);
+
+      start[0]!();
+      await ruhe();
+      handle.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(zusatz()).toEqual(['textures/earth/zusatz-1024.ktx2']);
+      expect(handle.erdkartenStand()).toBe(0);
+      handle.dispose();
+    });
+
+    it('wird vor den Körpern aktualisiert, damit Blende und Albedofaktor im selben Bild passen', async () => {
+      const modul = await import('./erdoberflaeche');
+      const folge: string[] = [];
+      const spion = vi.spyOn(modul, 'erzeugeErdoberflaeche').mockReturnValue({
+        uniforms: {} as import('./erdoberflaeche').ErdUniforms,
+        update: () => { folge.push('erdoberflaeche'); }, stand: () => 0, dispose: () => {},
+      });
+      koerperUpdateSpion.mockImplementation(() => { folge.push('koerper'); });
+      const handle = buildScene(fakeContext(), fakeOverlay, (k) => k);
+      handle.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(folge).toEqual(['erdoberflaeche', 'koerper']);
+      spion.mockRestore();
+    });
   });
 
   it('legt die Himmelskugel an und meldet anfangs keine geladene Himmelsstufe', () => {

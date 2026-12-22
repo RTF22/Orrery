@@ -115,13 +115,13 @@ describe('vorwaertsstreuung', () => {
 describe('ringHelligkeit — die Ersatztextur muss sichtbar bleiben', () => {
   // Messwerte aus der Kinoszene `uranus-gekippt` (12.09.2026, Preset
   // Schaubild, Standardbeleuchtung): uTag 0,331, |N·L| 0,508, kein
-  // Gegenlicht (V·L > 0), Nachtseitenfüllung 0,25. Mit der alten
-  // Ersatztextur RGB 38 (linear 0,0206) ergab das 0,0028 linear — nach
+  // Gegenlicht (V·L > 0); Nachtseitenfüllung 0,12 (Standard). Mit der alten
+  // Ersatztextur RGB 38 (linear 0,0194) ergibt das 0,0018 linear — nach
   // ACES-Tonemapping und sRGB weniger als 1 von 255: Der Ring war im Bild
   // nicht vorhanden (Pixelmessung: 0 an jeder Ringposition außerhalb der
   // Planetenscheibe). Unter rund 0,01 linear drückt die ACES-Kurve alles
   // auf Schwarz; die Schwelle 0,02 lässt dazu einen Faktor 2 Luft.
-  const uranus = { cosNL: 0.508, cosVL: 0.3, uTag: 0.331, fuellung: 0.25 };
+  const uranus = { cosNL: 0.508, cosVL: 0.3, uTag: 0.331, fuellung: 0.12 };
   // 8-Bit-sRGB-Grauwert nach linear — derselbe Weg, den die DataTexture mit
   // colorSpace = SRGBColorSpace beim Sampling nimmt.
   const linear = (grau8: number): number =>
@@ -144,11 +144,11 @@ describe('ringHelligkeit — die Ersatztextur muss sichtbar bleiben', () => {
   });
 
   it('setzt sich aus Direktlicht, Füllung und Streuung zusammen', () => {
-    // Stützstelle von Hand: albedo 0,5, |cos| 0,4, uTag 1, Füllung 0,25,
+    // Stützstelle von Hand: albedo 0,5, |cos| 0,4, uTag 1, Füllung 0,12,
     // Gegenlicht cosVL = -1 (Streuung maximal = RING_STREUUNG 0,85):
-    // 0,5 · (0,4/π + 0,25 + 0,85/π)
-    const erwartet = 0.5 * (0.4 / Math.PI + 0.25 + 0.85 / Math.PI);
-    expect(ringHelligkeit(0.5, 0.4, -1, 1, 0.25)).toBeCloseTo(erwartet, 12);
+    // 0,5 · (0,4/π + 0,12 + 0,85/π)
+    const erwartet = 0.5 * (0.4 / Math.PI + 0.12 + 0.85 / Math.PI);
+    expect(ringHelligkeit(0.5, 0.4, -1, 1, 0.12)).toBeCloseTo(erwartet, 12);
   });
 });
 
@@ -237,7 +237,7 @@ function ringMaterial(scene: THREE.Scene, bodyId: string): THREE.ShaderMaterial 
 }
 
 const RING_LICHT: LightingSettings = {
-  brightness: 1, lightFalloff: 2, nightFill: 0.25, lightCompensation: 0.7,
+  brightness: 1, lightFalloff: 2, nightFill: 0.12, lightCompensation: 0.7,
 };
 
 /** Ruft update mit dem Standardaufbau der Tests auf; nur `schatten` wechselt. */

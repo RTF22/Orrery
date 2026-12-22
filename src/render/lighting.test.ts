@@ -148,7 +148,7 @@ describe('Standardeinstellung — kein Körper bleibt schwarz', () => {
   //   Eris       97,23         0,0642    0,0077      besteht, 7 % Reserve
   //
   // Die Schranken liegen über dem Kriterium der Tagseite (0,039)
-  // und 7 bis 9 % unter Eris, dem fernsten Körper des Katalogs. Damit prüft der
+  // und 7 bis 10 % unter Eris, dem fernsten Körper des Katalogs. Damit prüft der
   // Block ALLE Körper — die frühere Ausnahme für Eris (bei 0,85 kalibrierte
   // 30-%-Schranke, die Eris mit 0,2533 verfehlte) entfällt. Ein künftiger
   // Fehler, der das Niveau eines fernen Körpers um mehr als diese Reserve

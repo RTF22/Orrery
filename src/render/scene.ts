@@ -60,6 +60,8 @@ export interface SceneHandle {
   texturStand: () => Record<string, number>;
   /** Geladene Breite der Himmelskarte, 0 = noch keine (window.himmelStand im DEV-Build). */
   himmelStand: () => number;
+  /** Geladene Breite der Zusatzkarte der Erde, 0 = noch keine (window.erdkartenStand im DEV-Build). */
+  erdkartenStand: () => number;
 }
 
 /**
@@ -361,5 +363,6 @@ export function buildScene(
     trefferBei: (x, y, art) => findeTreffer({ x, y }, kandidaten(), FANG_PX[art]),
     texturStand: () => texturen.stand(),
     himmelStand: () => milchstrasse.stand(),
+    erdkartenStand: () => erdoberflaeche.stand(),
   };
 }

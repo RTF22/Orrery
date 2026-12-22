@@ -83,6 +83,7 @@ function App(): React.JSX.Element {
         {
           kamera: ctx.camera, szene, letztePose,
           texturStand: () => szene.texturStand(), himmelStand: () => szene.himmelStand(),
+          erdkartenStand: () => szene.erdkartenStand(),
         },
       );
     }

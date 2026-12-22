@@ -87,9 +87,9 @@ describe('erzeugeErdoberflaeche', () => {
     expect(erde.stand()).toBe(0);
   });
 
-  it('lädt die kleinste nötige Stufe linear, später eine breitere, nie herunter', async () => {
+  it('lädt zuerst die kleinste Stufe linear, danach die nötige, nie herunter', async () => {
     const { erde, aufrufe, linear, offen } = aufbau();
-    erde.update({ ...nah, durchmesserPx: 41 });
+    erde.update({ ...nah, durchmesserPx: 3000 });
     erde.update({ ...nah, durchmesserPx: 3000 });
     expect(aufrufe).toEqual([ERDKARTEN[0]!.pfad]);
     expect(linear).toEqual([true]);
@@ -109,10 +109,33 @@ describe('erzeugeErdoberflaeche', () => {
     expect(aufrufe).toHaveLength(2);
   });
 
-  it('achtet die Obergrenze der Qualitätsstufe', () => {
-    const { erde, aufrufe } = aufbau();
-    erde.update({ ...nah, durchmesserPx: 3000, obergrenze: 2048 });
-    expect(aufrufe).toEqual([ERDKARTEN[1]!.pfad]);
+  it('achtet die Obergrenze der Qualitätsstufe', async () => {
+    const { erde, aufrufe, offen } = aufbau();
+    const fern: ErdBild = { ...nah, durchmesserPx: 3000, obergrenze: 2048 };
+    erde.update(fern);
+    offen[0]!.erfuelle(new THREE.Texture());
+    await ruhe();
+    erde.update(fern);
+    expect(aufrufe).toEqual([ERDKARTEN[0]!.pfad, ERDKARTEN[1]!.pfad]);
+  });
+
+  it('behält die sitzende Stufe, wenn die breitere scheitert', async () => {
+    const { erde, aufrufe, offen } = aufbau();
+    const gross: ErdBild = { ...nah, durchmesserPx: 3000, dt: 2 };
+    erde.update(gross);
+    const klein = new THREE.Texture();
+    const frei = vi.spyOn(klein, 'dispose');
+    offen[0]!.erfuelle(klein);
+    await ruhe();
+    erde.update(gross);
+    offen[1]!.scheitere();
+    await ruhe();
+    for (let i = 0; i < 5; i++) erde.update(gross);
+    expect(aufrufe).toHaveLength(2);
+    expect(erde.uniforms.tErdZusatz.value).toBe(klein);
+    expect(frei).not.toHaveBeenCalled();
+    expect(erde.stand()).toBe(1024);
+    expect(erde.uniforms.uWolken.value).toBe(1);
   });
 
   it('lässt nach einem Fehlschlag alles beim Alten und versucht es nicht erneut', async () => {

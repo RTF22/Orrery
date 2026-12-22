@@ -199,12 +199,12 @@ export function ringHelligkeit(
  * auch die Saturn-Ringtextur ist mit im Mittel rund 0,15 linear weit von
  * Saturns Ringalbedo (0,5 bis 0,6) entfernt. Der Uranusring bekommt deshalb
  * dieselbe Behandlung wie alles andere: einen Wert, der ihn im Bild dunkel,
- * aber zweifelsfrei vorhanden macht. Mit 128 (linear 0,216) misst der Ring
- * in derselben Szene 31 von 255 — gegen 0 vorher — und liegt damit am
- * dunklen Ende dessen, was der Saturnring in offener Ansicht zeigt
- * (`saturn-streiflicht`, Ringpixel rund 25 bis 80; sein uTag ist mit 0,67
- * doppelt so hoch, seine Textur im Mittel dunkler). Rechnung mit den
- * gemessenen Szenenwerten: rings.test.ts.
+ * aber zweifelsfrei vorhanden macht. Mit 128 (linear 0,216) kommt der Ring
+ * mit diesen Szenenwerten und dem Fülllicht 0,12 rechnerisch auf 21 von 255
+ * — gegen 0 vorher — und liegt damit am dunklen Ende dessen, was der
+ * Saturnring in offener Ansicht zeigt (`saturn-streiflicht`, Ringpixel rund
+ * 25 bis 80; sein uTag ist mit 0,67 doppelt so hoch, seine Textur im Mittel
+ * dunkler). Rechnung mit den gemessenen Szenenwerten: rings.test.ts.
  */
 export const ERSATZ_RING_GRAU = 128;
 

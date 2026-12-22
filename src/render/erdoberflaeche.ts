@@ -185,7 +185,7 @@ export interface ErdBild {
 export interface Erdoberflaeche {
   readonly uniforms: ErdUniforms;
   update(bild: ErdBild): void;
-  /** Geladene Breite der Zusatzkarte, 0 = noch keine. */
+  /** Geladene Breite der Zusatzkarte, 0 = noch keine (window.erdkartenStand im DEV-Build). */
   stand(): number;
   dispose(): void;
 }
@@ -195,9 +195,10 @@ function wenigerBewegung(): boolean {
 }
 
 /**
- * Lädt die Zusatzkarte nach Bedarf und führt die Überblendungen. Wie bei den
+ * Lädt die Zusatzkarte nach Bedarf und führt die Überblendungen: zuerst immer
+ * die kleinste Stufe, damit die Wolken bald stehen, danach die nötige. Wie bei den
  * Körpertexturen gibt es kein Herunterstufen, und eine gescheiterte Stufe wird
- * nicht erneut versucht; die Erde bleibt dann, wie sie war.
+ * nicht erneut versucht; die sitzende bleibt dann stehen.
  */
 export function erzeugeErdoberflaeche(lader: TexturLader): Erdoberflaeche {
   const leer = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat);
@@ -232,7 +233,8 @@ export function erzeugeErdoberflaeche(lader: TexturLader): Erdoberflaeche {
     uniforms,
     update({ durchmesserPx, obergrenze, startFertig, wolken, dt }) {
       if (!beendet && !laeuft && startFertig && durchmesserPx >= ZUSATZ_AB_PX) {
-        const breite = benoetigteStufe(durchmesserPx, breiten, obergrenze);
+        const breite = angefordert === 0
+          ? breiten[0]! : benoetigteStufe(durchmesserPx, breiten, obergrenze);
         if (breite > angefordert) fordereAn(breite);
       }
       const blende = (u: { value: number }, ziel: number): void => {
