@@ -276,6 +276,23 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
+/* Zeile der Sonnenfinsternis über der Leiste (ui/Bodenzeile.tsx). Feste Breite
+   je Angabe wäre zu starr; Ziffern gleich breit, damit nichts zittert. */
+.bodenzeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  max-width: 100%;
+  padding: 5px 12px 5px 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.standzeile { display: flex; flex-wrap: wrap; justify-content: center; }
+.standzeile span { white-space: nowrap; }
+.standzeile span:not(:last-child)::after { content: "·"; margin: 0 .45em; }
 .zeitleiste .datum { flex: none; min-width: 214px; padding: 6px 8px; }
 .zeitleiste button { font-size: 14px; }
 .zeitleiste .datum { font-size: 15px; }
@@ -369,6 +386,9 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 46vh + 8px); }
   .datumswahl { max-height: calc(100dvh - var(--leistenhoehe) - 82px); }
   .zeitleiste { justify-content: space-between; width: 100%; max-width: 32rem; height: 50px; padding: 0 6px; }
+  /* Zwei Zeilen Platz, damit der Filterhinweis die Höhe nicht ändert. */
+  .bodenzeile { width: 100%; max-width: 32rem; }
+  .standzeile { min-height: 2.7em; align-content: center; }
 }
 /* Querformat: Bogen von links über die volle Höhe. */
 @media (orientation: landscape) and (max-width: 899px), (orientation: landscape) and (max-height: 499px) {

@@ -9,7 +9,9 @@ import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
-import { ausEreignisBlenden, ereignisVerlassen } from '../ereignisse/ablauf';
+import { bodenPlan } from '../../render/boden/regie';
+import { bodenGilt, bodenSchwenken } from '../../render/boden/blick';
+import { ansichtWechseln, ausEreignisBlenden, ereignisVerlassen } from '../ereignisse/ablauf';
 
 /** Faktor je Tastendruck auf die Zeitraffung — multiplikativ, nie additiv. */
 const RATE_SCHRITT = 1.5;
@@ -20,6 +22,12 @@ export function istEingabefeld(ziel: EventTarget | null): boolean {
   const tag = ziel.tagName;
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
+
+/** Schwenk je Druck auf eine Pfeiltaste in der Bodenansicht, als Anteil der Bildhöhe. */
+const PFEIL_SCHWENK = 0.06;
+const PFEILE: Record<string, readonly [rechts: number, hoch: number]> = {
+  ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1],
+};
 
 /** Schalter und Aufklapper bedient der Browser mit der Leertaste; sie hält dort nicht die Zeit an. */
 const nimmtLeertaste = (ziel: EventTarget | null): boolean =>
@@ -54,7 +62,19 @@ export function handleShortcut(taste: string): boolean {
 
   const s = useStore.getState();
 
+  // Vom Boden aus gibt der Ablauf das Tempo vor; die Pfeile schwenken den Blick.
+  const pfeil = PFEILE[taste];
+  if (pfeil !== undefined && bodenGilt()) {
+    bodenSchwenken(pfeil[0] * PFEIL_SCHWENK, pfeil[1] * PFEIL_SCHWENK);
+    return true;
+  }
+
   switch (taste) {
+    case 'b':
+      // Nur bei einer Sonnenfinsternis belegt.
+      if (s.ui.ereignis === null || bodenPlan(s.ui.ereignis.kennung) === null) return false;
+      ansichtWechseln();
+      return true;
     case 'h':
       s.setUi({ hidden: !s.ui.hidden });
       return true;

@@ -6,6 +6,7 @@ import { poleVector } from '../../sim/frames';
 import { scheinbareHelligkeit } from '../../sim/helligkeit';
 import type { BodyIndex, Vec3 } from '../../sim/types';
 import type { AppState } from '../../store/types';
+import { bildMerken } from './blick';
 import { bildBei, bildMitBlick, bodenPlan } from './regie';
 import type { BodenBild, BodenPlan } from './regie';
 import { LICHTQUELLEN, restlicht } from './mondrand';
@@ -52,7 +53,7 @@ export interface Himmelslicht {
 export function himmelslicht(frei: number): Himmelslicht {
   return {
     tag: (1.05 * frei) / (frei + 0.05),
-    nacht: 1 / (1 + frei / 0.012),
+    nacht: 1 / (1 + frei / 0.005),
     korona: 1 / (1 + frei / 0.0006),
     // Insgesamt frei^0,13: Auch das letzte Stück Sonne blendet noch, erst der letzte Rest verlischt weich.
     blendung: Math.max(frei, 1e-9) ** -0.87 * (frei / (frei + 3e-6)),
@@ -250,6 +251,7 @@ export function erzeugeBodenBild(
       if (jetzt === null) return;
       const { plan, bild } = jetzt;
       const { jd } = s.time;
+      bildMerken(bild, jd);
       const p = bild.hoeheDeg * GRAD;
       uniforms.uMitte.value.set(puffer.x / 2 + mitte.x * dichte, puffer.y / 2 - mitte.y * dichte);
       uniforms.uPixel.value = (2 * Math.tan((bild.fovDeg / 2) * GRAD)) / puffer.y;

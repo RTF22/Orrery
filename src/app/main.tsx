@@ -4,6 +4,7 @@ import '../index.css';
 import { createRenderer } from '../render/renderer';
 import { buildScene } from '../render/scene';
 import { createPostFx } from '../render/postfx';
+import { bodenGilt } from '../render/boden/blick';
 import { erzeugeBodenBild } from '../render/boden/bild';
 import type { BodenBildschirm } from '../render/boden/bild';
 import { attachCameraInput } from '../render/camera/input';
@@ -103,7 +104,6 @@ function App(): React.JSX.Element {
     // Vom Boden aus gesehen ersetzt ein eigenes Bild die Szene; es entsteht beim ersten Bedarf.
     let boden: BodenBildschirm | null = null;
     let szeneAusSek = 0;
-    const bodenGilt = (): boolean => useStore.getState().ui.ereignis?.ansicht === 'boden';
     // Der Vorhang öffnet sich erst mit geladenem Körper, bei der Erde samt ihrer
     // kleinsten Zusatzkarte. Körper ohne Karte fehlen im Stand und sind gleich bereit.
     // Vom Boden aus zählt nur das eigene Bild, die Erdkarten braucht es nicht.

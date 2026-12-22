@@ -18,6 +18,8 @@ export const KUERZEL: Kuerzel = [
   ['Shift + W A S D', 'shortcuts.orbit'],
   ['G', 'shortcuts.himmel'],
   ['K', 'shortcuts.ereignisse'],
+  ['B', 'shortcuts.boden'],
+  ['◀ ▶ ▲ ▼ · W A S D', 'shortcuts.bodenSchwenken'],
   ['/', 'suche.feld'],
   ['W A S D · Q E', 'shortcuts.himmelSchwenken'],
   [{ key: 'key.drag' }, 'shortcuts.flyLook'],

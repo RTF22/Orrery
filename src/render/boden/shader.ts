@@ -147,7 +147,7 @@ vec3 landschaft(vec3 farbe, float hoehe, float azimut, float pixelGrad) {
     float deckt = smoothstep(-0.7 * pixelGrad, 0.7 * pixelGrad, kante - hoehe);
     if (deckt <= 0.0) continue;
     float nah = k / 5.0;
-    vec3 boden = mix(vec3(0.055, 0.085, 0.10), vec3(0.030, 0.046, 0.020), nah) * licht;
+    vec3 boden = mix(vec3(0.055, 0.085, 0.10), vec3(0.040, 0.066, 0.022), nah) * licht;
     boden *= 0.75 + 0.5 * rauschen(vec3(azimut * 1.3, hoehe * (9.0 - k), k + 40.0));
     // Dunst zwischen den Ketten, am Fuß dichter.
     float schleier = mix(0.52, 0.02, sqrt(nah)) + 0.20 * (1.0 - nah) * smoothstep(0.0, 1.0 + 2.0 * k, kante - hoehe);

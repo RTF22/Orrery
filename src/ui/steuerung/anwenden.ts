@@ -10,7 +10,8 @@ import {
 import type { Absicht, GezeigtePose } from '../../render/camera/flug';
 import { cinemaAktiv, noteUserInput, stopCinema } from '../cinemaControl';
 import { fahreZu, fahreZuSystem, fahrtAbbrechen } from '../kamerafahrt';
-import { himmelSchwenken } from '../himmelsmodus';
+import { himmelSchwenken, HIMMEL_ZOOM_JE_S } from '../himmelsmodus';
+import { bodenGilt, bodenSchwenken, bodenZoomen } from '../../render/boden/blick';
 import { dargestellterMassstab, himmelsansicht } from '../../store/himmelsansicht';
 import { blickzielVon } from '../../render/camera/cinema';
 import { eingabeMelden, oberflaecheJetztSichtbar, zeigerAusgeblendet } from '../idle';
@@ -38,6 +39,9 @@ import type { Leinwand } from './kreuz';
 export const TEMPO_START = 0.5;
 export const TEMPO_MIN = 0.02;
 export const TEMPO_MAX = 20;
+
+/** Schwenk in der Bodenansicht in Bildhöhen je Sekunde. */
+const BODEN_SCHWENK_JE_S = 0.7;
 
 let tempo = TEMPO_START;
 const tempoHoerer = new Set<(wert: number) => void>();
@@ -322,6 +326,21 @@ function padTakt(u: SteuerungUmgebung): PadTakt {
 
 /** Bewegung eines Bildes, die Tastatur vor dem Controller. */
 function bewegen(jd: number, dt: number, u: SteuerungUmgebung, bild: PadBild | null): void {
+  if (bodenGilt()) {
+    // Sonnenfinsternis vom Boden: wie im Himmel schwenken und zoomen, kein Flug.
+    const { gehalten } = u.tasten();
+    const a = bild?.absicht;
+    let absicht = gehalten.size > 0 ? tastenAbsicht(gehalten) : null;
+    if (absicht === null && a !== undefined && lenkt(a) && !padGesperrt) {
+      absicht = { vor: -a.links.y, seit: a.links.x, hoch: a.vor };
+    }
+    if (absicht === null) return;
+    if (absicht.seit !== 0 || absicht.vor !== 0) {
+      bodenSchwenken(absicht.seit * BODEN_SCHWENK_JE_S * dt, absicht.vor * BODEN_SCHWENK_JE_S * dt);
+    }
+    if (absicht.hoch !== 0) bodenZoomen(HIMMEL_ZOOM_JE_S ** (-absicht.hoch * dt));
+    return;
+  }
   if (useStore.getState().camera.mode === 'geozentrisch') {
     // Himmelsansicht (Entwurf geozentrische Sicht §10 Punkt 5): Tasten und
     // linker Stick schwenken und zoomen, mit und ohne Shift/LB; kein Flug.
@@ -373,6 +392,8 @@ export const KREUZ_HOEHEN_JE_S = 1;
  * geweckt und zeigt es weiter unten über `bild.eingabe` wieder.
  */
 function kreuzTakt(dt: number, u: SteuerungUmgebung, pad: PadTakt): void {
+  // Vom Boden aus gibt es nichts anzuwählen.
+  if (bodenGilt()) { kreuzWeg(u); return; }
   const leinwand = u.leinwand?.();
   if (leinwand === undefined) return;
   if (zeigerAusgeblendet()) kreuzAusblenden();

@@ -3,6 +3,7 @@ import { TIPP_SCHWELLE_PX, zeigerartVon } from '../treffer';
 import type { Zeigerart } from '../treffer';
 import { bodyIndex } from '../../data/index';
 import { ELEVATION_GRENZE, MAX_DISTANCE_KM, begrenze, blickDrehen, himmelDrehen, himmelZoomen, kleinsterAbstand } from './flug';
+import { bodenGilt, bodenSchwenken, bodenZoomen } from '../boden/blick';
 import { gesteEntscheiden } from './geste';
 
 /** Bildschirmbreite entspricht etwa einer halben Umdrehung. */
@@ -17,6 +18,7 @@ export const TEMPO_JE_RASTE = 1.25;
  * Neptunbahn — über acht Größenordnungen — gleich schnell an.
  */
 function zoome(faktor: number): void {
+  if (bodenGilt()) { bodenZoomen(faktor); return; }
   const { camera, scale, setCamera } = useStore.getState();
   if (camera.mode === 'geozentrisch') {
     // Himmelsansicht: Zoom ist der Bildwinkel (Entwurf geozentrische Sicht §4.2).
@@ -31,6 +33,11 @@ function zoome(faktor: number): void {
 const ZOOM_JE_RASTE = 1.1;
 
 function drehe(dx: number, dy: number): void {
+  if (bodenGilt()) {
+    // Der Himmel folgt der Hand, Pixel für Pixel.
+    bodenSchwenken(-dx / window.innerHeight, dy / window.innerHeight);
+    return;
+  }
   const { camera, setCamera } = useStore.getState();
   if (camera.mode === 'fly') {
     // Im Flug schaut Ziehen um (Entwurf Flug und Controller §4.3). Der Himmel

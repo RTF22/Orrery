@@ -19,6 +19,7 @@ import { useWerkzeug } from './werkzeug';
 import { Datumswahl, aufJetzt } from './Datumswahl';
 import { Laufrichtung } from './Laufrichtung';
 import { Regler } from './Regler';
+import { Bodenzeile } from './Bodenzeile';
 import { Symbol } from './Symbol';
 import { Textknopf } from './Textknopf';
 import { KNOPF } from './stil';
@@ -241,6 +242,7 @@ export function Zeitleiste(): React.JSX.Element | null {
   return (
     <div className={`zeitbereich ${lage}`} style={{ '--infoplatz': `${infoPx}px` } as CSSProperties}>
       {info.offen || vorstellung || (schmal && teilen) ? null : <Textknopf />}
+      {ereignis === undefined || kino || (schmal && (bogen || teilen)) ? null : <Bodenzeile />}
       <div
         ref={leiste}
         role="group"
