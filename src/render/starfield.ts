@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Vec3 } from '../sim/types';
 import sterne from '../data/stars/hyg.json';
+import { punktUniforms, setzePunktgroesse } from './punktgroesse';
 
 /** Schiefe der Ekliptik zur Epoche J2000. */
 const EPSILON = 23.4392911 * Math.PI / 180;
@@ -33,11 +34,10 @@ export function colorIndexToRgb(ci: number): [number, number, number] {
 }
 
 /**
- * Mit Kantenglättung zählt an jedem Randpixel nur ein Teil der Proben, die
- * kleinen Sternpunkte verlieren dadurch Licht. Ein fester Zuschlag in
- * Gerätepixeln gleicht das aus; an Pixelmessungen bei den Pixeldichten 1 und 2
- * kalibriert. Ein Faktor auf die Größe ginge nicht, weil der Verlust mit der
- * Pixeldichte schrumpft.
+ * Ausgleich der Kantenglättung (punktgroesse.ts): ein fester Zuschlag in
+ * Gerätepixeln, an Pixelmessungen bei den Pixeldichten 1 und 2 kalibriert. Ein
+ * Faktor auf die Größe ginge nicht, weil der Verlust mit der Pixeldichte
+ * schrumpft.
  */
 export const STERN_ZUSCHLAG_PX = 0.06;
 
@@ -49,16 +49,9 @@ export const STERN_ZUSCHLAG_PX = 0.06;
  * die Sterne beim Schwenken keine Parallaxe zeigen dürfen, während Körper das
  * sehr wohl tun.
  */
-/**
- * Größen sind geräteunabhängige Pixel wie bei den Gürteln (belts.ts): Mit
- * der Pixeldichte multipliziert erscheint ein Stern auf jedem Bildschirm
- * gleich groß, statt auf einem 2×-Schirm auf die Hälfte zu schrumpfen.
- * `proben` ist die Probenzahl des Zwischenpuffers (msaaProbenFuer in postfx.ts).
- */
+/** Pixeldichte und Glättungsausgleich der Sterne, siehe setzePunktgroesse. */
 export function sternfeldPixeldichte(punkte: THREE.Points, dichte: number, proben = 0): void {
-  const { uPixelRatio, uZuschlag } = (punkte.material as THREE.ShaderMaterial).uniforms;
-  if (uPixelRatio !== undefined) uPixelRatio.value = dichte;
-  if (uZuschlag !== undefined) uZuschlag.value = proben > 0 ? STERN_ZUSCHLAG_PX : 0;
+  setzePunktgroesse(punkte.material as THREE.ShaderMaterial, dichte, proben, STERN_ZUSCHLAG_PX);
 }
 
 export function createStarfield(scene: THREE.Scene): THREE.Points {
@@ -89,7 +82,7 @@ export function createStarfield(scene: THREE.Scene): THREE.Points {
     vertexColors: true,
     transparent: true,
     depthWrite: false,
-    uniforms: { uPixelRatio: { value: 1 }, uZuschlag: { value: 0 } },
+    uniforms: { ...punktUniforms() },
     vertexShader: `
       attribute float size;
       uniform float uPixelRatio;

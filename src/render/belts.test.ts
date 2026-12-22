@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
   beltAttribute, beltPositionAE, beltHelligkeit, beltTagHelligkeit,
-  createBeltViews, BELT_ALBEDO, KUIPERGUERTEL_ALBEDO, HAUPTGUERTEL_KEIM,
+  createBeltViews, BELT_ALBEDO, KUIPERGUERTEL_ALBEDO, HAUPTGUERTEL_KEIM, GUERTEL_ZUSCHLAG,
 } from './belts';
 import { generateBelt, HAUPTGUERTEL, GM_SONNE_AE3_TAG2 } from '../sim/belts';
 import { positionInParentFrame, AU_KM } from '../sim/orbit';
@@ -298,6 +298,20 @@ describe('createBeltViews', () => {
 
     expect(material.fragmentShader).toContain('#include <logdepthbuf_pars_fragment>');
     expect(material.fragmentShader).toContain('#include <logdepthbuf_fragment>');
+  });
+
+  it('vergrößert die Punkte nur bei geglättetem Zwischenpuffer, kleine stärker als große', () => {
+    const scene = new THREE.Scene();
+    const views = createBeltViews(scene);
+    const zuschlaege = () => wolken(scene)
+      .map((p) => (p.material as THREE.ShaderMaterial).uniforms['uZuschlag']!.value as number);
+    views.update(J2000, 0.6, kamera, 'medium', true, licht, 1, 4);
+    expect(zuschlaege()).toEqual([GUERTEL_ZUSCHLAG, GUERTEL_ZUSCHLAG]);
+    expect(GUERTEL_ZUSCHLAG).toBeGreaterThan(0);
+    views.update(J2000, 0.6, kamera, 'medium', true, licht, 1, 0);
+    expect(zuschlaege()).toEqual([0, 0]);
+    const { vertexShader } = wolken(scene)[0]!.material as THREE.ShaderMaterial;
+    expect(vertexShader).toContain('gl_PointSize = groesse + uZuschlag / groesse;');
   });
 
   it('baut die Geometrie nur bei einem Stufenwechsel neu auf', () => {

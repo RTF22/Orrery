@@ -8,6 +8,7 @@ import { J2000 } from '../sim/time';
 import { RENDER_UNIT_KM } from './units';
 import { bodyLighting, irradianceFactor } from './lighting';
 import type { LightingSettings } from './lighting';
+import { punktUniforms, setzePunktgroesse } from './punktgroesse';
 
 /**
  * Punktwolken der Gürtel: ein `THREE.Points` je Gürtel, die Bahnrechnung
@@ -65,6 +66,16 @@ export const KUIPERGUERTEL_ALBEDO = 0.12;
  * vier Gerätepixel, wenn die Kamera sehr dicht am Teilchen steht.
  */
 const PUNKT_BASIS_PX = 1.0;
+
+/**
+ * Ausgleich der Kantenglättung (punktgroesse.ts), in Gerätepixeln zum Quadrat:
+ * Ein Teilchen der Größe g wird um GUERTEL_ZUSCHLAG / g größer. Ein fester
+ * Zuschlag wie bei den Sternen passte nicht für beide Pixeldichten, weil ein
+ * Teilchen von einem Pixel fast ein Drittel seines Lichts verliert, eines von
+ * zwei Pixeln nur ein Zwanzigstel. An Pixelmessungen bei den Pixeldichten 1 und
+ * 2 kalibriert.
+ */
+export const GUERTEL_ZUSCHLAG = 0.14;
 
 /** Render-Einheiten je AE — die Brücke aus der Rechnung in AE ins Bild. */
 const EINHEITEN_PRO_AE = AU_KM / RENDER_UNIT_KM;
@@ -187,6 +198,7 @@ const BELT_VERTEX_SHADER = `
   uniform float uEinheitenProAE;
   uniform float uPunkt;
   uniform float uPixelRatio;
+  uniform float uZuschlag;
   void main() {
     float a = aElem1.x;
     float e = aElem1.y;
@@ -225,9 +237,11 @@ const BELT_VERTEX_SHADER = `
     // Nahzuschlag: Teilchen dicht vor der Kamera (unter rund 10 000
     // Render-Einheiten, also 10 Mio. km) werden bis auf das Vierfache
     // größer, der Rest bleibt bei der Grundgröße. Der Deckel hält auch die
-    // dichteste Wolke unter vier Gerätepixeln je Teilchen.
+    // dichteste Wolke bei rund vier Gerätepixeln je Teilchen.
     float dist = length(pos);
-    gl_PointSize = clamp(uPunkt * uPixelRatio * (1.0 + 3.0 / (1.0 + dist / 1e4)), 1.0, 4.0);
+    float groesse = clamp(uPunkt * uPixelRatio * (1.0 + 3.0 / (1.0 + dist / 1e4)), 1.0, 4.0);
+    // Ausgleich der Kantenglättung, ohne Glättung 0 (GUERTEL_ZUSCHLAG).
+    gl_PointSize = groesse + uZuschlag / groesse;
 
     #include <logdepthbuf_vertex>
   }
@@ -261,6 +275,8 @@ export interface BeltViews {
     sichtbar: boolean,
     licht: LightingSettings,
     pixelRatio: number,
+    /** Probenzahl des Zwischenpuffers (msaaProbenFuer in postfx.ts). */
+    proben?: number,
   ): void;
   /** Nimmt beide Wolken aus der Szene und gibt Geometrie und Material frei. */
   dispose(): void;
@@ -323,7 +339,7 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
         uTag: { value: 0 },
         uAlbedo: { value: albedo },
         uPunkt: { value: PUNKT_BASIS_PX },
-        uPixelRatio: { value: 1 },
+        ...punktUniforms(),
       },
       vertexShader: BELT_VERTEX_SHADER,
       fragmentShader: BELT_FRAGMENT_SHADER,
@@ -339,7 +355,7 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
   });
 
   return {
-    update(jd, distanceExponent, cameraKm, tier, sichtbar, licht, pixelRatio) {
+    update(jd, distanceExponent, cameraKm, tier, sichtbar, licht, pixelRatio, proben = 0) {
       const count = beltCount(tier);
       for (const eintrag of eintraege) {
         // Ein Stufenwechsel baut die Attribute neu auf; das passiert selten
@@ -356,7 +372,7 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
           cameraKm.x / AU_KM, cameraKm.y / AU_KM, cameraKm.z / AU_KM,
         );
         u['uTag']!.value = beltTagHelligkeit(eintrag.mittlererAbstandAE, licht);
-        u['uPixelRatio']!.value = pixelRatio;
+        setzePunktgroesse(eintrag.material, pixelRatio, proben, GUERTEL_ZUSCHLAG);
       }
     },
     dispose() {

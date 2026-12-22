@@ -35,8 +35,9 @@ vi.mock('./rings', () => ({
 
 // Die Gürtel legen beim ersten update() bis zu 50 000 Bahnelemente je Wolke
 // an (belts.ts); geprüft wird das dort. Hier zählt nur die Verdrahtung.
+const guertelUpdateSpion = vi.fn();
 vi.mock('./belts', () => ({
-  createBeltViews: () => ({ update: vi.fn(), dispose: vi.fn() }),
+  createBeltViews: () => ({ update: guertelUpdateSpion, dispose: vi.fn() }),
 }));
 
 // Das Label-Overlay legt DOM-Knoten an; in der Node-Testumgebung gibt es
@@ -329,6 +330,14 @@ describe('buildScene — Zeiger und Treffer', () => {
     expect(szene.trefferBei(x, y, 'maus')).toBeNull();
 
     testLinien = new Map();
+  });
+});
+
+describe('buildScene — Kantenglättung der Punkte', () => {
+  it.each([['high', 4], ['low', 0]] as const)('gibt den Gürteln auf Stufe %s die Probenzahl %i', (tier, proben) => {
+    buildScene(fakeContext(), fakeOverlay, (k) => k)
+      .update(2451545.0, 0.016, { ...DEFAULT_STATE, quality: { tier } });
+    expect(guertelUpdateSpion.mock.lastCall?.[7]).toBe(proben);
   });
 });
 

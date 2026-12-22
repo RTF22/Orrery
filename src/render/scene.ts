@@ -233,13 +233,13 @@ export function buildScene(
       // Maßstab: Größen gibt es bei Punkten keine. Die Pixeldichte kommt
       // vom Renderer, damit ein Teilchen auf jedem Bildschirm gleich groß
       // erscheint.
+      const dichte = ctx.renderer.getPixelRatio();
+      const proben = msaaProbenFuer(state.quality.tier);
       guertel.update(
         jd, massstab.distanceExponent, cameraKm, state.quality.tier,
-        state.display.belts, belichtet, ctx.renderer.getPixelRatio(),
+        state.display.belts, belichtet, dichte, proben,
       );
-      sternfeldPixeldichte(
-        sternfeld, ctx.renderer.getPixelRatio(), msaaProbenFuer(state.quality.tier),
-      );
+      sternfeldPixeldichte(sternfeld, dichte, proben);
 
       // Kalibrierung: Bei 1 AE Abstand vom Licht soll die Bestrahlungsstärke
       // exakt die belichtete Helligkeit betragen — `brightness` mal
