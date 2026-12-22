@@ -8,7 +8,7 @@ import { kmToUnits, worldToRender } from './units';
 import { bodyLighting, irradianceFactor } from './lighting';
 import type { LightingSettings } from './lighting';
 import { ringProfilTexel } from './ringProfil';
-import { SCHATTEN_GLSL_FUNKTIONEN, sonnenGeometrie } from './shadows';
+import { sonnenGeometrie } from './shadows';
 import { pickRadiusUnits } from './bodies';
 
 /**
@@ -130,24 +130,30 @@ const RING_SCHAERFE = 6;
 export const RING_SCHATTEN_RESTLICHT = 0.3;
 
 /**
- * Winkelradius der Sonne, mit dem der Planetenschatten auf dem Ring gerechnet
- * wird. Der echte Halbschatten ist aus der Ferne schmaler als ein Bildpunkt,
- * die Schattenkante zeigte dann Treppen: Die Kantenglättung des
- * Zwischenpuffers erfasst nur Geometriekanten, nicht Kanten, die der Shader
- * rechnet. Der Winkel wird deshalb so weit angehoben, dass der Halbschatten
- * rund einen Bildpunkt breit ist, und bleibt nah am Ring der echte.
+ * Unverdeckter Anteil der Sonne auf einem Ringpunkt am Rand des
+ * Planetenschattens, als lineare Rampe über den Winkelabstand.
  *
- * `pixelEinheiten` ist die Ausdehnung eines Bildpunkts auf der Ringfläche,
- * `abstandEinheiten` der Abstand des Ringpunkts hinter der Planetenmitte
- * längs der Sonnenrichtung; der Halbschatten ist dort rund
- * 2 · Winkel · Abstand breit. Bei Abstand ≤ 0 (Ring auf der Sonnenseite) fällt
- * kein Schatten, der Winkel bleibt. Zwilling im RING_FRAGMENT_SHADER.
+ * `e` ist der Winkelabstand der Sonnenmitte zum Planetenrand in rad (positiv
+ * außerhalb der Planetenscheibe), `sonnenWinkel` der Winkelradius der Sonne,
+ * `aenderungJePixel` die Änderung von e von einem Bildpunkt zum nächsten
+ * (im Shader fwidth, also quer zur Schattenkante gemessen). Nah am Ring hat
+ * die Rampe die Breite des echten Halbschattens, 2 · sonnenWinkel. Aus der
+ * Ferne ist der schmaler als ein Bildpunkt; dann ist die Rampe anderthalb
+ * Bildpunkte breit, weil die Kantenglättung des Zwischenpuffers Kanten, die
+ * der Shader rechnet, nicht erfasst. Ohne jede Breite bleibt die Kante scharf.
+ *
+ * Bewusst nicht sonnenAnteil aus shadows.ts: Dessen Kreisschnitt löscht sich
+ * in einfacher Genauigkeit aus, wenn die Sonne viel kleiner ist als der
+ * Planet, und die Kante wurde im Bild körnig. Die Abweichung der Rampe vom
+ * Kreisschnitt ist in rings.test.ts begrenzt. Zwilling im
+ * RING_FRAGMENT_SHADER.
  */
-export function schattenWinkel(
-  sonnenWinkel: number, pixelEinheiten: number, abstandEinheiten: number,
+export function ringSchattenRampe(
+  e: number, sonnenWinkel: number, aenderungJePixel: number,
 ): number {
-  if (abstandEinheiten <= 0) return sonnenWinkel;
-  return Math.max(sonnenWinkel, (0.75 * pixelEinheiten) / abstandEinheiten);
+  // Untergrenze wie im Shader: verhindert 0/0, die Kante bleibt scharf.
+  const breite = Math.max(2 * sonnenWinkel, 1.5 * aenderungJePixel, 1e-12);
+  return Math.min(Math.max(0.5 + e / breite, 0), 1);
 }
 
 /**
@@ -254,13 +260,15 @@ const RING_VERTEX_SHADER = `
 // Gegenlicht, und sie unangetastet zu lassen hält den Ringdurchflug (Szene
 // `ringdurchflug`) unverändert.
 //
-// Radius 0 ist zugleich der Aus-Schalter: kugelSchatten liefert mit w = 0 für
-// jedes Fragment exakt 1 (beta = 0, damit greift der Zweig „kleiner Okkluder
-// zentral" mit 1 − (0/alpha)² = 1). Der Schalter display.shadows kostet damit
-// keine Neuübersetzung des Materials, genauso wie bei den Körpern.
+// Die Kante des Schattens rechnet ringSchattenRampe(), siehe dort. e und seine
+// Änderung je Bildpunkt stehen außerhalb jeder Verzweigung, weil fwidth die
+// Nachbarfragmente braucht.
+//
+// Radius 0 ist zugleich der Aus-Schalter: Mit w = 0 bleibt f für jedes
+// Fragment exakt 1. Der Schalter display.shadows kostet damit keine
+// Neuübersetzung des Materials, genauso wie bei den Körpern.
 const RING_FRAGMENT_SHADER = `
   #include <common>
-  ${SCHATTEN_GLSL_FUNKTIONEN}
   uniform vec4 uPlanetOkkluder;
   uniform vec3 uSonnenRichtung;
   uniform float uSonnenWinkel;
@@ -281,14 +289,18 @@ const RING_FRAGMENT_SHADER = `
     vec3 L = normalize(uSonne - vWeltPos);
     vec3 V = normalize(-vWeltPos);            // Kamera sitzt im Ursprung
     vec3 N = normalize(vNormal);
-    // Zwilling von schattenWinkel(): Der Halbschatten wird mindestens rund
-    // einen Bildpunkt breit, damit die Schattenkante keine Treppen zeigt.
-    float pixel = max(length(dFdx(vWeltPos)), length(dFdy(vWeltPos)));
-    float abstand = dot(uPlanetOkkluder.xyz - vWeltPos, uSonnenRichtung);
-    float winkel = abstand <= 0.0 ? uSonnenWinkel : max(uSonnenWinkel, 0.75 * pixel / abstand);
-    float f = uPlanetOkkluder.w > 0.0
-      ? kugelSchatten(vWeltPos, uPlanetOkkluder, uSonnenRichtung, winkel)
-      : 1.0;
+    // Zwilling von ringSchattenRampe(): gamma ist der Winkel zwischen Sonne
+    // und Planetenmitte, beta der Winkelradius des Planeten. atan statt acos,
+    // weil acos bei kleinen Winkeln Stellen verliert.
+    vec3 zu = uPlanetOkkluder.xyz - vWeltPos;
+    float d = length(zu);
+    float gamma = atan(length(cross(zu / d, uSonnenRichtung)), dot(zu / d, uSonnenRichtung));
+    float beta = asin(clamp(uPlanetOkkluder.w / d, 0.0, 1.0));
+    float e = gamma - beta;
+    float aenderung = fwidth(e);
+    float f = uPlanetOkkluder.w <= 0.0 || dot(zu, uSonnenRichtung) <= 0.0
+      ? 1.0
+      : clamp(0.5 + e / max(max(2.0 * uSonnenWinkel, 1.5 * aenderung), 1e-12), 0.0, 1.0);
     float direkt = abs(dot(N, L)) * uTag * RECIPROCAL_PI; // beidseitig: ein Ring hat keine Rückseite
     float streu = uStreuung * pow(max(0.0, -dot(V, L)), uSchaerfe) * uTag * RECIPROCAL_PI;
     // Der Schatten nimmt das Direktlicht ganz weg, von der Nachtseitenfüllung
