@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { toggleCinema, nextScene, stopCinema, cinemaAktiv } from '../cinemaControl';
-import { INFO_PANEL, infoOffen, istSchmal } from '../info/konstanten';
+import { infoUmschalten } from '../info/infoWahl';
 import { useWerkzeug } from '../werkzeug';
 import { oberflaecheJetztSichtbar } from '../idle';
 import { useMusikStand } from '../musikStand';
@@ -103,14 +103,7 @@ export function handleShortcut(taste: string): boolean {
       s.setUi({ language: s.ui.language === 'de' ? 'en' : 'de' });
       return true;
     case 'i':
-      // Im Kompaktmodus gibt es höchstens einen Bogen (ui/werkzeug.ts); die
-      // Taste kippt den Infobogen und lässt ui.panels unberührt. Auf breiten
-      // Bildschirmen gilt das Panel ohne Eintrag als offen (infoOffen).
-      if (istSchmal()) {
-        useWerkzeug.getState().kippenInfo();
-        return true;
-      }
-      s.setUi({ panels: { ...s.ui.panels, [INFO_PANEL]: !infoOffen(s.ui.panels, false) } });
+      infoUmschalten();
       return true;
     case 'Home':
       s.setCamera({ ...DEFAULT_STATE.camera });

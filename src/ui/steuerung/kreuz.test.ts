@@ -20,8 +20,10 @@ describe('Fadenkreuz-Zustand', () => {
     kreuzBewegen(1000, -50, l);
     expect(kreuzLage(l)).toEqual({ x: 800, y: 250 });
     expect(kreuzLage({ breite: 500, hoehe: 200 })).toEqual({ x: 500, y: 200 });
-    kreuzMitte(l);
+    kreuzMitte();
     expect(kreuzLage(l)).toEqual({ x: 400, y: 300 });
+    // Unbewegt folgt es der verschobenen Bildmitte.
+    expect(kreuzLage({ ...l, mitte: { x: 250, y: 300 } })).toEqual({ x: 250, y: 300 });
   });
 
   it('ist erst nach einer Controller-Eingabe sichtbar und nicht unter ausgeblendetem Mauszeiger', () => {

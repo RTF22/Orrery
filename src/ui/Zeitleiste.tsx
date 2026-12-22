@@ -10,7 +10,9 @@ import { t } from './i18n';
 import { formatJd, formatRate, isOutOfRange } from './format';
 import { useLiveJd } from './info/useLiveJd';
 import { useInfoSpalte } from './info/spalte';
-import { remPx, useFensterbreite, useSchmal } from './fenster';
+import { infoUmschalten } from './info/infoWahl';
+import { useFokusWunsch } from './info/useFokusWunsch';
+import { useFensterbreite, useSchmal } from './fenster';
 import { nextScene, stopCinema } from './cinemaControl';
 import { beendeEreignis } from './ereignisse/ablauf';
 import { useWerkzeug } from './werkzeug';
@@ -18,6 +20,7 @@ import { Datumswahl, aufJetzt } from './Datumswahl';
 import { Laufrichtung } from './Laufrichtung';
 import { Regler } from './Regler';
 import { Symbol } from './Symbol';
+import { Textknopf } from './Textknopf';
 import { KNOPF } from './stil';
 
 /** Reglerbereich: eine Sekunde bis tausend Jahre je Sekunde (Zwilling in store/pruefer.ts). */
@@ -35,9 +38,8 @@ const rateZuRegler = (rate: number): number =>
 
 /** So viel Breite in px braucht die Leiste mit allen Bedienelementen. */
 const VOLLE_BREITE_PX = 690;
-/** Abstand zum Fensterrand (--spacing-rand) und zum Infotext. */
+/** Abstand zum Fensterrand (--spacing-rand). */
 const RAND_PX = 18;
-const ABSTAND_PX = 10;
 
 /**
  * Laufende Zeit, höchstens viermal je Sekunde (useLiveJd). Nur die Bausteine
@@ -138,8 +140,29 @@ function Lauf({ eng }: { eng: boolean }): React.JSX.Element {
   );
 }
 
-function Vorstellung({ titel, eng, kino, beenden }: {
-  titel: string; eng: boolean; kino: boolean; beenden: () => void;
+/** Öffnet und schließt den Text zu Szene oder Ereignis; er kommt dort nicht von selbst. */
+function Textsymbol({ offen }: { offen: boolean }): React.JSX.Element {
+  const ref = useRef<HTMLButtonElement>(null);
+  useFokusWunsch('knopf', ref);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-label={t('info.text')}
+      aria-expanded={offen}
+      title={`${t('info.text')} (I)`}
+      onClick={infoUmschalten}
+      className={`grid h-10 w-11 flex-none place-items-center rounded-[10px] border border-transparent ${
+        offen ? 'bg-sonne-matt text-sonne' : 'text-leise hover:bg-white/5 hover:text-schrift'
+      }`}
+    >
+      <Symbol name="text" />
+    </button>
+  );
+}
+
+function Vorstellung({ titel, eng, kino, infoOffen, beenden }: {
+  titel: string; eng: boolean; kino: boolean; infoOffen: boolean; beenden: () => void;
 }): React.JSX.Element {
   const { text, warnung } = useZeitpunkt();
   return (
@@ -154,6 +177,7 @@ function Vorstellung({ titel, eng, kino, beenden }: {
         </span>
       </div>
       <span role="alert" className="sr-only">{warnung}</span>
+      <Textsymbol offen={infoOffen} />
       {kino ? (
         <button type="button" title={`${t('cinema.next')} (N)`} className={`${KNOPF} flex-none`} onClick={nextScene}>
           {t('time.next')}
@@ -207,7 +231,7 @@ export function Zeitleiste(): React.JSX.Element | null {
 
   if (schmal && bogen && !vorstellung) return null;
 
-  const infoPx = !schmal && info.offen ? info.breite * remPx() + ABSTAND_PX : 0;
+  const infoPx = info.platzPx;
   const eng = schmal || (fensterbreite !== null && fensterbreite - 2 * RAND_PX - infoPx < VOLLE_BREITE_PX);
   const lage = !schmal ? '' : bogen ? 'ueber-bogen' : teilen ? 'neben-teilen' : '';
   const beenden = (): void => {
@@ -218,6 +242,7 @@ export function Zeitleiste(): React.JSX.Element | null {
 
   return (
     <div className={`zeitbereich ${lage}`} style={{ '--infoplatz': `${infoPx}px` } as CSSProperties}>
+      {info.offen || vorstellung || (schmal && teilen) ? null : <Textknopf />}
       <div
         ref={leiste}
         role="group"
@@ -233,6 +258,7 @@ export function Zeitleiste(): React.JSX.Element | null {
               : t(`ereignis.art.${ereignis?.art}`)}
             eng={eng}
             kino={kino}
+            infoOffen={info.offen}
             beenden={beenden}
           />
         ) : <Lauf eng={eng} />}

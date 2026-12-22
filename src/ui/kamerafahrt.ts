@@ -11,6 +11,8 @@ import { SYSTEM_THEMA } from '../data/themen';
 import { letztePose } from '../render/camera/controller';
 import { begrenze, kugelUm } from '../render/camera/flug';
 import type { GezeigtePose } from '../render/camera/flug';
+import { bildmitteZiel } from './bildmitte';
+import { infoOffenJetzt, useInfoWahl } from './info/infoWahl';
 
 // FOKUS_FAKTOR, FOKUS_MIN_KM und fokusAbstand stehen in sim/scale.ts (dort
 // auch von store/deeplink.ts genutzt); hier nur durchgereicht, damit
@@ -106,11 +108,12 @@ export function fahrtAbbrechen(): void {
  * nutzen dieselbe Funktion (Entwurf 4c §5.3). Die Kamera wechselt in den
  * Modus Geheftet. Ein gewähltes Thema verfällt, auch wenn das Ziel gleich
  * bleibt: Der Klick auf die Sonne nach der Systemansicht zeigt den
- * Sonnentext.
+ * Sonnentext. Die Auswahl öffnet den Infotext (./info/infoWahl.ts).
  */
 export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
   const body = bodyIndex[id];
   if (body === undefined) return;
+  useInfoWahl.setState({ gewaehlt: true });
   // Im Himmelsmodus richtet ein Klick den Blick aus, statt zu fahren; nur die
   // Erde selbst ist von innen nicht zu sehen und führt hinaus.
   if (useStore.getState().camera.mode === 'geozentrisch' && id !== 'earth') {
@@ -128,14 +131,29 @@ export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
 }
 
 /**
+ * Kleinere Seite der freien Fläche im Verhältnis zur Fensterhöhe; ohne offenen
+ * Infotext das Seitenverhältnis des Fensters, höchstens 1. Die Canvas füllt
+ * das Fenster.
+ */
+function freiesSeitenverhaeltnis(): number {
+  if (typeof window === 'undefined') return 1;
+  const v = infoOffenJetzt() ? bildmitteZiel() : { x: 0, y: 0 };
+  const breite = window.innerWidth - 2 * Math.abs(v.x);
+  const hoehe = window.innerHeight - 2 * Math.abs(v.y);
+  return Math.min(breite, hoehe) / Math.max(window.innerHeight, 1);
+}
+
+/**
  * Draufsicht auf das ganze Sonnensystem für die Wurzelzeile des Objektbaums:
  * Ziel Sonne, Abstand nach `systemAbstand`, die Elevation gleitet mit dem
  * Abstand in den Blick von oben. Sonst wie `fahreZu`. Das Infopanel zeigt
- * danach das Thema Sonnensystem (Entwurf 4c §3.3, Nachtrag 4c-4).
+ * danach das Thema Sonnensystem (Entwurf 4c §3.3, Nachtrag 4c-4); von selbst
+ * öffnet es sich dafür nicht. Bleibt es offen, passt das System in die freie
+ * Fläche.
  */
 export function fahreZuSystem(optionen: FahrtOptionen = {}): void {
-  // Die Canvas füllt das Fenster, ihr Seitenverhältnis ist das des Fensters.
-  const seiten = typeof window === 'undefined' ? 1 : window.innerWidth / Math.max(window.innerHeight, 1);
+  useInfoWahl.setState({ gewaehlt: false });
+  const seiten = freiesSeitenverhaeltnis();
   fahre('sun', (jd, scale) => systemAbstand(jd, scale, seiten), () => ({ elevation: DRAUFSICHT_ELEVATION }), SYSTEM_THEMA, optionen);
 }
 

@@ -91,7 +91,7 @@ function fakeContext(): import('./renderer').RenderContext {
       getPixelRatio: () => 1, capabilities: { maxTextureSize: 16384 },
     } as unknown as THREE.WebGLRenderer,
     resize: () => {},
-    setPixelRatioCap: () => {},
+    setBildmitte: () => {}, setPixelRatioCap: () => {},
     afterResize: null,
     dispose: () => {},
   };

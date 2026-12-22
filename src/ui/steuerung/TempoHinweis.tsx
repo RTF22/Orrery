@@ -23,7 +23,7 @@ export const HINWEIS_MS = 1500;
  * Eingabe für den Ruhewächter der Minileiste (`ui/idle.ts`, dieselbe Liste an
  * Ereignissen inklusive `wheel`), die Leiste ist also in genau diesem
  * Augenblick sichtbar. Der Hinweis steht dann über ihr, damit sich beide nicht
- * überlappen. Mit Oberfläche steht er über der Zeit am unteren Rand.
+ * überlappen. Mit Oberfläche steht er über der Zeit und dem Knopf „Text lesen“ am unteren Rand.
  */
 export function TempoHinweis(): React.JSX.Element {
   const [wert, setWert] = useState<number | null>(null);
@@ -43,7 +43,7 @@ export function TempoHinweis(): React.JSX.Element {
   }, []);
 
   const sichtbar = wert !== null;
-  const lage = versteckt ? 'bottom-16' : 'bottom-36';
+  const lage = versteckt ? 'bottom-16' : 'bottom-48';
   return (
     <div
       role="status"

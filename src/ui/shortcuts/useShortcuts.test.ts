@@ -168,9 +168,9 @@ describe('handleShortcut', () => {
 
   it('schaltet das Infopanel mit I um', () => {
     expect(handleShortcut('i')).toBe(true);
-    expect(useStore.getState().ui.panels.info).toBe(false);
-    handleShortcut('i');
     expect(useStore.getState().ui.panels.info).toBe(true);
+    handleShortcut('i');
+    expect(useStore.getState().ui.panels.info).toBe(false);
   });
 
   it('kippt im Kompaktmodus den Infobogen statt ui.panels.info', () => {

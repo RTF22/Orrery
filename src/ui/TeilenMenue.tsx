@@ -9,6 +9,7 @@ import { grobJetzt } from './infokarte/geraet';
 import { useGrob } from './fenster';
 import { useSitzungMerken } from './useSitzungMerken';
 import { Schalter } from './Schalter';
+import { useInfoWahl } from './info/infoWahl';
 import { AnsichtenPanel } from './panels/AnsichtenPanel';
 import { KNOPF, listenZeile } from './stil';
 
@@ -91,6 +92,7 @@ export function TeilenMenue(): React.JSX.Element {
     // schon gewähltes Sonnensystem gleich bliebe, und der Themenverfall
     // (ui/info/themaVerfall.ts) verwürfe es.
     if (cinemaAktiv()) stopCinema();
+    useInfoWahl.setState({ gewaehlt: false });
     replaceAll(zurueckgesetzt(useStore.getState(), dateToJd(new Date())));
   };
 

@@ -24,6 +24,21 @@ describe('LupenHinweis', () => {
     rerender(<LupenHinweis />);
     expect(container.textContent).toBe('');
   });
+  it('steht mittig neben dem Infotext und weicht dem Suchfeld nach unten', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 12 } });
+    const breite = window.innerWidth;
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1400 });
+      const { rerender } = render(<LupenHinweis />);
+      const hinweis = screen.getByRole('status');
+      expect(hinweis.classList).toContain('top-3');
+      rerender(<LupenHinweis infoPx={394} />);
+      expect(hinweis.style.left).toBe('calc(0.5 * (100% - 412px))');
+      expect(hinweis.classList).toContain('top-[4.25rem]');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: breite });
+    }
+  });
   it('weicht einem Fenster, das er überdecken würde', () => {
     useStore.getState().setCamera({ mode: 'geozentrisch', geo: { ...DEFAULT_STATE.camera.geo, lupe: 12 } });
     const { container } = render(<LupenHinweis verdeckt />);

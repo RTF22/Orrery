@@ -42,11 +42,11 @@ export function istGrob(): boolean {
 }
 
 /**
- * Ist das Infopanel offen? Ohne gespeicherten Wert gilt es auf breiten
- * Bildschirmen als offen, auf schmalen als zu (Entwurf 4c §3.4) — dieselbe
- * Regel für die Taste I (`ui/shortcuts/useShortcuts.ts`) wie für die
- * Komponente selbst (`InfoPanel.tsx`).
+ * Ist der Infotext auf breiten Bildschirmen offen? Zuerst gilt die
+ * gespeicherte Wahl, sonst öffnet ihn eine Auswahl (`gewaehlt`), außer
+ * während einer Vorstellung (Kino oder Ereignis). Dieselbe Regel für die
+ * Anzeige (`./spalte`) wie für die Taste I (`./infoWahl`).
  */
-export function infoOffen(panels: Record<string, boolean>, schmal: boolean): boolean {
-  return panels[INFO_PANEL] ?? !schmal;
+export function infoOffen(panels: Record<string, boolean>, gewaehlt: boolean, vorstellung: boolean): boolean {
+  return panels[INFO_PANEL] ?? (gewaehlt && !vorstellung);
 }

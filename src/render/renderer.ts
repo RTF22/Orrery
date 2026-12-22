@@ -5,6 +5,13 @@ export interface RenderContext {
   camera: THREE.PerspectiveCamera;
   scene: THREE.Scene;
   resize: () => void;
+  /**
+   * Rückt die Bildmitte um so viele CSS-Pixel nach rechts und unten, damit der
+   * angeblickte Punkt in der Fläche neben dem Infotext liegt. Verschoben wird
+   * nur der Bildausschnitt: Bildwinkel und Maßstab bleiben. Alles, was mit der
+   * Projektionsmatrix der Kamera rechnet, folgt von selbst.
+   */
+  setBildmitte: (xPx: number, yPx: number) => void;
   /** Deckel der Qualitätsstufe für die Pixeldichte (siehe app/quality.ts). */
   setPixelRatioCap: (cap: number) => void;
   /**
@@ -81,8 +88,19 @@ export function createRenderer(canvas: HTMLCanvasElement): RenderContext {
     renderer, camera, scene,
     afterResize: null,
     resize: () => { /* unten ersetzt */ },
+    setBildmitte: () => { /* unten ersetzt */ },
     setPixelRatioCap: () => { /* unten ersetzt */ },
     dispose: () => { /* unten ersetzt */ },
+  };
+
+  const mitte = { x: 0, y: 0 };
+  const groesse = { breite: 1, hoehe: 1 };
+  const projektionStellen = (): void => {
+    const { breite, hoehe } = groesse;
+    camera.aspect = breite / hoehe;
+    if (mitte.x === 0 && mitte.y === 0) camera.clearViewOffset();
+    // Der Ausschnitt wandert gegen die Bildmitte.
+    else camera.setViewOffset(breite, hoehe, -mitte.x, -mitte.y, breite, hoehe);
   };
 
   const resize = (): void => {
@@ -96,12 +114,19 @@ export function createRenderer(canvas: HTMLCanvasElement): RenderContext {
     // sonst bei der alten Auflösung — sichtbar unscharf oder unnötig teuer.
     renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, deckel));
     renderer.setSize(b.width, b.height, false);
-    camera.aspect = b.width / Math.max(b.height, 1);
-    camera.updateProjectionMatrix();
+    groesse.breite = b.width;
+    groesse.hoehe = Math.max(b.height, 1);
+    projektionStellen();
     kontext.afterResize?.();
   };
 
   kontext.resize = resize;
+  kontext.setBildmitte = (xPx, yPx) => {
+    if (xPx === mitte.x && yPx === mitte.y) return;
+    mitte.x = xPx;
+    mitte.y = yPx;
+    projektionStellen();
+  };
   kontext.setPixelRatioCap = (cap: number) => {
     deckel = cap;
     resize();

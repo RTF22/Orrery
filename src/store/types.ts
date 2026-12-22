@@ -144,9 +144,10 @@ export interface AppState {
     language: 'de' | 'en';
     /**
      * Infopanel (Entwurf 4c §4.6): Niveaustufe der Texte, Breite der
-     * rechten Spalte in rem, Anteil des oberen Segments (0,2 bis 0,9) und
+     * rechten Spalte in rem und
      * ein per Verweis gewähltes Thema, das bis zum nächsten Ziel- oder
-     * Szenenwechsel den Text stellt.
+     * Szenenwechsel den Text stellt. `teilung` ist ohne Wirkung und bleibt
+     * für alte Sitzungen und Ansichten lesbar.
      */
     info: { niveau: Niveau; breiteRem: number; teilung: number; thema: string | null };
     /** Breite der früheren linken Seitenleiste in rem; ohne Wirkung, bleibt für alte Sitzungen lesbar. */

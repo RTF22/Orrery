@@ -159,7 +159,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   display: flex;
   flex-direction: column;
   width: 304px;
-  max-height: calc(100% - 200px);
+  /* Unten bleiben die Zeitleiste und der Knopf „Text lesen“ frei. */
+  max-height: calc(100% - 222px);
   animation: fenster-auf .3s cubic-bezier(.2, .75, .25, 1);
 }
 .teilenfenster {
@@ -177,7 +178,24 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   right: var(--spacing-rand);
   bottom: var(--spacing-rand);
 }
-.info-reiter { writing-mode: vertical-rl; }
+.info-panel { height: 100%; animation: info-auf .5s cubic-bezier(.2, .75, .25, 1); }
+@keyframes info-auf { from { opacity: 0; transform: translateX(24px); } }
+/* Farbstreifen des Körpers (--koerperfarbe). */
+.info-streifen { flex: none; height: 3px; background: linear-gradient(to right, var(--koerperfarbe), transparent); }
+.info-panel details { border-top: 1px solid var(--color-linie); }
+.info-panel summary { padding: 10px 0; color: var(--color-leise); font-size: 13px; cursor: pointer; }
+.info-panel summary:hover { color: var(--color-schrift); }
+.textknopf {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 22px;
+  font-size: 13.5px;
+}
+.textknopf svg { width: 16px; }
 /* Hülle der Zeitleiste: die freie Breite neben dem Infotext (--infoplatz). */
 .zeitbereich {
   position: absolute;
@@ -282,10 +300,13 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
     border-radius: 16px 16px 0 0;
     animation: bogen-auf .35s cubic-bezier(.2, .75, .25, 1);
   }
-  /* Über der Leiste steht die Zeit, darüber der Reiter „Info“ links und
-     „orrery3d.de ↗“ rechts. */
-  .infospalte { top: auto; right: auto; bottom: calc(var(--leistenhoehe) + 68px); left: 10px; }
-  .info-reiter { padding-inline: .75rem; writing-mode: horizontal-tb; }
+  /* Kennzahlen dichter: Der Text beginnt sonst erst unter dem Bogenrand. */
+  .info-panel .kennzahlen { row-gap: 6px; line-height: 1.25; }
+  .info-panel details a { display: inline-flex; flex-direction: column; justify-content: center; min-width: 44px; min-height: 44px; }
+  .info-panel details a[data-quelle] { display: flex; }
+  .textknopf { height: 44px; }
+  /* Im iframe steht rechts daneben „orrery3d.de ↗“. */
+  .eingebettet .textknopf { align-self: flex-start; max-width: calc(100% - 9rem); }
   .zeitbereich { right: 10px; bottom: calc(var(--leistenhoehe) + 10px); left: 10px; }
   .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 46vh + 8px); }
   .datumswahl { max-height: calc(100dvh - var(--leistenhoehe) - 82px); }
@@ -304,6 +325,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   /* „Beenden“ steht neben dem Bogen links oder dem Teilen-Menü rechts. */
   .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 10px); left: calc(min(24rem, 52vw) + 8px); }
   .zeitbereich.neben-teilen { right: 322px; }
+  /* Aus der Bildmitte; im iframe bleibt die Seite rechts frei. */
+  .textknopf { align-self: flex-end; }
   .neben-teilen .datumswahl { left: 0; transform: none; }
   .teilenfenster { max-height: calc(100% - 76px - var(--leistenhoehe)); }
 }
@@ -415,9 +438,10 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   .suche input::-webkit-search-cancel-button { display: none; }
   .ui-ebene summary { min-height: 44px; padding-block: 12px; }
   .werkzeugfenster a { display: flex; align-items: center; min-height: 44px; }
+  .info-panel details a { display: inline-flex; flex-direction: column; justify-content: center; min-width: 44px; min-height: 44px; }
+  .info-panel details a[data-quelle] { display: flex; }
   .ui-ebene input[type="checkbox"] { width: 24px; height: 24px; }
   .ui-ebene [role="separator"][aria-orientation="vertical"] { width: 24px; }
-  .ui-ebene [role="separator"][aria-orientation="horizontal"] { height: 24px; }
 }
 
 /* Weniger Bewegung: Übergänge und Einblendungen enden sofort. */

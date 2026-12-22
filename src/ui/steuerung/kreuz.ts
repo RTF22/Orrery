@@ -10,9 +10,10 @@ import { zeigerAusgeblendet } from '../idle';
 /** Durchmesser des Rings samt Kontur. */
 export const KREUZ_PX = 24;
 
-export interface Leinwand { breite: number; hoehe: number }
+/** `mitte`: Bildmitte, falls sie neben der Fenstermitte liegt (ui/bildmitte.ts). */
+export interface Leinwand { breite: number; hoehe: number; mitte?: { x: number; y: number } }
 
-/** Null, solange das Kreuz nie bewegt wurde: dann steht es in der Mitte. */
+/** Null, solange das Kreuz nicht bewegt wurde: Dann steht es in der Bildmitte und folgt ihr. */
 let lage: { x: number; y: number } | null = null;
 let an = false;
 let element: HTMLElement | null = null;
@@ -23,7 +24,7 @@ const klemme = (wert: number, max: number): number => Math.min(Math.max(wert, 0)
 
 /** Lage in der Leinwand; nach einer Verkleinerung an den Rand geklemmt. */
 export function kreuzLage(l: Leinwand): { x: number; y: number } {
-  if (lage === null) return { x: l.breite / 2, y: l.hoehe / 2 };
+  if (lage === null) return { x: l.mitte?.x ?? l.breite / 2, y: l.mitte?.y ?? l.hoehe / 2 };
   return { x: klemme(lage.x, l.breite), y: klemme(lage.y, l.hoehe) };
 }
 
@@ -32,8 +33,8 @@ export function kreuzBewegen(dx: number, dy: number, l: Leinwand): void {
   lage = { x: klemme(p.x + dx, l.breite), y: klemme(p.y + dy, l.hoehe) };
 }
 
-export function kreuzMitte(l: Leinwand): void {
-  lage = { x: l.breite / 2, y: l.hoehe / 2 };
+export function kreuzMitte(): void {
+  lage = null;
 }
 
 export function kreuzZeigen(): void { an = true; }

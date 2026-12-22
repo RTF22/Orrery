@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { bildmitteMelden, bildmitteZuruecksetzen } from './bildmitte';
 import {
   fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, fokusAbstand, systemAbstand, FAHRT_MS,
   SYSTEM_RAND, DRAUFSICHT_ELEVATION, ankunftsWinkel,
@@ -360,6 +361,22 @@ describe('fahreZuSystem', () => {
     const seiten = window.innerWidth / window.innerHeight;
     expect(camera.distance / systemAbstand(time.jd, scale, seiten)).toBeCloseTo(1, 9);
     expect(fahrtLaeuft()).toBe(false);
+  });
+
+  it('passt das System in die Fläche neben einem offen gehaltenen Infotext', () => {
+    const p = planer();
+    bildmitteMelden('rechts', { x: -window.innerWidth / 4, y: 0 }, 0);
+    try {
+      useStore.getState().setUi({ panels: { info: true } });
+      fahreZuSystem(p.optionen);
+      p.vor(FAHRT_MS);
+      const { camera, scale, time } = useStore.getState();
+      const frei = window.innerWidth / 2 / window.innerHeight;
+      expect(frei).toBeLessThan(1);
+      expect(camera.distance / systemAbstand(time.jd, scale, frei)).toBeCloseTo(1, 9);
+    } finally {
+      bildmitteZuruecksetzen();
+    }
   });
 
   it('beendet ein laufendes Kino', () => {

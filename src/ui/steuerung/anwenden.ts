@@ -373,7 +373,7 @@ function kreuzTakt(dt: number, u: SteuerungUmgebung, pad: PadTakt): void {
     const r = bild.absicht.rechts;
     const weg = leinwand.hoehe * KREUZ_HOEHEN_JE_S * dt;
     if (r.x !== 0 || r.y !== 0) kreuzBewegen(r.x * weg, r.y * weg, leinwand);
-    if (bild.flanken.includes(PAD.R3)) kreuzMitte(leinwand);
+    if (bild.flanken.includes(PAD.R3)) kreuzMitte();
   }
   if (pad.getrennt) kreuzAusblenden();
   if (kreuzSichtbar()) {

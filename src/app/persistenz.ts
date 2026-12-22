@@ -71,6 +71,11 @@ export function startZustand(u: StartUmgebung): AppState {
   return state;
 }
 
+/** Nennt der Link ein Ziel? Dann gilt es als ausgewählt (ui/info/infoWahl.ts). */
+export function linkMitZiel(patch: Plain | null): boolean {
+  return patch !== null && istPlain(patch.camera) && typeof patch.camera.targetId === 'string';
+}
+
 export interface EreignisZiel {
   addEventListener(typ: 'pagehide', h: () => void): void;
   removeEventListener(typ: 'pagehide', h: () => void): void;

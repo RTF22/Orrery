@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { useInfoWahl } from './info/infoWahl';
 import { TeilenMenue } from './TeilenMenue';
 import { setSprache } from './i18n';
 import { useStore, DEFAULT_STATE } from '../store';
@@ -180,7 +181,9 @@ describe('TeilenMenue: Link kopieren und Zurücksetzen', () => {
     useStore.getState().setDisplay({ nightFill: 0.4 });
     useStore.getState().toggleVisible('mars');
     render(<TeilenMenue />);
+    useInfoWahl.setState({ gewaehlt: true });
     fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
+    expect(useInfoWahl.getState().gewaehlt).toBe(false);
     const s = useStore.getState();
     expect(s.display.nightFill).toBe(0.12);
     expect(s.scale.sizeScale).toBe(DEFAULT_STATE.scale.sizeScale);

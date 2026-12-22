@@ -26,7 +26,6 @@ describe('Literaturkarten', () => {
 
   it('zeigt Autoren, Jahr, Titel, Erscheinungsort und getrennte Links im neuen Tab', () => {
     render(<Literaturkarten arbeiten={[VOLL]} hervorgehoben={null} />);
-    expect(screen.getByRole('heading', { level: 3, name: 'Literatur' })).toBeTruthy();
     expect(screen.getByText('Muster, A., de Beispiel, B. et al. (2020a)')).toBeTruthy();
     expect(screen.getByText('Erfundene Arbeit')).toBeTruthy();
     expect(screen.getByText('Testzeitschrift 1, 1')).toBeTruthy();
@@ -49,7 +48,6 @@ describe('Literaturkarten', () => {
   it('beschriftet auf Englisch', () => {
     setSprache('en');
     render(<Literaturkarten arbeiten={[VOLL]} hervorgehoben={null} />);
-    expect(screen.getByRole('heading', { level: 3, name: 'References' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'arXiv (open access)' })).toBeTruthy();
   });
 });

@@ -9,6 +9,7 @@ import { stopCinema } from './cinemaControl';
 import { fahrtAbbrechen, fahrtLaeuft } from './kamerafahrt';
 import { GROB_ABFRAGE, QUER_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
 import { IDLE_HIDE_SEC } from './idle';
+import { useInfoWahl } from './info/infoWahl';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
@@ -35,6 +36,7 @@ function kompakt(quer = false): void {
 
 beforeEach(() => {
   useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  useInfoWahl.setState({ gewaehlt: false, fokusWunsch: null });
   useMusikStand.setState({ verfuegbar: false, aktuell: null });
 });
 afterEach(() => {
@@ -71,11 +73,12 @@ describe('App', () => {
     expect(screen.getByRole('region', { name: 'Kamera' })).toBe(werk);
   });
 
-  it('zeigt breit trotz vorher offenem Infobogen das Infopanel nach ui.panels', () => {
+  it('zeigt breit trotz vorher offenem Infobogen den Infotext nach ui.panels', () => {
+    useStore.getState().setUi({ panels: { ...DEFAULT_STATE.ui.panels, info: true } });
     const stelle = fenster(true);
     render(<App />);
     expect(document.querySelector('.info-panel')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
+    fireEvent.click(screen.getByRole('button', { name: /Text lesen$/ }));
     expect(document.querySelector('.info-panel.bogen')).not.toBeNull();
     stelle(false);
     expect(document.querySelector('.info-panel')).not.toBeNull();
@@ -86,7 +89,7 @@ describe('App', () => {
     kompakt();
     render(<App />);
     expect(document.querySelector('.zeitleiste')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
+    fireEvent.click(screen.getByRole('button', { name: /Text lesen$/ }));
     expect(document.querySelectorAll('.bogen')).toHaveLength(1);
     expect(document.querySelector('.zeitleiste')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Kino' }));
@@ -101,7 +104,7 @@ describe('App', () => {
     const vorher = structuredClone(useStore.getState().ui.panels);
     kompakt();
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
+    fireEvent.click(screen.getByRole('button', { name: /Text lesen$/ }));
     expect(useStore.getState().ui.panels).toEqual(vorher);
   });
 
@@ -269,12 +272,15 @@ describe('jede Funktion ist erreichbar', () => {
     for (const n of w.links ?? []) pruefe(n, f.getByRole('link', { name: n }));
   });
 
-  it('außerhalb der Werkzeuge: Zeit, Sprache, Hilfe und Infopanel', () => {
+  it('außerhalb der Werkzeuge: Zeit, Sprache, Hilfe und Infotext', () => {
+    useStore.getState().setInfo({ thema: 'sonnensystem' });
     render(<App />);
-    for (const n of ['Pause', 'Sprache umschalten: DE', 'Info und Hilfe', 'Infopanel ausblenden']) {
+    for (const n of ['Pause', 'Sprache umschalten: DE', 'Info und Hilfe', 'Das Sonnensystem: Text lesen']) {
       expect(screen.getByRole('button', { name: n })).toBeTruthy();
     }
     expect(screen.getByRole('slider', { name: 'Geschwindigkeit' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Das Sonnensystem: Text lesen' }));
+    expect(screen.getByRole('button', { name: 'Infotext schließen' })).toBeTruthy();
     // Neben dem offenen Infotext ist es bei 1024 px eng: Der Rest steht einen Klick tiefer.
     fireEvent.click(screen.getByRole('button', { name: /^Datum:/ }));
     for (const n of ['Rückwärts', 'Vorwärts', 'Jetzt']) expect(screen.getByRole('button', { name: n })).toBeTruthy();

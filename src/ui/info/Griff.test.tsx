@@ -5,7 +5,7 @@ import { Griff } from './Griff';
 
 const breite = (onWert: (w: number) => void, wert = 24) => (
   <Griff
-    richtung="senkrecht" wert={wert} min={18} max={60} schritt={1} label="Breite"
+    wert={wert} min={18} max={60} schritt={1} label="Breite"
     ausVersatz={(start, dx) => start - dx / 16} onWert={onWert}
   />
 );
@@ -61,22 +61,5 @@ describe('Griff', () => {
     fireEvent.pointerUp(griff, { pointerId: 1 });
     fireEvent.pointerMove(griff, { clientX: 100, pointerId: 1 });
     expect(onWert).toHaveBeenCalledTimes(2);
-  });
-
-  it('waagerecht: Pfeil hoch verkleinert, Pfeil runter vergrößert', () => {
-    const onWert = vi.fn();
-    render(
-      <Griff richtung="waagerecht" wert={0.5} min={0.2} max={0.9} schritt={0.05} label="Teilung"
-        ausVersatz={(start, dy) => start + dy / 400} onWert={onWert} />,
-    );
-    const griff = screen.getByRole('separator', { name: 'Teilung' });
-    expect(griff.getAttribute('aria-orientation')).toBe('horizontal');
-    fireEvent.keyDown(griff, { key: 'ArrowUp' });
-    expect(onWert).toHaveBeenLastCalledWith(0.45);
-    fireEvent.keyDown(griff, { key: 'ArrowDown' });
-    expect(onWert).toHaveBeenLastCalledWith(0.55);
-    fireEvent.pointerDown(griff, { clientY: 300, pointerId: 2, button: 0 });
-    fireEvent.pointerMove(griff, { clientY: 340, pointerId: 2 });
-    expect(onWert).toHaveBeenLastCalledWith(0.6);
   });
 });

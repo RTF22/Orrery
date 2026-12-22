@@ -9,6 +9,7 @@ import { useWerkzeug } from './werkzeug';
 import { useQuer, useSchmal } from './fenster';
 import { Zeitleiste } from './Zeitleiste';
 import { InfoPanel } from './info/InfoPanel';
+import { useInfoSpalte } from './info/spalte';
 import { useShortcuts } from './shortcuts/useShortcuts';
 import { oberflaecheSichtbar, useIdleHide } from './idle';
 import { Minileiste, KnopfZurueck } from './Minileiste';
@@ -34,12 +35,14 @@ export function App(): React.JSX.Element {
   const schmal = useSchmal();
   const quer = useQuer();
   const versteckt = useStore((s) => s.ui.hidden);
+  const eingebettet = useStore((s) => s.ui.eingebettet);
   const laeuftKino = useStore((s) => s.cinema.running);
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
   const karteOffen = infoOffen || steuerOffen;
   const bogenOffen = useWerkzeug((s) => s.infoBogen || (s.offen !== null && s.offen !== 'teilen'));
   const teilenOffen = useWerkzeug((s) => s.offen === 'teilen');
+  const infoPx = useInfoSpalte().platzPx;
   // Solange der Film läuft, darf der Bildschirm nicht abschalten.
   useWakeLock(laeuftKino);
 
@@ -58,7 +61,7 @@ export function App(): React.JSX.Element {
     <>
       {sichtbar ? (
         <div
-          className="ui-ebene pointer-events-none fixed inset-0 text-schrift"
+          className={`ui-ebene pointer-events-none fixed inset-0 text-schrift ${eingebettet ? 'eingebettet' : ''}`}
           inert={karteOffen}
         >
           <div className="kopf">
@@ -82,7 +85,7 @@ export function App(): React.JSX.Element {
           aufzurufen. Im Kompaktmodus liegt am unteren Rand die
           Werkzeugleiste — der Knopf zurück rückt dann darüber. */}
       <Minileiste untaetig={untaetig} />
-      <LupenHinweis verdeckt={hinweisVerdeckt} />
+      <LupenHinweis verdeckt={hinweisVerdeckt} infoPx={sichtbar ? infoPx : 0} />
       {/* Mit Oberfläche nennt die Zeitleiste das Ereignis. */}
       {sichtbar ? null : <EreignisHinweis />}
       <KnopfZurueck ueberLeiste={sichtbar && schmal} />

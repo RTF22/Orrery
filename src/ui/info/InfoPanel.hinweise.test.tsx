@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { InfoPanel } from './InfoPanel';
+import { useInfoWahl } from './infoWahl';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { setSprache } from '../i18n';
 import { fahrtAbbrechen } from '../kamerafahrt';
@@ -20,6 +21,7 @@ vi.mock('../../data/texte', async (importOriginal) => {
 beforeEach(() => {
   fahrtAbbrechen();
   useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+  useInfoWahl.setState({ gewaehlt: true });
   setSprache('de');
   vi.mocked(textVorhanden).mockImplementation(() => false);
 });

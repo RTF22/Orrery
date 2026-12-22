@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useStore, DEFAULT_STATE } from '../store';
+import { fragmentAuswerten } from '../store/deeplink';
 import { encodePatch } from '../store/serialize';
 import { SCHLUESSEL_SITZUNG, SCHLUESSEL_MERKEN, sitzungSchreiben } from '../store/persist';
-import { startZustand, sicherungStarten } from './persistenz';
+import { linkMitZiel, startZustand, sicherungStarten } from './persistenz';
 import type { StartUmgebung, EreignisZiel } from './persistenz';
 import { ablageFake } from '../test/ablageFake';
 import { J2000, JD_MIN } from '../sim/time';
@@ -29,6 +30,14 @@ describe('startZustand', () => {
     expect(startZustand(umgebung({ ablage })).ui.info.thema).toBeNull();
     const link = umgebung({ hash: '#p=' + encodePatch({ camera: { targetId: 'mars' } }) });
     expect(startZustand(link).ui.info.thema).toBeNull();
+  });
+
+  it('erkennt einen Link mit Ziel, auch mit der Sonne', () => {
+    const patch = (hash: string) => fragmentAuswerten(hash, J2000)?.patch ?? null;
+    expect(linkMitZiel(patch('#body=mars'))).toBe(true);
+    expect(linkMitZiel(patch('#body=sun'))).toBe(true);
+    expect(linkMitZiel(patch('#p=' + encodePatch({ camera: { targetId: 'mars' } })))).toBe(true);
+    for (const h of ['', '#lang=en', '#date=2027-08-02', '#body=vulcan', '#view=geo']) expect(linkMitZiel(patch(h))).toBe(false);
   });
 
   it('nimmt das Fragment vor der Sitzung und entfernt es', () => {

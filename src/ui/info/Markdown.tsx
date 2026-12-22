@@ -81,7 +81,7 @@ function Inlines({ kinder, onVerweis }: { kinder: Inline[]; onVerweis: (v: Verwe
 
 const UEBERSCHRIFT_KLASSE = {
   1: 'text-base font-semibold',
-  2: 'mt-1 text-sm font-semibold',
+  2: 'mt-2 text-[15px] font-semibold',
   3: 'mt-1 text-sm font-medium opacity-90',
 } as const;
 
@@ -149,7 +149,7 @@ export function Markdown({ text, onVerweis, titelAusblenden = false }: Props): R
   }, [text, titelAusblenden]);
 
   return (
-    <div className="flex flex-col gap-2 text-sm leading-relaxed">
+    <div className="flex flex-col gap-3 text-sm leading-[1.62]">
       {bloecke.map((block, i) => <Blockknoten key={i} block={block} onVerweis={onVerweis} />)}
     </div>
   );

@@ -15,7 +15,7 @@ import { QUALITY_SETTINGS } from './quality';
 import { ablageHolen } from '../store/persist';
 import { fragmentAuswerten } from '../store/deeplink';
 import { dateToJd } from '../sim/time';
-import { sicherungStarten, startZustand } from './persistenz';
+import { linkMitZiel, sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
 import { starteSzene } from '../ui/cinemaControl';
@@ -25,6 +25,8 @@ import { grobJetzt, laeuftAlsApp } from '../ui/infokarte/geraet';
 import { fahreZu } from '../ui/kamerafahrt';
 import { erstelleTippZiel } from '../ui/tippZiel';
 import { zeigerAusgeblendet } from '../ui/idle';
+import { bildmitteBei } from '../ui/bildmitte';
+import { useInfoWahl } from '../ui/info/infoWahl';
 import { themaVerfallStarten } from '../ui/info/themaVerfall';
 import { musikStarten } from './musik';
 import { steuerungTakt, tempoAendern } from '../ui/steuerung/anwenden';
@@ -116,7 +118,12 @@ function App(): React.JSX.Element {
       tasten: tastatur.stand,
       letztePose,
       pad: padLeserErstellen({ isSecureContext: window.isSecureContext, navigator }),
-      leinwand: () => ({ breite: window.innerWidth, hoehe: window.innerHeight }),
+      leinwand: () => {
+        const breite = window.innerWidth;
+        const hoehe = window.innerHeight;
+        const v = bildmitteBei(performance.now());
+        return { breite, hoehe, mitte: { x: breite / 2 + v.x, y: hoehe / 2 + v.y } };
+      },
       zeiger: (zeiger) => { szene.setZeiger(zeiger); },
       trefferBei: (x, y) => szene.trefferBei(x, y, 'pad'),
     };
@@ -140,6 +147,8 @@ function App(): React.JSX.Element {
       // §7): Sonst höben im Kino vorbeiziehende Bahnen und Monde sich hervor. Die
       // nächste Mausbewegung meldet den Zeiger über onZeiger neu.
       if (zeigerAusgeblendet()) szene.setZeiger(null);
+      const versatz = bildmitteBei(performance.now());
+      ctx.setBildmitte(versatz.x, versatz.y);
       szene.update(jd, dt, state);
 
       // Hebt das Fadenkreuz etwas hervor, bleibt die Form des Mauszeigers, wie sie ist.
@@ -238,6 +247,7 @@ const startzustand = startZustand({
 startzustand.ui.eingebettet = eingebettet;
 if (eingebettet) startzustand.ui.hidden = true;
 useStore.getState().replaceAll(startzustand);
+if (linkMitZiel(fragmentErgebnis?.patch ?? null)) useInfoWahl.setState({ gewaehlt: true });
 if (!eingebettet) sicherungStarten(useStore, { ablage, ziel: window });
 themaVerfallStarten();
 if (szeneId !== null) {
