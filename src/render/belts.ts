@@ -349,6 +349,11 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
     // rechnet seinen Ort im Vertex-Shader. Eine Hüllkugel um den Ursprung
     // wäre daher falsch und würde den ganzen Gürtel wegkullen.
     points.frustumCulled = false;
+    // Vor Ringen, Bahnen und Hüllen, nach den Sternen: three sortiert
+    // durchsichtige Objekte nach dem Objektursprung, hier dem der Sonne. Der
+    // Ring schreibt keine Tiefe; später gezeichnete Teilchen hinter ihm
+    // lägen als dunkle Sprenkel darauf.
+    points.renderOrder = -0.5;
     points.visible = false;
     scene.add(points);
     return { spec, keim, mittlererAbstandAE, points, material, aufgebaut: -1 };

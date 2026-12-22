@@ -180,6 +180,17 @@ describe('beltHelligkeit — Teilchen im Ceres-Kino', () => {
 });
 
 describe('createBeltViews', () => {
+  it('zeichnet die Gürtel nach den Sternen und vor den übrigen durchsichtigen Objekten', () => {
+    // Ringe, Bahnen und Hüllen stehen bei renderOrder 0 oder 1, die Sterne bei −1.
+    const scene = new THREE.Scene();
+    const views = createBeltViews(scene);
+    for (const punkte of scene.children) {
+      expect(punkte.renderOrder).toBeGreaterThan(-1);
+      expect(punkte.renderOrder).toBeLessThan(0);
+    }
+    expect(scene.children).toHaveLength(2);
+    views.dispose();
+  });
   const licht: LightingSettings = {
     brightness: 1, lightFalloff: 2, nightFill: 0.25, lightCompensation: 0.7,
   };
