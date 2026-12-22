@@ -44,6 +44,13 @@ export interface Scene {
     azimuthDeg: number;
     azimuthRateDegPerSec: number;
   };
+  /**
+   * Ist `sonne` gesetzt, zählt `params.azimuthDeg` ab dem ekliptikalen Azimut
+   * der Richtung Standortkörper → Sonne zum aktuellen Zeitpunkt statt ab der
+   * +x-Achse. So bleibt die beleuchtete Seite zu jedem Datum im Bild. Nicht für
+   * `sichtlinie` gedacht, deren Nullpunkt die Linie zum Blickziel ist.
+   */
+  azimutBezug?: 'sonne';
   durationSec: number;
   timeRateDaysPerSec: number;
   /** Nur Bahntyp `himmel`: vertikaler Bildwinkel in Grad. */
@@ -277,28 +284,20 @@ export const SCENES: readonly Scene[] = [
     targetId: 'pluto',
     path: 'orbit',
     distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 55, elevationDeg: 20, azimuthDeg: 70.5, azimuthRateDegPerSec: 1.5 },
+    params: { distanceInRadii: 55, elevationDeg: 20, azimuthDeg: 0, azimuthRateDegPerSec: 1.5 },
+    azimutBezug: 'sonne',
     durationSec: 45,
     timeRateDaysPerSec: 0.3,
     // Elevation additiv: Basiswert 20° plus Versatz [-10, 10] ergibt den
     // beabsichtigten absoluten Bereich 10–30°.
     //
-    // Azimut auf die Sonnenrichtung (Nachbesserung nach der Abnahme, siehe
-    // docs/phase3a-abnahme.md, „Offene Punkte"): Mit Azimut 0° und Variation
-    // 0–360° zeigte die Szene das Paar in beiden geprüften Ziehungen nahezu
-    // unbeleuchtet — Pluto als Sichel mit höchstens 30 von 255, in der
-    // zweiten Ziehung als schwarze Scheibe vor der Sonne. Dieselbe Herleitung
-    // wie bei enceladus-hell und triton-rueckwaerts: Richtung Pluto→Sonne zur
-    // Epoche J2000 aus Plutos Bahnelementen über positionAt (heliozentrisch
-    // x=−1 479 738 352, y=−4 177 504 519, z=875 270 168 km, 30,20 AE) —
-    // −plutoPos normiert ergibt Azimut 70,495°, Elevation −11,17°. Charon
-    // steht nur 19 596 km daneben, die Parallaxe zur Sonne ist mit
-    // arctan(19 596 / 4 517 000 000) ≈ 0,0002° belanglos. Bei Elevation
-    // 10–30° und Sonnenelevation −11° liegt der Phasenwinkel zwischen rund
-    // 21° und 41° zuzüglich der Azimutstreuung: eine deutlich beleuchtete,
-    // leicht angeschnittene Scheibe statt einer Sichel. scenes.test.ts
-    // rechnet den Azimut aus denselben Bahnelementen nach, statt die Zahl
-    // nur zu wiederholen.
+    // Azimut auf die Sonnenrichtung (`azimutBezug`): Mit einem von der Sonne
+    // unabhängigen Azimut und voller Streuung zeigte die Szene das Paar
+    // nahezu unbeleuchtet (docs/phase3a-abnahme.md, „Offene Punkte"). Charon
+    // steht nur 19 596 km neben Pluto, die Parallaxe zur Sonne ist belanglos.
+    // Die Elevation der Kamera liegt fest bei 10–30°, die der Sonne wandert
+    // mit Plutos geneigter Bahn (J2000 rund −11°); scenes.test.ts prüft den
+    // Phasenwinkel an den Ecken der Streuung.
     variation: {
       azimuthDeg: [-20, 20], elevationDeg: [-10, 10], distanceFactor: [0.8, 1.5],
     },
@@ -401,45 +400,26 @@ export const SCENES: readonly Scene[] = [
     // mit Albedo rund 0,99 den höchsten Rückstrahlwert des Sonnensystems
     // (Frost aus dem Südpol-Geysir, saturn-monde.ts) — dafür muss aber die
     // beleuchtete Seite auch im Bild sein.
-    // KORRIGIERT (Nachbesserung): Die frühere Begründung, Beleuchtung sei
-    // über Szenenfelder nicht steuerbar, ist falsch — azimuthDeg IST der
-    // Hebel (aufKugel() in render/camera/cinema.ts platziert die Kamera rein
-    // ekliptikal um den Standortkörper; welche Seite dabei zur Kamera zeigt,
-    // hängt an genau diesem Winkel). Enceladus umkreist Saturn in nur
-    // 238 420 km (a, saturn-monde.ts), Saturn selbst steht rund 9,17 AE
-    // (1 372 159 849 km) von der Sonne entfernt (nachgerechnet aus Saturns
-    // Bahnelementen zur Epoche J2000 über sim/orbit.ts' positionInParentFrame:
-    // heliozentrisch x=959 638 100, y=979 217 915, z=−55 223 571 km) — die
-    // Parallaxe zwischen "Richtung Saturn→Sonne" und "Richtung Enceladus→
-    // Sonne" beträgt arctan(238 420 / 1 372 159 849) ≈ 0,01°, über die
-    // 30 Sekunden Szenendauer zudem praktisch konstant. Die Richtung
-    // Saturn→Sonne taugt also als Enceladus→Sonne-Näherung: Aus
-    // −saturnPos normiert folgen Azimut 225,58° und Elevation 2,31°
-    // (ekliptikal, atan2/asin). Azimut fest auf diesen Wert, Elevation nah
-    // an den 2,31° (Basis 10°, siehe Variation) — mit enger Streuung bleibt
-    // die Kamera auf der sonnenzugewandten Seite, statt wie zuvor mit
-    // variation.azimuthDeg: [0, 360] bei etwa der Hälfte der Ziehungen auf
-    // die dunkle Seite zu geraten.
-    // BEFUND (Sichtprüfung, außerhalb dieser Korrektur): Die geometrische
-    // Ausrichtung stimmt jetzt nachweislich — bei az=0/90/180/225,58/45,58°
-    // zeigt Enceladus dieselbe insgesamt gedämpfte Helligkeit, ohne die für
-    // eine falsche Hemisphäre typische scharfe Hell-Dunkel-Kante; dieselbe
-    // Dämpfung zeigt auch das unveränderte titan-dunst. Die Ursache liegt
-    // deshalb nicht am Azimut, sondern an der Beleuchtungsrechnung/den
-    // Texturen von Saturnmonden selbst — außerhalb der Reichweite einer
-    // Szenendaten-Korrektur und in render/lighting.ts, das dieser Auftrag
-    // ausdrücklich nicht anfassen soll. Gemeldet, nicht behoben.
+    // `azimuthDeg` ist der Hebel dafür (aufKugel() in render/camera/cinema.ts
+    // platziert die Kamera rein ekliptikal um den Standortkörper): Mit
+    // `azimutBezug` und enger Streuung bleibt die Kamera auf der
+    // sonnenzugewandten Seite; die Elevation (Basis 10°, siehe Variation)
+    // liegt nah genug an der Ekliptik, in deren Nähe die Sonne steht.
+    // BEFUND (Sichtprüfung): Enceladus und das unveränderte titan-dunst wirken
+    // unabhängig vom Azimut insgesamt gedämpft. Das liegt nicht an den
+    // Szenendaten, sondern an Beleuchtung oder Texturen der Saturnmonde.
     id: 'enceladus-hell',
     titleKey: 'scene.enceladusHell',
     targetId: 'enceladus',
     path: 'orbit',
     distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 5, elevationDeg: 10, azimuthDeg: 225.58, azimuthRateDegPerSec: 1.5 },
+    params: { distanceInRadii: 5, elevationDeg: 10, azimuthDeg: 0, azimuthRateDegPerSec: 1.5 },
+    azimutBezug: 'sonne',
     durationSec: 30,
     timeRateDaysPerSec: 0.05,
     // Elevation additiv: Basiswert 10° plus Versatz [-8, 8] ergibt den
-    // beabsichtigten absoluten Bereich 2–18°, nah an der berechneten
-    // Sonnenelevation (2,31°) — die beleuchtete Seite bleibt so im Bild.
+    // beabsichtigten absoluten Bereich 2–18°, nah an der Sonnenelevation —
+    // die beleuchtete Seite bleibt so im Bild.
     variation: {
       azimuthDeg: [-20, 20], elevationDeg: [-8, 8], distanceFactor: [0.8, 1.5],
     },
@@ -465,24 +445,17 @@ export const SCENES: readonly Scene[] = [
     // dauert 5,877 Tage (neptun-monde.ts) — rund 2,4 volle, sichtbar
     // rückläufige Umläufe.
     //
-    // Beleuchtung (derselbe Fehler wie bei enceladus-hell, hier milder, weil
-    // Neptun bei 35 Radien-Vielfachen ohnehin nur eine Scheibe im Bild ist,
-    // aber ebenso ungeprüft): Richtung Neptun→Sonne zur Epoche J2000, aus
-    // Neptuns Bahnelementen über positionInParentFrame nachgerechnet
-    // (heliozentrisch x=2 513 956 734, y=−3 738 856 178, z=19 059 249 km) —
-    // −neptunePos normiert ergibt Azimut 123,92°, Elevation −0,24°. Neptun-
-    // Triton-Abstand (354 766 km) gegen Neptun-Sonne-Abstand (30,12 AE =
-    // 4 505 484 129 km) ergibt eine Parallaxe von arctan(354 766 /
-    // 4 505 484 129) ≈ 0,0045° — die Neptun-Sonnen-Richtung gilt praktisch
-    // unverändert auch für Triton. Azimut fest auf 123,92° mit enger
-    // Streuung, statt wie zuvor mit variation.azimuthDeg: [0, 360] bei etwa
-    // der Hälfte der Ziehungen die unbeleuchtete Seite zu zeigen.
+    // Beleuchtung: Azimut auf die Sonnenrichtung (`azimutBezug`) mit enger
+    // Streuung, sonst zeigte rund die Hälfte der Ziehungen die unbeleuchtete
+    // Seite. Die Richtung Neptun→Sonne gilt praktisch unverändert auch für
+    // Triton (Parallaxe rund 0,0045°).
     id: 'triton-rueckwaerts',
     titleKey: 'scene.tritonRueckwaerts',
     targetId: 'neptune',
     path: 'orbit',
     distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 45, elevationDeg: 45, azimuthDeg: 123.92, azimuthRateDegPerSec: 1 },
+    params: { distanceInRadii: 45, elevationDeg: 45, azimuthDeg: 0, azimuthRateDegPerSec: 1 },
+    azimutBezug: 'sonne',
     durationSec: 35,
     timeRateDaysPerSec: 0.4,
     // Elevation additiv: Basiswert 45° plus Versatz [-15, 15] ergibt den
@@ -540,17 +513,16 @@ export const SCENES: readonly Scene[] = [
     // gut 1,13 Umläufe — die geneigte Ellipse wird während der Szene einmal
     // vollständig durchlaufen (per Sichtprüfung bestätigt).
     //
-    // Beleuchtung: dieselbe Saturn→Sonne-Richtung wie bei enceladus-hell
-    // (az=225,58°, el=2,31°, siehe Herleitung dort) für eine ordentlich
-    // beleuchtete Ausgangslage; die Streuung bleibt trotzdem enger als im
-    // sonstigen Katalog, damit die Ringebene nicht zufällig von der
-    // Schattenseite gezeigt wird.
+    // Beleuchtung: Azimut auf die Sonnenrichtung (`azimutBezug`) wie bei
+    // enceladus-hell; die Streuung bleibt enger als im sonstigen Katalog,
+    // damit die Ringebene nicht zufällig von der Schattenseite gezeigt wird.
     id: 'iapetus-schief',
     titleKey: 'scene.iapetusSchief',
     targetId: 'saturn',
     path: 'orbit',
     distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 40, elevationDeg: 45, azimuthDeg: 225.58, azimuthRateDegPerSec: 1 },
+    params: { distanceInRadii: 40, elevationDeg: 45, azimuthDeg: 0, azimuthRateDegPerSec: 1 },
+    azimutBezug: 'sonne',
     durationSec: 30,
     timeRateDaysPerSec: 3,
     // Elevation additiv: Basiswert 45° plus Versatz [-15, 15] ergibt den

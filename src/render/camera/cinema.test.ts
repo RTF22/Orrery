@@ -3,7 +3,8 @@ import { blickzielVon, cinemaTargetFor, systemRadiusKm } from './cinema';
 import { plannedSceneAt } from '../../sim/director';
 import { SCENES } from '../../data/scenes';
 import { scaledPositionAt, scaledRadius, SCALE_PRESETS } from '../../sim/scale';
-import { velocityAt } from '../../sim/orbit';
+import { positionAt, velocityAt } from '../../sim/orbit';
+import { J2000 } from '../../sim/time';
 import { bodyIndex } from '../../data/index';
 import { DEFAULT_STATE } from '../../store';
 import type { Scene } from '../../data/scenes';
@@ -284,6 +285,54 @@ describe('Szene ferne-sonne — Kamera hinter Neptun', () => {
             }
           }
         }
+      }
+    }
+  });
+});
+
+describe('cinemaTargetFor: Azimut mit Bezug zur Sonne', () => {
+  const SONNENSZENEN = ['pluto-charon', 'enceladus-hell', 'triton-rueckwaerts', 'iapetus-schief'];
+  const ZEITEN = [J2000, 2461396.5, 2475000, 2400000];
+  /** Azimut der festen Werte, die die vier Szenen bei J2000 trugen. */
+  const BEI_J2000: Record<string, number> = {
+    'pluto-charon': 70.5, 'enceladus-hell': 225.58, 'triton-rueckwaerts': 123.92, 'iapetus-schief': 225.58,
+  };
+
+  const azimut = (von: Vec3, nach: Vec3): number =>
+    (Math.atan2(nach.y - von.y, nach.x - von.x) * 180) / Math.PI;
+  const winkelAbstand = (a: number, b: number): number =>
+    Math.abs(((a - b + 540) % 360) - 180);
+  const kameraAzimut = (id: string, t: number, zeit: number): number => {
+    const ziel = cinemaTargetFor(feste(szene(id)), t, zeit, s);
+    return azimut(scaledPositionAt(szene(id).targetId, bodyIndex, zeit, s), ziel.positionKm);
+  };
+
+  it('gilt für genau diese vier Szenen', () => {
+    expect(SCENES.filter((x) => x.azimutBezug === 'sonne').map((x) => x.id)).toEqual(SONNENSZENEN);
+  });
+
+  it.each(SONNENSZENEN)('%s steht bei J2000 wie bisher', (id) => {
+    expect(winkelAbstand(kameraAzimut(id, 0, J2000), BEI_J2000[id]!)).toBeLessThan(1);
+  });
+
+  it.each(SONNENSZENEN)('%s steht zu jedem Datum auf der Sonnenseite', (id) => {
+    for (const zeit of ZEITEN) {
+      const sonne = azimut(positionAt(szene(id).targetId, bodyIndex, zeit), { x: 0, y: 0, z: 0 });
+      expect(winkelAbstand(kameraAzimut(id, 0, zeit), sonne), String(zeit)).toBeLessThan(1);
+    }
+  });
+
+  it.each(SONNENSZENEN)('%s dreht vom Sonnenazimut aus weiter', (id) => {
+    const rate = szene(id).params.azimuthRateDegPerSec;
+    expect(winkelAbstand(kameraAzimut(id, 10, 2461396.5), kameraAzimut(id, 0, 2461396.5) + 10 * rate))
+      .toBeLessThan(0.001);
+  });
+
+  it('lässt den Azimut der übrigen Kugelbahnen vom Datum unabhängig', () => {
+    for (const x of SCENES) {
+      if (x.azimutBezug !== undefined || !['static', 'orbit', 'system'].includes(x.path)) continue;
+      for (const zeit of ZEITEN) {
+        expect(winkelAbstand(kameraAzimut(x.id, 0, zeit), x.params.azimuthDeg), x.id).toBeLessThan(0.001);
       }
     }
   });
