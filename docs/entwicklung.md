@@ -171,29 +171,37 @@ bei `prefers-reduced-motion`, während Kino oder Ereignisansicht und wenn
 `ui.demoBeiRuhe` aus ist.
 
 **Start bei Ruhe:** nach zwei Minuten ohne Eingabe, mit offenem Infotext nach
-fünf. Zusätzlich nicht im Flug, in der Himmelsansicht, im Hintergrund-Tab, bei
-offener Info- oder Steuerungskarte, offenem Menü „Teilen und speichern“ oder
-offener Datumswahl und während jemand in ein Feld tippt. „Demo ansehen“ in der
+fünf, auch wenn die Seite über einen Link geöffnet wurde. Nicht im iframe, bei
+ausgeblendeter Oberfläche, bei `prefers-reduced-motion`, im Kino (auch im
+angehaltenen), in der Ereignis- oder Himmelsansicht, im Flug, im
+Hintergrund-Tab, bei offener Info- oder Steuerungskarte, offenem Menü „Teilen
+und speichern“ oder offener Datumswahl, während ein Textfeld den Fokus hat und
+wenn `ui.demoBeiRuhe` aus ist. Solange eines davon gilt, zählt die Ruhe nicht:
+Die Frist beginnt danach von vorn. „Demo ansehen“ in der
 Info-Karte („?“, Reiter „Bedienung“) startet sie von Hand.
 
 **Ablauf:** Beim Laden bleibt das Bild dunkel, bis die Erde bereit ist, höchstens
 sechs Sekunden. Danach folgen die Stationen ohne Schnitt. Namen und Marker sind
-aus, die Zeit läuft ab dem eingestellten Datum. Eine Mausbewegung zeigt nur einen
+aus. Beim Laden läuft die Zeit ab heute, auch mit gemerkter Sitzung, sonst ab
+dem eingestellten Datum. Eine Mausbewegung zeigt nur einen
 Hinweis. Klick, Tippen, Taste, Mausrad oder Controller beenden die Demo; diese
 erste Eingabe löst sonst nichts aus. Die Demo hält den Bildschirm nicht wach.
 
-**Danach:** Beim Start ohne gemerkte Sitzung bleibt man beim gezeigten Körper,
-und das Datum gleitet auf das vorherige zurück.
+**Danach:** Beim Start ohne gemerkte Sitzung bleibt man beim gezeigten Körper;
+mitten im Flug fliegt die Kamera zum näheren der beiden. Das ruhige Tempo dieser
+Station bleibt eingestellt (`tageProSek` in `src/data/demo.ts`), und das Datum
+gleitet auf das vorherige zurück.
 Sonst, und nach einer Demo aus Ruhe oder von Hand, fliegt die Kamera zur
 vorherigen Ansicht zurück; Datum, Tempo und Pause stehen wieder wie zuvor.
-Kreiste diese Ansicht nicht um einen Körper (etwa Flug, Verfolgung,
-Himmelsansicht oder Kino), gibt es keinen Rückflug.
+Kreiste diese Ansicht nicht um einen Körper (etwa Flug, Verfolgung oder
+Himmelsansicht), gibt es keinen Rückflug.
 
 **Sitzung, Links, Aufnahmen:** `ui.demoBeiRuhe` (Standard an, Schalter „Demo beim
 Start und bei Ruhe“ im Werkzeug „Kino“ unter „Mehr“) liegt in der gemerkten
 Sitzung. Es reist weder im Link noch in Ansichten und bleibt bei „Zurücksetzen“
-erhalten. Während der Demo sichert die Sitzung den Zustand davor; beim Start ohne
-Sitzung schreibt sie nichts. Messungen und Bildaufnahmen öffnen die App am besten
+erhalten; auch ein Start über einen Link übernimmt es aus der gemerkten Sitzung.
+Während der Demo sichert die Sitzung den Zustand davor; beim Start ohne Sitzung
+schreibt sie nichts. Messungen und Bildaufnahmen öffnen die App am besten
 mit einem Link (etwa `#ui=off`) in einem frischen Kontext: So läuft beim Laden
 keine Demo. Dauert die Aufnahme länger als zwei Minuten ohne Eingabe, vorher
 `ui.demoBeiRuhe` auf `false` setzen oder die Oberfläche ausgeblendet lassen.

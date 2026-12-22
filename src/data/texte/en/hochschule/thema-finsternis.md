@@ -349,9 +349,9 @@ around the planet's equinoxes.
   is what lay in the penumbra in daylight up to the clock time, is dimmed to 80 % and carries a
   boundary line.
 - **Events:** the "Events" tool (key K) lists the 22 solar eclipses and the 14 total and
-  partial lunar eclipses from 2026 to 2035 after the canon; penumbral eclipses are missing. a click
+  partial lunar eclipses from 2026 to 2035 after the canon; penumbral eclipses are missing. A click
   on an eclipse plays it in about 60 s and stops at the end; "Exit" in the time bar or Esc leaves
-  the view, and the same list is available as a web page at orrery3d.de/ereignisse/.
+  the view (Esc closes an open tool first), and the same list is available as a web page at orrery3d.de/ereignisse/.
 - **Time:** the clock shows UTC, the orbits are computed in TT $= \mathrm{UTC} + \Delta T$ (UT1 and
   UTC are taken as equal), with ΔT from the polynomials of Espenak and Meeus from −500 to 2150 and
   outside that range from the parabola $-20 + 32\,u^2$ with $u = (y - 1820)/100$ and the year $y$
