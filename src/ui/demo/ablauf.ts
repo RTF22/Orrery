@@ -16,7 +16,7 @@ import { bildmitteSperren } from '../bildmitte';
 import { stopCinema } from '../cinemaControl';
 import { beendeEreignis } from '../ereignisse/ablauf';
 import { fahrtAbbrechen } from '../kamerafahrt';
-import { gesehen, gesehenMerken, useInfoKarte } from '../infokarte/zustand';
+import { gesehen, useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import {
   HINWEIS_START_MS, HINWEIS_STEUERN_MS, HINWEIS_STEUERN_NACH_MS, hinweisAus, hinweisSpaeter, hinweisZeigen,
@@ -70,6 +70,15 @@ interface Vorher {
 let vorher: Vorher | null = null;
 /** Führt das Aufwachen zur vorherigen Ansicht zurück? Sonst bleibt der Nutzer am gezeigten Körper. */
 let zurueck = false;
+/** Ausdrücklich gestartet („Demo ansehen“), nicht beim Laden oder bei Ruhe. */
+let handstart = false;
+/**
+ * Ist die Oberfläche schon aus dem Bild? Bis dahin bleibt das Kameraziel, wie
+ * es war: Sonst wechselte der Infotext im Ausblenden und verlöre seine Stelle.
+ */
+let oberflaecheWeg = false;
+/** Danach gilt sie auch ohne Meldung als ausgeblendet. */
+const OBERFLAECHE_WEG_MS = 2000;
 
 /** Stand der Fahrt: am Halt `von` seit `sek`, im Flug (`nach`) seit `sek`. */
 let von: Halt = { art: 'station', station: DEMO_STATIONEN[0]!, sek: 0 };
@@ -77,7 +86,7 @@ let nach: Halt | null = null;
 let sek = 0;
 let index = 0;
 let jdStart = 0;
-let vorhangSeitMs = 0;
+let startMs = 0;
 let bahnen = 1;
 let bahnenSoll = 1;
 /** Rest des Datums, der nach dem Aufwachen ohne Rückflug noch abgebaut wird. */
@@ -88,6 +97,23 @@ let erdeBereit: () => boolean = () => true;
 export function demoVerbinden(bereit: () => boolean): void {
   erdeBereit = bereit;
 }
+
+/** Meldet, dass die Oberfläche ausgeblendet ist (ui/demo/useDemoBlende.ts). */
+export function oberflaecheWegMelden(): void {
+  oberflaecheWeg = true;
+}
+
+export const demoVonHand = (): boolean => handstart;
+
+/** Millisekunden seit dem Start der Demo. */
+export const demoSeitMs = (): number => performance.now() - startMs;
+
+/**
+ * Darf die Sitzung geschrieben werden? Nicht in der Demo eines Starts ohne
+ * Sitzung: Sonst läge danach eine, und der nächste Besuch kehrte zum
+ * Standardzustand zurück, statt am gezeigten Körper zu bleiben.
+ */
+export const demoErlaubtSichern = (): boolean => zurueck || !useDemo.getState().laeuft;
 
 /** Deckkraft der Bahnlinien für SceneHandle.setBahnstaerke, ab dem nächsten Bild. */
 export const demoBahnen = (): number => bahnen;
@@ -110,8 +136,10 @@ function gezeigt(): GezeigtePose {
 /** Schreibt die Lage der Fahrt in den Store, alles in einem Zug. */
 function zeige(lage: DemoLage, zielId: string): void {
   bahnenSoll = lage.bahnen;
+  if (demoSeitMs() > OBERFLAECHE_WEG_MS) oberflaecheWeg = true;
+  const ziel = oberflaecheWeg || vorher === null ? zielId : vorher.camera.targetId;
   useStore.setState((s) => ({
-    camera: { ...s.camera, mode: 'fly', targetId: zielId, fly: lage.fly },
+    camera: { ...s.camera, mode: 'fly', targetId: ziel, fly: lage.fly },
     time: { ...s.time, rateDaysPerSec: lage.tageProSek, paused: false },
   }));
 }
@@ -120,9 +148,9 @@ function zeige(lage: DemoLage, zielId: string): void {
  * Startet die Demo. `merken`: Nach dem Aufwachen fliegt die Kamera zur jetzigen
  * Ansicht zurück; sonst übernimmt der Nutzer am gezeigten Körper. Beim Laden
  * der Seite, vor dem ersten Bild, beginnt sie hinter dem Vorhang an der Erde,
- * später an der gezeigten Lage.
+ * später an der gezeigten Lage. `vonHand`: ausdrücklich verlangt.
  */
-export function demoStarten({ merken }: { merken: boolean }): void {
+export function demoStarten({ merken, vonHand = false }: { merken: boolean; vonHand?: boolean }): void {
   if (useDemo.getState().laeuft) return;
   demoSofort();
   // Gleitet das Datum noch, gilt schon sein Ende.
@@ -142,6 +170,7 @@ export function demoStarten({ merken }: { merken: boolean }): void {
     visible: { ...s.visible }, thema: s.ui.info.thema,
   };
   zurueck = merken;
+  handstart = vonHand;
   jdStart = s.time.jd;
   nach = null;
   sek = 0;
@@ -151,6 +180,8 @@ export function demoStarten({ merken }: { merken: boolean }): void {
   const pose = letztePose();
   const himmel = s.camera.mode === 'geozentrisch';
   const beimLaden = pose === null;
+  oberflaecheWeg = beimLaden;
+  startMs = performance.now();
   useStore.setState({ display: { ...s.display, labels: false, markers: false }, visible: {} });
   if (beimLaden || himmel) {
     von = station(0);
@@ -163,7 +194,6 @@ export function demoStarten({ merken }: { merken: boolean }): void {
     von = abflug(von, nach, s.time.jd, s.scale, seitenverhaeltnis());
     zeige(flugLage(von, nach, 0, s.time.jd, s.scale, seitenverhaeltnis()), koerper(nach));
   }
-  vorhangSeitMs = performance.now();
   // Aus dem Himmel spränge die Kamera vom Erdmittelpunkt an den Beginn der Fahrt; das deckt das Aufblenden.
   useDemo.setState({ laeuft: true, rueckflug: false, vorhang: beimLaden ? 'zu' : himmel ? 'auf' : null });
   if (!beimLaden) hinweisZeigen('demo', HINWEIS_START_MS);
@@ -172,7 +202,7 @@ export function demoStarten({ merken }: { merken: boolean }): void {
 /** Wartet hinter dem Vorhang auf die Erde; danach beginnt die Fahrt. */
 function wartetNoch(): boolean {
   if (useDemo.getState().vorhang !== 'zu') return false;
-  const ms = performance.now() - vorhangSeitMs;
+  const ms = performance.now() - startMs;
   if (ms < VORHANG_MAX_MS && !erdeBereit()) return true;
   useDemo.setState({ vorhang: ms > VORHANG_VERPASST_MS ? null : 'auf' });
   hinweisZeigen('demo', HINWEIS_START_MS);
@@ -310,7 +340,7 @@ function beendet(rueckflugLaeuft: boolean): void {
   useDemo.setState((s) => ({ laeuft: false, rueckflug: rueckflugLaeuft, vorhang: s.vorhang === 'zu' ? 'auf' : s.vorhang }));
   hinweisAus();
   if (!gesehen(ablageHolen())) {
-    hinweisSpaeter('steuern', HINWEIS_STEUERN_NACH_MS, HINWEIS_STEUERN_MS, () => { gesehenMerken(ablageHolen()); });
+    hinweisSpaeter('steuern', HINWEIS_STEUERN_NACH_MS, HINWEIS_STEUERN_MS);
   }
 }
 

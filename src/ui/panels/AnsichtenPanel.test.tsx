@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { Activity } from 'react';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { AnsichtenPanel } from './AnsichtenPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
@@ -167,6 +168,18 @@ describe('AnsichtenPanel: umbenennen', () => {
     expect(screen.getByRole('button', { name: 'Ansicht laden: Saturn' })).toBeTruthy();
     expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Saturn', 'Erde']);
   });
+});
+
+it('zeigt nach der Demo keine schwebenden Löschungen mehr', () => {
+  const ablage = mitAnsichten([{ name: 'Saturn', state: {} }, { name: 'Mars', state: {} }]);
+  const panel = (mode: 'visible' | 'hidden'): React.JSX.Element => <Activity mode={mode}><AnsichtenPanel ablage={ablage} /></Activity>;
+  const { rerender } = render(panel('visible'));
+  fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+  rerender(panel('hidden'));
+  expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Mars']);
+  rerender(panel('visible'));
+  expect(screen.queryByText(/Saturn/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Ansicht laden: Mars' })).toBeTruthy();
 });
 
 describe('AnsichtenPanel: löschen mit Rückgängig', () => {

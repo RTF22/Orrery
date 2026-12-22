@@ -176,6 +176,7 @@ describe('im Rückflug', () => {
     ['Druck', () => { zeiger('pointerdown'); }, 'pointerdown'],
     ['Taste', () => { taste('keydown', 'c'); }, 'keydown'],
     ['Mausrad', () => { rad(); }, 'wheel'],
+    ['Klick eines Hilfsmittels', () => { maus('click'); }, 'click'],
   ])('%s beendet ihn und wirkt', (_, tu, typ) => {
     tu();
     expect(useDemo.getState().rueckflug).toBe(false);
@@ -195,6 +196,44 @@ it('ohne Demo bleibt jede Eingabe unberührt', () => {
   expect(taste('keydown', 'c').defaultPrevented).toBe(false);
   taste('keyup', 'c');
   expect(gesehen).toEqual(['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'wheel', 'keydown', 'keyup']);
+});
+
+it('ein Klick ohne Zeiger im Rückflug behält seine Wirkung', () => {
+  const knopf = document.createElement('button');
+  knopf.addEventListener('click', () => { useStore.getState().setTime({ paused: true }); });
+  document.body.append(knopf);
+  demoStarten({ merken: true });
+  demoWecken();
+  knopf.click();
+  for (let i = 0; i < 400; i++) demoTakt(1 / 60);
+  expect(useStore.getState().time.paused).toBe(true);
+});
+
+it('ein Doppelklick auf „Demo ansehen“ startet sie nur', () => {
+  demoStarten({ merken: true, vonHand: true });
+  vi.advanceTimersByTime(150);
+  klick();
+  maus('dblclick');
+  expect(laeuft()).toBe(true);
+  expect(gesehen).toEqual([]);
+  vi.advanceTimersByTime(1000);
+  klick();
+  expect(laeuft()).toBe(false);
+});
+
+it.each([[false, false], [true, true]])('Bewegungsarmut zur Laufzeit (von Hand gestartet: %s): läuft weiter: %s', (vonHand, weiter) => {
+  loesen();
+  let an = false;
+  const hoerer = new Set<() => void>();
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    get matches() { return an && media.includes('reduced-motion'); }, media,
+    addEventListener: (_: string, f: () => void) => { hoerer.add(f); }, removeEventListener: (_: string, f: () => void) => { hoerer.delete(f); },
+  }));
+  loesen = ausloeserAnhaengen(window);
+  demoStarten({ merken: true, vonHand });
+  an = true;
+  for (const f of hoerer) f();
+  expect(useDemo.getState()).toMatchObject({ laeuft: weiter, rueckflug: false });
 });
 
 describe('Ruhe', () => {

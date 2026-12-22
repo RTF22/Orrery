@@ -113,14 +113,22 @@ export function InfoPanel(): React.JSX.Element | null {
   const oben = useRef<HTMLDivElement | null>(null);
   const quellen = useMemo(() => quellenFuer(schluessel, language).length, [schluessel, language]);
   const [aufgeklappt, setAufgeklappt] = useState({ quelle: false, literatur: false });
+  // Nur bei neuem Text: Nach der Demo laufen die Effekte erneut (App.tsx).
+  const letzterSchluessel = useRef<string | null>(null);
   useEffect(() => {
+    if (letzterSchluessel.current === schluessel) return;
+    letzterSchluessel.current = schluessel;
     oben.current?.scrollTo?.(0, 0);
     setAufgeklappt({ quelle: false, literatur: false });
   }, [schluessel]);
 
   const [hervorgehoben, setHervorgehoben] = useState<string | null>(null);
   const hervorhebung = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (hervorhebung.current !== null) clearTimeout(hervorhebung.current); }, []);
+  useEffect(() => () => {
+    if (hervorhebung.current !== null) clearTimeout(hervorhebung.current);
+    // In der Demo bleibt das Panel erhalten; ohne Uhr endete die Hervorhebung nie.
+    setHervorgehoben(null);
+  }, []);
   const hebeHervor = (kartenSchluessel: string): void => {
     // Im selben Durchlauf: Die Karte scrollt erst ins Bild, wenn sie aufgeklappt ist.
     const art = kartenSchluessel.startsWith('literatur:') ? 'literatur' : 'quelle';

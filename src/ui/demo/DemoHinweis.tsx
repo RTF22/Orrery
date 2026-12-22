@@ -1,10 +1,12 @@
+import { useEffect } from 'react';
+import { ablageHolen } from '../../store/persist';
 import { t } from '../i18n';
 import { useGrob } from '../fenster';
-import { useInfoKarte } from '../infokarte/zustand';
+import { gesehenMerken, useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { useWerkzeug } from '../werkzeug';
 import { useDemo, vorhangWeg } from './ablauf';
-import { useDemoHinweis } from './hinweis';
+import { HINWEIS_GESEHEN_MS, useDemoHinweis } from './hinweis';
 import type { HinweisArt } from './hinweis';
 
 const text = (art: HinweisArt, grob: boolean): string => {
@@ -24,12 +26,20 @@ export function DemoHinweis(): React.JSX.Element {
   // Am Handy läge er sonst auf dem Bogen.
   const bogenOffen = useWerkzeug((s) => s.infoBogen || s.offen !== null) && grob;
   const sichtbar = an && (art === 'demo' || (!karteOffen && !bogenOffen));
+  const steuernSichtbar = sichtbar && art === 'steuern';
+  useEffect(() => {
+    if (!steuernSichtbar) return;
+    const uhr = setTimeout(() => {
+      if (document.visibilityState !== 'hidden') gesehenMerken(ablageHolen());
+    }, HINWEIS_GESEHEN_MS);
+    return () => { clearTimeout(uhr); };
+  }, [steuernSichtbar]);
   return (
     <>
       <div aria-hidden="true" className={`demo-hinweis ${art === 'demo' ? '' : 'ueber-zeit'} ${sichtbar ? 'an' : ''}`}>
         {text(art, grob)}
       </div>
-      <div role="status" className="sr-only">{ansage === null ? '' : text(ansage, grob)}</div>
+      <div role="status" className="sr-only">{ansage === null || !sichtbar ? '' : text(ansage, grob)}</div>
     </>
   );
 }

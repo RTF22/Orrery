@@ -16,6 +16,8 @@ export const useDemoHinweis = create<HinweisZustand>(() => ({ art: 'demo', an: f
 export const HINWEIS_START_MS = 5000;
 export const HINWEIS_MAUS_MS = 2500;
 export const HINWEIS_STEUERN_MS = 6000;
+/** So lange muss der Hinweis zur Steuerung zu sehen sein, bis er als gesehen gilt. */
+export const HINWEIS_GESEHEN_MS = 1500;
 /** So lange nach dem Aufwachen erscheint der Hinweis zur Steuerung. */
 export const HINWEIS_STEUERN_NACH_MS = 900;
 
@@ -38,7 +40,7 @@ export function hinweisZeigen(art: HinweisArt, dauerMs: number, ansagen = true):
 }
 
 /** Zeigt den Hinweis erst nach einer Pause; ein anderer Hinweis oder das Ausschalten geht vor. */
-export function hinweisSpaeter(art: HinweisArt, nachMs: number, dauerMs: number, beimZeigen: () => void): void {
+export function hinweisSpaeter(art: HinweisArt, nachMs: number, dauerMs: number): void {
   clearTimeout(uhr);
-  uhr = setTimeout(() => { hinweisZeigen(art, dauerMs); beimZeigen(); }, nachMs);
+  uhr = setTimeout(() => { hinweisZeigen(art, dauerMs); }, nachMs);
 }

@@ -1,35 +1,59 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useDemo } from './ablauf';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { oberflaecheWegMelden, useDemo } from './ablauf';
 
 /** Etwas länger als die Blenden `.geht` und `.kommt` in index.css. */
 export const BLENDE_MS = 600;
 
+/** Bekommt nach der Demo den Fokus. */
+let fokusZiel: Element | null = null;
+
+/** Wer während der Demo den Fokus bekommen sollte, erhält ihn danach; ohne Demo ohne Wirkung. */
+export function fokusNachDemo(ziel: HTMLElement): void {
+  if (useDemo.getState().laeuft) fokusZiel = ziel;
+}
+
+/** Rollstände der Oberfläche: Nicht jeder Browser behält sie bei `display: none`. */
+let rollstaende: { el: Element; top: number }[] = [];
+
+function rollstaendeMerken(): void {
+  rollstaende = [...document.querySelectorAll('.ui-ebene *')]
+    .filter((el) => el.scrollTop > 0).map((el) => ({ el, top: el.scrollTop }));
+}
+
 /**
  * Blende der Oberfläche um die Demo: Sie steht, blendet aus (`geht`), ist weg
  * oder blendet ein (`kommt`). Startet die Seite mit der Demo, fehlt sie von
- * Anfang an. Der Fokus kehrt nach der Demo dorthin zurück, wo er war.
+ * Anfang an. Fokus und Rollstände kehren nach der Demo zurück.
  */
 export function useDemoBlende(): 'steht' | 'geht' | 'weg' | 'kommt' {
   const laeuft = useDemo((s) => s.laeuft);
   const [weg, setWeg] = useState(laeuft);
-  const fokus = useRef<Element | null>(null);
 
   useLayoutEffect(() => {
     if (laeuft) {
-      fokus.current = document.activeElement;
+      fokusZiel = document.activeElement;
       return;
     }
-    const ziel = fokus.current;
-    fokus.current = null;
+    for (const { el, top } of rollstaende) el.scrollTop = top;
+    rollstaende = [];
+    const ziel = fokusZiel;
+    fokusZiel = null;
     if (ziel instanceof HTMLElement && ziel !== document.body && ziel.isConnected && document.activeElement === document.body) {
       ziel.focus({ preventScroll: true });
     }
   }, [laeuft]);
 
   useEffect(() => {
-    const uhr = setTimeout(() => { setWeg(laeuft); }, BLENDE_MS);
+    const uhr = setTimeout(() => {
+      if (laeuft) rollstaendeMerken();
+      setWeg(laeuft);
+    }, BLENDE_MS);
     return () => { clearTimeout(uhr); };
   }, [laeuft]);
+
+  useEffect(() => {
+    if (laeuft && weg) oberflaecheWegMelden();
+  }, [laeuft, weg]);
 
   if (laeuft) return weg ? 'weg' : 'geht';
   return weg ? 'kommt' : 'steht';

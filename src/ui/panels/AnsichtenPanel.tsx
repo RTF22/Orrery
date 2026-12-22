@@ -71,6 +71,9 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
       listeRef.current = listeRef.current.filter((a) => !laufend.has(a.name));
       ansichtenSchreiben(ablage, listeRef.current);
       laufend.clear();
+      // In der Demo bleibt das Menü erhalten und zeigte die Einträge sonst weiter als schwebend.
+      setListe(listeRef.current);
+      setSchwebend(new Set());
     };
     // Nur beim Aushängen: Die Ablage steht für die Lebensdauer des Menüs fest.
   }, []);

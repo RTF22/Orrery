@@ -32,7 +32,11 @@ export function TeilenMenue(): React.JSX.Element {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Ein laufender Timer darf den Komponentenwechsel nicht überleben.
-  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
+  // In der Demo bleibt das Menü erhalten; ohne Uhr bliebe die Meldung stehen.
+  useEffect(() => () => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    setMeldung(null);
+  }, []);
 
   const melde = (schluessel: string): void => {
     setMeldung(schluessel);

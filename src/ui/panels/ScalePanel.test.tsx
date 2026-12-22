@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { Activity } from 'react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { ScalePanel } from './ScalePanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { SCALE_PRESETS } from '../../sim/scale';
@@ -58,6 +59,18 @@ describe('ScalePanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Realistisch' }));
     unmount();
     expect(useStore.getState().scale).toEqual({ ...SCALE_PRESETS.realistisch, preset: 'realistisch' });
+  });
+
+  it('setzt nach der Demo keinen abgeschlossenen Übergang noch einmal durch', () => {
+    const panel = (mode: 'visible' | 'hidden'): React.JSX.Element => <Activity mode={mode}><ScalePanel /></Activity>;
+    const { rerender } = render(panel('visible'));
+    fireEvent.click(screen.getByRole('button', { name: 'Kompakt' }));
+    rerender(panel('hidden'));
+    expect(useStore.getState().scale.sizeScale).toBe(SCALE_PRESETS.kompakt.sizeScale);
+    rerender(panel('visible'));
+    act(() => { useStore.getState().setScale({ sizeScale: 5 }); });
+    rerender(panel('hidden'));
+    expect(useStore.getState().scale.sizeScale).toBe(5);
   });
 
   it('zeigt in der Himmelsansicht statt Vorgaben und Reglern nur den Grund', () => {

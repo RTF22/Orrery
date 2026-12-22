@@ -20,7 +20,11 @@ export function EreignisListe(): React.JSX.Element {
   const jetzt = Date.now();
   const naechste = EREIGNISSE.find((e) => maximumUtcMs(e) > jetzt)?.kennung ?? null;
   const naechsteRef = useRef<HTMLLIElement>(null);
+  // Nur beim Öffnen: Nach der Demo läuft der Effekt erneut (App.tsx).
+  const gerollt = useRef(false);
   useEffect(() => {
+    if (gerollt.current) return;
+    gerollt.current = true;
     naechsteRef.current?.scrollIntoView?.({ block: 'center' });
   }, []);
   const seite = `${import.meta.env.BASE_URL}ereignisse/${sprache}/`;

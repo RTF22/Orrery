@@ -42,6 +42,7 @@ export function ScalePanel(): React.JSX.Element {
     const u = uebergang.current;
     if (u === null) return;
     u.abbrechen();
+    uebergang.current = null;
     if (useStore.getState().scale.preset === u.ziel) setScale({ ...SCALE_PRESETS[u.ziel], preset: u.ziel });
   }, [setScale]);
 

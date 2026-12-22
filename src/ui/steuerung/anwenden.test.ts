@@ -996,6 +996,13 @@ describe('Controller und Demo', () => {
     expect(useStore.getState().cinema.running).toBe(true);
   });
 
+  it('weckt schon mit dem Druck, mit dem der Controller auftaucht', () => {
+    steuerungTakt(jd, 0.016, mit(null));
+    expect(useDemo.getState().laeuft).toBe(true);
+    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.A] })));
+    expect(useDemo.getState().laeuft).toBe(false);
+  });
+
   it('beendet mit dem Stick den Rückflug und fliegt los', () => {
     demoWecken();
     steuerungTakt(jd, 0.016, mit(padAttrappe({ axes: [0, -1, 0, 0] })));

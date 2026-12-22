@@ -13,10 +13,12 @@ import { useInfoWahl } from './info/infoWahl';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
-import { demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen, VORHANG_MAX_MS } from './demo/ablauf';
+import { demoSofort, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen, VORHANG_MAX_MS } from './demo/ablauf';
 import { BLENDE_MS } from './demo/useDemoBlende';
 import { HINWEIS_START_MS } from './demo/hinweis';
 import css from '../index.css?raw';
+import * as THREE from 'three';
+import { createCameraController } from '../render/camera/controller';
 
 /** Fenster, dessen Breite sich im Test ändern lässt. */
 function fenster(schmal: boolean): (schmal: boolean) => void {
@@ -634,6 +636,66 @@ describe('Demo', () => {
     // jsdom kennt keine Animationen; React hört dort auf den Namen mit Präfix.
     fireEvent(screen.getByTestId('vorhang'), new Event('webkitAnimationEnd', { bubbles: true }));
     expect(screen.queryByTestId('vorhang')).toBeNull();
+  });
+
+  /** Demo über die volle Blende und zurück. */
+  const demoDazwischen = (): void => {
+    // Ohne gezeigtes Bild hielte sie das für den Start der Seite.
+    const s = useStore.getState();
+    createCameraController(new THREE.PerspectiveCamera(50, 16 / 9, 0.001, 1e12)).update(s, s.time.jd, 0.016, s.scale);
+    act(() => { demoStarten({ merken: true }); });
+    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    act(() => { demoTakt(0.01); });
+    // Der Ruhewächter zeichnet die versteckte Oberfläche neu, nun mit dem Ziel der Demo.
+    act(() => { vi.advanceTimersByTime((IDLE_HIDE_SEC + 1) * 1000); });
+    act(() => { demoWecken(); });
+    act(() => { demoSofort(); });
+    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+  };
+
+  it('Infotext behält Stelle und aufgeklappte Quellen, ein neuer Text beginnt oben', () => {
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo as never;
+    useInfoWahl.setState({ gewaehlt: true });
+    render(<App />);
+    const quellen = document.querySelector<HTMLDetailsElement>('.info-panel details')!;
+    fireEvent.click(quellen.querySelector('summary')!);
+    const offen = quellen.open;
+    const roller = document.querySelector<HTMLElement>('.info-panel .overflow-y-auto')!;
+    roller.scrollTop = 120;
+    scrollTo.mockClear();
+    demoDazwischen();
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(roller.scrollTop).toBe(120);
+    expect(quellen.open).toBe(offen);
+    act(() => { useStore.getState().setCamera({ targetId: 'mars' }); });
+    expect(scrollTo).toHaveBeenCalled();
+    Reflect.deleteProperty(Element.prototype, 'scrollTo');
+  });
+
+  it('Ereignisliste rollt nur beim Öffnen zur nächsten Finsternis', () => {
+    const rolle = vi.fn();
+    Element.prototype.scrollIntoView = rolle;
+    render(<App />);
+    act(() => { useWerkzeug.getState().oeffnen('ereignisse'); });
+    expect(rolle).toHaveBeenCalledTimes(1);
+    demoDazwischen();
+    expect(rolle).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+  });
+
+  it('gibt den Fokus nach „Demo ansehen“ an den Auslöser der Karte', () => {
+    render(<App />);
+    const knopf = [...document.querySelectorAll<HTMLElement>('.ecke button')].at(-1)!;
+    knopf.focus();
+    fireEvent.click(knopf);
+    fireEvent.click(screen.getByRole('tab', { name: 'Bedienung' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Demo ansehen' }));
+    // Der Browser nimmt einem Element in inerter Umgebung den Fokus, jsdom nicht.
+    act(() => { (document.activeElement as HTMLElement).blur(); });
+    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    act(() => { demoWecken(); });
+    expect(document.activeElement).toBe(knopf);
   });
 
   it('ohne Demo gibt es keinen Vorhang', () => {

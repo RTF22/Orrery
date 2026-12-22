@@ -1,5 +1,5 @@
 import { useStore } from '../../store';
-import { wenigerBewegung } from '../bewegung';
+import { WENIGER_BEWEGUNG, wenigerBewegung } from '../bewegung';
 import { cinemaAktiv } from '../cinemaControl';
 import { eingabeMelden, eingabeVermerken, ruheMs } from '../idle';
 import { istSchmal } from '../info/konstanten';
@@ -9,7 +9,9 @@ import { istEingabefeld } from '../shortcuts/useShortcuts';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { DOPPELTIPP_MS } from '../tippZiel';
 import { useWerkzeug } from '../werkzeug';
-import { demoFuehrt, demoSofort, demoStarten, demoWecken, useDemo } from './ablauf';
+import {
+  demoFuehrt, demoSeitMs, demoSofort, demoStarten, demoVonHand, demoWecken, useDemo,
+} from './ablauf';
 import { HINWEIS_MAUS_MS, hinweisZeigen } from './hinweis';
 
 /**
@@ -83,6 +85,12 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     if (e.type === 'pointerdown') {
       // Derselbe Zeiger noch einmal: Sein Loslassen geschah außerhalb des Fensters.
       zeiger.delete(e.pointerId);
+      if (useDemo.getState().laeuft && demoVonHand() && demoSeitMs() <= DOPPELTIPP_MS) {
+        // Zweiter Druck eines Doppelklicks auf „Demo ansehen“.
+        zeiger.add(e.pointerId);
+        schlucken(e);
+        return;
+      }
       if (useDemo.getState().laeuft) {
         weckDruck = { ms: jetzt, x: e.clientX, y: e.clientY };
         zeiger.add(e.pointerId);
@@ -122,13 +130,17 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
 
   const onFolge = (e: Event): void => {
     eingabeVermerken();
+    const folge = zeiger.size > 0 || performance.now() < folgenBisMs;
     // Ein Klick ohne Zeiger kommt von einer Taste oder einem Hilfsmittel.
+    const ohneZeiger = e.type === 'click' && !folge;
     if (useDemo.getState().laeuft) {
       schlucken(e);
-      if (e.type === 'click') wecken();
+      if (ohneZeiger) wecken();
       return;
     }
-    if (zeiger.size > 0 || performance.now() < folgenBisMs) schlucken(e);
+    if (folge) schlucken(e);
+    // Vor der Wirkung des Klicks, sonst überschriebe der Rückflug sie.
+    else if (ohneZeiger) demoSofort();
   };
 
   const onTaste = (roh: Event): void => {
@@ -203,6 +215,14 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     if (neu.laeuft !== alt.laeuft || neu.rueckflug !== alt.rueckflug) demoGewechselt();
   });
   demoGewechselt();
+  // Wird Bewegungsarmut eingeschaltet, endet eine von selbst gestartete Demo ohne Rückflug.
+  const bewegung = typeof fenster.matchMedia === 'function' ? fenster.matchMedia(WENIGER_BEWEGUNG) : null;
+  const bewegungGewechselt = (): void => {
+    if (!wenigerBewegung() || !demoFuehrt() || demoVonHand()) return;
+    demoWecken();
+    demoSofort();
+  };
+  bewegung?.addEventListener('change', bewegungGewechselt);
   const uhr = setInterval(ruhePruefen, PRUEF_MS);
 
   return () => {
@@ -214,6 +234,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     fenster.removeEventListener('blur', vergessen);
     fenster.document.removeEventListener('visibilitychange', onSichtbar);
     abbestellen();
+    bewegung?.removeEventListener('change', bewegungGewechselt);
     clearTimeout(radUhr);
     clearInterval(uhr);
   };

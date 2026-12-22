@@ -472,12 +472,13 @@ function kreuzWeg(u: SteuerungUmgebung): void {
 /**
  * Demo und Rückflug führen die Kamera selbst (ui/demo/ablauf.ts). In der Demo
  * weckt die erste Eingabe am Controller nur; im Rückflug beendet sie ihn und
- * wirkt. Liefert, ob das Bild damit erledigt ist.
+ * wirkt. Taucht er erst jetzt auf, geschah das durch einen Druck; der zählt schon.
+ * Liefert, ob das Bild damit erledigt ist.
  */
 function demoTaktSteuerung(u: SteuerungUmgebung): boolean {
   if (!demoFuehrt()) return false;
   const roh = u.pad?.() ?? null;
-  const { bild, gedrueckt } = roh === null ? { bild: null, gedrueckt: null } : padAuswerten(roh, padVorher);
+  const { bild, gedrueckt } = roh === null ? { bild: null, gedrueckt: null } : padAuswerten(roh, padVorher ?? []);
   const imFlug = useDemo.getState().rueckflug;
   if (bild?.eingabe === true && imFlug) {
     // Der Vorzustand bleibt: Die Auswertung danach sieht dieselbe Flanke.

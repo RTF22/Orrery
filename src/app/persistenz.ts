@@ -8,7 +8,7 @@ import {
   sitzungLesen, sitzungMerkenLesen, sitzungSchreiben, sitzungsPatch, startJd,
 } from '../store/persist';
 import type { Ablage } from '../store/persist';
-import { zuSichern } from '../ui/demo/ablauf';
+import { demoErlaubtSichern, zuSichern } from '../ui/demo/ablauf';
 import { startSprache } from '../ui/i18n';
 import type { Sprache } from '../ui/i18n';
 import { SYSTEM_THEMA } from '../data/themen';
@@ -125,7 +125,7 @@ export function sicherungStarten(store: Store, u: SicherungUmgebung): () => void
 
   const schreiben = (unbedingt: boolean): void => {
     timer = null;
-    if (u.ablage === null || !sitzungMerkenLesen(u.ablage)) return;
+    if (u.ablage === null || !sitzungMerkenLesen(u.ablage) || !demoErlaubtSichern()) return;
     const state = zuSichern(store.getState());
     const schluessel = ohneUhr(sitzungsPatch(state));
     if (!unbedingt && schluessel === zuletzt) return;

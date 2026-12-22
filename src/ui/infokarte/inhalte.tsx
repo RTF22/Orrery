@@ -75,7 +75,7 @@ export function ReiterBedienung(): React.JSX.Element {
 
   // demoStarten schließt die Karte selbst.
   const demo = (
-    <button type="button" onClick={() => { demoStarten({ merken: true }); }} className={`self-start pointer-coarse:min-h-11 ${LINKSTIL}`}>
+    <button type="button" onClick={() => { demoStarten({ merken: true, vonHand: true }); }} className={`self-start pointer-coarse:min-h-11 ${LINKSTIL}`}>
       {t('demo.ansehen')}
     </button>
   );

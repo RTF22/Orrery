@@ -68,8 +68,9 @@ export function App(): React.JSX.Element {
     <>
       <DemoVorhang />
       {sichtbar ? (
-        // In der Demo bleibt die Oberfläche eingehängt, aber versteckt: Fenster,
-        // Eingaben und Rollstände überdauern sie, und ihre Abonnements ruhen.
+        // In der Demo bleibt die Oberfläche eingehängt, aber versteckt: Fenster
+        // und Eingaben überdauern sie, ihre Abonnements ruhen. Rollstände sichert
+        // useDemoBlende. Beim Wiederzeigen laufen alle Effekte darin erneut.
         <Activity mode={demo === 'weg' ? 'hidden' : 'visible'}>
         <div
           className={`ui-ebene pointer-events-none fixed inset-0 text-schrift ${eingebettet ? 'eingebettet' : ''} ${demo === 'geht' || demo === 'kommt' ? demo : ''}`}

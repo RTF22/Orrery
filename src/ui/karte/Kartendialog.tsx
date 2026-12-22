@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { useMedienabfrage } from '../fenster';
+import { fokusNachDemo } from '../demo/useDemoBlende';
 
 export interface KartenReiter<R extends string> {
   readonly id: R;
@@ -53,7 +54,12 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
     // Der Auslöser kann inzwischen aus dem DOM verschwunden sein (etwa: „?“ im
     // laufenden Kino geöffnet, Kino-Ruhe blendet die Oberfläche samt
     // Ecke aus, Karte schließen) — dann bleibt der Fokus beim Dokument.
-    return () => { if (ausloeser.current?.isConnected === true) ausloeser.current.focus(); };
+    return () => {
+      if (ausloeser.current?.isConnected !== true) return;
+      ausloeser.current.focus();
+      // Startet die Karte die Demo, ist er gerade nicht fokussierbar; dann bekommt er den Fokus danach.
+      fokusNachDemo(ausloeser.current);
+    };
   }, [p.offen]);
 
   if (!p.offen) return null;

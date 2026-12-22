@@ -3,9 +3,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   demoBahnen, demoFuehrt, demoSofort, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen,
-  sollDemoStarten, useDemo, VORHANG_MAX_MS, zuSichern,
+  oberflaecheWegMelden, sollDemoStarten, useDemo, VORHANG_MAX_MS, zuSichern,
 } from './ablauf';
-import { HINWEIS_START_MS, HINWEIS_STEUERN_MS, HINWEIS_STEUERN_NACH_MS, useDemoHinweis } from './hinweis';
+import { createElement } from 'react';
+import { act, render } from '@testing-library/react';
+import { DemoHinweis } from './DemoHinweis';
+import { HINWEIS_GESEHEN_MS, HINWEIS_START_MS, HINWEIS_STEUERN_MS, HINWEIS_STEUERN_NACH_MS, useDemoHinweis } from './hinweis';
 import { zeitSchritt } from '../../app/loop';
 import { createCameraController, letztePose } from '../../render/camera/controller';
 import { DEMO_STATIONEN } from '../../data/demo';
@@ -281,6 +284,7 @@ describe('Fahrt', () => {
 
 describe('Hinweise', () => {
   it('nennt nach dem ersten Aufwachen einmal die Steuerung', () => {
+    render(createElement(DemoHinweis));
     demoStarten({ merken: true });
     bilder(R);
     vi.advanceTimersByTime(HINWEIS_START_MS);
@@ -288,8 +292,10 @@ describe('Hinweise', () => {
     demoWecken();
     demoSofort();
     expect(localStorage.getItem(SCHLUESSEL_INFOKARTE)).toBeNull();
-    vi.advanceTimersByTime(HINWEIS_STEUERN_NACH_MS);
+    act(() => { vi.advanceTimersByTime(HINWEIS_STEUERN_NACH_MS); });
     expect(useDemoHinweis.getState()).toMatchObject({ art: 'steuern', an: true, ansage: 'steuern' });
+    expect(localStorage.getItem(SCHLUESSEL_INFOKARTE)).toBeNull();
+    act(() => { vi.advanceTimersByTime(HINWEIS_GESEHEN_MS); });
     expect(localStorage.getItem(SCHLUESSEL_INFOKARTE)).toBe('1');
     vi.advanceTimersByTime(HINWEIS_STEUERN_MS);
     expect(useDemoHinweis.getState().an).toBe(false);
@@ -300,7 +306,43 @@ describe('Hinweise', () => {
   });
 });
 
+it('merkt den Hinweis nicht, solange ihn eine Karte verdeckt', () => {
+  render(createElement(DemoHinweis));
+  demoStarten({ merken: true });
+  demoWecken();
+  act(() => { useInfoKarte.setState({ offen: true }); });
+  act(() => { vi.advanceTimersByTime(HINWEIS_STEUERN_NACH_MS); });
+  act(() => { vi.advanceTimersByTime(HINWEIS_STEUERN_MS); });
+  expect(localStorage.getItem(SCHLUESSEL_INFOKARTE)).toBeNull();
+});
+
+it('lässt das Kameraziel stehen, bis die Oberfläche weg ist', () => {
+  setze(marsAnsicht);
+  bilder(R);
+  demoStarten({ merken: true });
+  bilder(0.5);
+  expect(useStore.getState().camera.targetId).toBe('mars');
+  expect(useStore.getState().ui.info.thema).toBe('modell');
+  oberflaecheWegMelden();
+  bilder(R);
+  expect(useStore.getState().camera.targetId).toBe('earth');
+});
+
 describe('Sicherung', () => {
+  it('schreibt in der Demo eines Starts ohne Sitzung nichts, nach dem Aufwachen wieder', () => {
+    localStorage.setItem(SCHLUESSEL_MERKEN, '1');
+    const stop = sicherungStarten(useStore, { ablage: localStorage, ziel: window });
+    demoStarten({ merken: false });
+    bilder(5);
+    vi.advanceTimersByTime(3000);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(localStorage.getItem(SCHLUESSEL_SITZUNG)).toBeNull();
+    demoWecken();
+    vi.advanceTimersByTime(1500);
+    expect(JSON.parse(localStorage.getItem(SCHLUESSEL_SITZUNG)!)).toMatchObject({ camera: { targetId: 'earth' } });
+    stop();
+  });
+
   it('sichert während Demo und Rückflug den Zustand davor, auch beim Schließen der Seite', () => {
     localStorage.setItem(SCHLUESSEL_MERKEN, '1');
     const davor = setze(marsAnsicht);
