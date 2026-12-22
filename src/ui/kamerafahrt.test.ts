@@ -8,7 +8,7 @@ import { useStore, DEFAULT_STATE } from '../store';
 import { bodyIndex } from '../data';
 import { systemRadiusKm } from '../render/camera/cinema';
 import { KAMERA_FOV_GRAD } from '../render/renderer';
-import { noteUserInput, resumeIfIdle } from './cinemaControl';
+import { noteUserInput, resumeIfIdle, startCinema, stopCinema } from './cinemaControl';
 import { SCALE_PRESETS, scaledPositionAt } from '../sim/scale';
 import { laenge, minus, plus } from '../render/camera/flug';
 import { createCameraController, letztePose } from '../render/camera/controller';
@@ -95,7 +95,7 @@ describe('fahreZu', () => {
   it.each([['zur Sonne', 'sun', 'earth'], ['zum schon gewählten Ziel', 'mars', 'mars']])(
     'lässt Azimut und Elevation auf der Fahrt %s stehen', (_, id, vorher) => {
       const p = planer();
-      useStore.getState().setCamera({ targetId: vorher, azimuth: 1.1, elevation: 1.3 });
+      useStore.getState().setCamera({ mode: 'attached', targetId: vorher, azimuth: 1.1, elevation: 1.3 });
       fahreZu(id, p.optionen);
       p.vor(FAHRT_MS / 2);
       p.vor(FAHRT_MS);
@@ -185,6 +185,94 @@ describe('Ankunft auf der beleuchteten Seite', () => {
     window.dispatchEvent(new Event('pointerdown'));
     p.vor(FAHRT_MS);
     expect(useStore.getState().camera).toMatchObject({ azimuth, elevation });
+  });
+
+  const aufTagseite = (id: string): void => {
+    const { camera, scale, time } = useStore.getState();
+    const ziel = ankunftsWinkel(id, time.jd, scale, camera.elevation);
+    expect(camera.targetId).toBe(id);
+    expect(ohneUmlauf(camera.azimuth - ziel.azimuth)).toBeCloseTo(0, 9);
+    expect(camera.elevation).toBeCloseTo(ziel.elevation, 9);
+  };
+  const druck = () => { window.dispatchEvent(new Event('pointerdown')); };
+
+  it('ein zweiter Klick während der Fahrt führt weiter auf die Tagseite', () => {
+    const p = planer();
+    fahreZu('mars', p.optionen);
+    p.vor(200);
+    druck();
+    fahreZu('mars', p.optionen);
+    // Und noch einer, bevor das erste Bild kommt.
+    druck();
+    fahreZu('mars', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    aufTagseite('mars');
+  });
+
+  it('nach eigener Drehung behält der zweite Klick den Blickwinkel', () => {
+    const p = planer();
+    fahreZu('mars', p.optionen);
+    p.vor(200);
+    druck();
+    const { camera, setCamera } = useStore.getState();
+    setCamera({ azimuth: camera.azimuth + 0.01 });
+    fahreZu('mars', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    expect(useStore.getState().camera.azimuth).toBe(camera.azimuth + 0.01);
+    // Eine beendete Fahrt hinterlässt nichts zum Fortsetzen.
+    fahreZu('mars', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    expect(useStore.getState().camera.azimuth).toBe(camera.azimuth + 0.01);
+  });
+
+  it('setzt auch nach Kino und Rückkehr fort', () => {
+    const p = planer();
+    fahreZu('mars', p.optionen);
+    p.vor(200);
+    window.dispatchEvent(new Event('keydown'));
+    startCinema();
+    stopCinema();
+    expect(useStore.getState().camera).toMatchObject({ targetId: 'mars', mode: 'attached' });
+    fahreZu('mars', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    aufTagseite('mars');
+  });
+
+  it('führt aus dem Kino auch zum vorher gewählten Ziel auf die Tagseite', () => {
+    const p = planer();
+    useStore.getState().setCamera({ mode: 'attached', targetId: 'mars', azimuth: 1.1, elevation: 0.2 });
+    startCinema();
+    fahreZu('mars', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    aufTagseite('mars');
+  });
+
+  it.each(['free', 'follow'] as const)('ebenso aus dem Modus %s', (mode) => {
+    const p = planer();
+    useStore.getState().setCamera({ mode, targetId: 'mars', azimuth: 1.1, elevation: 0.2 });
+    fahreZu('mars', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    aufTagseite('mars');
+  });
+
+  it('aus dem Flug beginnt die Drehung zum gleichen Ziel an der gezeigten Lage', () => {
+    const p = planer();
+    const { time, scale } = useStore.getState();
+    const mars = scaledPositionAt('mars', bodyIndex, time.jd, scale);
+    const pose: GezeigtePose = { positionKm: plus(mars, { x: 0, y: 3e6, z: 0 }), blick: { x: 0, y: -1, z: 0 }, jd: time.jd };
+    useStore.getState().setCamera({ mode: 'fly', targetId: 'mars', azimuth: 1.1 });
+    fahreZu('mars', { ...p.optionen, pose: () => pose });
+    expect(useStore.getState().camera.azimuth).toBeCloseTo(Math.PI / 2, 9);
+    p.vor(FAHRT_MS + 1);
+    aufTagseite('mars');
+  });
+
+  it('aus dem Himmel zur Erde, die schon Ziel ist', () => {
+    const p = planer();
+    useStore.getState().setCamera({ mode: 'geozentrisch', targetId: 'earth', azimuth: 1.1, elevation: 0.2 });
+    fahreZu('earth', p.optionen);
+    p.vor(FAHRT_MS + 1);
+    aufTagseite('earth');
   });
 
   it('behält den beim Losfahren bestimmten Winkel, auch wenn die Zeit rast', () => {

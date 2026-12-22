@@ -5,12 +5,33 @@ import { Symbol } from './Symbol';
 import { SUCHFELD_ID, WERKZEUGFENSTER_ID, useWerkzeug } from './werkzeug';
 import { sucheKoerper } from './suche';
 import { fahreZu } from './kamerafahrt';
-import { handleShortcut } from './shortcuts/useShortcuts';
+
+/**
+ * Verschluckt die Wiederholungen der noch gehaltenen Eingabetaste, bis sie
+ * losgelassen oder neu gedrückt wird: Sie lösten sonst die Schaltfläche aus,
+ * auf die der Fokus zurückkehrt, und brächen die Fahrt ab.
+ */
+function gehalteneEingabetasteVerschlucken(): void {
+  const beiTaste = (e: globalThis.KeyboardEvent): void => {
+    if (e.key !== 'Enter') return;
+    if (e.type === 'keydown' && e.repeat) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    window.removeEventListener('keydown', beiTaste, true);
+    window.removeEventListener('keyup', beiTaste, true);
+  };
+  window.addEventListener('keydown', beiTaste, true);
+  window.addEventListener('keyup', beiTaste, true);
+}
 
 /**
  * Suche nach einem Körper: breit neben dem Namenszug, im Kompaktmodus im
- * Werkzeug „Körper“. Fokus oder Tippen öffnet das Werkzeug, dessen Liste der
- * Eingabe folgt; der Fokus bleibt dabei im Feld.
+ * Werkzeug „Körper“. Klick, Tippen oder die Taste / öffnet das Werkzeug, dessen
+ * Liste der Eingabe folgt; der Fokus bleibt dabei im Feld. Der Fokus allein
+ * öffnet nichts: Er kommt auch beim Durchlaufen mit Tab und bei der Rückkehr
+ * ins Browserfenster.
  */
 export function Suchfeld(): React.JSX.Element {
   const suche = useWerkzeug((s) => s.suche);
@@ -37,17 +58,18 @@ export function Suchfeld(): React.JSX.Element {
     // Der Fokus verlässt das Feld: Die Kürzel wirken wieder, am Touchgerät
     // verschwindet die Bildschirmtastatur.
     feld.current?.blur();
+    gehalteneEingabetasteVerschlucken();
     useWerkzeug.getState().schliessen();
     fahreZu(erster);
   };
 
-  // Die globalen Kürzel übergehen Eingabefelder. Escape räumt deshalb hier
-  // zuerst Suche und Werkzeug ab und wirkt danach in den üblichen Stufen.
+  // Escape räumt Suche und Werkzeug ab und gibt den Fokus frei: Die globalen
+  // Kürzel übergehen Eingabefelder und wirken erst danach wieder.
   const taste = (e: KeyboardEvent): void => {
     if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent.isComposing) return;
-    if (offen) useWerkzeug.getState().schliessen();
-    else if (!handleShortcut('Escape')) return;
     e.preventDefault();
+    feld.current?.blur();
+    if (offen) useWerkzeug.getState().schliessen();
   };
 
   return (
@@ -66,7 +88,6 @@ export function Suchfeld(): React.JSX.Element {
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="go"
-        onFocus={oeffnen}
         onClick={oeffnen}
         onChange={(e) => { suchen(e.target.value); }}
         onKeyDown={taste}

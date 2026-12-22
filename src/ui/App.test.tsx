@@ -6,6 +6,7 @@ import { useStore, DEFAULT_STATE } from '../store';
 import { useWerkzeug, type Werkzeug } from './werkzeug';
 import { starteEreignis } from './ereignisse/ablauf';
 import { stopCinema } from './cinemaControl';
+import { fahrtAbbrechen, fahrtLaeuft } from './kamerafahrt';
 import { GROB_ABFRAGE, QUER_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
 import { IDLE_HIDE_SEC } from './idle';
 import { useMusikStand } from './musikStand';
@@ -38,6 +39,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  fahrtAbbrechen();
   useWerkzeug.getState().schliessen();
   useInfoKarte.setState({ offen: false });
   useSteuerKarte.setState({ offen: false });
@@ -476,9 +478,11 @@ describe('Suche', () => {
   const druecke = (key: string) => fireEvent.keyDown(document.activeElement ?? document.body, { key });
   const abschicken = () => { fireEvent.submit(screen.getByRole('search')); };
 
-  it('öffnet beim Fokus das Werkzeug und behält den Fokus im Feld', () => {
+  it('öffnet beim Klick, nicht beim bloßen Fokus, und behält den Fokus im Feld', () => {
     render(<App />);
     act(() => { feld().focus(); });
+    expect(useWerkzeug.getState().offen).toBeNull();
+    fireEvent.click(feld());
     expect(screen.getByRole('region', { name: 'Körper' })).toBeTruthy();
     expect(document.activeElement).toBe(feld());
     fireEvent.change(feld(), { target: { value: 'tit' } });
@@ -498,6 +502,19 @@ describe('Suche', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Körper' }));
   });
 
+  it('eine gehaltene Eingabetaste löst danach nichts aus', () => {
+    render(<App />);
+    fireEvent.change(feld(), { target: { value: 'tit' } });
+    abschicken();
+    const halten = () => fireEvent.keyDown(document.activeElement!, { key: 'Enter', repeat: true });
+    // false: verhindert, der Knopf bekommt keinen Klick; die Fahrt läuft weiter.
+    expect([halten(), halten()]).toEqual([false, false]);
+    expect(fahrtLaeuft()).toBe(true);
+    fireEvent.keyUp(document.activeElement!, { key: 'Enter' });
+    expect(fireEvent.keyDown(document.activeElement!, { key: 'Enter' })).toBe(true);
+    expect(fahrtLaeuft()).toBe(false);
+  });
+
   it('Eingabetaste ohne Treffer lässt Ziel und Eingabe stehen', () => {
     render(<App />);
     fireEvent.change(feld(), { target: { value: 'vulcan' } });
@@ -506,7 +523,7 @@ describe('Suche', () => {
     expect(feld().value).toBe('vulcan');
   });
 
-  it('Escape leert und schließt, der Fokus bleibt; danach gelten die üblichen Stufen', () => {
+  it('Escape leert, schließt und gibt den Fokus frei; danach wirken Stufen und Kürzel', () => {
     useStore.getState().setCamera({ mode: 'geozentrisch' });
     render(<App />);
     act(() => { feld().focus(); });
@@ -514,12 +531,24 @@ describe('Suche', () => {
     druecke('Escape');
     expect(feld().value).toBe('');
     expect(useWerkzeug.getState().offen).toBeNull();
-    expect(document.activeElement).toBe(feld());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Körper' }));
     expect(useStore.getState().camera.mode).toBe('geozentrisch');
     druecke('Escape');
     expect(useStore.getState().camera.mode).toBe('attached');
-    fireEvent.change(feld(), { target: { value: 'm' } });
-    expect(useWerkzeug.getState().offen).toBe('koerper');
+    druecke('/');
+    expect(document.activeElement).toBe(feld());
+    druecke('Escape');
+    druecke('k');
+    expect(useWerkzeug.getState().offen).toBe('ereignisse');
+  });
+
+  it('Escape im nur fokussierten Feld gibt allein den Fokus frei', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch' });
+    render(<App />);
+    act(() => { feld().focus(); });
+    druecke('Escape');
+    expect(document.activeElement).toBe(document.body);
+    expect(useStore.getState().camera.mode).toBe('geozentrisch');
   });
 
   it.each([['breit', false], ['kompakt', true]])('„/“ springt hinein, ohne selbst getippt zu werden (%s)', (_, schmal) => {

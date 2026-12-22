@@ -23,6 +23,7 @@ import { starteEreignis } from '../ui/ereignisse/ablauf';
 import { useInfoKarte, sollBeimStartOeffnen, startReiter } from '../ui/infokarte/zustand';
 import { grobJetzt, laeuftAlsApp } from '../ui/infokarte/geraet';
 import { fahreZu } from '../ui/kamerafahrt';
+import { erstelleTippZiel } from '../ui/tippZiel';
 import { zeigerAusgeblendet } from '../ui/idle';
 import { themaVerfallStarten } from '../ui/info/themaVerfall';
 import { musikStarten } from './musik';
@@ -90,9 +91,10 @@ function App(): React.JSX.Element {
     const postfx = createPostFx(ctx);
     // Ziehen dreht, Rad und Zwei-Finger-Geste zoomen; Tippen fährt zum
     // getroffenen Körper, Hover hebt ihn hervor (Entwurf Klickflächen §3.3).
+    const tippZiel = erstelleTippZiel(szene.trefferBei);
     const stopInput = attachCameraInput(canvas, {
       onTipp: (x, y, art) => {
-        const id = szene.trefferBei(x, y, art);
+        const id = tippZiel(x, y, art);
         if (id !== null) fahreZu(id);
       },
       onZeiger: (zeiger) => { zeigerVonMaus(); szene.setZeiger(zeiger); },

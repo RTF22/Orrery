@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import { t } from './i18n';
 import { Symbol } from './Symbol';
-import { SUCHFELD_ID, useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
+import { useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
 import type { Werkzeug } from './werkzeug';
 import { Suchfeld } from './Suchfeld';
 import { useSchmal } from './fenster';
@@ -35,13 +35,12 @@ export function Werkzeugfenster(): React.JSX.Element | null {
 
   // Nach dem Schließen, gleich auf welchem Weg, steht der Fokus wieder auf der
   // Schaltfläche. Ein Wechsel zu einem anderen Werkzeug oder zum Infobogen
-  // behält ihn, wo er ist, ebenso das Suchfeld der Kopfzeile.
+  // behält ihn, wo er ist.
   const zuletzt = useRef<Werkzeug | null>(null);
   useEffect(() => {
     const vorher = zuletzt.current;
     zuletzt.current = offen;
     if (vorher === null || offen !== null || useWerkzeug.getState().infoBogen) return;
-    if (document.activeElement?.id === SUCHFELD_ID) return;
     document.getElementById(werkzeugKnopfId(vorher))?.focus({ preventScroll: true });
   }, [offen]);
 

@@ -78,6 +78,14 @@ const ABBRUCH_EREIGNISSE = ['pointerdown', 'wheel', 'keydown'] as const;
 
 let laufend: (() => void) | null = null;
 
+/**
+ * Eine vorzeitig beendete Fahrt zur beleuchteten Seite: Ziel und zuletzt
+ * geschriebene Winkel. Stehen sie beim nächsten Aufruf unverändert im Store,
+ * hat niemand selbst gedreht, und die Fahrt zum selben Ziel führt weiter
+ * dorthin (Doppelklick: Der zweite Druck bricht die erste Fahrt ab).
+ */
+let unterbrochen: { id: string; azimuth: number; elevation: number } | null = null;
+
 export function fahrtLaeuft(): boolean {
   return laufend !== null;
 }
@@ -91,7 +99,8 @@ export function fahrtAbbrechen(): void {
  * (die Bahn führt sonst am Ziel vorbei), der Abstand gleitet logarithmisch
  * mit easeInOutCubic. Ein neues Ziel außer der Sonne erreicht sie auf der
  * beleuchteten Seite (`ankunftsWinkel`), die Winkel drehen sich über die Fahrt
- * hinein; beim schon gewählten Ziel bleibt der Blickwinkel. Eine Nutzereingabe
+ * hinein. Ist die Kamera schon an das Ziel geheftet, bleibt der Blickwinkel;
+ * eine abgebrochene Fahrt dorthin wird aber fortgesetzt. Eine Nutzereingabe
  * bricht ab, ein weiterer Aufruf ersetzt die laufende Fahrt, ein laufendes
  * Kino wird zuerst beendet. Der Objektbaum und die Verweise in den Texten
  * nutzen dieselbe Funktion (Entwurf 4c §5.3). Die Kamera wechselt in den
@@ -112,7 +121,7 @@ export function fahreZu(id: string, optionen: FahrtOptionen = {}): void {
   fahre(
     id,
     (_jd, scale) => fokusAbstand(body, scale),
-    (jd, scale, elevation, neuesZiel) => (neuesZiel && id !== 'sun' ? ankunftsWinkel(id, jd, scale, elevation) : {}),
+    (jd, scale, elevation, blickBleibt) => (!blickBleibt && id !== 'sun' ? ankunftsWinkel(id, jd, scale, elevation) : {}),
     null,
     optionen,
   );
@@ -132,7 +141,7 @@ export function fahreZuSystem(optionen: FahrtOptionen = {}): void {
 
 /** Winkel, in die sich eine Fahrt dreht; ein fehlender Winkel bleibt, wie er ist. */
 type Zielwinkel = (
-  jd: number, scale: ScaleSettings, elevationVon: number, neuesZiel: boolean,
+  jd: number, scale: ScaleSettings, elevationVon: number, blickBleibt: boolean,
 ) => { azimuth?: number; elevation?: number };
 
 function fahre(
@@ -156,6 +165,8 @@ function fahre(
 
   // Auch ein nur angehaltenes Kino: Der Klick hat es mit seinem pointerdown
   // schon angehalten, bevor er hier ankommt.
+  // Den Modus vorher lesen: stopCinema stellt die Kamera von vor dem Film her.
+  const modusVorher = useStore.getState().camera.mode;
   if (cinemaAktiv()) stopCinema();
   const zustand = useStore.getState();
   const { camera, scale, time } = zustand;
@@ -174,8 +185,12 @@ function fahre(
   const von = start.distance;
   const nach = zielAbstand(time.jd, scale);
   // Einmal beim Losfahren: Bei schneller Zeit wandert die Sonnenrichtung.
+  const fortsetzen = unterbrochen !== null && unterbrochen.id === id
+    && unterbrochen.azimuth === camera.azimuth && unterbrochen.elevation === camera.elevation;
+  unterbrochen = null;
+  const blickBleibt = modusVorher === 'attached' && camera.targetId === id && !fortsetzen;
   const { azimuth: azimutNach, elevation: elevationNach } =
-    zielWinkel(time.jd, scale, start.elevation, camera.targetId !== id);
+    zielWinkel(time.jd, scale, start.elevation, blickBleibt);
   const drehung = azimutNach === undefined ? 0 : kuerzesteDrehung(start.azimuth, azimutNach);
   const hebung = elevationNach === undefined ? 0 : elevationNach - start.elevation;
   // Jede Fahrt endet geheftet: Im freien Modus zielte sie auf die eingefrorene
@@ -195,11 +210,14 @@ function fahre(
   const startZeit = jetzt();
   let kennung = 0;
   let aktiv = true;
+  let angekommen = false;
+  let geschrieben = { azimuth: start.azimuth, elevation: start.elevation };
 
   const beenden = (): void => {
     aktiv = false;
     laufend = null;
     abbrechen(kennung);
+    if (azimutNach !== undefined && !angekommen) unterbrochen = { id, ...geschrieben };
     if (typeof window !== 'undefined') {
       for (const name of ABBRUCH_EREIGNISSE) window.removeEventListener(name, beenden);
     }
@@ -209,13 +227,11 @@ function fahre(
     if (!aktiv) return;
     const t = Math.min((jetzt() - startZeit) / dauer, 1);
     const k = easeInOutCubic(t);
-    useStore.getState().setCamera({
-      distance: von * Math.pow(nach / von, k),
-      azimuth: start.azimuth + drehung * k,
-      elevation: start.elevation + hebung * k,
-    });
-    if (t < 1) kennung = anfordern(schritt);
-    else beenden();
+    geschrieben = { azimuth: start.azimuth + drehung * k, elevation: start.elevation + hebung * k };
+    useStore.getState().setCamera({ distance: von * Math.pow(nach / von, k), ...geschrieben });
+    angekommen = t >= 1;
+    if (angekommen) beenden();
+    else kennung = anfordern(schritt);
   };
 
   laufend = beenden;
