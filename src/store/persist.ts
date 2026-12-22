@@ -17,9 +17,9 @@ export type Profil = 'link' | 'sitzung' | 'ansicht';
 const GESTRICHEN: Readonly<Record<Profil, readonly string[]>> = {
   // Breite und Teilung hängen am Bildschirm, das Thema an der Sitzung
   // (Entwurf 4c §4.6); nur das Niveau reist im Link mit. Die Breite der
-  // früheren Seitenleiste hängt ebenso am Bildschirm. Der Ton ist eine Vorliebe des
-  // Geräts und reist weder im Link noch in Ansichten.
-  link: ['quality', 'ui.hidden', 'ui.panels', 'ui.info.breiteRem', 'ui.info.teilung', 'ui.info.thema', 'ui.leiste', 'ton'],
+  // früheren Seitenleiste hängt ebenso am Bildschirm. Ton und Demo bei Ruhe sind Vorlieben
+  // des Geräts und reisen weder im Link noch in Ansichten.
+  link: ['quality', 'ui.hidden', 'ui.panels', 'ui.info.breiteRem', 'ui.info.teilung', 'ui.info.thema', 'ui.leiste', 'ui.demoBeiRuhe', 'ton'],
   sitzung: [],
   ansicht: ['time.jd', 'time.paused', 'cinema', 'quality', 'ui', 'ton'],
 };
@@ -60,8 +60,8 @@ export function startJd(jetztJd: number): number {
 
 /**
  * Standardzustand zur Zeit `jetztJd`, aber Sprache, Qualitätsstufe, die Vorlieben des
- * Infopanels (Niveau, Breite, Teilung), die Breite der früheren Seitenleiste und der
- * Ton des aktuellen Zustands bleiben; ein gewähltes Thema wird durch das
+ * Infopanels (Niveau, Breite, Teilung), die Breite der früheren Seitenleiste, der
+ * Ton und die Wahl zur Demo des aktuellen Zustands bleiben; ein gewähltes Thema wird durch das
  * Thema Sonnensystem ersetzt wie beim Start ohne Link und Sitzung. Ein
  * aktives Kino beendet der Aufrufer vorher (ui/TeilenMenue.tsx), sonst verwürfe
  * der Themenverfall ein schon gewähltes Sonnensystem.
@@ -73,6 +73,7 @@ export function zurueckgesetzt(aktuell: AppState, jetztJd: number): AppState {
   s.quality.tier = aktuell.quality.tier;
   s.ui.leiste = { ...aktuell.ui.leiste };
   s.ton = { ...aktuell.ton };
+  s.ui.demoBeiRuhe = aktuell.ui.demoBeiRuhe;
   // Zurücksetzen führt in die Startansicht und zeigt deshalb wie ein frischer
   // Start das Sonnensystem (Plan 4c-4, Ruling 4).
   s.ui.info = { ...aktuell.ui.info, thema: SYSTEM_THEMA };

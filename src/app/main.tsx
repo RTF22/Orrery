@@ -12,7 +12,7 @@ import { t } from '../ui/i18n';
 import { App as Bedienoberflaeche } from '../ui/App';
 import type { QualityTier } from '../store/types';
 import { QUALITY_SETTINGS } from './quality';
-import { ablageHolen } from '../store/persist';
+import { ablageHolen, sitzungLesen, sitzungMerkenLesen } from '../store/persist';
 import { fragmentAuswerten } from '../store/deeplink';
 import { dateToJd } from '../sim/time';
 import { linkMitZiel, sicherungStarten, startZustand } from './persistenz';
@@ -20,13 +20,16 @@ import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
 import { starteSzene } from '../ui/cinemaControl';
 import { starteEreignis } from '../ui/ereignisse/ablauf';
-import { useInfoKarte, sollBeimStartOeffnen, startReiter } from '../ui/infokarte/zustand';
-import { grobJetzt, laeuftAlsApp } from '../ui/infokarte/geraet';
+import {
+  demoBahnen, demoStarten, demoTakt, demoVerbinden, sollDemoStarten, useDemo,
+} from '../ui/demo/ablauf';
+import { ausloeserAnhaengen } from '../ui/demo/ausloeser';
+import { wenigerBewegung } from '../ui/bewegung';
 import { fahreZu } from '../ui/kamerafahrt';
 import { erstelleTippZiel } from '../ui/tippZiel';
 import { zeigerAusgeblendet } from '../ui/idle';
 import { bildmitteBei } from '../ui/bildmitte';
-import { useInfoWahl } from '../ui/info/infoWahl';
+import { useInfoWahl, vorstellungLaeuft } from '../ui/info/infoWahl';
 import { themaVerfallStarten } from '../ui/info/themaVerfall';
 import { musikStarten } from './musik';
 import { steuerungTakt, tempoAendern } from '../ui/steuerung/anwenden';
@@ -90,6 +93,8 @@ function App(): React.JSX.Element {
         },
       );
     }
+    // Die Demo beginnt erst mit geladener Erde samt ihrer kleinsten Zusatzkarte.
+    demoVerbinden(() => (szene.texturStand()['earth'] ?? 0) > 0 && szene.erdkartenStand() > 0);
     const postfx = createPostFx(ctx);
     // Ziehen dreht, Rad und Zwei-Finger-Geste zoomen; Tippen fährt zum
     // getroffenen Körper, Hover hebt ihn hervor (Entwurf Klickflächen §3.3).
@@ -142,14 +147,17 @@ function App(): React.JSX.Element {
       // Vor dem Lesen des Zustands: Szene und Kamera sollen im selben Bild
       // denselben Stand sehen.
       tickCinema(dt);
+      demoTakt(dt);
+      szene.setBahnstaerke(demoBahnen());
       const state = useStore.getState();
       // Unter dem ausgeblendeten Mauszeiger ruht der Hover (Entwurf Klickflächen
       // §7): Sonst höben im Kino vorbeiziehende Bahnen und Monde sich hervor. Die
       // nächste Mausbewegung meldet den Zeiger über onZeiger neu.
-      if (zeigerAusgeblendet()) szene.setZeiger(null);
+      if (zeigerAusgeblendet() || useDemo.getState().laeuft) szene.setZeiger(null);
       const versatz = bildmitteBei(performance.now());
       ctx.setBildmitte(versatz.x, versatz.y);
-      szene.update(jd, dt, state);
+      // Kino und Demo können das Datum dieses Bildes gerade gesetzt haben.
+      szene.update(state.time.jd, dt, state);
 
       // Hebt das Fadenkreuz etwas hervor, bleibt die Form des Mauszeigers, wie sie ist.
       const zeigerForm = szene.hervorgehoben() === null || kreuzSichtbar() ? '' : 'pointer';
@@ -212,8 +220,7 @@ const hashBeimStart = window.location.hash;
 // Einmal gelesen, damit beide Auswertungen denselben Zeitpunkt sehen.
 const jetztJd = dateToJd(new Date());
 // Dieselbe Auswertung wie in startZustand, vor dem Entfernen des Fragments
-// gelesen. Info-Karte (Entwurf Info-Karte §3): Ein geteilter Link zeigt
-// sofort seinen Inhalt; die Karte bleibt dann zu, ebenso bei laufendem Kino.
+// gelesen. Ein geteilter Link zeigt sofort seinen Inhalt, ohne Demo.
 // Als Link gilt jedes Fragment mit mindestens einem gültigen Schlüssel (p,
 // date, body, scene, event, view, lang, ui) — nicht nur die alte Schreibweise
 // mit p allein.
@@ -230,8 +237,8 @@ const ereignisId = fragmentErgebnis?.ereignisId ?? null;
 // Erkennung einmal beim Start (app/einbettung.ts). Im iframe bleibt die
 // gemerkte Sitzung unberührt (weder gelesen — startZustand bekommt dafür
 // ablage: null — noch geschrieben — sicherungStarten entfällt ganz), die
-// Oberfläche startet ausgeblendet, die Info-Karte öffnet sich nie von
-// selbst und es spielt keine Musik. `p`, `date`, `body`, `scene`, `lang` und
+// Oberfläche startet ausgeblendet, die Demo läuft nicht an und es spielt
+// keine Musik. `p`, `date`, `body`, `scene`, `lang` und
 // der Fragment-Parameter `ui=off` gelten unverändert wie außerhalb des
 // iframes.
 const eingebettet = eingebettetErkennen(window);
@@ -245,6 +252,8 @@ const startzustand = startZustand({
   jetztJd,
 });
 startzustand.ui.eingebettet = eingebettet;
+// Vor dem Beginn der Sicherung gelesen, die selbst eine Sitzung anlegt.
+const mitSitzung = !eingebettet && sitzungMerkenLesen(ablage) && sitzungLesen(ablage) !== null;
 if (eingebettet) startzustand.ui.hidden = true;
 useStore.getState().replaceAll(startzustand);
 if (linkMitZiel(fragmentErgebnis?.patch ?? null)) useInfoWahl.setState({ gewaehlt: true });
@@ -257,10 +266,19 @@ if (szeneId !== null) {
   starteEreignis(ereignisId);
 }
 
-if (sollBeimStartOeffnen({
-  ablage, mitLink, kinoLaeuft: useStore.getState().cinema.running, eingebettet,
+// Demo nach dem Start. Mit gemerkter Sitzung führt das Aufwachen zu deren
+// Ansicht zurück, sonst übernimmt der Nutzer am gezeigten Körper. Die Hörer
+// hängen vor allen anderen am Fenster, damit die weckende Eingabe nichts auslöst.
+ausloeserAnhaengen(window);
+if (sollDemoStarten({
+  an: startzustand.ui.demoBeiRuhe,
+  mitLink,
+  eingebettet,
+  versteckt: startzustand.ui.hidden,
+  wenigerBewegung: wenigerBewegung(),
+  vorstellung: vorstellungLaeuft(useStore.getState()),
 })) {
-  useInfoKarte.getState().oeffnen(startReiter(grobJetzt(), laeuftAlsApp()));
+  demoStarten({ merken: mitSitzung });
 }
 
 // Musik des Betreibers (Entwurf Phase 5 §6): ohne musik/stuecke.json bleibt es

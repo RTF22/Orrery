@@ -77,6 +77,41 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
    Bewegung von selbst zurück (siehe ui/idle.ts). */
 .zeiger-aus, .zeiger-aus * { cursor: none !important; }
 
+/* Demo (ui/demo/). Der Vorhang öffnet sich nach VORHANG_MAX_MS auch ohne Zutun
+   des Skripts. Er liegt unter der Oberfläche, der Hinweis darüber. */
+.vorhang {
+  position: fixed;
+  inset: 0;
+  background: var(--color-nacht);
+  pointer-events: none;
+  animation: vorhang-auf 1.8s ease-in-out 6s forwards;
+}
+.vorhang.auf { animation: vorhang-frueh 1.8s ease-in-out forwards; }
+@keyframes vorhang-auf { to { opacity: 0; } }
+@keyframes vorhang-frueh { to { opacity: 0; } }
+.demo-hinweis {
+  position: fixed;
+  z-index: 20;
+  bottom: 9vh;
+  left: 50%;
+  width: 90%;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 0 1px 14px #000, 0 0 4px #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 1s, visibility 0s 1s;
+}
+.demo-hinweis.an { opacity: .92; visibility: visible; transition: opacity 1s; }
+.demo-hinweis.ueber-zeit { bottom: 142px; }
+.ui-ebene.geht { opacity: 0; transition: opacity .5s; }
+.ui-ebene.kommt { animation: ebene-auf .5s; }
+@keyframes ebene-auf { from { opacity: 0; } }
+
 /* Lage der Oberfläche. Breit: Leiste links, Fenster daneben, Ecke oben rechts,
    darunter der Infotext, Zeit unten Mitte. */
 :root { --leistenhoehe: 62px; }
@@ -260,6 +295,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
    Abfrage ist ein Zwilling von SCHMAL_ABFRAGE in src/ui/info/konstanten.ts —
    beide Stellen nur gemeinsam ändern. */
 @media (max-width: 899px), (max-height: 499px) {
+  .demo-hinweis { bottom: 14vh; }
+  .demo-hinweis.ueber-zeit { bottom: 190px; }
   .kopf { top: 10px; left: 10px; }
   .marke { font-size: 16px; }
   .suche { width: auto; }

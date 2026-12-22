@@ -134,3 +134,12 @@ describe('CinemaPanel', () => {
     useMusikStand.setState({ verfuegbar: false });
   });
 });
+
+it('schaltet die Demo beim Start und bei Ruhe', () => {
+  render(<CinemaPanel />);
+  fireEvent.click(screen.getByText(t('cinema.mehr')));
+  const schalter = screen.getByRole('switch', { name: t('demo.beiRuhe') });
+  expect(schalter.getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(schalter);
+  expect(useStore.getState().ui.demoBeiRuhe).toBe(false);
+});

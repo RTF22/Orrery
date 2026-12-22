@@ -16,23 +16,13 @@ export function gesehen(ablage: Ablage | null): boolean {
   }
 }
 
-function alsGesehenMerken(ablage: Ablage | null): void {
+/** Beim Schließen der Karte und mit dem Hinweis zur Steuerung nach der Demo. */
+export function gesehenMerken(ablage: Ablage | null): void {
   try {
     ablage?.setItem(SCHLUESSEL_INFOKARTE, '1');
   } catch {
-    // Ohne Ablage öffnet die Karte beim nächsten Start eben wieder.
+    // Ohne Ablage erscheint der Hinweis zur Steuerung nach der nächsten Demo eben wieder.
   }
-}
-
-/**
- * Beim Start öffnen: erster Besuch, kein geteilter Link, kein laufendes
- * Kino, nicht eingebettet (Feature Einbettung, Schritt 1 — die Info-Karte
- * öffnet sich in einem fremden iframe nie von selbst).
- */
-export function sollBeimStartOeffnen(
-  p: { ablage: Ablage | null; mitLink: boolean; kinoLaeuft: boolean; eingebettet: boolean },
-): boolean {
-  return !p.eingebettet && !p.mitLink && !p.kinoLaeuft && !gesehen(p.ablage);
 }
 
 /** „App“ zuerst nur auf Touchgeräten, die Orrery noch nicht als App nutzen. */
@@ -44,7 +34,7 @@ interface InfoKarteZustand {
   offen: boolean;
   reiter: InfoReiter;
   oeffnen(reiter: InfoReiter): void;
-  /** Schließt und merkt „gesehen“ — erst hier, damit ein sofortiges Neuladen die Karte nicht verschluckt. */
+  /** Schließt und merkt „gesehen“. */
   schliessen(): void;
   setReiter(reiter: InfoReiter): void;
 }
@@ -59,7 +49,7 @@ export const useInfoKarte = create<InfoKarteZustand>((set) => ({
   reiter: 'bedienung',
   oeffnen: (reiter) => { set({ offen: true, reiter }); },
   schliessen: () => {
-    alsGesehenMerken(ablageHolen());
+    gesehenMerken(ablageHolen());
     set({ offen: false });
   },
   setReiter: (reiter) => { set({ reiter }); },

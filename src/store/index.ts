@@ -55,6 +55,7 @@ export const DEFAULT_STATE: AppState = {
   ton: { modus: 'kino', lautstaerke: 0.5, stumm: false },
   ui: {
     hidden: false,
+    demoBeiRuhe: true,
     eingebettet: false,
     zentrallinie: false,
     ereignis: null,

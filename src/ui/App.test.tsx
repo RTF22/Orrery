@@ -13,6 +13,10 @@ import { useInfoWahl } from './info/infoWahl';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
+import { demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen, VORHANG_MAX_MS } from './demo/ablauf';
+import { BLENDE_MS } from './demo/useDemoBlende';
+import { HINWEIS_START_MS } from './demo/hinweis';
+import css from '../index.css?raw';
 
 /** Fenster, dessen Breite sich im Test ändern lässt. */
 function fenster(schmal: boolean): (schmal: boolean) => void {
@@ -586,4 +590,59 @@ describe('Suche', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
     expect(feld().value).toBe('');
   });
+});
+
+describe('Demo', () => {
+  beforeEach(() => { vi.useFakeTimers(); demoZuruecksetzen(); });
+  afterEach(() => { demoZuruecksetzen(); vi.useRealTimers(); });
+  const ebene = (): HTMLElement => document.querySelector<HTMLElement>('.ui-ebene')!;
+
+  it('blendet die Oberfläche aus, hält sie eingehängt und zeigt sie nach dem Aufwachen wieder', () => {
+    render(<App />);
+    act(() => { useWerkzeug.getState().oeffnen('kino'); });
+    const vorher = ebene();
+    act(() => { demoStarten({ merken: true }); });
+    expect(vorher.className).toContain('geht');
+    expect(vorher.hasAttribute('inert')).toBe(true);
+    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    expect(vorher.style.display).toBe('none');
+    act(() => { demoWecken(); });
+    expect(ebene()).toBe(vorher);
+    expect(vorher.style.display).not.toBe('none');
+    expect(vorher.hasAttribute('inert')).toBe(false);
+    expect(vorher.className).toContain('kommt');
+    expect(useWerkzeug.getState().offen).toBe('kino');
+    act(() => { vi.advanceTimersByTime(BLENDE_MS + 10); });
+    expect(vorher.className).not.toContain('kommt');
+  });
+
+  it('zeigt beim Laden keine Oberfläche, nur Vorhang und Hinweis, und sagt ihn einmal an', () => {
+    demoVerbinden(() => false);
+    demoStarten({ merken: false });
+    render(<App />);
+    expect(ebene()?.style.display ?? 'none').toBe('none');
+    expect(screen.getByTestId('vorhang').className).not.toContain('auf');
+    demoVerbinden(() => true);
+    act(() => { demoTakt(0.01); });
+    expect(screen.getByTestId('vorhang').className).toContain('auf');
+    expect(document.querySelector('.demo-hinweis')!.className).toContain('an');
+    expect(document.querySelector('.demo-hinweis')!.textContent).toBe('Klicken oder Taste drücken, um selbst zu steuern');
+    const ansage = [...document.querySelectorAll('[role="status"]')].filter((e) => e.textContent!.includes('selbst zu steuern'));
+    expect(ansage).toHaveLength(1);
+    act(() => { vi.advanceTimersByTime(HINWEIS_START_MS); });
+    expect(ansage[0]!.textContent).toBe('');
+    // jsdom kennt keine Animationen; React hört dort auf den Namen mit Präfix.
+    fireEvent(screen.getByTestId('vorhang'), new Event('webkitAnimationEnd', { bubbles: true }));
+    expect(screen.queryByTestId('vorhang')).toBeNull();
+  });
+
+  it('ohne Demo gibt es keinen Vorhang', () => {
+    render(<App />);
+    expect(screen.queryByTestId('vorhang')).toBeNull();
+    expect(ebene().className).not.toMatch(/geht|kommt/);
+  });
+});
+
+it('Vorhang: CSS öffnet ihn nach derselben Höchstdauer wie das Skript', () => {
+  expect(css).toMatch(new RegExp(`\\.vorhang \\{[^}]*animation: vorhang-auf 1\\.8s ease-in-out ${VORHANG_MAX_MS / 1000}s forwards`));
 });

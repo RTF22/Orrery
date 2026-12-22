@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import {
-  SCHLUESSEL_INFOKARTE, gesehen, sollBeimStartOeffnen, startReiter, useInfoKarte,
+  SCHLUESSEL_INFOKARTE, gesehen, startReiter, useInfoKarte,
 } from './zustand';
 import type { Ablage } from '../../store/persist';
 
@@ -23,25 +23,6 @@ describe('Merkmal „gesehen“', () => {
     expect(gesehen(ablage({ [SCHLUESSEL_INFOKARTE]: '1' }))).toBe(true);
     expect(gesehen(null)).toBe(false);
     expect(gesehen(werfend)).toBe(false);
-  });
-});
-
-describe('sollBeimStartOeffnen', () => {
-  it('öffnet nur beim ersten Besuch ohne Link und ohne Kino', () => {
-    expect(sollBeimStartOeffnen({ ablage: ablage(), mitLink: false, kinoLaeuft: false, eingebettet: false })).toBe(true);
-    expect(sollBeimStartOeffnen({
-      ablage: ablage({ [SCHLUESSEL_INFOKARTE]: '1' }), mitLink: false, kinoLaeuft: false, eingebettet: false,
-    })).toBe(false);
-    expect(sollBeimStartOeffnen({ ablage: ablage(), mitLink: true, kinoLaeuft: false, eingebettet: false })).toBe(false);
-    expect(sollBeimStartOeffnen({ ablage: ablage(), mitLink: false, kinoLaeuft: true, eingebettet: false })).toBe(false);
-  });
-  it('öffnet ohne Fehler, wenn die Ablage wirft oder fehlt', () => {
-    expect(sollBeimStartOeffnen({ ablage: werfend, mitLink: false, kinoLaeuft: false, eingebettet: false })).toBe(true);
-    expect(sollBeimStartOeffnen({ ablage: null, mitLink: false, kinoLaeuft: false, eingebettet: false })).toBe(true);
-  });
-  it('öffnet nie in einem eingebetteten Start, auch beim ersten Besuch ohne Link und Kino (Feature Einbettung)', () => {
-    expect(sollBeimStartOeffnen({ ablage: ablage(), mitLink: false, kinoLaeuft: false, eingebettet: true })).toBe(false);
-    expect(sollBeimStartOeffnen({ ablage: null, mitLink: false, kinoLaeuft: false, eingebettet: true })).toBe(false);
   });
 });
 

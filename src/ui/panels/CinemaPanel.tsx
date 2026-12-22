@@ -13,6 +13,8 @@ import { ABSCHNITT_TITEL, FELD, HAUPTKNOPF, KNOPF, listenZeile } from '../stil';
 export function CinemaPanel(): React.JSX.Element {
   const cinema = useStore((s) => s.cinema);
   const setCinema = useStore((s) => s.setCinema);
+  const demoBeiRuhe = useStore((s) => s.ui.demoBeiRuhe);
+  const setUi = useStore((s) => s.setUi);
   // Ein durch Eingabe angehaltenes Kino (camera.mode noch 'cinema') gilt als
   // aktiv (Entscheidung Jens 1, 25.09.2026), wie cinemaAktiv() in
   // ui/cinemaControl.ts — hier als eigener Selektor, damit der Knopf auf
@@ -76,6 +78,7 @@ export function CinemaPanel(): React.JSX.Element {
       <Feineinstellung titel={t('cinema.mehr')}>
         <Schalter an={cinema.shuffle} onAendern={(shuffle) => { setCinema({ shuffle }); }}>{t('cinema.shuffle')}</Schalter>
         <Schalter an={cinema.pauseOnInput} onAendern={(pauseOnInput) => { setCinema({ pauseOnInput }); }}>{t('cinema.pauseOnInput')}</Schalter>
+        <Schalter an={demoBeiRuhe} onAendern={(an) => { setUi({ demoBeiRuhe: an }); }}>{t('demo.beiRuhe')}</Schalter>
         <label htmlFor={keimId} className="flex items-center justify-between gap-2 px-2">
           <span>{t('cinema.seed')}</span>
           <input

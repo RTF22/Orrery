@@ -117,6 +117,8 @@ export interface AppState {
   ton: { modus: TonModus; lautstaerke: number; stumm: boolean };
   ui: {
     hidden: boolean;
+    /** Läuft die Demo nach dem Start und bei Ruhe von selbst an (ui/demo/)? */
+    demoBeiRuhe: boolean;
     /**
      * Läuft Orrery in einem fremden iframe (Feature Einbettung und
      * Präsentationsmodus)? Eine Laufzeittatsache, einmal beim Start aus

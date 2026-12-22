@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { Activity, useLayoutEffect } from 'react';
 import { useStore } from '../store';
 import { useSprache } from './i18n/useSprache';
 import { t } from './i18n';
@@ -22,6 +22,8 @@ import { InfoKarte } from './infokarte/InfoKarte';
 import { useInfoKarte } from './infokarte/zustand';
 import { SteuerKarte } from './steuerkarte/SteuerKarte';
 import { useSteuerKarte } from './steuerkarte/zustand';
+import { DemoHinweis, DemoVorhang } from './demo/DemoHinweis';
+import { useDemoBlende } from './demo/useDemoBlende';
 
 /**
  * Die Bedienoberfläche liegt als eigene Ebene über der Canvas. Sie lässt
@@ -42,6 +44,7 @@ export function App(): React.JSX.Element {
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
   const karteOffen = infoOffen || steuerOffen;
+  const demo = useDemoBlende();
   const bogenOffen = useWerkzeug((s) => s.infoBogen || (s.offen !== null && s.offen !== 'teilen'));
   const teilenOffen = useWerkzeug((s) => s.offen === 'teilen');
   const infoVerdecktPx = useInfoSpalte().verdecktPx;
@@ -63,10 +66,14 @@ export function App(): React.JSX.Element {
 
   return (
     <>
+      <DemoVorhang />
       {sichtbar ? (
+        // In der Demo bleibt die Oberfläche eingehängt, aber versteckt: Fenster,
+        // Eingaben und Rollstände überdauern sie, und ihre Abonnements ruhen.
+        <Activity mode={demo === 'weg' ? 'hidden' : 'visible'}>
         <div
-          className={`ui-ebene pointer-events-none fixed inset-0 text-schrift ${eingebettet ? 'eingebettet' : ''}`}
-          inert={karteOffen}
+          className={`ui-ebene pointer-events-none fixed inset-0 text-schrift ${eingebettet ? 'eingebettet' : ''} ${demo === 'geht' || demo === 'kommt' ? demo : ''}`}
+          inert={karteOffen || demo === 'geht'}
         >
           <div className="kopf">
             <span aria-hidden="true" className="marke">{t('app.title')}</span>
@@ -80,6 +87,7 @@ export function App(): React.JSX.Element {
           <Ecke />
           <Werkzeugfenster />
         </div>
+        </Activity>
       ) : null}
       {/* Außerhalb der ausblendbaren UI-Ebene: Die Minileiste tritt bei
           ui.hidden gerade an deren Stelle, der Knopf zurück bleibt davon
@@ -88,11 +96,12 @@ export function App(): React.JSX.Element {
           seinen Rückgabewert durchgereicht statt ihn ein zweites Mal
           aufzurufen. Im Kompaktmodus liegt am unteren Rand die
           Werkzeugleiste — der Knopf zurück rückt dann darüber. */}
-      <Minileiste untaetig={untaetig} />
+      <Minileiste untaetig={untaetig || demo === 'geht' || demo === 'weg'} />
       <LupenHinweis verdeckt={hinweisVerdeckt} verdecktPx={sichtbar ? infoVerdecktPx : 0} />
       {/* Mit Oberfläche nennt die Zeitleiste das Ereignis. */}
       {sichtbar ? null : <EreignisHinweis />}
       <KnopfZurueck ueberLeiste={sichtbar && schmal} />
+      <DemoHinweis />
       <InfoKarte />
       <SteuerKarte />
       {/* Unsichtbar, aber für Suchmaschinen und Screenreader die Überschrift

@@ -203,3 +203,8 @@ describe('pruefeZustand: ui.ereignis ist nie extern setzbar', () => {
     expect(pruefeZustand({ ui: { ereignis: { kennung: 'x', stopJd: null }, language: 'en' } })).toEqual({ ui: { language: 'en' } });
   });
 });
+
+it('pruefeZustand — ui.demoBeiRuhe: nur Wahrheitswerte', () => {
+  expect(pruefeZustand({ ui: { demoBeiRuhe: false } })).toEqual({ ui: { demoBeiRuhe: false } });
+  expect(pruefeZustand({ ui: { demoBeiRuhe: 'nein' } })).toEqual({});
+});

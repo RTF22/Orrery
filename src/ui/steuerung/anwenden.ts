@@ -14,6 +14,7 @@ import { himmelSchwenken } from '../himmelsmodus';
 import { dargestellterMassstab, himmelsansicht } from '../../store/himmelsansicht';
 import { blickzielVon } from '../../render/camera/cinema';
 import { eingabeMelden, oberflaecheJetztSichtbar, zeigerAusgeblendet } from '../idle';
+import { demoFuehrt, demoSofort, demoWecken, useDemo } from '../demo/ablauf';
 import { handleShortcut } from '../shortcuts/useShortcuts';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
@@ -264,12 +265,19 @@ let padVorher: boolean[] | null = null;
 let lbVorher = false;
 /** LB wurde losgelassen, während Stick oder Trigger lenkten (Nachtrag §13.3). */
 let padGesperrt = false;
+/** Die Eingabe hat die Demo beendet; der Controller wirkt erst wieder, wenn er einmal ganz ruht. */
+let padBisRuhe = false;
 
 /** Vergisst den Controller: beim Trennen und für Tests. Das nächste Auftauchen gilt wieder als erstes. */
 export function padZuruecksetzen(): void {
   padVorher = null;
   lbVorher = false;
   padGesperrt = false;
+}
+
+/** Für Tests: auch die Sperre nach dem Aufwachen aus der Demo vergessen. */
+export function padSperreLoesen(): void {
+  padBisRuhe = false;
 }
 
 const lenkt = (a: PadAbsicht): boolean => a.links.x !== 0 || a.links.y !== 0 || a.vor !== 0;
@@ -450,6 +458,42 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
   else if (useSteuerKarte.getState().offen) useSteuerKarte.getState().schliessen();
 }
 
+/** Blendet das Fadenkreuz und seinen Hover aus. */
+function kreuzWeg(u: SteuerungUmgebung): void {
+  kreuzAusblenden();
+  if (kreuzMeldeteZuletzt()) {
+    u.zeiger?.(null);
+    zeigerVonMaus();
+  }
+  const leinwand = u.leinwand?.();
+  if (leinwand !== undefined) kreuzZeichnen(leinwand);
+}
+
+/**
+ * Demo und Rückflug führen die Kamera selbst (ui/demo/ablauf.ts). In der Demo
+ * weckt die erste Eingabe am Controller nur; im Rückflug beendet sie ihn und
+ * wirkt. Liefert, ob das Bild damit erledigt ist.
+ */
+function demoTaktSteuerung(u: SteuerungUmgebung): boolean {
+  if (!demoFuehrt()) return false;
+  const roh = u.pad?.() ?? null;
+  const { bild, gedrueckt } = roh === null ? { bild: null, gedrueckt: null } : padAuswerten(roh, padVorher);
+  const imFlug = useDemo.getState().rueckflug;
+  if (bild?.eingabe === true && imFlug) {
+    // Der Vorzustand bleibt: Die Auswertung danach sieht dieselbe Flanke.
+    demoSofort();
+    return false;
+  }
+  padVorher = gedrueckt;
+  if (bild?.eingabe === true) {
+    eingabeMelden();
+    demoWecken();
+    padBisRuhe = true;
+  }
+  if (!imFlug) kreuzWeg(u);
+  return true;
+}
+
 /**
  * Je Bild vor dem Kino-Takt (Entwurf §6.2). Gehaltene Flugtasten ohne Shift
  * sowie linker Stick oder Trigger ohne LB starten den Flug an der gezeigten
@@ -464,18 +508,20 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
  * Fadenkreuz verschwindet — sonst erschiene es über der Karte. Einzige
  * Ausnahme ist Pad-B, das die offene Karte schließt (padTaktKarteGesperrt).
  */
-export function steuerungTakt(jd: number, dt: number, u: SteuerungUmgebung): void {
+export function steuerungTakt(jd: number, dt: number, umgebung: SteuerungUmgebung): void {
+  let u = umgebung;
+  if (padBisRuhe) {
+    const roh = u.pad?.() ?? null;
+    // Gegen einen leeren Vorzustand zählt jede noch gehaltene Taste als Eingabe.
+    if (roh === null || !padAuswerten(roh, []).bild.eingabe) padBisRuhe = false;
+    else u = { ...umgebung, pad: () => null };
+  }
+  if (demoTaktSteuerung(u)) return;
   if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) {
     padTaktKarteGesperrt(u);
-    kreuzAusblenden();
     // Meldete zuletzt das Kreuz den Zeiger, bliebe dessen Körper sonst
     // hinter der Karte hervorgehoben.
-    if (kreuzMeldeteZuletzt()) {
-      u.zeiger?.(null);
-      zeigerVonMaus();
-    }
-    const leinwand = u.leinwand?.();
-    if (leinwand !== undefined) kreuzZeichnen(leinwand);
+    kreuzWeg(u);
     return;
   }
   // Vor padTakt gefragt: Die Eingabe selbst weckt die Oberfläche aus der Ruhe.

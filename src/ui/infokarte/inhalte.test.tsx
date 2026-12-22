@@ -5,6 +5,7 @@ import { ReiterApp, ReiterBedienung, ReiterUeber } from './inhalte';
 import { useInstallation } from './installation';
 import { VERSION } from './version';
 import { useInfoKarte } from './zustand';
+import { demoZuruecksetzen, useDemo } from '../demo/ablauf';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { padAttrappe } from '../steuerung/padAttrappe';
 import { useStore, DEFAULT_STATE } from '../../store';
@@ -149,4 +150,16 @@ describe('Reiter der Info-Karte', () => {
     expect(screen.getByRole('link', { name: /Privacy/ }).getAttribute('href'))
       .toBe('https://jensfricke.com/en/privacy/orrery/');
   });
+});
+
+it.each([true, false])('Bedienung: „Demo ansehen“ schließt die Karte und startet die Demo (Touch: %s)', (grob) => {
+  zeiger(grob);
+  demoZuruecksetzen();
+  useInfoKarte.setState({ offen: true, reiter: 'bedienung' });
+  render(<ReiterBedienung />);
+  fireEvent.click(screen.getByRole('button', { name: 'Demo ansehen' }));
+  expect(useDemo.getState().laeuft).toBe(true);
+  expect(useInfoKarte.getState().offen).toBe(false);
+  demoZuruecksetzen();
+  window.matchMedia = urspruenglicheMatchMedia;
 });

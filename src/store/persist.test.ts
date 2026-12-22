@@ -481,3 +481,16 @@ describe('ui.eingebettet: Laufzeittatsache, nie gemerkt oder geteilt (Feature Ei
     expect(zurueckgesetzt(state, J2000).ui.hidden).toBe(false);
   });
 });
+
+describe('ui.demoBeiRuhe in den Profilen', () => {
+  const aus = (): AppState => { const s = structuredClone(DEFAULT_STATE); s.ui.demoBeiRuhe = false; return s; };
+  it('ist an und reist nur mit der Sitzung', () => {
+    expect(DEFAULT_STATE.ui.demoBeiRuhe).toBe(true);
+    expect(patchFuer(aus(), 'sitzung')).toEqual({ ui: { demoBeiRuhe: false } });
+    expect(patchFuer(aus(), 'link')).toEqual({});
+    expect(patchFuer(aus(), 'ansicht')).toEqual({});
+  });
+  it('bleibt beim Zurücksetzen erhalten', () => {
+    expect(zurueckgesetzt(aus(), J2000).ui.demoBeiRuhe).toBe(false);
+  });
+});

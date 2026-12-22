@@ -78,8 +78,19 @@ let melden: ((jetztMs: number) => void) | null = null;
  * Fadenkreuz sichtbar. Ohne eingehängten Wächter geschieht nichts.
  */
 export function eingabeMelden(): void {
-  melden?.(Date.now());
+  letzteEingabeMs = Date.now();
+  melden?.(letzteEingabeMs);
 }
+
+let letzteEingabeMs = Date.now();
+
+/** Vermerkt eine Eingabe nur für die Ruhefrist der Demo (ui/demo/ausloeser.ts). */
+export function eingabeVermerken(): void {
+  letzteEingabeMs = Date.now();
+}
+
+/** Millisekunden seit der letzten Eingabe, gleich welcher Art. */
+export const ruheMs = (): number => Date.now() - letzteEingabeMs;
 
 /**
  * Verbindet den Wächter mit den Ereignissen des Fensters und liefert, ob

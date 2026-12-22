@@ -1,6 +1,7 @@
 import { useStore } from '../../store';
 import { t } from '../i18n';
 import { useGrob } from '../fenster';
+import { demoStarten } from '../demo/ablauf';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { usePadVerbunden } from '../steuerung/padVerbunden';
 import { laeuftAlsApp } from './geraet';
@@ -72,6 +73,13 @@ export function ReiterBedienung(): React.JSX.Element {
   const schliessen = useInfoKarte((s) => s.schliessen);
   const padVerbunden = usePadVerbunden();
 
+  // demoStarten schließt die Karte selbst.
+  const demo = (
+    <button type="button" onClick={() => { demoStarten({ merken: true }); }} className={`self-start pointer-coarse:min-h-11 ${LINKSTIL}`}>
+      {t('demo.ansehen')}
+    </button>
+  );
+
   if (grob) {
     const controllerKarte = (): void => {
       schliessen();
@@ -86,6 +94,7 @@ export function ReiterBedienung(): React.JSX.Element {
           <li>{t('infokarte.bedienung.touchTippen')}</li>
           <li>{t('infokarte.bedienung.touchBoegen')}</li>
         </ul>
+        {demo}
         {padVerbunden ? (
           <button type="button" onClick={controllerKarte} className={`self-start ${LINKSTIL}`}>
             {t('infokarte.bedienung.controllerKarte')}
@@ -116,9 +125,12 @@ export function ReiterBedienung(): React.JSX.Element {
           </div>
         ))}
       </dl>
-      <button type="button" onClick={alleKuerzel} className={`self-start ${LINKSTIL}`}>
-        {t('infokarte.bedienung.alleKuerzel')}
-      </button>
+      <div className="flex flex-wrap gap-x-5 gap-y-1">
+        <button type="button" onClick={alleKuerzel} className={LINKSTIL}>
+          {t('infokarte.bedienung.alleKuerzel')}
+        </button>
+        {demo}
+      </div>
     </div>
   );
 }

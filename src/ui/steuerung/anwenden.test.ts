@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import * as THREE from 'three';
 import {
-  steuerungTakt, tempoAendern, tempoAbonnieren, tempoFaktor, tempoZuruecksetzen, padZuruecksetzen,
+  steuerungTakt, tempoAendern, tempoAbonnieren, tempoFaktor, tempoZuruecksetzen, padZuruecksetzen, padSperreLoesen,
   TEMPO_START, TEMPO_MIN, TEMPO_MAX, flugStarten,
 } from './anwenden';
 import type { SteuerungUmgebung } from './anwenden';
@@ -30,6 +30,7 @@ import { INFO_PANEL } from '../info/konstanten';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import { useWerkzeug } from '../werkzeug';
+import { demoFuehrt, demoSofort, demoStarten, demoWecken, demoZuruecksetzen, useDemo } from '../demo/ablauf';
 
 const jd = DEFAULT_STATE.time.jd;
 const s = DEFAULT_STATE.scale;
@@ -966,5 +967,46 @@ describe('Himmel: Maßstab der gezeigten Lage', () => {
     const welt = plus(scaledPositionAt(fly.refId, bodyIndex, jd, scale), fly);
     const abstand = laenge(minus(welt, erde));
     expect(abstand).toBeGreaterThanOrEqual(MINDESTABSTAND_RADIEN * scaledRadius(bodyIndex.earth!, scale) * (1 - 1e-9));
+  });
+});
+
+describe('Controller und Demo', () => {
+  const mit = (pad: PadRoh | null, tasten: Flugtaste[] = []): SteuerungUmgebung =>
+    ({ ...umgebung(tasten, vorErde()), pad: () => pad, leinwand: () => ({ breite: 800, hoehe: 600 }) });
+  const ruhe = padAttrappe();
+  beforeEach(() => {
+    demoZuruecksetzen();
+    padSperreLoesen();
+    steuerungTakt(jd, 0, mit(ruhe));
+    demoStarten({ merken: true });
+  });
+  afterEach(() => { demoZuruecksetzen(); padSperreLoesen(); });
+
+  it('weckt mit einer Taste, die sonst nichts bewirkt, bis sie losgelassen ist', () => {
+    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
+    expect(useDemo.getState()).toMatchObject({ laeuft: false, rueckflug: true });
+    for (let i = 0; i < 5; i++) steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
+    expect(useStore.getState().cinema.running).toBe(false);
+    expect(useDemo.getState().rueckflug).toBe(true);
+    demoSofort();
+    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
+    expect(useStore.getState().cinema.running).toBe(false);
+    steuerungTakt(jd, 0.016, mit(ruhe));
+    steuerungTakt(jd, 0.016, mit(padAttrappe({ gedrueckt: [PAD.MENUE] })));
+    expect(useStore.getState().cinema.running).toBe(true);
+  });
+
+  it('beendet mit dem Stick den Rückflug und fliegt los', () => {
+    demoWecken();
+    steuerungTakt(jd, 0.016, mit(padAttrappe({ axes: [0, -1, 0, 0] })));
+    expect(demoFuehrt()).toBe(false);
+    expect(useStore.getState().camera.mode).toBe('fly');
+  });
+
+  it('lässt die Kamera der Fahrt in Ruhe', () => {
+    const { fly } = useStore.getState().camera;
+    steuerungTakt(jd, 0.016, mit(ruhe, ['KeyW']));
+    expect(useStore.getState().camera.fly).toBe(fly);
+    expect(kreuzSichtbar()).toBe(false);
   });
 });

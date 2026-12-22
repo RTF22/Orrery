@@ -8,6 +8,7 @@ import {
   sitzungLesen, sitzungMerkenLesen, sitzungSchreiben, sitzungsPatch, startJd,
 } from '../store/persist';
 import type { Ablage } from '../store/persist';
+import { zuSichern } from '../ui/demo/ablauf';
 import { startSprache } from '../ui/i18n';
 import type { Sprache } from '../ui/i18n';
 import { SYSTEM_THEMA } from '../data/themen';
@@ -114,18 +115,18 @@ function ohneUhr(patch: Plain): string {
  * jede Sekunde auf die Platte. Den Uhrstand nimmt jeder Schreibvorgang mit,
  * pagehide schreibt sofort und unbedingt. Die Präferenz wird bei jedem
  * Schreibversuch neu gelesen, damit der Hook useSitzungMerken keine
- * Verbindung hierher braucht.
+ * Verbindung hierher braucht. Während der Demo gilt der Zustand davor.
  */
 export function sicherungStarten(store: Store, u: SicherungUmgebung): () => void {
   const intervall = u.intervallMs ?? 1000;
   let timer: ReturnType<typeof setTimeout> | null = null;
   // Der Startzustand gilt als gesichert: Ohne Nutzeraktion bleibt es still.
-  let zuletzt = ohneUhr(sitzungsPatch(store.getState()));
+  let zuletzt = ohneUhr(sitzungsPatch(zuSichern(store.getState())));
 
   const schreiben = (unbedingt: boolean): void => {
     timer = null;
     if (u.ablage === null || !sitzungMerkenLesen(u.ablage)) return;
-    const state = store.getState();
+    const state = zuSichern(store.getState());
     const schluessel = ohneUhr(sitzungsPatch(state));
     if (!unbedingt && schluessel === zuletzt) return;
     if (sitzungSchreiben(u.ablage, state)) zuletzt = schluessel;

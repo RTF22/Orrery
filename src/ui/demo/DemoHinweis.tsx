@@ -1,0 +1,52 @@
+import { t } from '../i18n';
+import { useGrob } from '../fenster';
+import { useInfoKarte } from '../infokarte/zustand';
+import { useSteuerKarte } from '../steuerkarte/zustand';
+import { useWerkzeug } from '../werkzeug';
+import { useDemo, vorhangWeg } from './ablauf';
+import { useDemoHinweis } from './hinweis';
+import type { HinweisArt } from './hinweis';
+
+const text = (art: HinweisArt, grob: boolean): string => {
+  if (art === 'demo') return t(grob ? 'demo.beendenTouch' : 'demo.beenden');
+  return t(grob ? 'demo.steuernTouch' : 'demo.steuern');
+};
+
+/**
+ * Hinweis am unteren Rand: in der Demo, wie man sie beendet, danach einmalig,
+ * wie man sich bewegt. Die Schrift blendet nur aus und ein; Vorleseprogramme
+ * bekommen den Text getrennt davon genau einmal.
+ */
+export function DemoHinweis(): React.JSX.Element {
+  const { art, an, ansage } = useDemoHinweis();
+  const grob = useGrob();
+  const karteOffen = [useInfoKarte((s) => s.offen), useSteuerKarte((s) => s.offen)].includes(true);
+  // Am Handy läge er sonst auf dem Bogen.
+  const bogenOffen = useWerkzeug((s) => s.infoBogen || s.offen !== null) && grob;
+  const sichtbar = an && (art === 'demo' || (!karteOffen && !bogenOffen));
+  return (
+    <>
+      <div aria-hidden="true" className={`demo-hinweis ${art === 'demo' ? '' : 'ueber-zeit'} ${sichtbar ? 'an' : ''}`}>
+        {text(art, grob)}
+      </div>
+      <div role="status" className="sr-only">{ansage === null ? '' : text(ansage, grob)}</div>
+    </>
+  );
+}
+
+/**
+ * Dunkle Fläche über der Szene, bis die Erde geladen ist. Öffnet sich nach
+ * spätestens 6 s allein durch CSS, auch wenn die Bildschleife stockt.
+ */
+export function DemoVorhang(): React.JSX.Element | null {
+  const vorhang = useDemo((s) => s.vorhang);
+  if (vorhang === null) return null;
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="vorhang"
+      className={`vorhang ${vorhang === 'auf' ? 'auf' : ''}`}
+      onAnimationEnd={vorhangWeg}
+    />
+  );
+}

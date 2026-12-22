@@ -124,7 +124,7 @@ Fensters, keine Einstellung: Es wird nicht in der gemerkten Sitzung
 gespeichert und erscheint nicht im Fragment eines Links.
 
 Im iframe startet die Oberfläche ausgeblendet (`ui.hidden = true`), die
-Info-Karte öffnet sich nie von selbst, eine gemerkte Sitzung wird weder
+Demo läuft nie von selbst an, eine gemerkte Sitzung wird weder
 gelesen noch geschrieben, und es spielt keine Musik (`src/app/main.tsx`);
 der Schalter „Sitzung merken“ im Anzeige-Panel fehlt dann ganz
 (`src/ui/panels/DisplayPanel.tsx`).
