@@ -6,7 +6,7 @@ import { bodyIndex } from '../data/index';
 export const DECKKRAFT_KOPF = 0.7;
 export const DECKKRAFT_SCHWANZ = 0.18;
 
-/** Scheinbarer Radius des Ziels in Pixeln, ab dem fremde Bahnen zurücktreten … */
+/** Scheinbarer Radius eines fremden Körpers in Pixeln, ab dem fremde Bahnen zurücktreten … */
 export const FREMD_AB_PX = 24;
 /** … und ab dem sie nur noch mit FREMD_REST gezeichnet werden. */
 export const FREMD_VOLL_PX = 120;
@@ -77,12 +77,11 @@ export function verlaufDeckkraft(rueckstand: number): number {
 }
 
 /**
- * Faktor auf die Deckkraft einer Bahn, je nachdem, wie groß das Ziel im Bild
- * steht: Bahnen außerhalb seines Systems treten weich zurück.
+ * Faktor auf die Deckkraft einer Bahn, je nachdem, wie groß ein Körper außerhalb
+ * ihres Systems im Bild steht: Vor nahen Körpern treten fremde Bahnen weich zurück.
  */
-export function fremdFaktor(gehoertZumZiel: boolean, zielRadiusPx: number): number {
-  if (gehoertZumZiel) return 1;
-  const t = Math.min(Math.max((zielRadiusPx - FREMD_AB_PX) / (FREMD_VOLL_PX - FREMD_AB_PX), 0), 1);
+export function fremdFaktor(radiusPx: number): number {
+  const t = Math.min(Math.max((radiusPx - FREMD_AB_PX) / (FREMD_VOLL_PX - FREMD_AB_PX), 0), 1);
   return 1 - (1 - FREMD_REST) * t * t * (3 - 2 * t);
 }
 
@@ -98,4 +97,40 @@ function systemKopf(id: string): string {
 /** Gehören beide Körper zum selben Planeten (oder sind derselbe)? */
 export function gleichesSystem(a: string, b: string): boolean {
   return systemKopf(a) === systemKopf(b);
+}
+
+/** Sammelt je Bild die scheinbaren Radien der sichtbaren Körper, nach Systemen getrennt. */
+export interface Systemradien {
+  /** Vor jedem Bild aufrufen. */
+  leeren(): void;
+  melde(id: string, radiusPx: number): void;
+  /** Größter gemeldeter Radius außerhalb des Systems von id, sonst 0. */
+  fremdRadius(id: string): number;
+}
+
+/**
+ * Es genügt, die zwei größten Systeme zu merken: Gehört das größte zur Bahn
+ * selbst, zählt das zweite. Die Sonne zählt nie, denn um sie laufen alle Bahnen.
+ */
+export function erzeugeSystemradien(): Systemradien {
+  let erster = '';
+  let ersterPx = 0;
+  let zweiterPx = 0;
+  return {
+    leeren() {
+      erster = '';
+      ersterPx = zweiterPx = 0;
+    },
+    melde(id, radiusPx) {
+      if (id === 'sun') return;
+      if (radiusPx > ersterPx) {
+        if (!gleichesSystem(id, erster)) zweiterPx = ersterPx;
+        erster = id;
+        ersterPx = radiusPx;
+      } else if (radiusPx > zweiterPx && !gleichesSystem(id, erster)) {
+        zweiterPx = radiusPx;
+      }
+    },
+    fremdRadius: (id) => (gleichesSystem(id, erster) ? zweiterPx : ersterPx),
+  };
 }

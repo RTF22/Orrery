@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  bahnPhase, umlaufsinn, verlaufDeckkraft, fremdFaktor, gleichesSystem,
+  bahnPhase, umlaufsinn, verlaufDeckkraft, fremdFaktor, gleichesSystem, erzeugeSystemradien,
   DECKKRAFT_KOPF, DECKKRAFT_SCHWANZ, FREMD_AB_PX, FREMD_VOLL_PX, FREMD_REST,
 } from './bahnverlauf';
 import { bodies, bodyIndex } from '../data/index';
@@ -29,16 +29,15 @@ describe('verlaufDeckkraft', () => {
 
 describe('fremdFaktor', () => {
   it('nimmt fremde Bahnen erst bei sichtbarer Scheibe zurück', () => {
-    expect(fremdFaktor(false, 0)).toBe(1);
-    expect(fremdFaktor(false, FREMD_AB_PX)).toBe(1);
-    expect(fremdFaktor(false, FREMD_VOLL_PX)).toBeCloseTo(FREMD_REST);
-    expect(fremdFaktor(false, 5000)).toBeCloseTo(0.15);
-    expect(fremdFaktor(true, 500)).toBe(1);
+    expect(fremdFaktor(0)).toBe(1);
+    expect(fremdFaktor(FREMD_AB_PX)).toBe(1);
+    expect(fremdFaktor(FREMD_VOLL_PX)).toBeCloseTo(FREMD_REST);
+    expect(fremdFaktor(5000)).toBeCloseTo(0.15);
   });
 
   it('blendet dazwischen ohne Sprung', () => {
     for (let px = FREMD_AB_PX; px < FREMD_VOLL_PX; px++) {
-      const abnahme = fremdFaktor(false, px) - fremdFaktor(false, px + 1);
+      const abnahme = fremdFaktor(px) - fremdFaktor(px + 1);
       expect(abnahme).toBeGreaterThan(0);
       expect(abnahme).toBeLessThan(0.02);
     }
@@ -54,6 +53,47 @@ describe('gleichesSystem', () => {
     expect(gleichesSystem('earth', 'mars')).toBe(false);
     expect(gleichesSystem('io', 'moon')).toBe(false);
     expect(gleichesSystem('sun', 'mars')).toBe(false);
+  });
+});
+
+describe('erzeugeSystemradien', () => {
+  it('liefert je Bahn den größten Radius außerhalb ihres Systems', () => {
+    const radien = erzeugeSystemradien();
+    // Die Reihenfolge darf nichts ändern: auch ein später gemeldetes Mitglied
+    // des zweitgrößten Systems kann es an die Spitze heben.
+    for (const [id, px] of [['earth', 50], ['io', 40], ['mars', 30], ['jupiter', 200], ['moon', 10]] as const) {
+      radien.melde(id, px);
+    }
+    expect(radien.fremdRadius('mars')).toBe(200);
+    expect(radien.fremdRadius('moon')).toBe(200);
+    expect(radien.fremdRadius('jupiter')).toBe(50);
+    expect(radien.fremdRadius('europa')).toBe(50);
+  });
+
+  it('zählt die Sonne nie und beginnt nach leeren von vorn', () => {
+    const radien = erzeugeSystemradien();
+    radien.melde('sun', 500);
+    expect(radien.fremdRadius('mars')).toBe(0);
+    radien.melde('jupiter', 200);
+    expect(radien.fremdRadius('mars')).toBe(200);
+    expect(radien.fremdRadius('io')).toBe(0);
+    radien.leeren();
+    expect(radien.fremdRadius('mars')).toBe(0);
+  });
+
+  it('bleibt stetig, wenn ein Körper schrumpft und ein anderer wächst', () => {
+    const radien = erzeugeSystemradien();
+    const vorher = new Map<string, number>();
+    for (let px = 0; px <= 300; px++) {
+      radien.leeren();
+      radien.melde('earth', 300 - px);
+      radien.melde('mars', px);
+      for (const id of ['earth', 'moon', 'mars', 'venus']) {
+        const faktor = fremdFaktor(radien.fremdRadius(id));
+        if (px > 0) expect(Math.abs(faktor - vorher.get(id)!), `${id} ${px}`).toBeLessThan(0.02);
+        vorher.set(id, faktor);
+      }
+    }
   });
 });
 

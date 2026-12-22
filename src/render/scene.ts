@@ -5,7 +5,7 @@ import { createBodyViews } from './bodies';
 import { createRingViews } from './rings';
 import { createBeltViews } from './belts';
 import { createOrbitLines } from './orbits';
-import type { Bahnziel } from './orbits';
+import { erzeugeSystemradien } from './bahnverlauf';
 import { createStarfield, sternfeldPixeldichte } from './starfield';
 import { msaaProbenFuer } from './postfx';
 import { createHimmelsLinien } from './himmelslinien';
@@ -17,7 +17,7 @@ import { createLabelOverlay, apparentRadiusPixels } from './labels';
 import type { LabelEintrag } from './labels';
 import { createCameraController } from './camera/controller';
 import { himmelsansicht, dargestellterMassstab } from '../store/himmelsansicht';
-import { createExposureMeter, exposureTargetId } from './exposure';
+import { createExposureMeter } from './exposure';
 import type { LightingSettings } from './lighting';
 import { scaledPositionAt } from '../sim/scale';
 import { bodies, bodyIndex } from '../data/index';
@@ -153,22 +153,17 @@ export function buildScene(
     return { scheiben: labels.trefferScheiben(), namen: labels.namensRechtecke(), bahnen: zuege };
   };
 
-  /**
-   * Der Körper, auf den die Kamera schaut (im Kino der der Szene), mit seinem
-   * scheinbaren Radius. Im Flug und bei ausgeblendetem Ziel null: Dann bleiben
-   * alle Bahnen gleich stark.
-   */
-  const bahnziel = (state: AppState): Bahnziel | null => {
-    if (state.camera.mode === 'fly') return null;
-    const id = exposureTargetId(state);
-    const mesh = koerper.meshes.get(id);
-    if (mesh === undefined || !mesh.visible) return null;
-    return {
-      id,
-      radiusPx: apparentRadiusPixels(
-        mesh.scale.x, mesh.position.length(), ctx.camera.fov, overlay.clientHeight,
-      ),
-    };
+  const systemradien = erzeugeSystemradien();
+  /** Scheinbare Radien der sichtbaren Körper in diesem Bild, unabhängig von der Blickrichtung. */
+  const messeSystemradien = (): void => {
+    const hoehePx = overlay.clientHeight;
+    systemradien.leeren();
+    for (const [id, mesh] of koerper.meshes) {
+      if (!mesh.visible) continue;
+      systemradien.melde(
+        id, apparentRadiusPixels(mesh.scale.x, mesh.position.length(), ctx.camera.fov, hoehePx),
+      );
+    }
   };
 
   return {
@@ -204,10 +199,12 @@ export function buildScene(
       // ist sie der Weg des Mondes am Himmel, ein Großkreis nahe der Ekliptik
       // (Entwurf §11.1). Die Planetenbahnen lägen quer über den Himmel.
       // Erst nach den Körpern: Wie weit fremde Bahnen zurücktreten, hängt an der
-      // Größe des Ziels in diesem Bild.
+      // Größe der Körper in diesem Bild, nicht am gewählten Ziel — so bleibt die
+      // Stärke bei Zielwechsel und Flugbeginn stetig.
+      messeSystemradien();
       bahnen.update(
         cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null,
-        himmel ? null : bahnziel(state),
+        himmel ? null : systemradien,
       );
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
       zentrallinie.update(jd, state.ui.zentrallinie, koerper.meshes.get('earth'));

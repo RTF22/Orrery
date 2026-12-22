@@ -4,7 +4,7 @@ import {
   createOrbitLines, ORBIT_SEGMENTS, BAHN_DECKKRAFT_HIMMEL, BAHN_DECKKRAFT_HERVOR,
 } from './orbits';
 import type { OrbitLines } from './orbits';
-import { verlaufDeckkraft } from './bahnverlauf';
+import { verlaufDeckkraft, erzeugeSystemradien } from './bahnverlauf';
 import { bodies, bodyIndex } from '../data/index';
 import { SCALE_PRESETS, scaledPositionAt, isSatellite } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
@@ -206,16 +206,38 @@ describe('createOrbitLines — Stärke', () => {
     expect(shaderVon(linien, 'mars').uniforms['uVerlauf']!.value).toBe(1);
   });
 
-  it('nimmt Bahnen außerhalb des Systems zurück, wenn das Ziel groß im Bild steht', () => {
+  const radienAus = (px: Record<string, number>) => {
+    const radien = erzeugeSystemradien();
+    for (const [id, wert] of Object.entries(px)) radien.melde(id, wert);
+    return radien;
+  };
+
+  it('nimmt Bahnen zurück, wenn ein Körper eines anderen Systems groß im Bild steht', () => {
     const linien = createOrbitLines(new THREE.Scene());
-    linien.update(k, {}, true, J2000, s, null, null, { id: 'jupiter', radiusPx: 200 });
+    const jupiter = radienAus({ jupiter: 200 });
+    linien.update(k, {}, true, J2000, s, null, null, jupiter);
     expect(staerke(linien, 'mars')).toBeCloseTo(0.15);
     expect(staerke(linien, 'io')).toBe(1);
     expect(staerke(linien, 'jupiter')).toBe(1);
-    linien.update(k, {}, true, J2000, s, 'mars', null, { id: 'jupiter', radiusPx: 200 });
+    linien.update(k, {}, true, J2000, s, 'mars', null, jupiter);
     expect(staerke(linien, 'mars')).toBe(BAHN_DECKKRAFT_HERVOR);
-    linien.update(k, {}, true, J2000, s);
-    for (const id of linien.lines.keys()) expect(staerke(linien, id), id).toBe(1);
+    linien.update(k, {}, true, J2000, s, null, 'moon', jupiter);
+    expect(staerke(linien, 'moon')).toBe(BAHN_DECKKRAFT_HIMMEL);
+  });
+
+  it('lässt alle Bahnen stehen, wenn nur die Sonne groß ist oder Radien fehlen', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    for (const radien of [radienAus({ sun: 500 }), null]) {
+      linien.update(k, {}, true, J2000, s, null, null, radien);
+      for (const id of linien.lines.keys()) expect(staerke(linien, id), id).toBe(1);
+    }
+  });
+
+  it('nimmt bei zwei großen Körpern beide Bahnen zurück', () => {
+    const linien = createOrbitLines(new THREE.Scene());
+    linien.update(k, {}, true, J2000, s, null, null, radienAus({ earth: 200, mars: 150 }));
+    expect(staerke(linien, 'earth')).toBeCloseTo(0.15);
+    expect(staerke(linien, 'mars')).toBeCloseTo(0.15);
   });
 
   it('zeichnet die Mondbahn der Himmelsansicht gleichmäßig', () => {

@@ -7,8 +7,9 @@ import {
 import { bodies, bodyIndex } from '../data/index';
 import type { Vec3 } from '../sim/types';
 import {
-  bahnPhase, umlaufsinn, fremdFaktor, gleichesSystem, DECKKRAFT_KOPF, DECKKRAFT_SCHWANZ,
+  bahnPhase, umlaufsinn, fremdFaktor, DECKKRAFT_KOPF, DECKKRAFT_SCHWANZ,
 } from './bahnverlauf';
+import type { Systemradien } from './bahnverlauf';
 import { kmToUnits } from './units';
 
 export const ORBIT_SEGMENTS = 512;
@@ -23,12 +24,6 @@ export const BAHN_DECKKRAFT_HERVOR = 0.9;
 
 /** Stützwinkel der Ellipse — einmal für alle Linien und Bilder. */
 const STUETZEN = ellipsenStuetzen(ORBIT_SEGMENTS);
-
-/** Körper, auf den die Kamera schaut, und sein scheinbarer Radius in Pixeln. */
-export interface Bahnziel {
-  id: string;
-  radiusPx: number;
-}
 
 /** Zusätzliche Uniforms je Linie; die Stärke steckt in der Deckkraft des Materials. */
 interface VerlaufUniforms {
@@ -93,8 +88,8 @@ export interface OrbitLines {
      * Himmelsansicht die des Mondes (Entwurf geozentrische Sicht §11.1).
      */
     nurId?: string | null,
-    /** Das Ziel im Bild: Steht es groß da, treten Bahnen außerhalb seines Systems zurück. */
-    ziel?: Bahnziel | null,
+    /** Scheinbare Radien dieses Bildes: Vor großen Körpern treten fremde Bahnen zurück. */
+    radien?: Systemradien | null,
   ): void;
   /** Die Linien je Körper-Id — für Tests und spätere Auswertung. */
   lines: Map<string, THREE.Line>;
@@ -157,7 +152,7 @@ export function createOrbitLines(scene: THREE.Scene): OrbitLines {
     // einen Umlauf abgetastete Form blieb bei laufender Uhr und nach
     // Zeitsprüngen auf der Bahnlage ihres Aufbauzeitpunkts stehen — der
     // Erdmond löste sich nach zehn Jahren um 14 % des Bahnradius von ihr.
-    update(cameraKm, sichtbar, an, jd, s, hervorgehoben = null, nurId = null, ziel = null) {
+    update(cameraKm, sichtbar, an, jd, s, hervorgehoben = null, nurId = null, radien = null) {
       for (const [id, linie] of linien) {
         linie.visible = an && sichtbar[id] !== false && (nurId === null || id === nurId);
         if (!linie.visible) continue;
@@ -172,7 +167,7 @@ export function createOrbitLines(scene: THREE.Scene): OrbitLines {
         if (gleichmaessig) {
           material.opacity = id === hervorgehoben ? BAHN_DECKKRAFT_HERVOR : BAHN_DECKKRAFT_HIMMEL;
         } else {
-          material.opacity = ziel === null ? 1 : fremdFaktor(gleichesSystem(id, ziel.id), ziel.radiusPx);
+          material.opacity = radien === null ? 1 : fremdFaktor(radien.fremdRadius(id));
           setzeVerlauf(id, body.parent ?? 'sun', jd, verlauf);
         }
 

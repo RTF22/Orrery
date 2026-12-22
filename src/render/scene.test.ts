@@ -1,10 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { dargestellterMassstab } from '../store/himmelsansicht';
 import * as THREE from 'three';
 import type { LightingSettings } from './lighting';
-import { exposureFor, exposureTargetId } from './exposure';
+import { exposureFor } from './exposure';
 import { SCALE_PRESETS } from '../sim/scale';
 import { projiziereZug } from './treffer';
+import type { Systemradien } from './bahnverlauf';
 
 // Die Körper laden nichts mehr selbst (siehe texturen.ts unten); hier
 // interessiert nur die Bahnlinien-Verdrahtung, daher ein leerer Ersatz.
@@ -105,13 +106,13 @@ describe('buildScene — Bahnlinien', () => {
     expect(updateSpion).toHaveBeenCalledTimes(50);
     expect(updateSpion).toHaveBeenLastCalledWith(
       expect.any(THREE.Vector3), DEFAULT_STATE.visible, DEFAULT_STATE.display.orbits,
-      2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null, null,
+      2451545.0 + 49, dargestellterMassstab(DEFAULT_STATE), null, null, expect.anything(),
     );
   });
 
-  describe('Ziel im Bild', () => {
+  describe('Körper im Bild', () => {
     const overlay = { clientWidth: 800, clientHeight: 600 } as HTMLElement;
-    const mitZiel = (camera: Partial<typeof DEFAULT_STATE.camera>) => ({
+    const mitKamera = (camera: Partial<typeof DEFAULT_STATE.camera>) => ({
       ...DEFAULT_STATE, camera: { ...DEFAULT_STATE.camera, ...camera },
     });
     const kugel = (radius: number, abstand: number): THREE.Mesh => {
@@ -120,43 +121,41 @@ describe('buildScene — Bahnlinien', () => {
       mesh.position.set(0, 0, -abstand);
       return mesh;
     };
-    /** Das Ziel, das die Linien im letzten Bild bekommen haben. */
-    const letztesZiel = (): unknown => updateSpion.mock.lastCall?.[7];
+    /** Die Radien, die die Linien im letzten Bild bekommen haben. */
+    const letzteRadien = () => updateSpion.mock.lastCall?.[7] as Systemradien | null;
+    afterEach(() => { testMeshes = new Map(); });
 
-    it('reicht Kameraziel und scheinbaren Radius aus dem laufenden Bild durch', () => {
+    it('reicht die scheinbaren Radien aus dem laufenden Bild durch, auch im Flug', () => {
       const mesh = kugel(1, 1000);
       testMeshes = new Map([['mars', mesh]]);
-      // Erst das Update der Körper setzt die Lage dieses Bildes.
-      koerperUpdateSpion.mockImplementationOnce(() => { mesh.position.set(0, 0, -10); });
       const ctx = fakeContext();
-      buildScene(ctx, overlay, (k) => k).update(2451545.0, 0.016, mitZiel({ mode: 'attached', targetId: 'mars' }));
-      const radiusPx = 600 / (20 * Math.tan((ctx.camera.fov * Math.PI) / 360));
-      expect(letztesZiel()).toEqual({ id: 'mars', radiusPx: expect.closeTo(radiusPx, 6) });
-      testMeshes = new Map();
+      const szene = buildScene(ctx, overlay, (k) => k);
+      for (const mode of ['attached', 'fly'] as const) {
+        mesh.position.set(0, 0, -1000);
+        // Erst das Update der Körper setzt die Lage dieses Bildes.
+        koerperUpdateSpion.mockImplementationOnce(() => { mesh.position.set(0, 0, -10); });
+        szene.update(2451545.0, 0.016, mitKamera({ mode, targetId: 'earth' }));
+        const radiusPx = 600 / (20 * Math.tan((ctx.camera.fov * Math.PI) / 360));
+        expect(letzteRadien()?.fremdRadius('earth'), mode).toBeCloseTo(radiusPx, 6);
+      }
     });
 
-    it('nimmt im Kino den Körper der Szene statt des Kameraziels', () => {
-      const kino = mitZiel({ mode: 'cinema', targetId: 'mars' });
-      const id = exposureTargetId(kino);
-      testMeshes = new Map([['mars', kugel(1, 10)], [id, kugel(1, 10)]]);
-      buildScene(fakeContext(), overlay, (k) => k).update(2451545.0, 0.016, kino);
-      expect(id).not.toBe('mars');
-      expect(letztesZiel()).toMatchObject({ id });
-      testMeshes = new Map();
-    });
-
-    it('bleibt in Himmelsansicht, Flug und bei ausgeblendetem Ziel leer', () => {
+    it('zählt nur sichtbare Körper des laufenden Bildes', () => {
       const mesh = kugel(1, 10);
       testMeshes = new Map([['mars', mesh]]);
       const szene = buildScene(fakeContext(), overlay, (k) => k);
-      for (const mode of ['geozentrisch', 'fly'] as const) {
-        szene.update(2451545.0, 0.016, mitZiel({ mode, targetId: 'mars' }));
-        expect(letztesZiel(), mode).toBeNull();
-      }
+      szene.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(letzteRadien()?.fremdRadius('earth')).toBeGreaterThan(0);
       mesh.visible = false;
-      szene.update(2451545.0, 0.016, mitZiel({ mode: 'attached', targetId: 'mars' }));
-      expect(letztesZiel()).toBeNull();
-      testMeshes = new Map();
+      szene.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(letzteRadien()?.fremdRadius('earth')).toBe(0);
+    });
+
+    it('gibt in der Himmelsansicht keine Radien weiter', () => {
+      testMeshes = new Map([['mars', kugel(1, 10)]]);
+      buildScene(fakeContext(), overlay, (k) => k)
+        .update(2451545.0, 0.016, mitKamera({ mode: 'geozentrisch', targetId: 'mars' }));
+      expect(letzteRadien()).toBeNull();
     });
   });
 });
