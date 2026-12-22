@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { DOKU_CSS, SEITEN_STAMM, dokuWurzelSeite, seite, sprachwahlLinks, sprachwahlSeite } from './doku-vorlage.ts';
 import { FARBSCHEMA_CSS } from './doku-farbschema.ts';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten.ts';
@@ -16,6 +17,14 @@ describe('seite', () => {
     const m = /\.kopf \{[^}]*padding: ([\d.]+)rem 1rem/.exec(DOKU_CSS);
     expect(m).not.toBeNull();
     expect(2 * Number(m![1]) * 16 + 40 + 1).toBeLessThanOrEqual(60);
+  });
+  it('Ausgeklappte Leiste beginnt unterhalb des Knopfs „Inhalt“', () => {
+    const knopf = /\.navknopf \{[^}]*top: ([\d.]+)rem;[^}]*min-height: (\d+)px/.exec(DOKU_CSS);
+    const leiste = /@media \(max-width: 899px\) \{[^@]*?\.nav \{[^}]*padding: ([\d.]+)rem 1rem 1rem/.exec(DOKU_CSS);
+    expect(knopf).not.toBeNull();
+    expect(leiste).not.toBeNull();
+    const knopfUnten = Number(knopf![1]) * 16 + Number(knopf![2]);
+    expect(Number(leiste![1]) * 16).toBeGreaterThanOrEqual(knopfUnten + 8);
   });
   it('Kopfzeile bleibt auch am Touchgerät mit 44-px-Knöpfen bei 60 px', () => {
     const m = /@media \(pointer: coarse\) \{[^}]*\.kopf \{[^}]*padding: ([\d.]+)rem 1rem/.exec(DOKU_CSS);
@@ -79,6 +88,10 @@ describe('seite', () => {
   it('der sichtbare Sprachumschalter im Kopf bleibt relativ', () => {
     expect(h).toContain('<nav class="sprachwahl"');
     expect(h).toContain('href="../en/chronik.html">EN</a>');
+  });
+  it('bindet das Stylesheet mit einer Kennung aus seinem Inhalt ein (neuer Inhalt, neue Adresse)', () => {
+    const kennung = createHash('sha256').update(DOKU_CSS).digest('hex').slice(0, 8);
+    expect(h).toContain(`<link rel="stylesheet" href="../doku.css?v=${kennung}">`);
   });
   it('lädt nichts von außen außer Canonical und Alternate', () => {
     expect(h).not.toMatch(/<script[^>]+src="https?:/);

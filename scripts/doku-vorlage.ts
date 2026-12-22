@@ -14,6 +14,7 @@
 import { FARBSCHEMA_CSS, FARBSCHEMA_SKRIPT, farbschemaKnopf, farbschemaKopf } from './doku-farbschema.ts';
 import { VORLESEN_CSS, VORLESEN_SKRIPT, vorlesenKnopf, vorlesenLeiste } from './doku-vorlesen.ts';
 import type { Dokument, Eintrag, SeitenDaten, Sprache } from './doku-bauen.ts';
+import { createHash } from 'node:crypto';
 import { RECHTSSEITEN } from '../src/data/rechtsseiten.ts';
 
 // Einzige Quelle für beide Konstanten (auch von doku-bauen.ts verwendet, dort per Wert-Import
@@ -237,7 +238,7 @@ ${seitenKopf({
   adresseDe,
   adresseEn,
   wurzel: '../../../',
-  stylesheet: '../doku.css',
+  stylesheet: `../doku.css?v=${stylesheetKennung()}`,
   extra: NOSCRIPT_STIL,
 })}
 <body>
@@ -395,6 +396,16 @@ export function dokuWurzelSeite(): string {
 }
 
 /**
+ * Kennung des Stylesheets aus seinem Inhalt (8 Hex-Zeichen), angehängt als `doku.css?v=…`.
+ * `doku.css` hat keinen eigenen Cache-Header; Firefox nahm nach dem Deploy vom 10.10.2026
+ * das alte Stylesheet aus dem Cache (Farbschalter ohne Wirkung). Neuer Inhalt ergibt eine
+ * neue Adresse, die Seiten selbst werden nicht gecacht.
+ */
+function stylesheetKennung(): string {
+  return createHash('sha256').update(DOKU_CSS).digest('hex').slice(0, 8);
+}
+
+/**
  * Gemeinsames Stylesheet der Making-of-Seiten. Dunkles Thema aus den
  * Tailwind-Klassen der App-Panels (siehe Dateikopf): Hintergrund `#0f172a`,
  * Text `#f1f5f9` — Kontrastverhältnis 16,3:1 (WCAG-Formel über die relative
@@ -513,7 +524,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--akzent-stark); 
     width: min(85vw, 320px);
     max-height: 100vh;
     overflow-y: auto;
-    padding: 4rem 1rem 1rem;
+    /* Unter dem festen Knopf „Inhalt“ (4,5 rem + 44 px = 116 px) beginnen, sonst verdeckt er die Überschrift. */
+    padding: 8rem 1rem 1rem;
     background: var(--bg);
     border-right: 1px solid var(--rand);
     transform: translateX(-105%);

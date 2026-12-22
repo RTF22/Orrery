@@ -163,3 +163,16 @@ Absatz vor und zurück, Escape und Sprachwechsel beenden es.
 - Jens hat die Seiten in der Vorschau angesehen: „passt“.
 - Fast-Forward von `doku-farbschema` nach `master` und Übernahme nach `finsternisse` sind freigegeben (Fragen 2 und 3).
 - Offen bleibt die Datenschutzerklärung im Domains-Projekt (Frage 1); sie wird vor dem Deploy dort nachgezogen.
+
+## Nachtrag nach dem Deploy (10.10.2026)
+
+- Jens: Handprüfung mit Ton bestanden; „Potential nach oben mit eigenen AI-Voices“ (vorgemerkt).
+- Deploy von `d4a45be` durch Jens. Danach in Firefox: Farbschalter ohne Wirkung, mit und ohne NoScript; Vorlesen
+  lief. Ursache: `doku.css` wird ohne `Cache-Control` ausgeliefert, Firefox nahm das alte Stylesheet aus dem Cache
+  (neue Seite, altes CSS). Strg+F5 bestätigte das.
+- Behebung: Die Seiten binden das Stylesheet als `doku.css?v=<Kennung>` ein; die Kennung sind die ersten acht
+  Hex-Zeichen von SHA-256 über den Inhalt. Neuer Inhalt ergibt eine neue Adresse; die Seiten selbst werden nicht
+  gecacht. Der Verweisprüfer des Builds ignoriert den Abfrageteil. Gemessen: Kennung in DE/EN gleich der Prüfsumme
+  der gebauten `doku.css`. `public/.htaccess` bleibt unverändert (Prüfung gegen die Baseline im Domains-Projekt).
+- Offen: Datenschutzerklärung auf jensfricke.com nannte direkt nach dem Deploy weder den neuen Schlüssel noch die
+  Sprachausgabe.
