@@ -7,7 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { MaterialSicherung } from './postfx';
 import {
-  bloomStrengthFor, msaaProbenFuer, BLOOM_LAYER, createPostFx, verdunkleSzeneAusserBloom, stelleSzeneWieder,
+  bloomStrengthFor, msaaProbenFuer, msaaProbenLeuchten, BLOOM_LAYER, createPostFx, verdunkleSzeneAusserBloom, stelleSzeneWieder,
 } from './postfx';
 import type { RenderContext } from './renderer';
 import { createMilchstrasse } from './milchstrasse';
@@ -297,19 +297,29 @@ describe('createPostFx: Kantenglättung', () => {
     fx.dispose();
   });
 
-  it.each([['high', 4], ['medium', 4]] as const)(
-    'glättet auf Stufe %s auch den Zwischenpuffer des Leuchtens, der das Sonnenbild enthält',
-    (stufe, proben) => {
-      const { fx, szene } = aufbau();
+  it('glättet das Leuchten nur auf hoher Stufe', () => {
+    expect(msaaProbenLeuchten('low')).toBe(0);
+    expect(msaaProbenLeuchten('medium')).toBe(0);
+    expect(msaaProbenLeuchten('auto')).toBe(0);
+    expect(msaaProbenLeuchten('high')).toBe(4);
+  });
+
+  it('stellt den Zwischenpuffer des Leuchtens beim Stufenwechsel um, das Endbild bleibt geglättet', () => {
+    const { fx, szene } = aufbau();
+    // Vor dem ersten setBloom gilt die mittlere Stufe.
+    const bild = (): number[] => {
+      szene.mockClear();
+      fx.render();
+      return szene.mock.calls.map((aufruf) => aufruf[2].samples);
+    };
+    expect(bild()).toEqual([0, 4]);
+    for (const [stufe, leuchten] of [['high', 4], ['medium', 0], ['high', 4], ['auto', 0]] as const) {
       fx.setBloom(true, stufe);
-      for (let bild = 1; bild <= 2; bild++) {
-        fx.render();
-        expect(szene.mock.calls).toHaveLength(2 * bild);
-        expect(szene.mock.calls[2 * bild - 2]![2].samples).toBe(proben);
-      }
-      fx.dispose();
-    },
-  );
+      expect(bild(), stufe).toEqual([leuchten, 4]);
+      expect(bild(), stufe).toEqual([leuchten, 4]);
+    }
+    fx.dispose();
+  });
 
   it('legt das Ziel nur bei geänderter Probenzahl neu an', () => {
     const { fx, szenenZiel } = aufbau();
