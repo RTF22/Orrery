@@ -379,7 +379,7 @@ Funktion. Die Erde bekam Wolken, Stadtlichter und Meeresglanz, und wer die Seite
 ![Die neue Oberfläche: Werkzeuge links, Zeitleiste unten, rechts der Text zur Erde.](bilder/entstehung/buehne-frei.jpg)
 ![Saturn in der Demo, ohne Oberfläche.](bilder/entstehung/demo-saturn.jpg)
 
-Auch Schöneres kann Fehler machen: Die geglätteten Kanten dunkelten die Asteroidengürtel um fast
+Schöner heißt nicht gleich richtig: Die geglätteten Kanten dunkelten die Asteroidengürtel um fast
 ein Drittel ab, was erst eine Helligkeitsmessung zeigte. [Chronik](chronik.de.md#gestaltung)
 
 ## 10. Kennzahlen
@@ -401,6 +401,6 @@ Stand 22.12.2026, Finsternisse und Gestaltung eingeschlossen:
 
 - **276 weitere Commits** an elf Kalendertagen, gezählt bis zur Abnahme der
   Gestaltung.
-- **6712 Tests** in 186 Testdateien, Hauptchunk 1 675,26 kB (gzip 471,87 kB).
+- **6713 Tests** in 186 Testdateien, Hauptchunk 1 675,40 kB (gzip 471,92 kB).
 - **763 Fachpublikationen** im Literaturkatalog und 92 kuratierte Quellenkarten.
 - **20 Kinoszenen** und 36 Finsternisse von 2026 bis 2035.

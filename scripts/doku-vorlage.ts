@@ -540,6 +540,8 @@ main.inhalt {
 }
 main.inhalt :is(h1, h2, h3, h4) { line-height: 1.25; }
 main.inhalt :is(h2, h3, h4)[id] { scroll-margin-top: 4.5rem; }
+/* Schmal: Überschrift nach einem Sprung unter dem Knopf „Inhalt“ (4,5rem + 44px). */
+@media (max-width: 899px) { main.inhalt :is(h2, h3, h4)[id] { scroll-margin-top: 8rem; } }
 main.inhalt img { max-width: 100%; height: auto; }
 main.inhalt .tabelle { overflow-x: auto; border: 1px solid var(--rand); border-radius: 0.4rem; margin: 1rem 0; }
 main.inhalt .tabelle table { width: 100%; border-collapse: collapse; }
