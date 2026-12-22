@@ -187,6 +187,14 @@ function scheiben(sonne: Vec3, mond: Vec3): { rs: number; rm: number; d: number 
   };
 }
 
+/** Achsen der Himmelsebene an der Sonne: „oben“ zum Zenit, steht sie im Zenit, nach Norden. */
+function anDerSonne(s: Standpunkt, sonne: Vec3): { oben: Vec3; links: Vec3 } {
+  const blick = normiert(sonne);
+  const hinauf = sub(s.zenit, mal(blick, dot(s.zenit, blick)));
+  const oben = betrag(hinauf) > 1e-9 ? normiert(hinauf) : s.nord;
+  return { oben, links: kreuz(oben, blick) };
+}
+
 /** Sonne und Mond am Himmel des Orts zur Uhrzeit jd. */
 export function beobachte(index: BodyIndex, ort: Ort, jd: number): Himmelslage {
   const s = standpunkt(index, ort, jd);
@@ -194,11 +202,7 @@ export function beobachte(index: BodyIndex, ort: Ort, jd: number): Himmelslage {
   const mond = sichtlinie(index, s.position, jd, 'moon');
   const { rs, rm, d } = scheiben(sonne, mond);
 
-  // An der Sonne: „oben“ zum Zenit, im Zenit selbst nach Norden.
-  const blick = normiert(sonne);
-  const hinauf = sub(s.zenit, mal(blick, dot(s.zenit, blick)));
-  const oben = betrag(hinauf) > 1e-9 ? normiert(hinauf) : s.nord;
-  const links = kreuz(oben, blick);
+  const { oben, links } = anDerSonne(s, sonne);
   return {
     sonne: { ...amHimmel(s, sonne), radiusDeg: rs / GRAD },
     mond: { ...amHimmel(s, mond), radiusDeg: rm / GRAD },
@@ -207,6 +211,16 @@ export function beobachte(index: BodyIndex, ort: Ort, jd: number): Himmelslage {
     bedeckung: bedeckterAnteil(rs, rm, d),
     groesse: Math.max(0, (rs + rm - d) / (2 * rs)),
   };
+}
+
+/**
+ * Richtung, in die ein Vektor (Ekliptik J2000) an der Sonne weist, gezählt wie
+ * `positionswinkelDeg`: etwa ihr Nordpol, um Korona und Mondrand auszurichten.
+ */
+export function winkelAnDerSonne(index: BodyIndex, ort: Ort, jd: number, v: Vec3): number {
+  const s = standpunkt(index, ort, jd);
+  const { oben, links } = anDerSonne(s, sichtlinie(index, s.position, jd, 'sun'));
+  return winkel360(Math.atan2(dot(v, links), dot(v, oben)) / GRAD);
 }
 
 /** Richtung eines Körpers am Himmel des Orts. */

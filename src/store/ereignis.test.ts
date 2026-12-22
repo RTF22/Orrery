@@ -6,15 +6,15 @@ beforeEach(() => {
 });
 
 function ereignisAn(stopJd: number | null = 5): void {
-  useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd, ansicht: 'all', blick: null }, zentrallinie: true });
+  useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd, ansicht: 'all', blick: null, tempoDavor: 1 }, zentrallinie: true });
 }
 
 describe('Ereignisansicht im Store', () => {
   it('Datum und Tempo lassen Ansicht und eigenen Blick stehen', () => {
-    const blick = { azimutDeg: 200, hoeheDeg: 20, fovDeg: 40 };
-    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: 5, ansicht: 'boden', blick } });
+    const blick = { seitDeg: 20, hochDeg: -5, fovDeg: 40 };
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: 5, ansicht: 'boden', blick, tempoDavor: 1 } });
     useStore.getState().setTime({ rateDaysPerSec: 2 });
-    expect(useStore.getState().ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'boden', blick });
+    expect(useStore.getState().ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'boden', blick, tempoDavor: 1 });
   });
 
   it('hat standardmäßig keine Ereignisansicht', () => {
@@ -37,7 +37,7 @@ describe('Ereignisansicht im Store', () => {
   ])('setTime mit %s löscht den Haltepunkt, die Ansicht bleibt', (_, patch) => {
     ereignisAn(5);
     useStore.getState().setTime(patch);
-    expect(useStore.getState().ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null });
+    expect(useStore.getState().ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null, tempoDavor: 1 });
     expect(useStore.getState().ui.zentrallinie).toBe(true);
   });
 

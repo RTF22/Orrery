@@ -142,9 +142,9 @@ describe('weites Bild', () => {
     expect(b.filter).toBe(1);
   });
 
-  it('nah hochkant gilt der Bildwinkel für die Breite', () => {
+  it('nah hochkant gilt der engere Bildwinkel für die Breite', () => {
     const b = bildZu(plan('sofi-2026-08-12'), 3, 0.45);
-    expect(2 * Math.atan(Math.tan((b.fovDeg / 2) * GRAD) * 0.45) / GRAD).toBeCloseTo(3, 6);
+    expect(2 * Math.atan(Math.tan((b.fovDeg / 2) * GRAD) * 0.45) / GRAD).toBeCloseTo(3 * 0.65, 6);
   });
 
   it('ohne Fahrt schneidet das Bild zwischen nah und weit', () => {

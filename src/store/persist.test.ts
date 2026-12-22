@@ -126,7 +126,7 @@ describe('zurueckgesetzt', () => {
 
   it('beendet die Ereignisansicht', () => {
     const a = abgewandelt();
-    a.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 5, ansicht: 'all', blick: null };
+    a.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 5, ansicht: 'all', blick: null, tempoDavor: 1 };
     expect(zurueckgesetzt(a, J2000).ui.ereignis).toBeNull();
   });
 });
@@ -243,7 +243,7 @@ describe('Ansichten: erstellen und anwenden', () => {
   it('ansichtAnwenden beendet die Ereignisansicht und schaltet ui.zentrallinie aus', () => {
     const aktuell = abgewandelt();
     aktuell.ui.zentrallinie = true;
-    aktuell.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5, ansicht: 'all', blick: null };
+    aktuell.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5, ansicht: 'all', blick: null, tempoDavor: 1 };
     const s = ansichtAnwenden(aktuell, { name: 'Erde', state: { display: { labels: false } } });
     expect(s.ui.ereignis).toBeNull();
     expect(s.ui.zentrallinie).toBe(false);

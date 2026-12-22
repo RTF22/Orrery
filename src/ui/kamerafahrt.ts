@@ -1,4 +1,4 @@
-import { useStore, ereignisNachKamera, kameraOhneEreignis } from '../store';
+import { useStore, ereignisNachKamera, kameraOhneEreignis, zeitOhneEreignis } from '../store';
 import { bodyIndex } from '../data';
 import { scaledPositionAt, FOKUS_FAKTOR, FOKUS_MIN_KM, fokusAbstand } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
@@ -223,6 +223,7 @@ function fahre(
       distance: von, azimuth: start.azimuth, elevation: start.elevation,
     },
     // Anderes Ziel oder Modus beendet auch die Ereignisansicht (Store-Regel).
+    ...(ereignisNachKamera(s, { targetId: id, mode: 'attached' }).ereignis === null ? { time: zeitOhneEreignis(s) } : {}),
     ui: { ...s.ui, ...ereignisNachKamera(s, { targetId: id, mode: 'attached' }), info: { ...s.ui.info, thema } },
   }));
 

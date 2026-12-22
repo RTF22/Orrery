@@ -88,7 +88,7 @@ describe('himmelAusrichten und himmelSchwenken', () => {
 
   it('beendet die Ereignisansicht bei neuem Ziel, nicht bei gleichem', () => {
     useStore.getState().setCamera({ mode: 'geozentrisch', targetId: 'mars' });
-    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null }, zentrallinie: true });
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null, tempoDavor: 1 }, zentrallinie: true });
     himmelAusrichten('mars');
     expect(useStore.getState().ui.ereignis).not.toBeNull();
     expect(useStore.getState().ui.zentrallinie).toBe(true);

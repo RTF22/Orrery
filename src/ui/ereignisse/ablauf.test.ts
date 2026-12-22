@@ -14,7 +14,7 @@ import { fokusAbstand } from '../../sim/scale';
 import { startCinema, stopCinema, cinemaAktiv } from '../cinemaControl';
 import { toShareable, encodeState } from '../../store/serialize';
 import { lesbarerLink } from '../../store/deeplink';
-import { kameraOhneEreignis } from '../../store';
+import { kameraOhneEreignis, zeitOhneEreignis } from '../../store';
 import { scaledRadius } from '../../sim/scale';
 
 beforeEach(() => useStore.getState().replaceAll(structuredClone(DEFAULT_STATE)));
@@ -84,7 +84,7 @@ describe('starteEreignis', () => {
     expect(s.camera.azimuth).toBe(p.azimuth);
     expect(s.camera.elevation).toBe(p.elevation);
     expect(s.camera.freezeJd).toBeNull();
-    expect(s.ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: b.stopJd, ansicht: 'boden', blick: null });
+    expect(s.ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: b.stopJd, ansicht: 'boden', blick: null, tempoDavor: 1 });
     expect(s.ui.zentrallinie).toBe(false);
   });
   it('Mondfinsternis beginnt aus dem All mit ihrem Plan', () => {
@@ -92,7 +92,7 @@ describe('starteEreignis', () => {
     const p = planeEreignis(ereignisZuKennung('mofi-2026-03-03')!);
     const s = useStore.getState();
     expect(s.time).toEqual({ jd: p.startJd, rateDaysPerSec: p.rateDaysPerSec, paused: false });
-    expect(s.ui.ereignis).toEqual({ kennung: 'mofi-2026-03-03', stopJd: p.stopJd, ansicht: 'all', blick: null });
+    expect(s.ui.ereignis).toEqual({ kennung: 'mofi-2026-03-03', stopJd: p.stopJd, ansicht: 'all', blick: null, tempoDavor: 1 });
   });
   it('unbekannte Kennung: false, Zustand unverändert', () => {
     const { time, camera, ui } = structuredClone({ time: useStore.getState().time, camera: useStore.getState().camera, ui: useStore.getState().ui });
@@ -135,7 +135,7 @@ describe('ansichtWechseln', () => {
     uhr({ jd: boden.kontakte.max });
     wechsle();
     expect(zeit()).toEqual({ jd: boden.kontakte.max, rateDaysPerSec: all.rateDaysPerSec, paused: false });
-    expect(ereignis()).toEqual({ kennung, stopJd: all.stopJd, ansicht: 'all', blick: null });
+    expect(ereignis()).toEqual({ kennung, stopJd: all.stopJd, ansicht: 'all', blick: null, tempoDavor: 1 });
     expect(useStore.getState().ui.zentrallinie).toBe(true);
   });
 
@@ -146,7 +146,7 @@ describe('ansichtWechseln', () => {
     wechsle();
     expect(zeit().jd).toBe(boden.kontakte.max);
     expect(zeit().paused).toBe(true);
-    expect(ereignis()).toEqual({ kennung, stopJd: boden.stopJd, ansicht: 'boden', blick: null });
+    expect(ereignis()).toEqual({ kennung, stopJd: boden.stopJd, ansicht: 'boden', blick: null, tempoDavor: 1 });
     expect(useStore.getState().ui.zentrallinie).toBe(false);
   });
 
@@ -263,7 +263,7 @@ describe('Abstand beim Verlassen der Ereignisansicht auf anderen Wegen', () => {
     // Der Abstand des Fokus weicht vom Standard (8e8) ab, steht also im Patch.
     expect(distanz).toBe(eigen());
     expect(kameraOhneEreignis(s).distance).toBe(eigen());
-    expect(encodeState(s)).toBe(encodeState({ ...s, ui: { ...s.ui, ereignis: null }, camera: { ...s.camera, distance: eigen() } }));
+    expect(encodeState(s)).toBe(encodeState({ ...s, ui: { ...s.ui, ereignis: null }, time: zeitOhneEreignis(s), camera: { ...s.camera, distance: eigen() } }));
     const link = lesbarerLink(s, { origin: 'https://orrery3d.de', pathname: '/' });
     const p = link.split('p=')[1]!;
     const json = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (p.length % 4)) % 4))) as { camera?: { distance?: number } };
@@ -271,5 +271,28 @@ describe('Abstand beim Verlassen der Ereignisansicht auf anderen Wegen', () => {
     // Zustand selbst bleibt unverändert (Ansicht läuft weiter).
     expect(useStore.getState().ui.ereignis).not.toBeNull();
     expect(useStore.getState().camera.distance).toBeLessThan(radiusImSchaubild());
+  });
+});
+
+describe('Tempo beim Verlassen der Ereignisansicht', () => {
+  const tempo = (): number => useStore.getState().time.rateDaysPerSec;
+  it('kehrt zu dem von davor zurück, auch nach einem zweiten Ereignis', () => {
+    useStore.getState().setTime({ rateDaysPerSec: 3 });
+    starteEreignis('sofi-2027-08-02');
+    starteEreignis('mofi-2026-03-03');
+    expect(tempo()).not.toBe(3);
+    beendeEreignis();
+    expect(tempo()).toBe(3);
+  });
+  it('gilt auch, wenn ein anderes Ziel die Ansicht beendet', () => {
+    useStore.getState().setTime({ rateDaysPerSec: 3 });
+    starteEreignis('sofi-2027-08-02');
+    useStore.getState().setCamera({ targetId: 'mars' });
+    expect(tempo()).toBe(3);
+  });
+  it('ist nach einem Link Echtzeit', () => {
+    starteEreignis('sofi-2027-08-02', { ausLink: true });
+    beendeEreignis();
+    expect(tempo()).toBeCloseTo(1 / 86400, 12);
   });
 });

@@ -85,7 +85,7 @@ describe('dargestellterMassstab mit Lupe', () => {
 });
 
 describe('dargestellterMassstab in der Ereignisansicht', () => {
-  const ereignis = { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null } as const;
+  const ereignis = { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null, tempoDavor: 1 } as const;
   it('liefert „realistisch“ und lässt state.scale unberührt', () => {
     const s = zustand({ mode: 'free' }, {}, { ereignis });
     s.scale = { ...s.scale, sizeScale: 40, distanceExponent: 0.3, sunDamping: 0.2 };

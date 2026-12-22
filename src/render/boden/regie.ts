@@ -1,6 +1,8 @@
 import { bodyIndex } from '../../data/index';
 import { ereignisZuKennung, istSonnenfinsternis, maximumUtcMs } from '../../data/ereignisse';
 import { besterOrt, kontakte, richtungAmOrt } from '../../sim/beobachter';
+import { zentralpunkt } from '../../sim/sonnenfinsternis';
+import type { BodenBlick } from '../../store/types';
 import type { Kontakte, Ort } from '../../sim/beobachter';
 import { dateToJd } from '../../sim/time';
 
@@ -21,6 +23,8 @@ export const REGIE_SEKUNDEN = 65;
 /** Bildwinkel der Nahaufnahme über die kürzere Bildseite, in Grad: mit Filter und in der Totalität (Korona). */
 export const NAH_FOV_DEG = 3;
 export const NAH_KORONA_FOV_DEG = 4;
+/** So viel davon zeigt ein schmales Hochformat in der Breite. */
+export const NAH_HOCH = 0.65;
 
 /** Vertikaler Bildwinkel der weiten Einstellung, in Grad; hochkant größer, weil das Bild sonst zu schmal wäre. */
 export const WEIT_FOV_DEG = { quer: [60, 85], hoch: [75, 95] } as const;
@@ -46,6 +50,10 @@ export interface BodenPlan {
   startJd: number;
   stopJd: number;
   dauerSek: number;
+  /** Azimut, in den der Kernschatten zur Zeit des Maximums zieht; bei partiellen null. */
+  schattenzugDeg: number | null;
+  /** Tiefster Stand der Sonne im Fenster. */
+  sonneMinDeg: number;
   /** Knoten der Zeitachse: Sekunde, Tage seit startJd und Steigung dort in Tagen je Sekunde. */
   knoten: readonly { s: number; tage: number; steigung: number }[];
   einstellungen: readonly Einstellung[];
@@ -65,6 +73,10 @@ export interface BildOptionen {
   /** Schnitt statt Zoomfahrt, für `prefers-reduced-motion`. */
   ohneFahrt?: boolean;
 }
+
+/** Grenzen des eigenen Blicks: Höhe der Bildmitte und vertikaler Bildwinkel. */
+export const BLICK_HOEHE_DEG = [-25, 89.5] as const;
+export const BLICK_FOV_DEG = [1.5, 100] as const;
 
 const GRAD = Math.PI / 180;
 const SEKUNDE = 1 / 86400;
@@ -157,7 +169,8 @@ function mitSteigungen(punkte: readonly { s: number; tage: number }[]): BodenPla
   return punkte.map((p, i) => {
     let steigung: number;
     if (i === 0) steigung = rand(h[0]!, h[1]!, m[0]!, m[1]!);
-    else if (i === n) steigung = rand(h[n - 1]!, h[n - 2]!, m[n - 1]!, m[n - 2]!);
+    // Zum Ende läuft die Zeit aus, statt aus voller Fahrt anzuhalten.
+    else if (i === n) steigung = 0.03 * m[n - 1]!;
     else {
       const w1 = 2 * h[i]! + h[i - 1]!;
       const w2 = h[i]! + 2 * h[i - 1]!;
@@ -165,6 +178,16 @@ function mitSteigungen(punkte: readonly { s: number; tage: number }[]): BodenPla
     }
     return { ...p, steigung };
   });
+}
+
+/** Azimut der Zugrichtung des Schattens am Ort, aus dem Zentralpunkt eine Minute vor und nach jd. */
+function schattenzug(ort: Ort, jd: number): number | null {
+  const a = zentralpunkt(bodyIndex, jd - 60 * SEKUNDE);
+  const b = zentralpunkt(bodyIndex, jd + 60 * SEKUNDE);
+  if (a === null || b === null) return null;
+  const dLaenge = ((b.laengeDeg - a.laengeDeg + 540) % 360) - 180;
+  const w = Math.atan2(dLaenge * Math.cos(ort.breiteDeg * GRAD), b.breiteDeg - a.breiteDeg) / GRAD;
+  return (w + 360) % 360;
 }
 
 function plane(kennung: string): BodenPlan | null {
@@ -177,8 +200,10 @@ function plane(kennung: string): BodenPlan | null {
   const startJd = solangeSonneSteht(b.ort, k.max, k.c1 - RAND_TAGE);
   const stopJd = solangeSonneSteht(b.ort, k.max, k.c4 + RAND_TAGE);
   const punkte = zeitpunkte(art, k, startJd, stopJd);
+  const hoehe = (jd: number): number => richtungAmOrt(bodyIndex, b.ort, jd, 'sun').hoeheDeg;
   return {
     kennung, art, ort: b.ort, kontakte: k, startJd, stopJd, dauerSek: REGIE_SEKUNDEN,
+    schattenzugDeg: schattenzug(b.ort, k.max), sonneMinDeg: Math.min(hoehe(startJd), hoehe(stopJd)),
     knoten: mitSteigungen(punkte.map(([s, jd]) => ({ s, tage: jd - startJd }))),
     einstellungen: EINSTELLUNGEN[art],
   };
@@ -254,19 +279,20 @@ const sanft = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
 const SONNE_TIEF = 0.2;
 const SONNE_HOCH = 0.6;
 const SONNE_GRENZE = 0.9;
-/** So weit unter der Mitte darf der Horizont liegen; darunter verdeckte ihn die Zeitleiste. */
-const HORIZONT = -0.72;
+/** So weit unter der Mitte darf der Horizont liegen, quer und hochkant; darunter verdeckte ihn die Zeitleiste. */
+const HORIZONT = { quer: -0.72, hoch: -0.55 } as const;
 
 /** Weites Bild: Die Sonne steht oben, der Horizont unten, soweit der größte Bildwinkel reicht. */
 function weitesBild(sonneDeg: number, seitenverhaeltnis: number): { fovDeg: number; sonneY: number } {
   const hoch = begrenzt((1 - seitenverhaeltnis) / 0.5);
   const kleinster = mische(WEIT_FOV_DEG.quer[0], WEIT_FOV_DEG.hoch[0], hoch);
   const groesster = mische(WEIT_FOV_DEG.quer[1], WEIT_FOV_DEG.hoch[1], hoch);
+  const horizont = mische(HORIZONT.quer, HORIZONT.hoch, hoch);
   const sonneY = mische(SONNE_TIEF, SONNE_HOCH, begrenzt((sonneDeg - 6) / 34));
   /** Sonnenhöhe, bei der Sonne und Horizont gerade an ihren Plätzen stehen. */
   const passt = (fovDeg: number, y: number): number => {
     const t = Math.tan((fovDeg / 2) * GRAD);
-    return (Math.atan(y * t) - Math.atan(HORIZONT * t)) / GRAD;
+    return (Math.atan(y * t) - Math.atan(horizont * t)) / GRAD;
   };
   if (passt(kleinster, sonneY) >= sonneDeg) return { fovDeg: kleinster, sonneY };
   if (passt(groesster, sonneY) >= sonneDeg) {
@@ -280,7 +306,7 @@ function weitesBild(sonneDeg: number, seitenverhaeltnis: number): { fovDeg: numb
   }
   // Der Bildwinkel reicht nicht: Erst rückt die Sonne zum oberen Rand, dann der Horizont aus dem Bild.
   const t = Math.tan((groesster / 2) * GRAD);
-  const y = Math.tan(sonneDeg * GRAD + Math.atan(HORIZONT * t)) / t;
+  const y = Math.tan(sonneDeg * GRAD + Math.atan(horizont * t)) / t;
   return { fovDeg: groesster, sonneY: y > 0 && y < SONNE_GRENZE ? y : SONNE_GRENZE };
 }
 
@@ -312,12 +338,36 @@ export function bildBei(
   const sonne = richtungAmOrt(bodyIndex, plan.ort, jd, 'sun');
   const hoehe = Math.max(0, sonne.hoeheDeg);
   const w = weitesBild(hoehe, seitenverhaeltnis);
-  // Hochkant gilt der Bildwinkel der Nahaufnahme für die Breite.
-  const nahFov = (2 * Math.atan(Math.tan((nahFovDeg / 2) * GRAD) / Math.min(1, seitenverhaeltnis))) / GRAD;
+  // Hochkant gilt der Bildwinkel der Nahaufnahme für die Breite und ist enger, sonst bliebe die Sonne klein.
+  const breiteDeg = nahFovDeg * (1 - (1 - NAH_HOCH) * begrenzt((1 - seitenverhaeltnis) / 0.5));
+  const nahFov = (2 * Math.atan(Math.tan((breiteDeg / 2) * GRAD) / Math.min(1, seitenverhaeltnis))) / GRAD;
   // Im Logarithmus gemischt, damit der Zoom gleichmäßig wirkt; die Sonne wandert dabei stetig im Bild.
   const fovDeg = Math.exp(mische(Math.log(nahFov), Math.log(w.fovDeg), weite));
   const ablage = Math.atan(weite * w.sonneY * Math.tan((fovDeg / 2) * GRAD)) / GRAD;
   return { fovDeg, azimutDeg: sonne.azimutDeg, hoeheDeg: hoehe - ablage, filter };
+}
+
+/** Unter diesem Bildwinkel gilt der Filter auch bei eigenem Blick ganz, ab dem zweiten gar nicht. */
+const FILTER_FOV_DEG = [7, 20] as const;
+
+/** Sonnenfilter bei eigenem Blick: nah ja, um und in der Totalität nein. */
+function filterBei({ art, kontakte: { c2, c3 } }: BodenPlan, jd: number, fovDeg: number): number {
+  const nahe = 1 - begrenzt(Math.log(fovDeg / FILTER_FOV_DEG[0]) / Math.log(FILTER_FOV_DEG[1] / FILTER_FOV_DEG[0]));
+  if (art !== 'total' || c2 === null || c3 === null) return nahe;
+  // 40 bis 20 s vor dem zweiten Kontakt fällt der Filter, nach dem dritten umgekehrt.
+  const ausserhalb = Math.max(c2 - jd, jd - c3) / DIAMANT_TAGE;
+  return nahe * begrenzt(ausserhalb - 1);
+}
+
+/** Bild mit eigenem Blick: Er zählt von der Sonne aus und zieht mit ihr. */
+export function bildMitBlick(plan: BodenPlan, jd: number, blick: BodenBlick): BodenBild {
+  const sonne = richtungAmOrt(bodyIndex, plan.ort, jd, 'sun');
+  return {
+    fovDeg: blick.fovDeg,
+    azimutDeg: (sonne.azimutDeg + blick.seitDeg + 360) % 360,
+    hoeheDeg: Math.min(BLICK_HOEHE_DEG[1], Math.max(BLICK_HOEHE_DEG[0], Math.max(0, sonne.hoeheDeg) + blick.hochDeg)),
+    filter: filterBei(plan, jd, blick.fovDeg),
+  };
 }
 
 /** Bild zur Sekunde s des Ablaufs. */

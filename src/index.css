@@ -54,6 +54,14 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 }
 
 /* Name unter oder über der Scheibe: Der Ankerpunkt ist seine obere Mitte. */
+/* Planeten am dunklen Himmel der Bodenansicht (render/boden/bild.ts). */
+.planetennamen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .koerper-label.zentriert {
   margin: 0;
   translate: -50% 0;

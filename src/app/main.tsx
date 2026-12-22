@@ -4,6 +4,8 @@ import '../index.css';
 import { createRenderer } from '../render/renderer';
 import { buildScene } from '../render/scene';
 import { createPostFx } from '../render/postfx';
+import { erzeugeBodenBild } from '../render/boden/bild';
+import type { BodenBildschirm } from '../render/boden/bild';
 import { attachCameraInput } from '../render/camera/input';
 import { startLoop } from './loop';
 import { tickCinema } from './cinema';
@@ -98,9 +100,14 @@ function App(): React.JSX.Element {
         },
       );
     }
+    // Vom Boden aus gesehen ersetzt ein eigenes Bild die Szene; es entsteht beim ersten Bedarf.
+    let boden: BodenBildschirm | null = null;
+    let szeneAusSek = 0;
+    const bodenGilt = (): boolean => useStore.getState().ui.ereignis?.ansicht === 'boden';
     // Der Vorhang öffnet sich erst mit geladenem Körper, bei der Erde samt ihrer
     // kleinsten Zusatzkarte. Körper ohne Karte fehlen im Stand und sind gleich bereit.
-    demoVerbinden((id) => (szene.texturStand()[id] ?? 1) > 0 && (id !== 'earth' || szene.erdkartenStand() > 0));
+    // Vom Boden aus zählt nur das eigene Bild, die Erdkarten braucht es nicht.
+    demoVerbinden((id) => (bodenGilt() ? boden?.bereit() === true : (szene.texturStand()[id] ?? 1) > 0 && (id !== 'earth' || szene.erdkartenStand() > 0)));
     // Das erste Bild zeigt gleich die Lage aus dem Store, statt aus der Ferne heranzufahren.
     kameraSchnittMelden();
     const postfx = createPostFx(ctx);
@@ -109,7 +116,7 @@ function App(): React.JSX.Element {
     const tippZiel = erstelleTippZiel(szene.trefferBei);
     const stopInput = attachCameraInput(canvas, {
       onTipp: (x, y, art) => {
-        const id = tippZiel(x, y, art);
+        const id = bodenGilt() ? null : tippZiel(x, y, art);
         if (id !== null) fahreZu(id);
       },
       onZeiger: (zeiger) => { zeigerVonMaus(); szene.setZeiger(zeiger); },
@@ -138,7 +145,7 @@ function App(): React.JSX.Element {
         return { breite, hoehe, mitte: { x: breite / 2 + v.x, y: hoehe / 2 + v.y } };
       },
       zeiger: (zeiger) => { szene.setZeiger(zeiger); },
-      trefferBei: (x, y) => szene.trefferBei(x, y, 'pad'),
+      trefferBei: (x, y) => (bodenGilt() ? null : szene.trefferBei(x, y, 'pad')),
     };
 
     // Der Renderer meldet jede Größen- und Pixeldichteänderung; die
@@ -161,14 +168,23 @@ function App(): React.JSX.Element {
       // Unter dem ausgeblendeten Mauszeiger ruht der Hover (Entwurf Klickflächen
       // §7): Sonst höben im Kino vorbeiziehende Bahnen und Monde sich hervor. Die
       // nächste Mausbewegung meldet den Zeiger über onZeiger neu.
-      if (zeigerAusgeblendet() || demoLaeuft()) szene.setZeiger(null);
+      const amBoden = bodenGilt();
+      if (zeigerAusgeblendet() || demoLaeuft() || amBoden) szene.setZeiger(null);
       const versatz = bildmitteBei(performance.now());
       ctx.setBildmitte(versatz.x, versatz.y);
+      // Vom Boden aus ruht die Szene; ab und zu fragt sie nach fehlenden Texturen,
+      // damit der Wechsel ins All eine fertige Erde zeigt.
+      szeneAusSek = amBoden ? szeneAusSek + dt : 0;
       // Kino und Demo können das Datum dieses Bildes gerade gesetzt haben.
-      szene.update(state.time.jd, dt, state);
+      if (!amBoden || szeneAusSek > 1) {
+        szeneAusSek = 0;
+        szene.update(state.time.jd, dt, state);
+      }
+      const schrift = amBoden ? '0' : '';
+      if (overlay.style.opacity !== schrift) overlay.style.opacity = schrift;
 
       // Hebt das Fadenkreuz etwas hervor, bleibt die Form des Mauszeigers, wie sie ist.
-      const zeigerForm = szene.hervorgehoben() === null || kreuzSichtbar() ? '' : 'pointer';
+      const zeigerForm = amBoden || szene.hervorgehoben() === null || kreuzSichtbar() ? '' : 'pointer';
       if (canvas.style.cursor !== zeigerForm) canvas.style.cursor = zeigerForm;
 
       if (state.display.bloom !== bloomAn || state.quality.tier !== stufe) {
@@ -183,14 +199,22 @@ function App(): React.JSX.Element {
           QUALITY_SETTINGS[stufe === 'auto' ? 'medium' : stufe].pixelRatioCap,
         );
       }
-      postfx.render();
-      blendeBild();
+      if (amBoden) {
+        boden ??= erzeugeBodenBild(ctx.renderer, overlay, (key) => t(key));
+        boden.zeichne(state, versatz, wenigerBewegung());
+        if (boden.bereit()) blendeBild();
+      } else {
+        boden?.verbergen();
+        postfx.render();
+        blendeBild();
+      }
     });
 
     return () => {
       stopLoop();
       stopInput();
       tastatur.loesen();
+      boden?.dispose();
       szene.dispose();
       postfx.dispose();
       ctx.dispose();
@@ -281,7 +305,7 @@ function linkZeigen(hash: string, ergebnis: ReturnType<typeof fragmentAuswerten>
     const index = SCENES.findIndex((s) => s.id === ergebnis.szeneId);
     if (index !== -1) starteSzene(index);
   } else if (ergebnis.ereignisId !== null) {
-    starteEreignis(ergebnis.ereignisId);
+    starteEreignis(ergebnis.ereignisId, { ausLink: true });
   }
   // Ist die Vorstellung des Links vorbei, führt ein Neuladen nicht mehr zu ihr.
   linkVergessen = useStore.subscribe((s) => {

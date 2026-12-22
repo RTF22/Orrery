@@ -1,4 +1,4 @@
-import { useStore, kameraOhneEreignis } from '../../store';
+import { useStore, kameraOhneEreignis, zeitOhneEreignis } from '../../store';
 import { bodyIndex } from '../../data/index';
 import { istSonnenfinsternis, maximumUtcMs, ereignisZuKennung } from '../../data/ereignisse';
 import type { Ereignis } from '../../data/ereignisse';
@@ -99,6 +99,12 @@ export function planeEreignis(e: Ereignis, index: BodyIndex = bodyIndex): Ereign
 
 type Ansicht = EreignisZustand['ansicht'];
 
+/** Tempo, zu dem das Verlassen zurückkehrt; von einem Ereignis zum nächsten bleibt es das von davor. */
+function tempoVorEreignis(): number | null {
+  const { time, ui: { ereignis } } = useStore.getState();
+  return ereignis === null ? time.rateDaysPerSec : ereignis.tempoDavor;
+}
+
 /** Zeitfenster und Tempo zu Beginn einer Ansicht; vom Boden aus das Fenster am Ort. */
 function fenster(kennung: string, ansicht: Ansicht, plan: EreignisPlan): Pick<EreignisPlan, 'startJd' | 'stopJd' | 'rateDaysPerSec'> {
   const boden = ansicht === 'boden' ? bodenPlan(kennung) : null;
@@ -110,15 +116,17 @@ function fenster(kennung: string, ansicht: Ansicht, plan: EreignisPlan): Pick<Er
  * false bei unbekannter Kennung. Eine Sonnenfinsternis beginnt vom Boden, eine
  * Mondfinsternis aus dem All. Schreibt Zeit,
  * Kamera und Ereigniszustand in einem einzigen setState, damit die
- * Verlassen-Regeln von setTime/setCamera nicht greifen.
+ * Verlassen-Regeln von setTime/setCamera nicht greifen. `ausLink`: Es gab kein
+ * Tempo davor, das sich zu merken lohnt.
  */
-export function starteEreignis(kennung: string): boolean {
+export function starteEreignis(kennung: string, { ausLink = false } = {}): boolean {
   const e = ereignisZuKennung(kennung);
   if (!e) return false;
   const plan = planeEreignis(e);
   const ansicht: Ansicht = bodenPlan(kennung) === null ? 'all' : 'boden';
   const f = fenster(kennung, ansicht, plan);
   if (cinemaAktiv()) stopCinema();
+  const tempoDavor = ausLink ? null : tempoVorEreignis();
   useStore.setState((s) => ({
     time: { ...s.time, jd: f.startJd, rateDaysPerSec: f.rateDaysPerSec, paused: false },
     camera: {
@@ -126,7 +134,7 @@ export function starteEreignis(kennung: string): boolean {
       distance: plan.distance, azimuth: plan.azimuth, elevation: plan.elevation,
     },
     ui: {
-      ...s.ui, ereignis: { kennung, stopJd: f.stopJd, ansicht, blick: null },
+      ...s.ui, ereignis: { kennung, stopJd: f.stopJd, ansicht, blick: null, tempoDavor },
       zentrallinie: ansicht === 'all' && plan.zentrallinie,
     },
   }));
@@ -158,7 +166,7 @@ function zeigeAnsicht(kennung: string, ansicht: Ansicht): void {
       paused: vorn && !selbsttaetig ? false : time.paused,
     },
     ui: {
-      ...s.ui, ereignis: { kennung, stopJd: laeuftMit ? f.stopJd : null, ansicht, blick: null },
+      ...s.ui, ereignis: { ...ereignis, stopJd: laeuftMit ? f.stopJd : null, ansicht, blick: null },
       zentrallinie: ansicht === 'all' && plan.zentrallinie,
     },
   }));
@@ -175,12 +183,13 @@ export function ansichtWechseln(): void {
 
 /**
  * Beendet die Ereignisansicht: Zentrallinie aus, Abstand auf den Fokus des
- * eigenen Maßstabs zurück. Ohne aktives Ereignis geschieht nichts.
+ * eigenen Maßstabs und Tempo von davor zurück. Ohne aktives Ereignis geschieht nichts.
  */
 export function beendeEreignis(): void {
   if (useStore.getState().ui.ereignis === null) return;
   useStore.setState((s) => ({
     camera: kameraOhneEreignis(s),
+    time: zeitOhneEreignis(s),
     ui: { ...s.ui, ereignis: null, zentrallinie: false },
   }));
 }

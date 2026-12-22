@@ -70,7 +70,7 @@ describe('gewaehlt', () => {
     useStore.getState().setCamera({ mode: 'cinema' });
     expect(infoOffenJetzt()).toBe(false);
     useStore.getState().setCamera({ mode: 'attached' });
-    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null } });
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null, tempoDavor: 1 } });
     expect(infoOffenJetzt()).toBe(false);
     infoUmschalten();
     expect([infoOffenJetzt(), panelInfo()]).toEqual([true, true]);

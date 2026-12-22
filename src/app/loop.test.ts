@@ -94,7 +94,7 @@ describe('zeitSchritt', () => {
   const basis = (jd: number, rate: number, stopJd: number | null | undefined) => {
     const s = structuredClone(DEFAULT_STATE);
     s.time = { ...s.time, jd, rateDaysPerSec: rate, paused: false };
-    if (stopJd !== undefined) s.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd, ansicht: 'all', blick: null };
+    if (stopJd !== undefined) s.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd, ansicht: 'all', blick: null, tempoDavor: 1 };
     return s;
   };
 
@@ -117,7 +117,7 @@ describe('zeitSchritt', () => {
     const r = zeitSchritt(basis(2461300.5, 10, 2461301), 0.1);
     expect(r.time.jd).toBe(2461301);
     expect(r.time.paused).toBe(true);
-    expect(r.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null });
+    expect(r.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null, tempoDavor: 1 });
   });
 
   it('hält auch beim exakten Erreichen an', () => {
@@ -152,7 +152,7 @@ describe('zeitSchritt in der Bodenansicht', () => {
   const stand = (jd: number, rate = 1, stopJd: number | null = plan.stopJd) => {
     const s = structuredClone(DEFAULT_STATE);
     s.time = { jd, rateDaysPerSec: rate, paused: false };
-    s.ui.ereignis = { kennung, stopJd, ansicht: 'boden', blick: null };
+    s.ui.ereignis = { kennung, stopJd, ansicht: 'boden', blick: null, tempoDavor: 1 };
     return s;
   };
 
@@ -166,7 +166,7 @@ describe('zeitSchritt in der Bodenansicht', () => {
         expect(r.time.jd).toBeGreaterThan(s.time.jd);
         if (r.time.paused) {
           expect(r.time.jd).toBe(plan.stopJd);
-          expect(r.ereignis).toEqual({ kennung, stopJd: null, ansicht: 'boden', blick: null });
+          expect(r.ereignis).toEqual({ kennung, stopJd: null, ansicht: 'boden', blick: null, tempoDavor: 1 });
         } else {
           expect(Math.abs(sekundeZu(plan, r.time.jd) - sek)).toBeLessThan(0.02);
         }

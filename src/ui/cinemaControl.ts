@@ -1,4 +1,4 @@
-import { useStore, kameraOhneEreignis } from '../store';
+import { useStore, kameraOhneEreignis, zeitOhneEreignis } from '../store';
 import type { AppState } from '../store/types';
 import { SCENES } from '../data/scenes';
 import { sceneIndexFor } from '../sim/director';
@@ -41,7 +41,10 @@ export function startCinema(): void {
   // Pause (Kamera schon im Kinomodus) überschriebe sonst das Original.
   if (camera.mode !== 'cinema') {
     // Aus einer Ereignisansicht kehrt die Kamera im eigenen Maßstab zurück.
-    vorKino = { camera: { ...kameraOhneEreignis(zustand) }, rateDaysPerSec: time.rateDaysPerSec, paused: time.paused };
+    vorKino = {
+      camera: { ...kameraOhneEreignis(zustand) },
+      rateDaysPerSec: zeitOhneEreignis(zustand).rateDaysPerSec, paused: time.paused,
+    };
   }
   setCinema({ running: true, elapsedSec: 0 });
   setCamera({ mode: 'cinema' });

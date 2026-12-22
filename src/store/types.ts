@@ -34,8 +34,12 @@ export const INFO_TEILUNG_MAX = 0.9;
 export const LEISTE_BREITE_MIN_REM = 14;
 export const LEISTE_BREITE_MAX_REM = 32;
 
-/** Eigener Blick in der Bodenansicht: Bildmitte wie in sim/beobachter.ts, vertikaler Bildwinkel. */
-export interface BodenBlick { azimutDeg: number; hoeheDeg: number; fovDeg: number }
+/**
+ * Eigener Blick in der Bodenansicht: Ablage der Bildmitte von der Sonne in
+ * Azimut (nach rechts) und Höhe, damit er im Zeitraffer mit ihr zieht; dazu der
+ * vertikale Bildwinkel.
+ */
+export interface BodenBlick { seitDeg: number; hochDeg: number; fovDeg: number }
 
 export interface EreignisZustand {
   kennung: string;
@@ -44,6 +48,8 @@ export interface EreignisZustand {
   ansicht: 'boden' | 'all';
   /** Eigener Blick in der Bodenansicht; `null`: Die Kamera folgt der Regie (render/boden/regie.ts). */
   blick: BodenBlick | null;
+  /** Tempo von vor dem Ereignis, zu dem das Verlassen zurückkehrt; `null`: Echtzeit. */
+  tempoDavor: number | null;
 }
 
 /**

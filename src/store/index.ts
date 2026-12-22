@@ -110,6 +110,19 @@ export function kameraOhneEreignis(
   return body ? { ...s.camera, distance: fokusAbstand(body, s.scale) } : s.camera;
 }
 
+/** Tempo nach dem Verlassen der Ereignisansicht, wenn keines gemerkt ist: Echtzeit. */
+const ECHTZEIT = 1 / 86400;
+
+/**
+ * Die Zeit so, wie sie außerhalb der Ereignisansicht gälte: Deren Tempo
+ * wechselt in der Bodenansicht je Bild und gehört zur Vorstellung. Dieselben
+ * Wege wie bei `kameraOhneEreignis`.
+ */
+export function zeitOhneEreignis(s: Pick<AppState, 'time' | 'ui'>): AppState['time'] {
+  const { ereignis } = s.ui;
+  return ereignis === null ? s.time : { ...s.time, rateDaysPerSec: ereignis.tempoDavor ?? ECHTZEIT };
+}
+
 /**
  * Der Zustand-Store liest der Renderer über getState() ohne Subscription in
  * seiner Animationsschleife (das hält render/ von React entkoppelt); UI-Panels
@@ -138,7 +151,7 @@ export const useStore = create<AppState & Actions>((set) => ({
     const basis = ende.ereignis === null && p.distance === undefined ? kameraOhneEreignis(s) : s.camera;
     return {
       camera: { ...basis, ...p },
-      ...(ende.ereignis === null ? { ui: { ...s.ui, ...ende } } : {}),
+      ...(ende.ereignis === null ? { ui: { ...s.ui, ...ende }, time: zeitOhneEreignis(s) } : {}),
     };
   }),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
