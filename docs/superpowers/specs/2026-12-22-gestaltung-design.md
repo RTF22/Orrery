@@ -169,15 +169,27 @@ nimmt daran Farbe, Aufteilung und Symbole ab. Erst danach beginnt der Umbau.
 
 ## 7. Etappe 4: Erster Eindruck
 
-1. **Kamerafahrt:** Beim ersten Besuch beginnt das Bild nah an der Erde und fährt in rund sechs Sekunden zur
-   Startansicht zurück. Jede Eingabe bricht ab und lässt die Kamera an der gezeigten Lage. Keine Fahrt bei
-   Link, gespeicherter Sitzung, iframe oder `prefers-reduced-motion`. Zu Beginn füllt die
-   Erde etwa ein Drittel der Bildhöhe, dafür genügt die 2k-Stufe. Die Fahrt wartet höchstens zwei Sekunden auf die
-   Tageskarte, sonst entfällt sie. Wolken und Stadtlichter laden dabei in ihrer kleinsten Stufe und blenden weich
-   ein, sobald sie da sind.
-2. **Hinweis statt Karte:** Danach steht für einige Sekunden eine Zeile wie „Ziehen dreht, Mausrad zoomt, Klick
-   fliegt hin“ (am Handy entsprechend). Die Info-Karte öffnet sich nicht mehr von selbst und bleibt unter
-   „?“. „Schon gesehen“ nutzt den vorhandenen Schlüssel `orrery.infokarte.gesehen.v1`.
+1. **Demo (Jens, 22.12.2026):** Direkt nach dem Start und bei Inaktivität läuft eine fließende Kamerafahrt ohne
+   Bedienoberfläche. Sie ersetzt die ursprünglich geplante kurze Fahrt von der Erde zur Startansicht.
+   - **Fahrt:** endlos und ohne Schnitt. Je Station ein langsamer Bogen, dazwischen ein Flug, der herauszieht,
+     hinüberschwebt und eintaucht. Stationen: Sonnenaufgang über der Nachtseite der Erde, Mars, Jupiter, dicht über
+     Saturns Ringebene, Neptun, das ganze System. Namen und Marker sind aus, Bahnlinien blenden nur in der
+     Systemschau weich ein. Gerechnet wird mit echten Positionen; die Zeit läuft ab heute.
+   - **Beenden:** Klick, Tippen, Taste oder Mausrad. Die erste Eingabe weckt nur, sie löst nichts aus. Eine reine
+     Mausbewegung beendet nicht, sie zeigt den Hinweis „Klicken oder Taste drücken, um selbst zu steuern“.
+   - **Danach:** Nach dem Start übernimmt der Nutzer an der gezeigten Stelle; gab es eine gemerkte Sitzung, gleitet
+     die Kamera zu deren Ansicht. Nach einer Demo aus Ruhe gleitet sie zur vorherigen Ansicht zurück, auch Datum,
+     Tempo und Pause stehen wieder wie zuvor.
+   - **Ruhe:** nach zwei Minuten ohne Eingabe, mit offenem Infotext nach fünf. Nicht, solange Kino oder Ereignis
+     läuft, eine Karte offen ist, jemand tippt oder die Seite im Hintergrund liegt. Abschaltbar unter
+     „Kino → Mehr“, gespeichert in der vorhandenen Sitzung.
+   - **Keine Demo** bei Links, im iframe, mit `ui=off` und bei `prefers-reduced-motion`.
+   - **Akku:** Die Demo hält den Bildschirm nicht wach; das bleibt dem Kino vorbehalten.
+   - **Laden:** Der Start bleibt dunkel, bis die Erde bereit ist, höchstens einige Sekunden; die Karten der nächsten
+     Station laden während des Flugs.
+2. **Hinweis statt Karte:** Nach dem Aufwachen steht für einige Sekunden eine Zeile wie „Ziehen dreht, Mausrad zoomt,
+   Klick auf einen Körper fliegt hin“ (am Handy entsprechend). Die Info-Karte öffnet sich nicht mehr von selbst und
+   bleibt unter „?“. „Schon gesehen“ nutzt den vorhandenen Schlüssel `orrery.infokarte.gesehen.v1`.
 
 Die Ereignisansicht der Sonnenfinsternisse wird danach mit eigenem Entwurf neu gestaltet. Sie übernimmt
 Wolken, Atmosphäre und Nachtseite aus Etappe 2.
@@ -205,3 +217,7 @@ der Aufgaben innerhalb einer Etappe, solange die Ziele aus §1 und die Vorgaben 
 
 1. Entwurf freigegeben.
 2. Gestaltung und Finsternisse gehen gemeinsam live. Der Branch `gestaltung` bleibt auf `finsternisse`.
+3. Titan behält die graue Infrarotkarte mit orangem Saum.
+4. Das Promo-Video wird mit dem neuen Bild neu aufgenommen.
+5. Vorschaubilder (`docs/bilder`, Linkvorschau, jensfricke.com) werden vor der Veröffentlichung erneuert.
+6. Demo ohne Oberfläche direkt nach dem Start und bei Inaktivität (§7); Einzelheiten nach Abnahme des Klickmodells.

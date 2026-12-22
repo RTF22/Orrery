@@ -215,3 +215,9 @@ Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm 
 3. **Vorschaubilder:** Die Bilder in `docs/bilder`, die Linkvorschau und die Karte auf jensfricke.com zeigen das alte
    Bild. Vor der Veröffentlichung erneuern?
 4. **Abschluss:** Handprüfung nach §5, dann weiter? Merge, Push, Tag und Deploy bleiben bis zu deinem Ja offen.
+
+## Entscheidungen (22.12.2026)
+
+Jens hat die Fragen aus §8 wie empfohlen entschieden: Titan behält die graue Infrarotkarte mit orangem Saum, das
+Promo-Video wird mit dem neuen Bild neu aufgenommen, die Vorschaubilder werden vor der Veröffentlichung erneuert.
+Weiter geht es mit dem Klickmodell für Etappe 3. Die Handprüfung aus §5 bleibt offen.
