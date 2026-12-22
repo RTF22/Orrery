@@ -154,7 +154,7 @@ wächst um 9 MB. Zu den Bildern siehe §8 Nr. 3.
 
 ## 5. Handprüfung (Jens)
 
-Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm run dev -- --host`.
+Von Jens am 22.12.2026 insgesamt mit „ok“ bestätigt, ohne Einzelergebnisse. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm run dev -- --host`.
 
 | Prüfpunkt | Ergebnis |
 |---|---|
@@ -220,4 +220,4 @@ Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 in Chrome mit `npm 
 
 Jens hat die Fragen aus §8 wie empfohlen entschieden: Titan behält die graue Infrarotkarte mit orangem Saum, das
 Promo-Video wird mit dem neuen Bild neu aufgenommen, die Vorschaubilder werden vor der Veröffentlichung erneuert.
-Weiter geht es mit dem Klickmodell für Etappe 3. Die Handprüfung aus §5 bleibt offen.
+Weiter geht es mit dem Klickmodell für Etappe 3. Die Handprüfung aus §5 hat Jens danach mit „ok“ bestätigt.

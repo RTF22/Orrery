@@ -103,7 +103,7 @@ jensfricke.com bleibt damit gültig.
 
 ## 5. Handprüfung (Jens)
 
-Alle Zeilen offen. Desktop in Firefox mit `npm run dev`, A55 mit `npm run dev -- --host`.
+Von Jens am 22.12.2026 insgesamt mit „ok“ bestätigt, ohne Einzelergebnisse. Desktop in Firefox mit `npm run dev`, A55 mit `npm run dev -- --host`.
 
 | Prüfpunkt | Ergebnis |
 |---|---|

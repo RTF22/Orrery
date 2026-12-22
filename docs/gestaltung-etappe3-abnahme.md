@@ -157,7 +157,7 @@ dass der Hinweis zur Steuerung gezeigt wurde; die Info-Karte öffnet sich nicht 
 
 ## 5. Handprüfung (Jens)
 
-Alle Zeilen offen. Desktop mit `npm run dev`, A55 mit `npm run dev -- --host`. Die offenen Zeilen aus Etappe 2 gelten
+Von Jens am 22.12.2026 insgesamt mit „ok“ bestätigt, ohne Einzelergebnisse. Desktop mit `npm run dev`, A55 mit `npm run dev -- --host`. Die Zeilen aus Etappe 2 gelten
 weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körper“, „Darstellung“ und „Ereignisse“ dorthin.
 
 | Gerät | Schritt | Erwartung | Ergebnis |
@@ -233,3 +233,10 @@ weiter; statt „Bedienung“ und „◐“ führen jetzt die Werkzeuge „Körp
 - Die drei Korrekturen der Doku-Seiten von `master` sind eingemischt, die Ereignisseite bindet ihr Stylesheet ebenso
   mit Inhaltskennung ein. Die Making-of-Seiten sind nachgeführt (`docs/entstehung-abnahme.md`).
 - Endstand: 6713 Tests, Typprüfung und Lint ohne Befund, Hauptchunk 1 675,40 kB (gzip 471,92 kB).
+
+## Entscheidungen (22.12.2026)
+
+- **Handprüfung:** Jens: „ok“, ohne Einzelbefunde.
+- **Hauptchunk:** Der Literaturkatalog wird nicht nachgeladen. Die Grenze steigt auf 1 725 kB (Endstand 1 675,40 kB
+  plus rund 50 kB); erst darüber steht die Frage wieder an.
+- **Offen:** Datenschutztext im Homepage-Projekt; Merge, Push, Tag und Deploy.
