@@ -9,18 +9,19 @@ export const istLink = (ergebnis: ReturnType<typeof fragmentAuswerten>): boolean
 
 /**
  * Ein Link, der in einem Tab mit laufender Anwendung geöffnet wird, ändert nur
- * das Fragment; der Browser lädt nichts. Ein gültiger lädt die Seite deshalb
- * neu und nimmt so denselben Weg wie jeder andere. Der Start entfernt das
- * Fragment mit replaceState, das kein `hashchange` auslöst: Es gibt keine
- * Schleife, und derselbe Link wirkt auch ein zweites Mal.
+ * das Fragment; der Browser lädt nichts. Ein gültiger geht an `anwenden`
+ * (app/main.tsx), das ihn ohne Neuladen über eine Blende zeigt und das Fragment
+ * sofort mit replaceState entfernt: Das löst kein `hashchange` aus, und derselbe
+ * Link wirkt auch ein zweites Mal.
  */
 export function linkWechselAnhaengen(
   fenster: Pick<Window, 'addEventListener' | 'removeEventListener' | 'location'>,
   jetztJd: number,
-  neuLaden: () => void = () => { fenster.location.reload(); },
+  anwenden: (hash: string) => void,
 ): () => void {
   const beiWechsel = (): void => {
-    if (istLink(fragmentAuswerten(fenster.location.hash, jetztJd))) neuLaden();
+    const { hash } = fenster.location;
+    if (istLink(fragmentAuswerten(hash, jetztJd))) anwenden(hash);
   };
   fenster.addEventListener('hashchange', beiWechsel);
   return () => { fenster.removeEventListener('hashchange', beiWechsel); };

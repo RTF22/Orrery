@@ -114,8 +114,9 @@ Ein gültiges Fragment ersetzt beim Start eine gemerkte Sitzung und wird
 anschließend aus der Adresszeile entfernt, damit ein späteres Neuladen die
 Sitzung nimmt statt immer wieder denselben Link. Auswertung und Erzeugung stehen
 in `src/store/deeplink.ts`. Öffnet jemand einen gültigen Link in einem Tab, in
-dem die Anwendung schon läuft, lädt sie neu (`src/app/linkwechsel.ts`); ein
-ungültiges Fragment bleibt ohne Wirkung.
+dem die Anwendung schon läuft, zeigt sie ihn ohne Neuladen über eine Blende
+(`src/app/linkwechsel.ts`); Sprache, Bildqualität und „Demo bei Ruhe“ bleiben,
+soweit er sie nicht nennt. Ein ungültiges Fragment bleibt ohne Wirkung.
 
 Der Link bleibt im Verlaufseintrag des Tabs (`history.state.orreryLink`). Wird
 der Tab neu geladen, startet die Demo deshalb nicht: Ein Ereignis oder eine

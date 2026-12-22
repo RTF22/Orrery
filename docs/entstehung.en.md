@@ -396,6 +396,6 @@ As of 25 September 2026:
 As of 22 December 2026, including the eclipses and the redesign:
 
 - **276 further commits** on eleven calendar days, counted up to the acceptance of the redesign.
-- **6,746 tests** in 188 test files, main chunk 1,675.34 kB (gzip 471.80 kB).
+- **6,747 tests** in 188 test files, main chunk 1,676.02 kB (gzip 472.04 kB).
 - **763 academic publications** in the literature catalogue and 92 curated source cards.
 - **20 cinema scenes** and 36 eclipses from 2026 to 2035.

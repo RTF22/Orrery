@@ -19,18 +19,21 @@ import { gemerkterLink, linkMerken, linkWechselAnhaengen, nenntLink } from './li
 import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
-import { starteSzene } from '../ui/cinemaControl';
+import { cinemaAktiv, starteSzene, stopCinema } from '../ui/cinemaControl';
 import { starteEreignis } from '../ui/ereignisse/ablauf';
 import {
-  demoBahnen, demoStarten, demoLaeuft, demoTakt, demoVerbinden, vorhangSchliessen, sollDemoStarten,
+  demoBahnen, demoStarten, demoLaeuft, demoTakt, demoVerbinden, demoVerwerfen, sollDemoStarten,
+  vorhangSchliessen,
 } from '../ui/demo/ablauf';
 import { ausloeserAnhaengen } from '../ui/demo/ausloeser';
 import { wenigerBewegung } from '../ui/bewegung';
-import { blendeBild } from '../ui/blende';
+import { blendeBild, blenden } from '../ui/blende';
 import { fahreZu } from '../ui/kamerafahrt';
 import { erstelleTippZiel } from '../ui/tippZiel';
-import { zeigerAusgeblendet } from '../ui/idle';
+import { eingabeVermerken, zeigerAusgeblendet } from '../ui/idle';
 import { bildmitteBei } from '../ui/bildmitte';
+import { useInfoKarte } from '../ui/infokarte/zustand';
+import { useSteuerKarte } from '../ui/steuerkarte/zustand';
 import { useInfoWahl, vorstellungLaeuft } from '../ui/info/infoWahl';
 import { themaVerfallStarten } from '../ui/info/themaVerfall';
 import { musikStarten } from './musik';
@@ -235,7 +238,6 @@ const jetztJd = dateToJd(new Date());
 // für jeden bekannten Schlüssel, auch mit ungültigem Wert.
 const fragmentErgebnis = fragmentAuswerten(hashBeimStart, jetztJd);
 const mitLink = nenntLink(hashBeimStart) || gemerkt !== null;
-linkWechselAnhaengen(window, jetztJd);
 // Gültige Szenen-Kennung aus dem Fragment (Parameter `scene`).
 const szeneId = fragmentErgebnis?.szeneId ?? null;
 // Gültige Ereignis-Kennung (Parameter `event`); ein gültiges `scene` geht vor.
@@ -267,23 +269,59 @@ startzustand.ui.eingebettet = eingebettet;
 const mitSitzung = !eingebettet && sitzungMerkenLesen(ablage) && sitzungLesen(ablage) !== null;
 if (eingebettet) startzustand.ui.hidden = true;
 useStore.getState().replaceAll(startzustand);
-if (nenntZiel(fragmentErgebnis?.patch ?? null)) useInfoWahl.setState({ gewaehlt: true });
 if (!eingebettet) sicherungStarten(useStore, { ablage, ziel: window });
 themaVerfallStarten();
-if (szeneId !== null) {
-  const index = SCENES.findIndex((s) => s.id === szeneId);
-  if (index !== -1) starteSzene(index);
-} else if (ereignisId !== null) {
-  starteEreignis(ereignisId);
-}
-// Ist die Vorstellung des Links vorbei, führt ein Neuladen nicht mehr zu ihr.
-if (szeneId !== null || ereignisId !== null) {
-  const loesen = useStore.subscribe((s) => {
+
+let linkVergessen = (): void => undefined;
+/** Nach dem Zustand eines Links: Infotext zum genannten Ziel, Szene oder Ereignis starten. */
+function linkZeigen(hash: string, ergebnis: ReturnType<typeof fragmentAuswerten>): void {
+  useInfoWahl.setState({ gewaehlt: nenntZiel(ergebnis?.patch ?? null) });
+  if (ergebnis === null || (ergebnis.szeneId === null && ergebnis.ereignisId === null)) return;
+  if (ergebnis.szeneId !== null) {
+    const index = SCENES.findIndex((s) => s.id === ergebnis.szeneId);
+    if (index !== -1) starteSzene(index);
+  } else if (ergebnis.ereignisId !== null) {
+    starteEreignis(ergebnis.ereignisId);
+  }
+  // Ist die Vorstellung des Links vorbei, führt ein Neuladen nicht mehr zu ihr.
+  linkVergessen = useStore.subscribe((s) => {
     if (vorstellungLaeuft(s)) return;
-    loesen();
-    linkMerken(window.history, { hash: hashBeimStart, vorstellung: false });
+    linkVergessen();
+    linkMerken(window.history, { hash, vorstellung: false });
   });
 }
+linkZeigen(hashBeimStart, fragmentErgebnis);
+
+// Ein Link im offenen Tab wirkt ohne Neuladen: Im Dunkeln der Blende gilt der
+// Zustand, mit dem er auch die Seite öffnete. Sprache, Bildqualität und „Demo
+// bei Ruhe“ bleiben, soweit er sie nicht nennt.
+linkWechselAnhaengen(window, jetztJd, (hash) => {
+  const jd = dateToJd(new Date());
+  const ergebnis = fragmentAuswerten(hash, jd);
+  linkVergessen();
+  linkMerken(
+    window.history,
+    { hash, vorstellung: ergebnis !== null && (ergebnis.szeneId !== null || ergebnis.ereignisId !== null) },
+    window.location.pathname + window.location.search,
+  );
+  eingabeVermerken();
+  blenden(() => {
+    const { ui, quality } = useStore.getState();
+    demoVerwerfen();
+    if (cinemaAktiv()) stopCinema();
+    useInfoKarte.setState({ offen: false });
+    useSteuerKarte.setState({ offen: false });
+    const neu = startZustand({
+      hash, fragmentEntfernen: () => undefined, ablage: null, navigatorLanguage: ui.language, jetztJd: jd,
+    });
+    neu.ui.eingebettet = eingebettet;
+    neu.ui.demoBeiRuhe = ui.demoBeiRuhe;
+    if (eingebettet) neu.ui.hidden = true;
+    if (ergebnis?.patch?.quality === undefined) neu.quality = quality;
+    useStore.getState().replaceAll(neu);
+    linkZeigen(hash, ergebnis);
+  });
+});
 
 // Demo nach dem Start. Mit gemerkter Sitzung führt das Aufwachen zu deren
 // Ansicht zurück, sonst übernimmt der Nutzer am gezeigten Körper. Die Hörer

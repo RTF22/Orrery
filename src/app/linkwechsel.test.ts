@@ -15,23 +15,23 @@ describe('Link in einem offenen Tab', () => {
   it.each([
     ['#event=sofi-2026-08-12', 1], ['#date=2026-08-12&body=mars', 1], ['#view=geo', 1], ['#lang=en', 1],
     ['#event=vulcan', 0], ['#abschnitt', 0], ['', 0],
-  ])('%s lädt %d-mal neu', (hash, mal) => {
-    const neuLaden = vi.fn();
-    loesen = linkWechselAnhaengen(window, JD, neuLaden);
+  ])('%s wirkt %d-mal', (hash, mal) => {
+    const anwenden = vi.fn();
+    loesen = linkWechselAnhaengen(window, JD, anwenden);
     wechsle(hash);
-    expect(neuLaden).toHaveBeenCalledTimes(mal);
+    expect(anwenden.mock.calls).toEqual(mal === 1 ? [[hash]] : []);
   });
 
   it('derselbe Link wirkt ein zweites Mal; gelöst wirkt keiner', () => {
-    const neuLaden = vi.fn();
-    loesen = linkWechselAnhaengen(window, JD, neuLaden);
+    const anwenden = vi.fn();
+    loesen = linkWechselAnhaengen(window, JD, anwenden);
     wechsle('#body=mars');
     wechsle('');
     wechsle('#body=mars');
-    expect(neuLaden).toHaveBeenCalledTimes(2);
+    expect(anwenden).toHaveBeenCalledTimes(2);
     loesen();
     wechsle('#body=mars');
-    expect(neuLaden).toHaveBeenCalledTimes(2);
+    expect(anwenden).toHaveBeenCalledTimes(2);
   });
 });
 

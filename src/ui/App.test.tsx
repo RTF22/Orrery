@@ -708,4 +708,7 @@ describe('Demo', () => {
 
 it('Vorhang: CSS öffnet ihn nach derselben Höchstdauer wie das Skript', () => {
   expect(css).toMatch(new RegExp(`\\.vorhang \\{[^}]*animation: vorhang-auf 1\\.8s ease-in-out ${VORHANG_MAX_MS / 1000}s forwards`));
+  // Firefox hebt den Übergang einer Eigenschaft auf, die zugleich eine Animation führt.
+  expect(/\.blende\.zu \{[^}]*animation: blende-weg /.test(css)).toBe(true);
+  expect(/@keyframes blende-weg \{[^}]*opacity/.test(css)).toBe(false);
 });

@@ -269,13 +269,20 @@ Ereignisansicht. Der Klick auf deren Körper bewegt die Kamera nicht mehr. Ein g
   Wert stören nicht mehr, und ein Fragment mit bekanntem Schlüssel startet nie die Demo. Im Browser 14 Wege geprüft
   (Erstbesuch, Sitzung, Demo, neuer Tab, zweimal, neu geladen, beendet, Kopierreste): alle am Ziel.
 
-- **Start ohne Anflug** (dritter Befund von Jens: „wird doppelt geladen“): Firefox lädt die Seite nur einmal (11 Aufrufe
-  gezählt, auch über die Adressleiste). Der Eindruck entstand beim Start: Erst erschien das Sonnensystem, dann fuhr die
-  Kamera rund 3 s zur Erde. Im Entwicklungslauf baute StrictMode die Szene zudem zweimal auf, davor blitzte es weiß.
-  Jetzt steht das erste Bild am Ziel, der Vorhang öffnet sich mit geladenem Körper, StrictMode entfällt. Gemessen: eine
-  WebGL-Szene je Aufruf (vorher 2), Helligkeit steigt ohne Rückfall von 9 auf 29, volles Bild nach rund 3 s statt 5 s.
+- **Start ohne Anflug** (dritter Befund von Jens: „wird doppelt geladen“): Erst erschien das Sonnensystem, dann fuhr die
+  Kamera rund 3 s zur Erde; im Entwicklungslauf baute StrictMode die Szene zweimal auf, davor blitzte es weiß. Jetzt steht
+  das erste Bild am Ziel, der Vorhang öffnet sich mit geladenem Körper, StrictMode entfällt. Volles Bild nach rund 3 s
+  statt 5 s.
+- **Zweites Laden in Firefox** (vierter Befund: „lädt immer noch 2x“), in Firefox 162 mit 3D nachgestellt. Der
+  Entwicklungsserver staute ein „Seite neu laden“ auf, weil ein Test Seiten im Projektordner anlegt, und schickte es der
+  nächsten geöffneten Anwendung; diese Dateien beobachtet er nicht mehr. Der Build war davon nicht betroffen.
+- **Links im offenen Tab ohne Neuladen:** Sie wirken jetzt über die Blende. Gemessen in Firefox aus Demo, Ereignis und mit
+  neuem Ziel: Helligkeit 22 → 7,5 → 26,8 ohne Sprung, kein Ladevorgang; in Chromium zusätzlich Szene, Sprache, Datum und
+  Himmelsansicht.
+- **Blende in Firefox:** Sie dunkelte dort nicht ab, weil die Notöffnung dieselbe Eigenschaft animierte. Die Notöffnung
+  läuft jetzt über die Sichtbarkeit.
 
-Endstand: 6746 Tests, Hauptchunk 1 675,34 kB.
+Endstand: 6747 Tests, Hauptchunk 1 676,02 kB.
 
 ## Entscheidungen (22.12.2026)
 

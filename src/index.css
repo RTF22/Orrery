@@ -89,7 +89,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 .vorhang.auf { animation: vorhang-frueh 1.8s ease-in-out forwards; }
 @keyframes vorhang-auf { to { opacity: 0; } }
 @keyframes vorhang-frueh { to { opacity: 0; } }
-/* Blende bei Wechseln (ui/blende.ts). Kommt kein Skript mehr zum Zug, öffnet sie sich selbst. */
+/* Blende bei Wechseln (ui/blende.ts). Kommt kein Skript mehr zum Zug, öffnet sie sich selbst;
+   das läuft über visibility, weil eine Animation von opacity in Firefox deren Übergang aufhebt. */
 .blende {
   position: fixed;
   inset: 0;
@@ -98,7 +99,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   pointer-events: none;
   transition: opacity .9s ease-in-out;
 }
-.blende.zu { opacity: 1; transition: opacity .5s ease-in-out; animation: vorhang-auf .9s ease-in-out 2.5s forwards; }
+.blende.zu { opacity: 1; transition: opacity .5s ease-in-out; animation: blende-weg 0s 2.5s forwards; }
+@keyframes blende-weg { to { visibility: hidden; } }
 .demo-hinweis {
   position: fixed;
   z-index: 20;

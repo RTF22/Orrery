@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import {
-  demoBahnen, demoLaeuft, demoStarten, demoTakt, demoVerbinden, demoWecken, demoZuruecksetzen,
+  demoBahnen, demoLaeuft, demoStarten, demoTakt, demoVerbinden, demoVerwerfen, demoWecken, demoZuruecksetzen,
   oberflaecheWegMelden, sollDemoStarten, useDemo, VORHANG_MAX_MS, zuSichern,
   vorhangSchliessen,
 } from './ablauf';
@@ -144,6 +144,21 @@ describe('Vorhang', () => {
     bilder(R);
     demoStarten({ merken: true });
     expect(useDemo.getState().vorhang).toBeNull();
+  });
+});
+
+describe('Verwerfen', () => {
+  it('beendet die Fahrt, ohne den Zustand davor herzustellen; danach gilt der neue auch für die Sicherung', () => {
+    bilder(R);
+    demoStarten({ merken: true });
+    bilder(1);
+    demoVerwerfen();
+    expect(demoLaeuft()).toBe(false);
+    expect(useDemoHinweis.getState().an).toBe(false);
+    useStore.getState().setCamera({ mode: 'attached', targetId: 'saturn' });
+    bilder(1);
+    expect(useStore.getState().camera.targetId).toBe('saturn');
+    expect(zuSichern(useStore.getState())).toBe(useStore.getState());
   });
 });
 

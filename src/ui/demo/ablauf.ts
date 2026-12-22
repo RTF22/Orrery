@@ -261,21 +261,33 @@ function uebergeben(): void {
     // Das Thema Sonnensystem passt nur zur Schau auf das ganze System.
     if (refId !== 'sun') v.thema = null;
   }
-  vorher = null;
-  nach = null;
-  bahnen = 1;
-  bahnenSoll = 1;
   // Vor dem Zustand: Dessen Änderung stößt die Sicherung an, und die gilt erst nach der Demo.
   // Ein noch geschlossener Vorhang blendet auf; darunter lädt die Szene womöglich noch.
-  useDemo.setState((s) => ({ laeuft: false, vorhang: s.vorhang === 'zu' ? 'auf' : s.vorhang }));
+  beendet();
+  useDemo.setState((s) => ({ vorhang: s.vorhang === 'zu' ? 'auf' : s.vorhang }));
   useStore.setState((s) => ({
     camera: v.camera, time: v.time, display: v.display, visible: v.visible,
     ui: { ...s.ui, info: { ...s.ui.info, thema: v.thema } },
   }));
-  bildmitteSperren(false);
   if (!gesehen(ablageHolen())) {
     hinweisSpaeter('steuern', HINWEIS_STEUERN_NACH_MS, HINWEIS_STEUERN_MS);
   }
+}
+
+function beendet(): void {
+  vorher = null;
+  nach = null;
+  bahnen = 1;
+  bahnenSoll = 1;
+  useDemo.setState({ laeuft: false });
+  bildmitteSperren(false);
+}
+
+/** Beendet die Demo, ohne den Zustand davor herzustellen: Der Aufrufer setzt gleich einen neuen (Link). */
+export function demoVerwerfen(): void {
+  if (!demoLaeuft()) return;
+  hinweisAus();
+  beendet();
 }
 
 /** Der Zustand, den die Sitzung sichern soll: während der Demo der davor. */

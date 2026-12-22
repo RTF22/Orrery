@@ -11,6 +11,9 @@ export default defineConfig(({ command }) => ({
   // Versionsnummer für die Info-Karte (ui/infokarte/version.ts).
   define: { __ORRERY_VERSION__: JSON.stringify(paket.version) },
   plugins: [react(), tailwindcss()],
+  // scripts/doku-bauen.test.ts legt hier kurz Seiten an; sonst lüde der Server jede offene
+  // und auch die nächste geöffnete Anwendung neu.
+  server: { watch: { ignored: ['**/doku-rel-*/**'] } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
