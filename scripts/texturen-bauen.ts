@@ -99,20 +99,20 @@ function sha256(pfad: string): string {
   return createHash('sha256').update(readFileSync(pfad)).digest('hex');
 }
 
-function json<T>(befehl: string, args: string[]): T {
+export function json<T>(befehl: string, args: string[]): T {
   return JSON.parse(execFileSync(befehl, args, { encoding: 'utf8' })) as T;
 }
 
-async function holeHochquelle(stamm: string, id: string, quelle: Hochquelle): Promise<string> {
-  const ziel = resolve(stamm, '.cache/texturen', `${id}-hoch.jpg`);
+/** Lädt die Quelle nach `ziel`, falls sie dort fehlt, und prüft in jedem Fall die Prüfsumme. */
+export async function holeQuelle(ziel: string, name: string, quelle: Hochquelle): Promise<string> {
   if (!existsSync(ziel)) {
     mkdirSync(dirname(ziel), { recursive: true });
     const antwort = await fetch(quelle.url);
-    if (!antwort.ok) throw new Error(`${id}: ${quelle.url} liefert ${antwort.status}`);
+    if (!antwort.ok) throw new Error(`${name}: ${quelle.url} liefert ${antwort.status}`);
     writeFileSync(ziel, Buffer.from(await antwort.arrayBuffer()));
   }
   const ist = sha256(ziel);
-  if (ist !== quelle.sha256) throw new Error(`${id}: SHA-256 ${ist} statt ${quelle.sha256} (Quelle geändert?)`);
+  if (ist !== quelle.sha256) throw new Error(`${name}: SHA-256 ${ist} statt ${quelle.sha256} (Quelle geändert?)`);
   return ziel;
 }
 
@@ -138,7 +138,7 @@ async function main(): Promise<void> {
       const quelle = quelleFuer(koerper, breite);
       const eingang = quelle.art === 'jpeg'
         ? resolve(stamm, quelle.pfad)
-        : await holeHochquelle(stamm, koerper.id, quelle);
+        : await holeQuelle(resolve(stamm, '.cache/texturen', `${koerper.id}-hoch.jpg`), koerper.id, quelle);
       const png = resolve(zwischen, `${koerper.id}-${breite}.png`);
       const zurueck = resolve(zwischen, `${koerper.id}-${breite}-zurueck.png`);
       const pfad = stufenPfad(koerper.id, breite);

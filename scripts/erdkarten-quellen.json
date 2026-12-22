@@ -1,0 +1,14 @@
+{
+  "wolken": {
+    "url": "https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg",
+    "sha256": "c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5"
+  },
+  "nacht": {
+    "url": "https://www.solarsystemscope.com/textures/download/8k_earth_nightmap.jpg",
+    "sha256": "9894e83a585a22c1c425e7ca4f987a9ba625bf08ecee45d3c9dcacae3c2ad5f7"
+  },
+  "wasser": {
+    "url": "https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif",
+    "sha256": "194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb"
+  }
+}

@@ -365,6 +365,48 @@ the same source as the 2k maps above (Solar System Scope, CC BY 4.0), just
 at higher resolution; the authorship and licence details from the first
 section apply unchanged.
 
+## Earth: map of clouds, city lights and water
+
+In addition to the albedo map, the Earth has a second map with KTX2 levels of
+its own (`src/data/erdkarten.ts`). Its three channels hold data, not colours:
+red = cloud cover, green = city light, blue = water (255 = sea). It is built
+from three further files of Solar System Scope. The cloud cover is a fixed
+sample picture, not the weather of the date shown; the bright area over
+Antarctica is part of the source.
+
+Author and licence are the same for all three source files: author Solar
+System Scope, licence CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>).
+
+| Map | Source (URL) | Dimensions |
+|---|---|---|
+| Clouds | [8k_earth_clouds.jpg](https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg) | 8192×4096 |
+| Night | [8k_earth_nightmap.jpg](https://www.solarsystemscope.com/textures/download/8k_earth_nightmap.jpg) | 8192×4096 |
+| Water | [8k_earth_specular_map.tif](https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif) | 8192×4096 |
+
+The SHA-256 checksums of the three source files; the files themselves do not
+live in the repository, only in the git-ignored folder `.cache/erdkarten/`:
+
+| Map | SHA-256 |
+|---|---|
+| Clouds | `c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5` |
+| Night | `9894e83a585a22c1c425e7ca4f987a9ba625bf08ecee45d3c9dcacae3c2ad5f7` |
+| Water | `194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb` |
+
+**Processing** (`npm run erdkarten`, `scripts/erdkarten-bauen.ts` and
+`scripts/erdkarten.py`): red is the grey value of the cloud map, blue the grey
+value of the water map. Green is red minus blue of the night map, computed in
+linear values and stretched to the brightest value; this removes the blue
+ground of the night map and keeps the warm lights. Each level is downscaled
+with Lanczos filtering, flipped vertically and encoded with KTX Software 4.4.2
+as UASTC with Zstandard post-compression, in linear colour space
+(`R8G8B8_UNORM`), with mipmaps.
+
+| File | Dimensions | Size | Processing |
+|---|---|---|---|
+| `public/textures/earth/zusatz-1024.ktx2` | 1024×512 | 479,233 bytes | see above, UASTC |
+| `public/textures/earth/zusatz-2048.ktx2` | 2048×1024 | 1,792,905 bytes | see above, UASTC |
+| `public/textures/earth/zusatz-4096.ktx2` | 4096×2048 | 6,742,357 bytes | see above, UASTC |
+
 ## Basis transcoder
 
 The KTX2 loader (`three/examples/jsm/loaders/KTX2Loader.js`) needs a

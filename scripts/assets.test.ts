@@ -19,6 +19,19 @@ describe.each(DATEIEN)('%s', (datei) => {
     expect(fehlend).toEqual([]);
   });
 
+  it('nennt jede Stufe der Zusatzkarte der Erde samt Prüfsummen der Quellen', () => {
+    const quellen = JSON.parse(readFileSync('scripts/erdkarten-quellen.json', 'utf8')) as Record<
+      string, { url: string; sha256: string }
+    >;
+    for (const breite of [1024, 2048, 4096]) {
+      expect(assets).toContain(`public/textures/earth/zusatz-${breite}.ktx2`);
+    }
+    for (const { url, sha256 } of Object.values(quellen)) {
+      expect(assets).toContain(url);
+      expect(assets).toContain(sha256);
+    }
+  });
+
   it('nennt den Basis-Transcoder mit seiner Lizenz', () => {
     expect(assets).toContain('public/basis/basis_transcoder.wasm');
     expect(assets).toContain('Apache License 2.0');
