@@ -403,6 +403,11 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   /* „Beenden“ steht neben dem Bogen links oder dem Teilen-Menü rechts. */
   .zeitbereich.ueber-bogen { bottom: calc(var(--leistenhoehe) + 10px); left: calc(min(24rem, 52vw) + 8px); }
   .zeitbereich.neben-teilen { right: 322px; }
+  /* Nebeneinander statt gestapelt: Gestapelt läge die Zeile auf der Sonne. */
+  .zeitbereich:has(.bodenzeile) { flex-direction: row; align-items: flex-end; justify-content: center; }
+  .zeitbereich:has(.bodenzeile) > * { flex: 1 1 0; min-width: 0; }
+  .bodenzeile { padding: 3px 6px; font-size: 12px; row-gap: 2px; }
+  .standzeile { min-height: 0; }
   /* Aus der Bildmitte; im iframe bleibt die Seite rechts frei. */
   .textknopf { align-self: flex-end; }
   .neben-teilen .datumswahl { left: 0; transform: none; }
@@ -485,7 +490,8 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   outline-offset: 2px;
 }
 /* Zeilen füllen das rollende Fenster; ein Umriss außen würde beschnitten. */
-.werkzeugfenster :is(button, summary):focus-visible { outline-offset: -2px; }
+.werkzeugfenster :is(button, summary):focus-visible,
+:is(.info-panel, .werkzeugfenster) .overflow-y-auto:focus-visible { outline-offset: -2px; }
 
 /* Grober Zeiger: größerer Knopf am Regler. */
 @media (pointer: coarse) {

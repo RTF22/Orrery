@@ -44,6 +44,14 @@ afterEach(() => {
 const titel = (name: string): Promise<HTMLElement> => screen.findByRole('heading', { level: 2, name });
 
 describe('InfoPanel', () => {
+  // Chromium rollt mit den Pfeiltasten nur, was selbst den Fokus hat oder ihn enthält.
+  it('der Rollbereich nimmt den Fokus eines Klicks an', async () => {
+    useStore.getState().setCamera({ targetId: 'earth' });
+    const { container } = render(<InfoPanel />);
+    await titel('Erde');
+    expect(container.querySelector<HTMLElement>('.overflow-y-auto')!.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('lädt den Text zum Kameraziel, zeigt Titel, Datenblock, Tabs und Quellen', async () => {
     useStore.getState().setCamera({ targetId: 'earth' });
     render(<InfoPanel />);

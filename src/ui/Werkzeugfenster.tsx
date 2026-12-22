@@ -89,7 +89,8 @@ export function Werkzeugfenster(): React.JSX.Element | null {
         </button>
       </header>
       {offen === 'koerper' && schmal ? <div className="px-2.5 pb-2"><Suchfeld /></div> : null}
-      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-2.5 pb-3.5">
+      {/* Fokussierbar, damit die Pfeiltasten nach einem Klick hier rollen. */}
+      <div tabIndex={-1} className="flex min-h-0 flex-col gap-4 overflow-y-auto px-2.5 pb-3.5">
         {INHALT[offen]()}
       </div>
     </section>

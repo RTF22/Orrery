@@ -258,7 +258,8 @@ export function InfoPanel(): React.JSX.Element | null {
             <Symbol name="schliessen" />
           </button>
         </header>
-        <div ref={oben} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-1 pb-5">
+        {/* Mit dem Klick hinein erhält der Rollbereich selbst den Fokus; so wirken die Pfeiltasten. */}
+        <div ref={oben} tabIndex={-1} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-1 pb-5">
           {body !== undefined ? (
             <Datenblock body={body} niveau={info.niveau} onModell={() => { onVerweis({ art: 'thema', kennung: 'modell' }); }} />
           ) : null}

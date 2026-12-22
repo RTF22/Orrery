@@ -18,6 +18,11 @@ beforeEach(() => {
 afterEach(() => { act(() => { useWerkzeug.getState().schliessen(); }); });
 
 describe('Werkzeugleiste und Werkzeugfenster', () => {
+  it('der Rollbereich eines Werkzeugs nimmt den Fokus eines Klicks an', () => {
+    useWerkzeug.setState({ offen: 'ereignisse' });
+    const { container } = beide();
+    expect(container.querySelector('.werkzeugfenster .overflow-y-auto')!.getAttribute('tabindex')).toBe('-1');
+  });
   it('nennt fünf Werkzeuge mit Wort, alle zunächst zu', () => {
     beide();
     const namen = within(screen.getByRole('navigation')).getAllByRole('button').map((k) => k.textContent);

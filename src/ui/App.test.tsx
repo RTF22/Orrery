@@ -712,3 +712,8 @@ it('Vorhang: CSS öffnet ihn nach derselben Höchstdauer wie das Skript', () => 
   expect(/\.blende\.zu \{[^}]*animation: blende-weg /.test(css)).toBe(true);
   expect(/@keyframes blende-weg \{[^}]*opacity/.test(css)).toBe(false);
 });
+
+it('im Querformat stehen Ansichtswahl und Zeitleiste nebeneinander, damit sie die Sonne nicht verdecken', () => {
+  const quer = css.slice(css.indexOf('@media (orientation: landscape)'));
+  expect(quer).toMatch(/\.zeitbereich:has\(\.bodenzeile\) \{ flex-direction: row;/);
+});

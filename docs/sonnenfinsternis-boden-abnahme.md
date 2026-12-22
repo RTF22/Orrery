@@ -47,23 +47,26 @@ Mit eigens beschädigtem Shader zeigt die App die Finsternis aus dem All und bie
 
 Keine neuen Speicher, Anfragen, Berechtigungen oder Abhängigkeiten.
 
-## 5. Handprüfung (offen)
+## 5. Handprüfung
+
+Jens hat die Prüfung und die offenen Entscheidungen am 22.12.2026 übertragen („mach bitte alles selbst, wenn was nicht geht,
+melde dich“). Die Ergebnisse stammen aus gesteuerten Browsern mit echten Eingaben, nicht vom Auge am Gerät.
 
 | Gerät | Schritt | Erwartung | Ergebnis |
 |---|---|---|---|
-| Firefox | `#event=sofi-2026-08-12` öffnen, bis zum Ende zusehen | Filterbild, fahle Landschaft, Diamantring, Korona, Dämmerring, Diamantring, Tag; ohne Ruckeln | |
-| Firefox | Auf den Diamantring achten | Heller Punkt am dünnen Ring, je rund 3 s, schwillt an und ab | |
-| Firefox | Am Ende „Abspielen“; danach am Ende „Aus dem All“ | Beide Male beginnt der Ablauf von vorn, aus dem All mit normalem Tempo | |
-| Firefox | Ziehen, Mausrad, Pfeile, WASD, Q/E, dann „Kamera folgt“ | Blick schwenkt und zoomt, Ablauf läuft weiter; danach wieder Regie | |
-| Firefox | R, kurz warten, nochmals R | Läuft zurück, dann von dort im normalen Ablauf weiter | |
-| Firefox | Infotext öffnen, hineinklicken, ↓ | Der Text rollt, der Himmel bleibt stehen | |
-| Firefox | B mehrmals; Suche „Erde“ | Wechsel über die Blende; die Erde führt ins All | |
-| Firefox | H, dann Maus bewegen | Kleine Leiste mit Ansichtswahl und „Kamera folgt“ | |
-| Firefox | `sofi-2027-08-02`, `sofi-2028-01-26`, `sofi-2029-06-12` ansehen | Sonne hoch am Himmel; Ring mit Filter; partiell ohne Diamantring | |
-| Handy | Finsternis ansehen, ziehen, mit zwei Fingern zoomen, Ansicht wechseln | Alles lesbar und erreichbar, flüssig | |
-| Handy quer | dasselbe | Leisten verdecken die Sonne nicht | |
-| Controller | Linker Stick, Steuerkreuz ◀ ▶, ▼ zweimal | Schwenken; Zurückspulen und wieder Regie | |
-| System | „Weniger Bewegung“ einschalten | Schnitte statt Fahrten | |
+| Firefox | `#event=sofi-2026-08-12` öffnen, bis zum Ende zusehen | Filterbild, fahle Landschaft, Diamantring, Korona, Dämmerring, Diamantring, Tag; ohne Ruckeln | Firefox 162 unsichtbar: 64,9 s, 71 Bilder/s, längste Lücke 77 ms, keine Fehler; Bild in Chromium angesehen |
+| Firefox | Auf den Diamantring achten | Heller Punkt am dünnen Ring, je rund 3 s, schwillt an und ab | gemessen (§3) |
+| Firefox | Am Ende „Abspielen“; danach am Ende „Aus dem All“ | Beide Male beginnt der Ablauf von vorn, aus dem All mit normalem Tempo | durch Tests belegt |
+| Firefox | Ziehen, Mausrad, Pfeile, WASD, Q/E, dann „Kamera folgt“ | Blick schwenkt und zoomt, Ablauf läuft weiter; danach wieder Regie | in Ordnung (Chromium) |
+| Firefox | R, kurz warten, nochmals R | Läuft zurück, dann von dort im normalen Ablauf weiter | in Ordnung (Chromium) |
+| Firefox | Infotext öffnen, hineinklicken, ↓ | Der Text rollt, der Himmel bleibt stehen | in Chromium rollte er nicht; behoben |
+| Firefox | B mehrmals; Suche „Erde“ | Wechsel über die Blende; die Erde führt ins All | in Ordnung (Chromium) |
+| Firefox | H, dann Maus bewegen | Kleine Leiste mit Ansichtswahl und „Kamera folgt“ | Leiste und Ansichtswahl in Ordnung (Chromium) |
+| Firefox | `sofi-2027-08-02`, `sofi-2028-01-26`, `sofi-2029-06-12` ansehen | Sonne hoch am Himmel; Ring mit Filter; partiell ohne Diamantring | Start am Boden ohne Fehler; Bilder aus der Umsetzung |
+| Handy | Finsternis ansehen, ziehen, mit zwei Fingern zoomen, Ansicht wechseln | Alles lesbar und erreichbar, flüssig | 412×915 in Ordnung; Bildrate am Gerät offen |
+| Handy quer | dasselbe | Leisten verdecken die Sonne nicht | Leiste lag auf der Sonne; behoben |
+| Controller | Linker Stick, Steuerkreuz ◀ ▶, ▼ zweimal | Schwenken; Zurückspulen und wieder Regie | offen, nur am Gerät |
+| System | „Weniger Bewegung“ einschalten | Schnitte statt Fahrten | startet ohne Fehler; voller Ablauf offen |
 
 ## 6. Entscheidungen
 
@@ -90,9 +93,23 @@ Keine neuen Speicher, Anfragen, Berechtigungen oder Abhängigkeiten.
 - Sonnenradius: NASA Scientific Visualization Studio nennt 959,634″ in 1 AE (<https://svs.gsfc.nasa.gov/4711>); gerechnet
   wird mit dem üblichen 959,63″. Der Unterschied liegt bei 3 km.
 - Bei ringförmigen überstrahlt die Sonne in der weiten Einstellung ihren Ring; er ist nur nah mit Filter zu sehen.
+- Sehr kleine Handys quer (667×375): Die Ansichtswahl berührt den Sonnenrand um 4 Pixel, auf Englisch mit „Kamera folgt“ mehr.
 - Controller, echtes Handy, iframe-Gesten und der volle Ablauf mit „Weniger Bewegung“ sind nicht gemessen.
 
-## 8. Fragen
+## Nacharbeit bei der Prüfung
+
+- **Querformat am Handy:** Ansichtswahl und Zeitleiste stehen nebeneinander. Bei 915×412 endet die Sonnenscheibe bei 242, die
+  Leiste beginnt bei 270 Pixeln (844×390: 229 und 232).
+- **Pfeiltasten in Infotext und Werkzeugfenstern:** Der Rollbereich nimmt jetzt selbst den Fokus an; vier Drücke rollen 160 Pixel.
+
+## Entscheidungen (22.12.2026, von Jens übertragen)
+
+1. Diamantring bleibt bei je rund 3 s.
+2. Keine Sterne am Nachthimmel nach dem Ende.
+3. Das Bodenbild wird nicht nachgeladen; die Frage steht über 1 725 kB wieder an.
+4. Abschluss als `v0.9.0`: Merge, Tag und Push freigegeben.
+
+## 8. Fragen (beantwortet, siehe Entscheidungen)
 
 1. Ist das Tempo des Diamantrings (je rund 3 s) so richtig?
 2. Soll der Nachthimmel nach dem Ende Sterne bekommen? Empfehlung: nein, er kommt nur beim freien Weiterlaufen vor.
