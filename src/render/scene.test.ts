@@ -14,6 +14,7 @@ let testMeshes = new Map<string, THREE.Mesh>();
 vi.mock('./bodies', () => ({
   createBodyViews: () => ({
     meshes: testMeshes, update: koerperUpdateSpion, setzeTextur: vi.fn(), texturBreite: () => 0,
+    schattenUniforms: () => undefined,
   }),
 }));
 

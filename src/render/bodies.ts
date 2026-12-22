@@ -117,6 +117,12 @@ export interface BodyViews {
   setzeTextur(id: string, textur: THREE.Texture, breite: number): void;
   /** Breite der sitzenden Stufe, 0 ohne Textur. */
   texturBreite(id: string): number;
+  /**
+   * Die Schatten-Uniforms eines Körpers, von update je Bild gefüllt; die
+   * Atmosphärenhülle (atmosphaeren.ts) hängt dieselben Objekte ein und liegt so
+   * im selben Schatten. undefined bei der Sonne.
+   */
+  schattenUniforms(id: string): SchattenUniforms | undefined;
 }
 
 /**
@@ -139,7 +145,7 @@ export interface BodyViews {
  * Längen sind durchgehend Render-Einheiten, kamerarelativ — dasselbe System,
  * in dem `vSchattenPos` im Shader steht.
  */
-interface SchattenUniforms {
+export interface SchattenUniforms {
   uSonnenRichtung: { value: THREE.Vector3 };
   uSonnenWinkel: { value: number };
   uOkkluder: { value: THREE.Vector4[] };
@@ -337,6 +343,7 @@ ${GEBIET_GLSL_ANWENDUNG}`,
       alt?.dispose();
     },
     texturBreite: (id) => eintraege.get(id)?.texturBreite ?? 0,
+    schattenUniforms: (id) => eintraege.get(id)?.schatten ?? undefined,
     update(jd, s, cameraKm, visible, licht, schatten, ohneNetz = null, sonneWeiss = false) {
       positionen.clear();
       radien.clear();

@@ -69,6 +69,24 @@ describe('Körperkatalog', () => {
   });
 });
 
+describe('Atmosphären', () => {
+  it('haben genau Erde, Venus, Mars und Titan, mit plausiblen Werten', () => {
+    const mit = bodies.filter((b) => b.appearance.atmosphaere !== undefined);
+    expect(mit.map((b) => b.id).sort()).toEqual(['earth', 'mars', 'titan', 'venus']);
+    for (const b of mit) {
+      const { farbe, hoehe, staerke } = b.appearance.atmosphaere!;
+      expect(farbe, b.id).toMatch(/^#[0-9a-f]{6}$/);
+      expect(hoehe, b.id).toBeGreaterThan(0);
+      expect(hoehe, b.id).toBeLessThan(0.1);
+      expect(staerke, b.id).toBeGreaterThan(0);
+      expect(staerke, b.id).toBeLessThanOrEqual(1);
+    }
+    // Der Mars hat die mit Abstand dünnste Luft der vier.
+    expect(Math.min(...mit.map((b) => b.appearance.atmosphaere!.staerke)))
+      .toBe(getBody('mars').appearance.atmosphaere!.staerke);
+  });
+});
+
 describe('Katalog-Invarianten', () => {
   it('hat eindeutige IDs', () => {
     const ids = bodies.map((b) => b.id);

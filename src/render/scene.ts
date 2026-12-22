@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { RenderContext } from './renderer';
 import type { AppState } from '../store/types';
 import { createBodyViews } from './bodies';
+import { createAtmosphaeren } from './atmosphaeren';
 import { createRingViews } from './rings';
 import { createBeltViews } from './belts';
 import { createOrbitLines } from './orbits';
@@ -75,6 +76,9 @@ export function buildScene(
   const ringe = createRingViews(ctx.scene);
   const finsternisgebiet = erzeugeFinsternisgebiet(bodyIndex);
   const koerper = createBodyViews(ctx.scene, (id) => ringe.ringTextur(id), finsternisgebiet.uniforms);
+  // Eigene Netze neben den Körpern: Beschriftung, Trefferscheiben und
+  // Texturbedarf rechnen weiter nur mit den Körpern selbst.
+  const atmosphaeren = createAtmosphaeren(ctx.scene, (id) => koerper.schattenUniforms(id));
 
   // Texturstufen (Entwurf Phase 5 §5.4): Start mit der ersten Stufe jedes
   // Körpers, danach Nachladen nach dargestelltem Durchmesser. Der Lader bleibt
@@ -201,6 +205,9 @@ export function buildScene(
       himmelsLinien.update(himmel, jd, state.display);
 
       koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+      atmosphaeren.update(
+        jd, massstab, koerper.meshes, belichtet, ctx.camera.fov, overlay.clientHeight,
+      );
 
       // Die momentane Bahnellipse je Bild — ohne Kepler-Löser, siehe orbits.ts.
       // In der Himmelsansicht bleibt nur die Mondbahn: Vom Erdmittelpunkt aus

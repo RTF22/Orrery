@@ -59,7 +59,13 @@ export interface PhysicalData {
 export interface Appearance {
   /** Fallback-Farbe sowie Farbe von Marker und Bahnlinie. */
   color: string;
-  atmosphere?: { colorInner: string; colorOuter: string; heightKm: number };
+  /**
+   * Schimmer am Rand (render/atmosphaeren.ts): `farbe` als sRGB-Hex, `hoehe` als
+   * Anteil des Körperradius, `staerke` als Helligkeit relativ zum gemeinsamen Bezugswert dort. Gestaltungswerte: Die
+   * Höhe ist überhöht, maßstäblich wäre die Lufthülle der Erde nur gut ein
+   * Prozent des Radius dick und im Bild kaum zu sehen.
+   */
+  atmosphaere?: { farbe: string; hoehe: number; staerke: number };
   /**
    * Ringsystem. `texture` ist ein radialer Streifen (u = 0 Innenkante,
    * u = 1 Außenkante) oder leer. `profil` beschreibt die Ringe als Daten,

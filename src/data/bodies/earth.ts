@@ -40,6 +40,8 @@ export const earth: Body = {
   },
   appearance: {
     color: '#2a6fdb',
+    // Blauer Streulichtsaum; Höhe überhöht (sichtbare Luft reicht real bis rund 100 km = 1,6 %).
+    atmosphaere: { farbe: '#6fb1ff', hoehe: 0.035, staerke: 0.8 },
     // Kernschattenfarbe (Blutmond): Gestaltungswert nahe einer
     // Farbtemperatur von 2500 K, wie sie das durch die Erdatmosphäre
     // gebrochene Sonnenuntergangslicht hat (Danjon-Skala L2–L3, „dunkelrot
