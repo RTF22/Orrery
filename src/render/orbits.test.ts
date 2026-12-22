@@ -162,6 +162,15 @@ describe('createOrbitLines — Verlauf', () => {
     );
   });
 
+  it('schreibt keine Tiefe, prüft sie aber', () => {
+    // Sonst fiele der Atmosphärenschimmer hinter einer Linie durch den Tiefentest.
+    for (const linie of createOrbitLines(new THREE.Scene()).lines.values()) {
+      const material = linie.material as THREE.LineBasicMaterial;
+      expect(material.depthWrite).toBe(false);
+      expect(material.depthTest).toBe(true);
+    }
+  });
+
   it('nummeriert die Stützpunkte von 0 bis 1', () => {
     const attr = createOrbitLines(new THREE.Scene()).lines.get('mars')!.geometry.getAttribute('aPhase');
     expect(attr.count).toBe(ORBIT_SEGMENTS + 1);

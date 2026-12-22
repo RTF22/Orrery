@@ -101,3 +101,10 @@ describe('createStarfield: Kantenglättung', () => {
     expect(STERN_ZUSCHLAG_PX).toBeGreaterThan(0);
   });
 });
+
+describe('createStarfield: Zeichenreihenfolge', () => {
+  it('liegt unter allem anderen Durchsichtigen', () => {
+    // Bahnlinien schreiben keine Tiefe; später gezeichnete Sterne stanzten Punkte hinein.
+    expect(createStarfield(new THREE.Scene()).renderOrder).toBeLessThan(0);
+  });
+});

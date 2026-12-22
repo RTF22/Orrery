@@ -382,7 +382,8 @@ export const saturnMonde: readonly Body[] = [
       // Orange-bräunlich wegen des dichten, undurchsichtigen Dunstschleiers;
       // Albedo 0,22 laut Fact Sheet, keine feste Oberfläche sichtbar.
       color: '#e3a857',
-      // Dichter Dunst; real reicht er bis in mehrere Hundert Kilometer Höhe, hier etwas überhöht.
+      // Dichter Dunst. Nicht überhöht: 0,07 Radien sind rund 180 km, der Dunst
+      // reicht mehrere Hundert Kilometer hoch.
       atmosphaere: { farbe: '#e2a34e', hoehe: 0.07, staerke: 0.8 },
     },
     info: { nameKey: 'body.titan.name' },

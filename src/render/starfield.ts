@@ -108,6 +108,9 @@ export function createStarfield(scene: THREE.Scene): THREE.Points {
   // Kullung deshalb hier abgeschaltet, statt fälschlich sichtbare Sterne zu
   // verlieren.
   punkte.frustumCulled = false;
+  // Als Fernstes zuerst: Bahnlinien und andere durchsichtige Objekte schreiben
+  // keine Tiefe, spätere Sterne deckten sie punktweise zu.
+  punkte.renderOrder = -1;
   scene.add(punkte);
   return punkte;
 }

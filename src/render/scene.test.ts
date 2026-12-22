@@ -254,6 +254,22 @@ describe('buildScene — Zeiger und Treffer', () => {
     testScheiben = [];
   });
 
+  it('gibt die Atmosphärenhüllen nicht an Beschriftung und Trefferscheiben weiter', () => {
+    const erde = new THREE.Mesh();
+    erde.name = 'earth';
+    erde.position.set(0, 0, -10);
+    testMeshes = new Map([['earth', erde]]);
+    const ctx = fakeContext();
+    const szene = buildScene(ctx, { clientWidth: 800, clientHeight: 600 } as HTMLElement, (k) => k);
+    szene.update(2451545.0, 0.016, DEFAULT_STATE);
+    expect(ctx.scene.getObjectByName('atmosphaere-earth')!.visible).toBe(true);
+    expect([...testMeshes.keys()]).toEqual(['earth']);
+    // Aus diesen Einträgen entstehen die Trefferscheiben: der Körper mit seinem eigenen Radius.
+    const eintraege = labelsUpdateSpion.mock.lastCall?.[0] as { id: string; radiusUnits: number }[];
+    expect(eintraege.map((e) => [e.id, e.radiusUnits])).toEqual([['earth', 1]]);
+    testMeshes = new Map();
+  });
+
   it('prüft trefferBei gegen die Kandidaten des letzten Bildes', () => {
     testScheiben = [mars];
     const szene = buildScene(fakeContext(), fakeOverlay, (k) => k);

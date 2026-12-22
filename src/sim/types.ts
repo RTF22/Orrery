@@ -61,9 +61,10 @@ export interface Appearance {
   color: string;
   /**
    * Schimmer am Rand (render/atmosphaeren.ts): `farbe` als sRGB-Hex, `hoehe` als
-   * Anteil des Körperradius, `staerke` als Helligkeit relativ zum gemeinsamen Bezugswert dort. Gestaltungswerte: Die
-   * Höhe ist überhöht, maßstäblich wäre die Lufthülle der Erde nur gut ein
-   * Prozent des Radius dick und im Bild kaum zu sehen.
+   * Anteil des Körperradius, `staerke` als Helligkeit relativ zum gemeinsamen
+   * Bezugswert dort. Gestaltungswerte: Bei Erde, Venus und Mars ist die Höhe
+   * überhöht, maßstäblich wäre die Lufthülle der Erde nur gut ein Prozent des
+   * Radius dick und im Bild kaum zu sehen. Bei Titan ist sie es nicht.
    */
   atmosphaere?: { farbe: string; hoehe: number; staerke: number };
   /**

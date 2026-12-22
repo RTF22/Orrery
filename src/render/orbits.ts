@@ -56,10 +56,12 @@ diffuseColor.a *= mix(1.0, mix(${DECKKRAFT_KOPF.toFixed(4)}, ${DECKKRAFT_SCHWANZ
 /**
  * Linienmaterial mit Verlauf. Es bleibt ein durchsichtiges LineBasicMaterial:
  * Der Bloom-Durchgang (postfx.ts) blendet nur aus, was `transparent` trägt.
+ * Es schreibt keine Tiefe, damit der später gezeichnete Atmosphärenschimmer
+ * (atmosphaeren.ts) hinter einer Linie nicht ausfällt.
  */
 function erzeugeMaterial(farbe: string, uniforms: VerlaufUniforms): THREE.LineBasicMaterial {
   const material = new THREE.LineBasicMaterial({
-    color: new THREE.Color(farbe), transparent: true, opacity: 1,
+    color: new THREE.Color(farbe), transparent: true, opacity: 1, depthWrite: false,
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
