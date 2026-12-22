@@ -29,7 +29,7 @@ export const GEFAEHRLICHE_SCHLUESSEL: ReadonlySet<string> = new Set(['__proto__'
  * eine importierte Ansicht ihn setzen. `ui.zentrallinie` (Schalter der
  * Zentrallinie einer Sonnenfinsternis) ist ebenso flüchtig: nur ein Schalter
  * der laufenden Sitzung, nie Teil von Sitzung, Ansicht oder Link. Ebenso
- * `ui.ereignis` (Ereignisansicht samt Haltepunkt): ein Objektwert fällt hier
+ * `ui.ereignis` (Ereignisansicht samt Haltepunkt, Ansicht und Blick): ein Objektwert fällt hier
  * als Ganzes weg, Unterpfade erreichen die Prüfung nie. `serialize.ts` (`diff`) hält dieselbe
  * Liste ein, damit der Pfad erst gar nicht in einen Patch gelangt.
  */

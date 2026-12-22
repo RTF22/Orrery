@@ -1,9 +1,12 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { planeEreignis, starteEreignis, beendeEreignis, ABLAUF_SEKUNDEN, RAND_MINUTEN } from './ablauf';
+import { planeEreignis, starteEreignis, ansichtWechseln, beendeEreignis, ABLAUF_SEKUNDEN, RAND_MINUTEN } from './ablauf';
 import { ereignisZuKennung, EREIGNISSE } from '../../data/ereignisse';
 import { useStore } from '../../store';
 import { DEFAULT_STATE } from '../../store/index';
 import { bodyIndex } from '../../data/index';
+import { bodenPlan, tempoZu } from '../../render/boden/regie';
+import { blendeSofort } from '../blende';
 import { halbschattenFenster, groessteFinsternis, zentralpunkt } from '../../sim/sonnenfinsternis';
 import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { erdAchsenEkliptik } from '../../sim/erde';
@@ -73,15 +76,23 @@ describe('starteEreignis', () => {
     expect(starteEreignis('sofi-2027-08-02')).toBe(true);
     const p = planeEreignis(ereignisZuKennung('sofi-2027-08-02')!);
     const s = useStore.getState();
-    expect(s.time).toEqual({ jd: p.startJd, rateDaysPerSec: p.rateDaysPerSec, paused: false });
+    const b = bodenPlan('sofi-2027-08-02')!;
+    expect(s.time).toEqual({ jd: b.startJd, rateDaysPerSec: tempoZu(b, 0), paused: false });
     expect(s.camera.mode).toBe('attached');
     expect(s.camera.targetId).toBe('earth');
     expect(s.camera.distance).toBe(p.distance);
     expect(s.camera.azimuth).toBe(p.azimuth);
     expect(s.camera.elevation).toBe(p.elevation);
     expect(s.camera.freezeJd).toBeNull();
-    expect(s.ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: p.stopJd });
-    expect(s.ui.zentrallinie).toBe(true);
+    expect(s.ui.ereignis).toEqual({ kennung: 'sofi-2027-08-02', stopJd: b.stopJd, ansicht: 'boden', blick: null });
+    expect(s.ui.zentrallinie).toBe(false);
+  });
+  it('Mondfinsternis beginnt aus dem All mit ihrem Plan', () => {
+    starteEreignis('mofi-2026-03-03');
+    const p = planeEreignis(ereignisZuKennung('mofi-2026-03-03')!);
+    const s = useStore.getState();
+    expect(s.time).toEqual({ jd: p.startJd, rateDaysPerSec: p.rateDaysPerSec, paused: false });
+    expect(s.ui.ereignis).toEqual({ kennung: 'mofi-2026-03-03', stopJd: p.stopJd, ansicht: 'all', blick: null });
   });
   it('unbekannte Kennung: false, Zustand unverändert', () => {
     const { time, camera, ui } = structuredClone({ time: useStore.getState().time, camera: useStore.getState().camera, ui: useStore.getState().ui });
@@ -106,6 +117,88 @@ describe('starteEreignis', () => {
     expect(useStore.getState().camera.targetId).toBe('moon');
     expect(useStore.getState().ui.ereignis).not.toBeNull();
     expect(useStore.getState().ui.zentrallinie).toBe(false);
+  });
+});
+
+describe('ansichtWechseln', () => {
+  const kennung = 'sofi-2027-08-02';
+  const all = planeEreignis(ereignisZuKennung(kennung)!);
+  const boden = bodenPlan(kennung)!;
+  const zeit = () => useStore.getState().time;
+  const ereignis = () => useStore.getState().ui.ereignis!;
+  const wechsle = (): void => { ansichtWechseln(); blendeSofort(); };
+  /** Setzt die Uhr, ohne den Ablauf zu lösen. */
+  const uhr = (patch: Partial<ReturnType<typeof zeit>>): void => { useStore.setState((s) => ({ time: { ...s.time, ...patch } })); };
+
+  it('ins All: Uhrzeit bleibt, Tempo, Haltepunkt und Zentrallinie nach dem Plan', () => {
+    starteEreignis(kennung);
+    uhr({ jd: boden.kontakte.max });
+    wechsle();
+    expect(zeit()).toEqual({ jd: boden.kontakte.max, rateDaysPerSec: all.rateDaysPerSec, paused: false });
+    expect(ereignis()).toEqual({ kennung, stopJd: all.stopJd, ansicht: 'all', blick: null });
+    expect(useStore.getState().ui.zentrallinie).toBe(true);
+  });
+
+  it('und zurück: Uhrzeit und Pause bleiben, die Zeitachse am Ort gilt wieder', () => {
+    starteEreignis(kennung);
+    wechsle();
+    uhr({ jd: boden.kontakte.max, paused: true });
+    wechsle();
+    expect(zeit().jd).toBe(boden.kontakte.max);
+    expect(zeit().paused).toBe(true);
+    expect(ereignis()).toEqual({ kennung, stopJd: boden.stopJd, ansicht: 'boden', blick: null });
+    expect(useStore.getState().ui.zentrallinie).toBe(false);
+  });
+
+  it('beginnt am Boden vorn, wenn die Uhrzeit außerhalb des Fensters am Ort liegt', () => {
+    for (const jd of [all.startJd, boden.stopJd + 0.01]) {
+      starteEreignis(kennung);
+      wechsle();
+      uhr({ jd });
+      wechsle();
+      expect(zeit()).toEqual({ jd: boden.startJd, rateDaysPerSec: tempoZu(boden, 0), paused: false });
+      expect(ereignis().stopJd).toBe(boden.stopJd);
+    }
+  });
+
+  it('läuft auch nach dem Ende aus dem All wieder an', () => {
+    starteEreignis(kennung);
+    wechsle();
+    useStore.getState().setTime({ jd: all.stopJd, paused: true });
+    wechsle();
+    expect(zeit()).toMatchObject({ jd: boden.startJd, paused: false });
+    expect(ereignis().stopJd).toBe(boden.stopJd);
+  });
+
+  it('lässt ein selbst gewähltes Tempo in beide Richtungen stehen', () => {
+    starteEreignis(kennung);
+    useStore.getState().setTime({ jd: boden.kontakte.max, rateDaysPerSec: -0.001 });
+    for (const ansicht of ['all', 'boden']) {
+      wechsle();
+      expect(zeit()).toEqual({ jd: boden.kontakte.max, rateDaysPerSec: -0.001, paused: false });
+      expect(ereignis()).toMatchObject({ ansicht, stopJd: null });
+    }
+  });
+
+  it('zwei Klicks vor dem Dunkel wechseln einmal; ein beendetes Ereignis kehrt nicht zurück', () => {
+    starteEreignis(kennung);
+    ansichtWechseln();
+    ansichtWechseln();
+    blendeSofort();
+    expect(ereignis().ansicht).toBe('all');
+    ansichtWechseln();
+    beendeEreignis();
+    blendeSofort();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+  });
+
+  it('ohne Ereignis und bei einer Mondfinsternis geschieht nichts', () => {
+    wechsle();
+    expect(useStore.getState().ui.ereignis).toBeNull();
+    starteEreignis('mofi-2026-03-03');
+    const vorher = useStore.getState().ui;
+    wechsle();
+    expect(useStore.getState().ui).toBe(vorher);
   });
 });
 

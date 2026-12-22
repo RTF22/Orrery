@@ -34,6 +34,18 @@ export const INFO_TEILUNG_MAX = 0.9;
 export const LEISTE_BREITE_MIN_REM = 14;
 export const LEISTE_BREITE_MAX_REM = 32;
 
+/** Eigener Blick in der Bodenansicht: Bildmitte wie in sim/beobachter.ts, vertikaler Bildwinkel. */
+export interface BodenBlick { azimutDeg: number; hoeheDeg: number; fovDeg: number }
+
+export interface EreignisZustand {
+  kennung: string;
+  stopJd: number | null;
+  /** Vom Ort der Finsternis auf der Erde oder aus dem All; Mondfinsternisse kennen nur `all`. */
+  ansicht: 'boden' | 'all';
+  /** Eigener Blick in der Bodenansicht; `null`: Die Kamera folgt der Regie (render/boden/regie.ts). */
+  blick: BodenBlick | null;
+}
+
 /**
  * Der gesamte einstellbare Zustand der Anwendung — eine einzige serialisierbare
  * Wahrheitsquelle. Presets, geteilte URLs und die Sitzungswiederherstellung sind
@@ -137,10 +149,11 @@ export interface AppState {
     zentrallinie: boolean;
     /**
      * Ereignisansicht (Entwurf finsternisse §7.3, §15): Kennung aus
-     * data/ereignisse.ts und Haltepunkt des Zeitraffers. Flüchtig wie
+     * data/ereignisse.ts, Haltepunkt des Zeitraffers und Ansicht. Solange
+     * `stopJd` gesetzt ist, läuft die Vorstellung von selbst. Flüchtig wie
      * `zentrallinie`: nie in Sitzung, Ansicht oder Link (FLUECHTIGE_PFADE).
      */
-    ereignis: { kennung: string; stopJd: number | null } | null;
+    ereignis: EreignisZustand | null;
     panels: Record<string, boolean>;
     /** Muss mit `Sprache` in ui/i18n/index.ts übereinstimmen; i18n.test.ts prüft die Tabellen. */
     language: 'de' | 'en';

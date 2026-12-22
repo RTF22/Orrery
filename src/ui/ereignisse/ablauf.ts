@@ -3,16 +3,18 @@ import { bodyIndex } from '../../data/index';
 import { istSonnenfinsternis, maximumUtcMs, ereignisZuKennung } from '../../data/ereignisse';
 import type { Ereignis } from '../../data/ereignisse';
 import { ELEVATION_GRENZE } from '../../render/camera/flug';
+import { bodenPlan, tempoZu } from '../../render/boden/regie';
 import { groessteFinsternis, halbschattenFenster, schattenachse } from '../../sim/sonnenfinsternis';
 import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { positionAt } from '../../sim/orbit';
+import type { EreignisZustand } from '../../store/types';
 import { SCALE_PRESETS, scaledRadius } from '../../sim/scale';
 import { dateToJd } from '../../sim/time';
 import type { BodyIndex, Vec3 } from '../../sim/types';
 import { blenden } from '../blende';
 import { cinemaAktiv, stopCinema } from '../cinemaControl';
 
-/** Dauer des Ablaufs von Beginn bis Ende des Fensters, in Sekunden Wanduhr. */
+/** Dauer des Ablaufs aus dem All von Beginn bis Ende des Fensters, in Sekunden Wanduhr. */
 export const ABLAUF_SEKUNDEN = 60;
 
 /** Rand vor Beginn und nach Ende des Fensters, in Minuten. */
@@ -44,7 +46,7 @@ function winkel(d: Vec3): { azimuth: number; elevation: number } {
 }
 
 /**
- * Zeitfenster, Kamera und Zentrallinie einer Finsternis. Sonnenfinsternis:
+ * Zeitfenster, Kamera und Zentrallinie einer Finsternis aus dem All. Sonnenfinsternis:
  * Halbschattenfenster der Erde ± Rand, Kamera auf der Erde in Richtung des
  * Eintrittspunkts der Schattenachse in die Erdkugel (Ort der größten
  * Finsternis bei zentralen Finsternissen). Mondfinsternis: Fenster
@@ -95,9 +97,18 @@ export function planeEreignis(e: Ereignis, index: BodyIndex = bodyIndex): Ereign
   };
 }
 
+type Ansicht = EreignisZustand['ansicht'];
+
+/** Zeitfenster und Tempo zu Beginn einer Ansicht; vom Boden aus das Fenster am Ort. */
+function fenster(kennung: string, ansicht: Ansicht, plan: EreignisPlan): Pick<EreignisPlan, 'startJd' | 'stopJd' | 'rateDaysPerSec'> {
+  const boden = ansicht === 'boden' ? bodenPlan(kennung) : null;
+  return boden === null ? plan : { startJd: boden.startJd, stopJd: boden.stopJd, rateDaysPerSec: tempoZu(boden, 0) };
+}
+
 /**
  * Startet die Ereignisansicht ohne Übergang, etwa beim Laden mit einem Link;
- * false bei unbekannter Kennung. Schreibt Zeit,
+ * false bei unbekannter Kennung. Eine Sonnenfinsternis beginnt vom Boden, eine
+ * Mondfinsternis aus dem All. Schreibt Zeit,
  * Kamera und Ereigniszustand in einem einzigen setState, damit die
  * Verlassen-Regeln von setTime/setCamera nicht greifen.
  */
@@ -105,16 +116,61 @@ export function starteEreignis(kennung: string): boolean {
   const e = ereignisZuKennung(kennung);
   if (!e) return false;
   const plan = planeEreignis(e);
+  const ansicht: Ansicht = bodenPlan(kennung) === null ? 'all' : 'boden';
+  const f = fenster(kennung, ansicht, plan);
   if (cinemaAktiv()) stopCinema();
   useStore.setState((s) => ({
-    time: { ...s.time, jd: plan.startJd, rateDaysPerSec: plan.rateDaysPerSec, paused: false },
+    time: { ...s.time, jd: f.startJd, rateDaysPerSec: f.rateDaysPerSec, paused: false },
     camera: {
       ...s.camera, mode: 'attached', targetId: plan.targetId, freezeJd: null,
       distance: plan.distance, azimuth: plan.azimuth, elevation: plan.elevation,
     },
-    ui: { ...s.ui, ereignis: { kennung, stopJd: plan.stopJd }, zentrallinie: plan.zentrallinie },
+    ui: {
+      ...s.ui, ereignis: { kennung, stopJd: f.stopJd, ansicht, blick: null },
+      zentrallinie: ansicht === 'all' && plan.zentrallinie,
+    },
   }));
   return true;
+}
+
+/**
+ * Zeigt die laufende Sonnenfinsternis in der anderen Ansicht. Uhrzeit und
+ * Pause bleiben. Lief der Ablauf von selbst, folgt er nun dem Fenster und dem
+ * Tempo der neuen Ansicht, sonst bleibt das eigene Tempo. Liegt die Uhrzeit
+ * außerhalb des Fensters am Ort, beginnt die Bodenansicht vorn.
+ */
+function zeigeAnsicht(kennung: string, ansicht: Ansicht): void {
+  const { ui: { ereignis }, time } = useStore.getState();
+  const e = ereignisZuKennung(kennung);
+  if (ereignis === null || ereignis.kennung !== kennung || ereignis.ansicht === ansicht || e === undefined) return;
+  const plan = planeEreignis(e);
+  const f = fenster(kennung, ansicht, plan);
+  const selbsttaetig = ereignis.stopJd !== null;
+  const vorn = ansicht === 'boden' && (time.jd < f.startJd || time.jd > f.stopJd);
+  const jd = vorn ? f.startJd : time.jd;
+  // Ist das Ende schon erreicht, gibt es nichts mehr anzuhalten.
+  const laeuftMit = (selbsttaetig || vorn) && jd < f.stopJd;
+  useStore.setState((s) => ({
+    time: {
+      jd,
+      rateDaysPerSec: laeuftMit ? f.rateDaysPerSec : time.rateDaysPerSec,
+      // Von vorn läuft er wieder an, außer wer zusieht, hat ihn selbst angehalten.
+      paused: vorn && !selbsttaetig ? false : time.paused,
+    },
+    ui: {
+      ...s.ui, ereignis: { kennung, stopJd: laeuftMit ? f.stopJd : null, ansicht, blick: null },
+      zentrallinie: ansicht === 'all' && plan.zentrallinie,
+    },
+  }));
+}
+
+/** Wechselt bei einer Sonnenfinsternis über eine Blende zwischen Boden und All. */
+export function ansichtWechseln(): void {
+  const { ereignis } = useStore.getState().ui;
+  if (ereignis === null || bodenPlan(ereignis.kennung) === null) return;
+  // Das Ziel steht beim Aufruf fest: Ein zweiter Klick vor dem Dunkel wechselt nicht zurück.
+  const ziel: Ansicht = ereignis.ansicht === 'boden' ? 'all' : 'boden';
+  blenden(() => { zeigeAnsicht(ereignis.kennung, ziel); });
 }
 
 /**

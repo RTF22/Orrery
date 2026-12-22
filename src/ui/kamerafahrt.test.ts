@@ -504,7 +504,7 @@ describe('fahreZu und die Ereignisansicht', () => {
 
   it('lässt sie bei gleichem Ziel und Modus stehen', () => {
     useStore.getState().setCamera({ mode: 'attached', targetId: 'mars' });
-    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null }, zentrallinie: true });
+    useStore.getState().setUi({ ereignis: { kennung: 'sofi-2027-08-02', stopJd: null, ansicht: 'all', blick: null }, zentrallinie: true });
     fahreZu('mars', planer().optionen);
     expect(useStore.getState().ui.ereignis).not.toBeNull();
     expect(useStore.getState().ui.zentrallinie).toBe(true);
