@@ -14,6 +14,7 @@ import type { QualityTier } from '../store/types';
 import { QUALITY_SETTINGS } from './quality';
 import { ablageHolen } from '../store/persist';
 import { fragmentAuswerten } from '../store/deeplink';
+import { dateToJd } from '../sim/time';
 import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
@@ -196,13 +197,15 @@ if (wurzelElement === null) {
 // erst nach dem Startzustand, damit dessen Thema Sonnensystem stehen bleibt.
 const ablage = ablageHolen();
 const hashBeimStart = window.location.hash;
+// Einmal gelesen, damit beide Auswertungen denselben Zeitpunkt sehen.
+const jetztJd = dateToJd(new Date());
 // Dieselbe Auswertung wie in startZustand, vor dem Entfernen des Fragments
 // gelesen. Info-Karte (Entwurf Info-Karte §3): Ein geteilter Link zeigt
 // sofort seinen Inhalt; die Karte bleibt dann zu, ebenso bei laufendem Kino.
 // Als Link gilt jedes Fragment mit mindestens einem gültigen Schlüssel (p,
 // date, body, scene, event, view, lang, ui) — nicht nur die alte Schreibweise
 // mit p allein.
-const fragmentErgebnis = fragmentAuswerten(hashBeimStart);
+const fragmentErgebnis = fragmentAuswerten(hashBeimStart, jetztJd);
 const mitLink = fragmentErgebnis !== null
   && (fragmentErgebnis.patch !== null || fragmentErgebnis.szeneId !== null
     || fragmentErgebnis.ereignisId !== null);
@@ -227,6 +230,7 @@ const startzustand = startZustand({
   },
   ablage: eingebettet ? null : ablage,
   navigatorLanguage: navigator.language,
+  jetztJd,
 });
 startzustand.ui.eingebettet = eingebettet;
 if (eingebettet) startzustand.ui.hidden = true;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { zurueckgesetzt } from '../store/persist';
+import { dateToJd } from '../sim/time';
 import { lesbarerLink, einbettCode } from '../store/deeplink';
 import { t } from './i18n';
 import { cinemaAktiv, stopCinema } from './cinemaControl';
@@ -109,7 +110,7 @@ export function Kopfzeile(): React.JSX.Element {
     // schon gewähltes Sonnensystem gleich bliebe, und der Themenverfall
     // (ui/info/themaVerfall.ts) verwürfe es.
     if (cinemaAktiv()) stopCinema();
-    replaceAll(zurueckgesetzt(useStore.getState()));
+    replaceAll(zurueckgesetzt(useStore.getState(), dateToJd(new Date())));
   };
 
   return (

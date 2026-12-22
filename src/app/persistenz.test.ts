@@ -5,12 +5,14 @@ import { SCHLUESSEL_SITZUNG, SCHLUESSEL_MERKEN, sitzungSchreiben } from '../stor
 import { startZustand, sicherungStarten } from './persistenz';
 import type { StartUmgebung, EreignisZiel } from './persistenz';
 import { ablageFake } from '../test/ablageFake';
+import { J2000, JD_MIN } from '../sim/time';
 
 const umgebung = (teil: Partial<StartUmgebung> = {}): StartUmgebung => ({
   hash: '',
   fragmentEntfernen: vi.fn(),
   ablage: ablageFake(),
   navigatorLanguage: 'de-DE',
+  jetztJd: J2000,
   ...teil,
 });
 
@@ -160,6 +162,39 @@ describe('startZustand: ui=off (Präsentationsmodus, gilt auch außerhalb eines 
     expect(state.scale.sizeScale).toBe(DEFAULT_STATE.scale.sizeScale);
     expect(state.ui.info.thema).toBeNull();
     expect(u.fragmentEntfernen).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('startZustand: Start mit der übergebenen Zeit', () => {
+  const HEUTE = 2461396.5;
+  const start = (teil: Partial<StartUmgebung> = {}) => startZustand(umgebung({ jetztJd: HEUTE, ...teil }));
+  const mitSitzung = (inhalt: object) => {
+    const ablage = ablageFake();
+    ablage.daten.set(SCHLUESSEL_SITZUNG, JSON.stringify(inhalt));
+    return ablage;
+  };
+
+  it('ohne Fragment und Sitzung: heute, die Uhr läuft', () => {
+    expect(start().time).toEqual({ ...DEFAULT_STATE.time, jd: HEUTE });
+  });
+
+  it.each(['#body=saturn', '#lang=en', '#ui=off', '#xyz=1', '#p=!!!nicht-base64!!!'])(
+    '%s ohne Sitzung: heute, die Uhr läuft', (hash) => {
+      expect(start({ hash }).time.jd).toBe(HEUTE);
+      expect(start({ hash }).time.paused).toBe(false);
+    },
+  );
+
+  it('gespeicherte Zeit der Sitzung geht vor', () => {
+    expect(start({ ablage: mitSitzung({ time: { jd: 2460000 } }) }).time.jd).toBe(2460000);
+  });
+
+  it('Sitzung ohne time.jd bleibt bei J2000', () => {
+    expect(start({ ablage: mitSitzung({ scale: { sizeScale: 7 } }) }).time.jd).toBe(J2000);
+  });
+
+  it('außerhalb des Zeitbereichs gilt J2000', () => {
+    expect(start({ jetztJd: JD_MIN - 1 }).time.jd).toBe(J2000);
   });
 });
 

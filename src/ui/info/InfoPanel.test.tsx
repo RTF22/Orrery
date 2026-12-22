@@ -6,6 +6,7 @@ import { useStore, DEFAULT_STATE } from '../../store';
 import { setSprache } from '../i18n';
 import { fahrtAbbrechen, fahreZuSystem } from '../kamerafahrt';
 import { zurueckgesetzt } from '../../store/persist';
+import { J2000 } from '../../sim/time';
 import { themaVerfallStarten } from './themaVerfall';
 import { UEBERSCHRIFT_STREIFEN, UEBERSCHRIFT_TEXT } from '../ueberschrift';
 import { useBogen } from '../bogen';
@@ -117,7 +118,7 @@ describe('InfoPanel', () => {
     act(() => { useStore.getState().setCamera({ targetId: 'mars' }); });
     expect(useStore.getState().ui.info.thema).toBeNull();
     expect(await titel('Mars')).toBeTruthy();
-    act(() => { useStore.getState().replaceAll(zurueckgesetzt(useStore.getState())); });
+    act(() => { useStore.getState().replaceAll(zurueckgesetzt(useStore.getState(), J2000)); });
     expect(useStore.getState().ui.info.thema).toBe('sonnensystem');
     expect(await titel('Das Sonnensystem')).toBeTruthy();
   });

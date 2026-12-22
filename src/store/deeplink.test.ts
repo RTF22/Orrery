@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { fragmentAuswerten, lesbarerLink, einbettCode } from './deeplink';
 import { encodePatch, fromShareable } from './serialize';
 import { DEFAULT_STATE } from './index';
-import { JD_MIN, JD_MAX, jdToDate, dateToJd } from '../sim/time';
+import { J2000, JD_MIN, JD_MAX, jdToDate, dateToJd } from '../sim/time';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../sim/geozentrisch';
 import { positionAt } from '../sim/orbit';
 import { fokusAbstand } from '../sim/scale';
@@ -601,5 +601,53 @@ describe('fragmentAuswerten: event', () => {
       const e = fragmentAuswerten(ereignisFragment(ereignis.kennung, 'de'));
       expect(e?.ereignisId).toBe(ereignis.kennung);
     }
+  });
+});
+
+describe('fragmentAuswerten: Start mit der übergebenen Zeit', () => {
+  const HEUTE = 2461396.5;
+  const lesen = (hash: string) => fragmentAuswerten(hash, HEUTE)!;
+  const zustand = (hash: string) => fromShareable(lesen(hash).patch ?? {});
+
+  it.each(['#body=saturn', '#lang=en', '#ui=off', '#scene=systemblick', '#p=!!!nicht-base64!!!&lang=en'])(
+    '%s beginnt heute mit laufender Uhr', (hash) => {
+      expect(zustand(hash).time.jd).toBe(HEUTE);
+      expect(zustand(hash).time.paused).toBe(false);
+    },
+  );
+
+  it('date geht der übergebenen Zeit vor und hält an', () => {
+    const z = zustand('#date=2024-03-01');
+    expect(z.time.jd).toBe(Date.UTC(2024, 2, 1, 12) / 86_400_000 + 2440587.5);
+    expect(z.time.paused).toBe(true);
+  });
+
+  it('p ohne time.jd bleibt bei J2000, auch zusammen mit body', () => {
+    const p = encodePatch({ scale: { sizeScale: 3 } });
+    expect(zustand(`#p=${p}`).time.jd).toBe(J2000);
+    expect(zustand(`#p=${p}&body=mars`).time.jd).toBe(J2000);
+    expect(zustand('#p=').time.jd).toBe(J2000);
+  });
+
+  it('view=geo mit body richtet den Blick auf den Körper zur übergebenen Zeit', () => {
+    const z = zustand('#view=geo&body=mars');
+    expect(z.time.jd).toBe(HEUTE);
+    expect(z.camera.geo).toMatchObject(richtungZuWinkeln(geozentrischeRichtung('mars', bodyIndex, HEUTE)));
+  });
+
+  it('view=geo ohne body blickt zur Gegensonne der übergebenen Zeit', () => {
+    const z = zustand('#view=geo');
+    expect(z.camera.geo).toMatchObject(richtungZuWinkeln(positionAt('earth', bodyIndex, HEUTE)));
+  });
+
+  it('die Zeit allein macht kein Fragment gültig', () => {
+    expect(lesen('#xyz=1').patch).toBeNull();
+    expect(lesen('#p=!!!nicht-base64!!!').patch).toBeNull();
+    expect(lesen('#').patch).toBeNull();
+  });
+
+  it('außerhalb des Zeitbereichs gilt J2000', () => {
+    const z = fromShareable(fragmentAuswerten('#body=mars', JD_MAX + 1)!.patch ?? {});
+    expect(z.time.jd).toBe(J2000);
   });
 });

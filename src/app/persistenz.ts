@@ -4,7 +4,9 @@ import { istPlain } from '../store/pruefer';
 import type { Plain } from '../store/pruefer';
 import { fromShareable } from '../store/serialize';
 import { fragmentAuswerten } from '../store/deeplink';
-import { sitzungLesen, sitzungMerkenLesen, sitzungSchreiben, sitzungsPatch } from '../store/persist';
+import {
+  sitzungLesen, sitzungMerkenLesen, sitzungSchreiben, sitzungsPatch, startJd,
+} from '../store/persist';
 import type { Ablage } from '../store/persist';
 import { startSprache } from '../ui/i18n';
 import type { Sprache } from '../ui/i18n';
@@ -23,6 +25,8 @@ export interface StartUmgebung {
    */
   ablage: Ablage | null;
   navigatorLanguage: string;
+  /** Systemzeit beim Start als Julianisches Datum. */
+  jetztJd: number;
 }
 
 /** Nur eine im Patch tatsächlich enthaltene Sprache darf den Browser überstimmen. */
@@ -45,17 +49,19 @@ function spracheAus(patch: Plain): Sprache | null {
  * der Start aus dem Standard setzt das Thema Sonnensystem. Ohne Ablage
  * (`u.ablage: null`, etwa beim eingebetteten Start) bleibt die Sitzung
  * ungelesen, ganz gleich, ob „Sitzung merken" an ist — der Zustand kommt
- * dann nur aus dem Fragment oder dem Standard.
+ * dann nur aus dem Fragment oder dem Standard. Die Uhr beginnt bei
+ * `u.jetztJd`, wenn weder Fragment noch Sitzung den Zustand bestimmen; ein
+ * Fragment ohne `p` erhält die Zeit über `fragmentAuswerten`.
  */
 export function startZustand(u: StartUmgebung): AppState {
-  const ergebnis = fragmentAuswerten(u.hash);
+  const ergebnis = fragmentAuswerten(u.hash, u.jetztJd);
   let dekodiert: Plain | null = null;
   if (ergebnis !== null) {
     dekodiert = ergebnis.patch;
     u.fragmentEntfernen();
   }
   const sitzung = dekodiert === null && sitzungMerkenLesen(u.ablage) ? sitzungLesen(u.ablage) : null;
-  const patch = dekodiert ?? sitzung ?? {};
+  const patch = dekodiert ?? sitzung ?? { time: { jd: startJd(u.jetztJd) } };
   const state = fromShareable(patch);
   state.ui.language = startSprache(u.navigatorLanguage, spracheAus(patch));
   // Ohne Link und ohne gemerkte Sitzung beginnt die Anwendung mit der

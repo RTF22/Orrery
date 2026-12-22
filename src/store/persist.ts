@@ -1,4 +1,5 @@
 import type { AppState } from './types';
+import { J2000, imZeitbereich } from '../sim/time';
 import { DEFAULT_STATE } from './index';
 import { istPlain, pruefeZustand } from './pruefer';
 import type { Plain } from './pruefer';
@@ -49,15 +50,25 @@ export function patchFuer(state: AppState, profil: Profil): Plain {
 }
 
 /**
- * Standardzustand, aber Sprache, Qualitätsstufe, die Vorlieben des
+ * Zeitpunkt, mit dem die Anwendung beginnt: die vom Aufrufer gelesene
+ * Systemzeit (`store/` fragt keine Uhr ab). Liegt sie außerhalb des
+ * Zeitbereichs oder ist sie NaN, gilt J2000.
+ */
+export function startJd(jetztJd: number): number {
+  return imZeitbereich(jetztJd) === jetztJd ? jetztJd : J2000;
+}
+
+/**
+ * Standardzustand zur Zeit `jetztJd`, aber Sprache, Qualitätsstufe, die Vorlieben des
  * Infopanels (Niveau, Breite, Teilung), die Breite der Seitenleiste und der
  * Ton des aktuellen Zustands bleiben; ein gewähltes Thema wird durch das
  * Thema Sonnensystem ersetzt wie beim Start ohne Link und Sitzung. Ein
  * aktives Kino beendet der Aufrufer vorher (ui/Kopfzeile.tsx), sonst verwürfe
  * der Themenverfall ein schon gewähltes Sonnensystem.
  */
-export function zurueckgesetzt(aktuell: AppState): AppState {
+export function zurueckgesetzt(aktuell: AppState, jetztJd: number): AppState {
   const s = structuredClone(DEFAULT_STATE);
+  s.time.jd = startJd(jetztJd);
   s.ui.language = aktuell.ui.language;
   s.quality.tier = aktuell.quality.tier;
   s.ui.leiste = { ...aktuell.ui.leiste };

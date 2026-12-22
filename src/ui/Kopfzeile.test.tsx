@@ -205,6 +205,21 @@ describe('Kopfzeile: Link kopieren und Zurücksetzen', () => {
     }
   });
 
+  it('setzt beim Zurücksetzen die aktuelle Zeit', () => {
+    const HEUTE = 2461396.5;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-22T00:00:00Z'));
+      useStore.getState().setTime({ jd: 2460000, paused: true });
+      render(<Kopfzeile />);
+      fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
+      expect(useStore.getState().time.jd).toBe(HEUTE);
+      expect(useStore.getState().time.paused).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('setzt zurück und behält Sprache und Qualitätsstufe', () => {
     useStore.setState({ quality: { tier: 'high' } });
     useStore.getState().setUi({ language: 'en' });

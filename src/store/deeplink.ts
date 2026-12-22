@@ -11,7 +11,7 @@ import { DEFAULT_STATE } from './index';
 import { decodePatch, encodePatch, mergePatch } from './serialize';
 import { istPlain } from './pruefer';
 import type { Plain } from './pruefer';
-import { patchFuer } from './persist';
+import { patchFuer, startJd } from './persist';
 import type { AppState } from './types';
 
 /**
@@ -201,17 +201,22 @@ function himmelsKoerperPatch(koerper: Body, jd: number): Plain {
  * enthält es eines, ist `patch` nur dann `null`, wenn kein einziger
  * Schlüssel einen gültigen Wert ergab. Wirft die Auswertung, gilt das
  * Fragment ebenso als ungültig: Ein Link darf den Start nie verhindern.
+ *
+ * `jetztJd` ist der Zeitpunkt für Fragmente ohne gültiges `p`: Er gilt, soweit
+ * kein `date` ihn ersetzt, mit laufender Uhr, und macht für sich allein kein
+ * Fragment gültig. Ein `p` ohne `time.jd` meint dagegen J2000, weil der Link
+ * nur Abweichungen vom Standard führt. Ohne `jetztJd` bleibt es beim Standard.
  */
-export function fragmentAuswerten(hash: string): FragmentErgebnis | null {
+export function fragmentAuswerten(hash: string, jetztJd?: number): FragmentErgebnis | null {
   if (!hash.startsWith('#')) return null;
   try {
-    return fragmentLesen(hash);
+    return fragmentLesen(hash, jetztJd);
   } catch {
     return { patch: null, szeneId: null, ereignisId: null };
   }
 }
 
-function fragmentLesen(hash: string): FragmentErgebnis {
+function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgebnis {
   const eintraege = paare(hash.slice(1));
   let gueltig = false;
 
@@ -228,7 +233,11 @@ function fragmentLesen(hash: string): FragmentErgebnis {
   const ereignisId = ereignisRoh !== undefined && ereignisZuKennung(ereignisRoh) ? ereignisRoh : null;
   if (ereignisId !== null) gueltig = true;
 
-  let overlay: Plain = {};
+  // Steht vor der Auswertung von view und body, damit die Blickrichtung zum
+  // eingesetzten Zeitpunkt gehört.
+  let overlay: Plain = patchGrundlage === null && jetztJd !== undefined
+    ? { time: { jd: startJd(jetztJd) } }
+    : {};
 
   if (szeneId === null && ereignisId === null) {
     // Blick von der Erde (Entwurf geozentrische Sicht §4.4): nur dieser eine Wert zählt.
