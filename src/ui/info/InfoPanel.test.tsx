@@ -9,7 +9,7 @@ import { zurueckgesetzt } from '../../store/persist';
 import { J2000 } from '../../sim/time';
 import { themaVerfallStarten } from './themaVerfall';
 import { UEBERSCHRIFT_STREIFEN, UEBERSCHRIFT_TEXT } from '../ueberschrift';
-import { useBogen } from '../bogen';
+import { useWerkzeug } from '../werkzeug';
 import { SCHMAL_ABFRAGE } from './konstanten';
 
 /** Kompaktmodus an: nur SCHMAL_ABFRAGE trifft zu. */
@@ -35,7 +35,7 @@ afterEach(() => {
   abbestellen = null;
   setSprache('de');
   vi.unstubAllGlobals();
-  useBogen.getState().setBogen(null);
+  useWerkzeug.getState().schliessen();
 });
 
 const titel = (name: string): Promise<HTMLElement> => screen.findByRole('heading', { level: 2, name });
@@ -229,22 +229,29 @@ describe('InfoPanel', () => {
     for (const klasse of UEBERSCHRIFT_STREIFEN.split(' ')) expect(kopf.classList).toContain(klasse);
   });
 
-  it('zeigt im Kompaktmodus ohne offenen Infobogen weder Panel noch Reiter', () => {
+  it('zeigt im Kompaktmodus ohne offenen Infobogen nur den Reiter, bei offenem Werkzeug auch ihn nicht', () => {
     kompakt();
     const { container } = render(<InfoPanel />);
+    expect(document.querySelector('aside.info-panel')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Infopanel einblenden' })).toBeTruthy();
+    act(() => { useWerkzeug.getState().oeffnen('kino'); });
     expect(container.firstElementChild).toBeNull();
+    act(() => { useWerkzeug.getState().schliessen(); });
+    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
+    expect(useWerkzeug.getState().infoBogen).toBe(true);
+    expect(useStore.getState().ui.panels.info).toBeUndefined();
   });
 
   it('ist im Kompaktmodus ein Bogen; Schließen schließt den Bogen und lässt ui.panels.info stehen', async () => {
     kompakt();
-    useBogen.getState().setBogen('info');
+    useWerkzeug.getState().kippenInfo();
     render(<InfoPanel />);
     await titel('Sonne');
     const aside = document.querySelector('aside.info-panel') as HTMLElement;
     expect(aside.classList).toContain('bogen');
     expect(screen.queryByRole('separator', { name: 'Breite des Infopanels' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Infopanel ausblenden' }));
-    expect(useBogen.getState().bogen).toBeNull();
+    expect(useWerkzeug.getState().infoBogen).toBe(false);
     expect(useStore.getState().ui.panels.info).toBeUndefined();
   });
 });

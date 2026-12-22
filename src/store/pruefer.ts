@@ -76,7 +76,7 @@ const BOOLESCHE_RECORDS: ReadonlySet<string> = new Set(['visible', 'ui.panels'])
  * Lage im Flug reicht wie `camera.distance` bis 10¹³ km. Zwilling des
  * Lautstärkereglers in `ui/panels/MusikSteuerung.tsx`. `camera.geo.fovDeg` ist
  * Zwilling des Zoomreglers in `ui/panels/CameraPanel.tsx`; `camera.geo.lupe` ist
- * Zwilling des Lupenreglers in `ui/panels/ScalePanel.tsx`.
+ * Zwilling des Lupenreglers in `ui/panels/CameraPanel.tsx`.
  */
 const BEREICHE: Readonly<Record<string, readonly [number, number]>> = {
   'time.jd': [JD_MIN, JD_MAX],

@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { BodyTree, buildTree, kaskadierendeSichtbarkeit, ZWERGPLANETEN_ZWEIG } from './BodyTree';
 import { bodies, bodyIndex } from '../../data/index';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { fahrtAbbrechen } from '../kamerafahrt';
+import { useWerkzeug } from '../werkzeug';
+import { SCHMAL_ABFRAGE } from '../info/konstanten';
 
 beforeEach(() => {
   fahrtAbbrechen();
@@ -212,5 +214,25 @@ describe('BodyTree mit Monden', () => {
     // (siehe store/index.ts) statt ihn auf true zu setzen.
     expect(visible.jupiter).toBeUndefined();
     galileischeMonde.forEach((id) => { expect(visible[id]).toBeUndefined(); });
+  });
+});
+
+describe('BodyTree im Kompaktmodus', () => {
+  it('schließt das Werkzeug nach der Wahl eines Ziels, breit bleibt es offen', () => {
+    useWerkzeug.getState().oeffnen('koerper');
+    render(<BodyTree />);
+    fireEvent.click(screen.getByText('Saturn'));
+    expect(useWerkzeug.getState().offen).toBe('koerper');
+    vi.stubGlobal('matchMedia', (abfrage: string) => ({ matches: abfrage === SCHMAL_ABFRAGE, media: abfrage }));
+    try {
+      fireEvent.click(screen.getByText('Mars'));
+      expect(useWerkzeug.getState().offen).toBeNull();
+      useWerkzeug.getState().oeffnen('koerper');
+      fireEvent.click(screen.getByRole('button', { name: 'Sonnensystem' }));
+      expect(useWerkzeug.getState().offen).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      useWerkzeug.getState().schliessen();
+    }
   });
 });

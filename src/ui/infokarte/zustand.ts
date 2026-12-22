@@ -50,7 +50,7 @@ interface InfoKarteZustand {
 }
 
 /**
- * Bewusst außerhalb des App-Stores wie useBogen (ui/bogen.ts): Die Karte
+ * Bewusst außerhalb des App-Stores wie useWerkzeug (ui/werkzeug.ts): Die Karte
  * gehört weder in Links noch in Sitzungen oder Ansichten, und „Zurücksetzen“
  * lässt sie unberührt.
  */

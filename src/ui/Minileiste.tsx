@@ -6,19 +6,17 @@ import { vollbildUmschalten } from './shortcuts/useShortcuts';
 import { stopCinema } from './cinemaControl';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
-import { useEreignisKarte } from './ereignisse/zustand';
 
-/** Wie „DE"/„EN" in Kopfzeile.tsx: ein Domain-Name ist kein übersetzbarer Text. */
+/** Wie „DE"/„EN" in Ecke.tsx: ein Domain-Name ist kein übersetzbarer Text. */
 const ZIEL = 'orrery3d.de';
 
 const KNOPF = 'pointer-events-auto rounded border border-transparent px-2 py-1 opacity-80 hover:opacity-100 hover:bg-white/10';
 
-/** Karte (Info, Steuerung oder Ereignisse) offen: beide Elemente hier sperren dann wie die übrige Oberfläche. */
+/** Karte (Info oder Steuerung) offen: beide Elemente hier sperren dann wie die übrige Oberfläche. */
 function useKarteOffen(): boolean {
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
-  const ereignisOffen = useEreignisKarte((s) => s.offen);
-  return infoOffen || steuerOffen || ereignisOffen;
+  return infoOffen || steuerOffen;
 }
 
 /**
@@ -91,12 +89,11 @@ export function Minileiste({ untaetig }: { untaetig: boolean }): React.JSX.Eleme
  * (jede Maustaste, auch Mittel-/Rechtsklick, sowie ein Touch-Antippen vor
  * dem Kontextmenü) und `contextmenu` (Rechtsklick- bzw. Halten-Menü selbst).
  *
- * `ueberBogenreiter` (Fix-Runde 1, C3): Im Kompaktmodus bei eingeblendeter
- * Oberfläche sitzt der Bogenreiter (Bogenreiter.tsx, `.bogenreiter` in
- * index.css) an derselben Ecke unten rechts. Der Knopf zurück steht dann
- * höher, statt ihn zu verdecken.
+ * `ueberLeiste`: Im Kompaktmodus bei eingeblendeter Oberfläche liegt die
+ * Werkzeugleiste am unteren Rand (`.werkzeugleiste` in index.css). Der Knopf
+ * zurück steht dann darüber, statt sie zu verdecken.
  */
-export function KnopfZurueck({ ueberBogenreiter }: { ueberBogenreiter: boolean }): React.JSX.Element | null {
+export function KnopfZurueck({ ueberLeiste }: { ueberLeiste: boolean }): React.JSX.Element | null {
   const eingebettet = useStore((s) => s.ui.eingebettet);
   const karteOffen = useKarteOffen();
   const ref = useRef<HTMLAnchorElement>(null);
@@ -121,10 +118,9 @@ export function KnopfZurueck({ ueberBogenreiter }: { ueberBogenreiter: boolean }
       onContextMenu={aktualisieren}
       inert={karteOffen}
       aria-label={t('leiste.zurueck')}
-      className={`pointer-events-auto fixed right-3 ${ueberBogenreiter ? 'bottom-16' : 'bottom-3'} glas px-2 py-1 text-xs text-schrift opacity-80 hover:opacity-100`}
+      className={`pointer-events-auto fixed right-3 ${ueberLeiste ? 'ueber-leiste' : 'bottom-3'} glas flex items-center gap-1 px-2 py-1 text-xs text-schrift opacity-80 pointer-coarse:min-h-11 hover:opacity-100`}
     >
-      {ZIEL}
-      {' '}
+      {ZIEL}{' '}
       <span aria-hidden="true">↗</span>
     </a>
   );

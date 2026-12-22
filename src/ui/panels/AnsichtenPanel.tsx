@@ -9,7 +9,7 @@ import { flugWiederherstellungMelden } from '../../render/camera/controller';
 import { cinemaAktiv, stopCinema } from '../cinemaControl';
 import type { Key } from '../i18n';
 import { t } from '../i18n';
-import { Panel } from './Panel';
+import { ABSCHNITT_TITEL, FELD, KNOPF } from '../stil';
 
 /** So lange lässt sich ein Löschen zurücknehmen (Entwurf §5.3). */
 const RUECKGAENGIG_MS = 5000;
@@ -21,8 +21,6 @@ const RUECKGAENGIG_MS = 5000;
  */
 const EXPORT_FREIGABE_MS = 1000;
 
-const KNOPF = 'rounded border border-linie px-2 py-1 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent';
-const FELD = 'min-w-0 flex-1 rounded border border-linie bg-nacht px-2 py-1';
 const KLEIN = 'rounded border border-transparent px-1 opacity-70 hover:opacity-100';
 
 interface Props {
@@ -37,7 +35,7 @@ interface Umbenennung { alt: string; neu: string; doppelt: boolean }
 interface Meldung { schluessel: Key; anzahl?: number }
 
 /**
- * Panel „Ansichten" (Entwurf §5.3): benannte Einstellungen speichern, laden,
+ * Abschnitt „Ansichten" im Teilen-Menü (Entwurf §5.3): benannte Einstellungen speichern, laden,
  * umbenennen und löschen (fünf Sekunden Rückgängig), als JSON-Datei exportieren
  * und importieren. Die Liste lebt als React-Zustand hier und wird bei jeder
  * Änderung in die Ablage geschrieben; sie geht nicht durch den Store, weil sie
@@ -61,14 +59,18 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
   const [meldung, setMeldung] = useState<Meldung | null>(null);
   const dateiFeld = useRef<HTMLInputElement | null>(null);
 
-  // Laufende Fristen überleben das Panel nicht (etwa beim Ausblenden der
-  // Oberfläche mit H); der Eintrag bleibt dann in der Ablage.
+  // Endet das Menü vor Ablauf einer Frist (geschlossen, Oberfläche mit H
+  // ausgeblendet), gilt das Löschen sofort: Zurücknehmen lässt es sich dann
+  // nicht mehr, und ein wieder auftauchender Eintrag überraschte.
   useEffect(() => {
     const laufend = fristen.current;
     return () => {
+      if (laufend.size === 0) return;
       for (const id of laufend.values()) clearTimeout(id);
+      ansichtenSchreiben(ablage, listeRef.current.filter((a) => !laufend.has(a.name)));
       laufend.clear();
     };
+    // Nur beim Aushängen: Die Ablage steht für die Lebensdauer des Menüs fest.
   }, []);
 
   const aktualisiere = (neu: Ansicht[]): void => {
@@ -110,7 +112,7 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
   const laden = (ansicht: Ansicht): void => {
     setMeldung(null);
     // Ein laufendes oder angehaltenes Kino zuerst beenden, wie zuruecksetzen
-    // in ui/Kopfzeile.tsx: Sonst gäbe die Ansicht der Kamera eine Vorgabe,
+    // in ui/TeilenMenue.tsx: Sonst gäbe die Ansicht der Kamera eine Vorgabe,
     // die das Kino im selben Zug wieder überschriebe.
     if (cinemaAktiv()) stopCinema();
     replaceAll(ansichtAnwenden(useStore.getState(), ansicht));
@@ -223,7 +225,7 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
                 setUmbenennung(null);
               }
             }}
-            className={`${FELD} ${umbenennung.doppelt ? 'border-red-400' : ''}`}
+            className={`${FELD} flex-1 ${umbenennung.doppelt ? 'border-red-400' : ''}`}
           />
           {umbenennung.doppelt ? <span className="basis-full text-amber-200">{t('views.nameTaken')}</span> : null}
         </>
@@ -260,62 +262,61 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
   };
 
   return (
-    <Panel id="views" title={t('panel.views')}>
-      <div className="flex flex-col gap-2">
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); speichern(); }}>
-          <input
-            type="text"
-            aria-label={t('views.name')}
-            placeholder={t('views.name')}
-            value={name}
-            maxLength={NAME_MAX}
-            onChange={(e) => { setName(e.target.value); }}
-            className={FELD}
-          />
-          <button type="submit" className={KNOPF} disabled={bereinigt === ''}>
-            {t(vorhanden ? 'views.overwrite' : 'views.save')}
-          </button>
-        </form>
+    <div role="group" aria-label={t('panel.views')} className="flex flex-col gap-2 border-t border-linie px-2 pt-3">
+      <h3 className={`${ABSCHNITT_TITEL} mb-0`}>{t('panel.views')}</h3>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); speichern(); }}>
+        <input
+          type="text"
+          aria-label={t('views.name')}
+          placeholder={t('views.name')}
+          value={name}
+          maxLength={NAME_MAX}
+          onChange={(e) => { setName(e.target.value); }}
+          className={`${FELD} flex-1`}
+        />
+        <button type="submit" className={KNOPF} disabled={bereinigt === ''}>
+          {t(vorhanden ? 'views.overwrite' : 'views.save')}
+        </button>
+      </form>
 
-        {liste.length === 0 ? (
-          <p className="m-0 opacity-70">{t('views.empty')}</p>
-        ) : (
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {liste.map((ansicht) => (
-              <li key={ansicht.name} className="flex flex-wrap items-center gap-1">
-                {zeile(ansicht)}
-              </li>
-            ))}
-          </ul>
-        )}
+      {liste.length === 0 ? (
+        <p className="m-0 opacity-70">{t('views.empty')}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          {liste.map((ansicht) => (
+            <li key={ansicht.name} className="flex flex-wrap items-center gap-1">
+              {zeile(ansicht)}
+            </li>
+          ))}
+        </ul>
+      )}
 
-        <div className="flex flex-wrap gap-2 border-t border-linie pt-2">
-          <button type="button" className={KNOPF} onClick={exportieren} disabled={exportierbar.length === 0}>
-            {t('views.export')}
-          </button>
-          <button type="button" className={KNOPF} onClick={() => { dateiFeld.current?.click(); }}>
-            {t('views.import')}
-          </button>
-          <input
-            ref={dateiFeld}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={(e) => {
-              const datei = e.target.files?.[0];
-              // Zurücksetzen, damit dieselbe Datei erneut gewählt werden kann.
-              e.target.value = '';
-              if (datei !== undefined) void importieren(datei);
-            }}
-          />
-        </div>
-        {/* Immer im Baum, damit die Live-Region beim ersten Text schon existiert. */}
-        <p role="status" className="m-0 text-amber-200">
-          {meldung === null ? '' : (
-            meldung.anzahl === undefined ? t(meldung.schluessel) : t(meldung.schluessel).replace('{n}', String(meldung.anzahl))
-          )}
-        </p>
+      <div className="flex flex-wrap gap-2 border-t border-linie pt-2">
+        <button type="button" className={KNOPF} onClick={exportieren} disabled={exportierbar.length === 0}>
+          {t('views.export')}
+        </button>
+        <button type="button" className={KNOPF} onClick={() => { dateiFeld.current?.click(); }}>
+          {t('views.import')}
+        </button>
+        <input
+          ref={dateiFeld}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(e) => {
+            const datei = e.target.files?.[0];
+            // Zurücksetzen, damit dieselbe Datei erneut gewählt werden kann.
+            e.target.value = '';
+            if (datei !== undefined) void importieren(datei);
+          }}
+        />
       </div>
-    </Panel>
+      {/* Immer im Baum, damit die Live-Region beim ersten Text schon existiert. */}
+      <p role="status" className="m-0 text-amber-200">
+        {meldung === null ? '' : (
+          meldung.anzahl === undefined ? t(meldung.schluessel) : t(meldung.schluessel).replace('{n}', String(meldung.anzahl))
+        )}
+      </p>
+    </div>
   );
 }

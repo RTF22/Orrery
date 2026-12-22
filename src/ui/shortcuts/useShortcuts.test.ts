@@ -4,11 +4,10 @@ import { renderHook } from '@testing-library/react';
 import { handleShortcut, useShortcuts, vollbildUmschalten } from './useShortcuts';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { cinemaAktiv, noteUserInput, startCinema, stopCinema } from '../cinemaControl';
-import { useBogen } from '../bogen';
+import { useWerkzeug } from '../werkzeug';
 import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
-import { useEreignisKarte } from '../ereignisse/zustand';
 import { himmelsansicht } from '../../store/himmelsansicht';
 import { starteEreignis } from '../ereignisse/ablauf';
 
@@ -93,14 +92,29 @@ describe('handleShortcut', () => {
     useSteuerKarte.setState({ offen: false });
   });
 
-  it('öffnet mit K die Ereigniskarte und sperrt dann die übrigen Tasten', () => {
+  it('kippt mit K das Werkzeug Ereignisse und lässt die übrigen Tasten frei', () => {
     expect(handleShortcut('k')).toBe(true);
-    expect(useEreignisKarte.getState().offen).toBe(true);
-    const hidden = useStore.getState().ui.hidden;
-    expect(handleShortcut('h')).toBe(false);
-    expect(handleShortcut('k')).toBe(false);
-    expect(useStore.getState().ui.hidden).toBe(hidden);
-    useEreignisKarte.setState({ offen: false });
+    expect(useWerkzeug.getState().offen).toBe('ereignisse');
+    expect(handleShortcut(' ')).toBe(true);
+    expect(handleShortcut('k')).toBe(true);
+    expect(useWerkzeug.getState().offen).toBeNull();
+  });
+
+  it('blendet mit K eine ausgeblendete Oberfläche ein, statt unsichtbar zu öffnen', () => {
+    useStore.getState().setUi({ hidden: true });
+    useWerkzeug.getState().oeffnen('ereignisse');
+    handleShortcut('k');
+    expect(useStore.getState().ui.hidden).toBe(false);
+    expect(useWerkzeug.getState().offen).toBe('ereignisse');
+    useWerkzeug.getState().schliessen();
+  });
+
+  it('Escape übergeht ein Werkzeug hinter der ausgeblendeten Oberfläche', () => {
+    useStore.getState().setUi({ hidden: true });
+    useWerkzeug.getState().oeffnen('kamera');
+    expect(handleShortcut('Escape')).toBe(false);
+    expect(useWerkzeug.getState().offen).toBe('kamera');
+    useWerkzeug.getState().schliessen();
   });
 
   it('startet und beendet den Kino-Modus mit C', () => {
@@ -146,18 +160,18 @@ describe('handleShortcut', () => {
   });
 
   it('kippt im Kompaktmodus den Infobogen statt ui.panels.info', () => {
-    useBogen.getState().setBogen('bedienung');
+    useWerkzeug.getState().oeffnen('kamera');
     const matchMedia = vi.fn((abfrage: string) => ({ abfrage, matches: true }));
     vi.stubGlobal('matchMedia', matchMedia);
     try {
       expect(handleShortcut('i')).toBe(true);
-      expect(useBogen.getState().bogen).toBe('info');
+      expect(useWerkzeug.getState()).toMatchObject({ offen: null, infoBogen: true });
       expect(useStore.getState().ui.panels.info).toBeUndefined();
       expect(handleShortcut('i')).toBe(true);
-      expect(useBogen.getState().bogen).toBeNull();
+      expect(useWerkzeug.getState().infoBogen).toBe(false);
     } finally {
       vi.unstubAllGlobals();
-      useBogen.getState().setBogen(null);
+      useWerkzeug.getState().schliessen();
     }
   });
 

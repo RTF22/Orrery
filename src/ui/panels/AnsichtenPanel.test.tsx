@@ -199,6 +199,14 @@ describe('AnsichtenPanel: löschen mit Rückgängig', () => {
     expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus']);
   });
 
+  it('löscht sofort, wenn das Menü vor Ablauf der Frist schließt', () => {
+    const ablage = mitAnsichten([{ name: 'Saturn', state: {} }, { name: 'Venus', state: {} }]);
+    const { unmount } = render(<AnsichtenPanel ablage={ablage} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    unmount();
+    expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Venus']);
+  });
+
   it('Rückgängig stellt die Zeile wieder her', () => {
     const ablage = mitAnsichten([{ name: 'Saturn', state: {} }]);
     render(<AnsichtenPanel ablage={ablage} />);

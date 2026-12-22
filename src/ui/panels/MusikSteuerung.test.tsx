@@ -32,7 +32,7 @@ describe('MusikSteuerung', () => {
     render(<MusikSteuerung />);
     fireEvent.change(screen.getByLabelText('Lautstärke'), { target: { value: '0.25' } });
     expect(useStore.getState().ton.lautstaerke).toBe(0.25);
-    fireEvent.click(screen.getByLabelText('Stumm (M)'));
+    fireEvent.click(screen.getByRole('switch', { name: 'Stumm (M)' }));
     expect(useStore.getState().ton.stumm).toBe(true);
   });
 

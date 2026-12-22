@@ -4,12 +4,6 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 interface Props {
   /** senkrecht: stehender Balken (Breite, dx); waagerecht: liegender Balken (Teilung, dy). */
   richtung: 'senkrecht' | 'waagerecht';
-  /**
-   * Nur senkrecht: An welcher Kante des Panels sitzt der Griff? Links
-   * (Infopanel, Standard) vergrößert Pfeil links, rechts (Seitenleiste)
-   * Pfeil rechts — die Kante wandert jeweils nach außen.
-   */
-  kante?: 'links' | 'rechts';
   wert: number;
   min: number;
   max: number;
@@ -24,9 +18,8 @@ interface Props {
 /**
  * Trenn- und Breitengriff (Entwurf 4c §3.2): role="separator" mit Wert und
  * Grenzen, Ziehen per Pointer-Capture, Pfeiltasten in Schritten, Pos1/Ende
- * an die Grenzen. Beim Breitengriff vergrößert der Pfeil nach außen
- * (Infopanel links, Seitenleiste rechts, siehe `kante`), beim Teilungsgriff
- * vergrößert Pfeil runter. Pointer-Ereignisse kommen im Browser ohnehin
+ * an die Grenzen. Beim Breitengriff vergrößert Pfeil links (die
+ * Kante des Infopanels wandert nach außen), beim Teilungsgriff Pfeil runter. Pointer-Ereignisse kommen im Browser ohnehin
  * höchstens einmal je Bild, deshalb keine eigene Drosselung (Ruling 6).
  */
 export function Griff(p: Props): React.JSX.Element {
@@ -60,9 +53,8 @@ export function Griff(p: Props): React.JSX.Element {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
-    const rechts = p.kante === 'rechts';
-    const groesser = senkrecht ? (rechts ? 'ArrowRight' : 'ArrowLeft') : 'ArrowDown';
-    const kleiner = senkrecht ? (rechts ? 'ArrowLeft' : 'ArrowRight') : 'ArrowUp';
+    const groesser = senkrecht ? 'ArrowLeft' : 'ArrowDown';
+    const kleiner = senkrecht ? 'ArrowRight' : 'ArrowUp';
     let neu: number | null = null;
     if (e.key === groesser) neu = p.wert + p.schritt;
     else if (e.key === kleiner) neu = p.wert - p.schritt;

@@ -14,7 +14,7 @@ import { useSchmal } from './fenster';
  */
 export function EreignisHinweis(): React.JSX.Element | null {
   const kennung = useStore((s) => s.ui.ereignis?.kennung ?? null);
-  // Im Kompaktmodus sitzen oben rechts die runden Knöpfe (top-3, 44 px hoch):
+  // Im Kompaktmodus steht oben rechts die Ecke mit 44 px hohen Knöpfen:
   // Die Zeile rückt darunter (4,25 rem) und nimmt die volle Textbreite.
   const schmal = useSchmal();
   const e = kennung === null ? undefined : ereignisZuKennung(kennung);
@@ -26,7 +26,7 @@ export function EreignisHinweis(): React.JSX.Element | null {
       <button
         type="button"
         onClick={beendeEreignis}
-        className="pointer-events-auto rounded border border-white/25 px-2 py-0.5 hover:bg-white/10"
+        className="pointer-events-auto rounded border border-white/25 px-2 py-0.5 hover:bg-white/10 pointer-coarse:min-h-11"
       >
         {t('ereignis.beenden')}
       </button>

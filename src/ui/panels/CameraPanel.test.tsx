@@ -11,6 +11,7 @@ import { t } from '../i18n';
 import { starteEreignis } from '../ereignisse/ablauf';
 import { fokusAbstand } from '../../sim/scale';
 import { bodyIndex } from '../../data';
+import { SCENES } from '../../data/scenes';
 
 /** Ein gerechnetes Bild, damit letztePose() eine gezeigte Lage kennt. */
 function einBild(): void {
@@ -107,5 +108,23 @@ describe('CameraPanel — Von der Erde', () => {
     render(<CameraPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Geheftet' }));
     expect(useStore.getState().camera.mode).toBe('attached');
+  });
+
+  it('zeigt im Himmelsmodus immer auch die Lupe und stellt sie bis 50', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch' });
+    render(<CameraPanel />);
+    fireEvent.change(screen.getByLabelText('Scheiben vergrößern'), { target: { value: '1' } });
+    expect(useStore.getState().camera.geo.lupe).toBeCloseTo(50, 6);
+    expect(useStore.getState().scale).toEqual(DEFAULT_STATE.scale);
+  });
+
+  it('zeigt außerhalb des Himmelsmodus keine Lupe, auch nicht in einer Himmelsszene des Kinos', () => {
+    const { unmount } = render(<CameraPanel />);
+    expect(screen.queryByLabelText('Scheiben vergrößern')).toBeNull();
+    unmount();
+    useStore.getState().setCinema({ nummer: SCENES.findIndex((s) => s.path === 'himmel'), shuffle: false });
+    useStore.getState().setCamera({ mode: 'cinema' });
+    render(<CameraPanel />);
+    expect(screen.queryByLabelText('Scheiben vergrößern')).toBeNull();
   });
 });

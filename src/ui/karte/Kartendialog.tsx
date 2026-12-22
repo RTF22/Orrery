@@ -50,9 +50,9 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
     if (!p.offen) return;
     ausloeser.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     karte.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
-    // Der Auslöser kann inzwischen aus dem DOM verschwunden sein (etwa: ⓘ im
+    // Der Auslöser kann inzwischen aus dem DOM verschwunden sein (etwa: „?“ im
     // laufenden Kino geöffnet, Kino-Ruhe blendet die Oberfläche samt
-    // Kopfzeile aus, Karte schließen) — dann bleibt der Fokus beim Dokument.
+    // Ecke aus, Karte schließen) — dann bleibt der Fokus beim Dokument.
     return () => { if (ausloeser.current?.isConnected === true) ausloeser.current.focus(); };
   }, [p.offen]);
 

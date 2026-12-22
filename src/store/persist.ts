@@ -17,7 +17,7 @@ export type Profil = 'link' | 'sitzung' | 'ansicht';
 const GESTRICHEN: Readonly<Record<Profil, readonly string[]>> = {
   // Breite und Teilung hängen am Bildschirm, das Thema an der Sitzung
   // (Entwurf 4c §4.6); nur das Niveau reist im Link mit. Die Breite der
-  // Seitenleiste hängt ebenso am Bildschirm. Der Ton ist eine Vorliebe des
+  // früheren Seitenleiste hängt ebenso am Bildschirm. Der Ton ist eine Vorliebe des
   // Geräts und reist weder im Link noch in Ansichten.
   link: ['quality', 'ui.hidden', 'ui.panels', 'ui.info.breiteRem', 'ui.info.teilung', 'ui.info.thema', 'ui.leiste', 'ton'],
   sitzung: [],
@@ -60,10 +60,10 @@ export function startJd(jetztJd: number): number {
 
 /**
  * Standardzustand zur Zeit `jetztJd`, aber Sprache, Qualitätsstufe, die Vorlieben des
- * Infopanels (Niveau, Breite, Teilung), die Breite der Seitenleiste und der
+ * Infopanels (Niveau, Breite, Teilung), die Breite der früheren Seitenleiste und der
  * Ton des aktuellen Zustands bleiben; ein gewähltes Thema wird durch das
  * Thema Sonnensystem ersetzt wie beim Start ohne Link und Sitzung. Ein
- * aktives Kino beendet der Aufrufer vorher (ui/Kopfzeile.tsx), sonst verwürfe
+ * aktives Kino beendet der Aufrufer vorher (ui/TeilenMenue.tsx), sonst verwürfe
  * der Themenverfall ein schon gewähltes Sonnensystem.
  */
 export function zurueckgesetzt(aktuell: AppState, jetztJd: number): AppState {
@@ -272,7 +272,7 @@ export function ansichtAnwenden(aktuell: AppState, ansicht: Ansicht): AppState {
   // übernommen (Entscheidung Jens 3, 25.09.2026): store/ kennt cinemaControl
   // aus ui/ nicht (Schichtentest), ein aktives Kino beendet der Aufrufer
   // schon vorher (ui/panels/AnsichtenPanel.tsx, wie zuruecksetzen in
-  // ui/Kopfzeile.tsx).
+  // ui/TeilenMenue.tsx).
   if (neu.camera.mode === 'cinema') neu.camera = { ...neu.camera, mode: 'free' };
   // Wie zurueckgesetzt: die Einbettung ist eine Laufzeittatsache und bleibt
   // beim Anwenden einer Ansicht bestehen (Feature Einbettung, Schritt 1).

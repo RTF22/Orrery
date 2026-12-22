@@ -3,8 +3,9 @@ import { useStore } from '../../store';
 import { bodies } from '../../data/index';
 import type { Body } from '../../sim/types';
 import { t } from '../i18n';
-import { Panel } from './Panel';
 import { fahreZu, fahreZuSystem } from '../kamerafahrt';
+import { istSchmal } from '../info/konstanten';
+import { useWerkzeug } from '../werkzeug';
 
 /** Kennung der Sammelzeile „Zwergplaneten" — kein Körper des Katalogs. */
 export const ZWERGPLANETEN_ZWEIG = 'dwarfs';
@@ -76,6 +77,11 @@ export function kaskadierendeSichtbarkeit(id: string): string[] {
   return start === undefined ? [] : koerperImZweig(start);
 }
 
+/** Im Kompaktmodus gibt die Wahl eines Ziels das Bild frei. */
+function bildFreigeben(): void {
+  if (istSchmal()) useWerkzeug.getState().schliessen();
+}
+
 function KlappKnopf({ name, aufgeklappt, umschalten }: {
   name: string; aufgeklappt: boolean; umschalten: () => void;
 }): React.JSX.Element {
@@ -143,14 +149,17 @@ function Zeile({ knoten, tiefe }: { knoten: TreeNode; tiefe: number }): React.JS
         {hatKinder ? (
           <KlappKnopf name={name} aufgeklappt={aufgeklappt} umschalten={umschalten} />
         ) : (
-          <span className="inline-block size-4 shrink-0" aria-hidden="true" />
+          <span className="inline-block size-4 shrink-0 pointer-coarse:w-11" aria-hidden="true" />
         )}
-        <input
-          type="checkbox"
-          aria-label={`${name} ${t('tree.show')}`}
-          checked={!versteckt}
-          onChange={sichtbarkeitKaskadieren}
-        />
+        {/* Die Hülle macht das Kästchen am Touchgerät 44 px groß. */}
+        <label className="inline-flex items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+          <input
+            type="checkbox"
+            aria-label={`${name} ${t('tree.show')}`}
+            checked={!versteckt}
+            onChange={sichtbarkeitKaskadieren}
+          />
+        </label>
         {body === null ? (
           // Eine Sammelzeile hat kein Kameraziel; ihr Name klappt sie auf und zu.
           <button
@@ -166,7 +175,7 @@ function Zeile({ knoten, tiefe }: { knoten: TreeNode; tiefe: number }): React.JS
             type="button"
             title={t('tree.focus')}
             aria-pressed={ziel === body.id}
-            onClick={() => { fahreZu(body.id); }}
+            onClick={() => { bildFreigeben(); fahreZu(body.id); }}
             className={`flex items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-white/10 ${
               ziel === body.id ? 'text-sonne' : ''
             }`}
@@ -195,25 +204,23 @@ export function BodyTree(): React.JSX.Element {
   const [aufgeklappt, setAufgeklappt] = useState(true);
   const name = t('tree.solarSystem');
   return (
-    <Panel id="tree" title={t('panel.bodies')}>
-      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-        <li className="flex items-center gap-2">
-          <KlappKnopf
-            name={name}
-            aufgeklappt={aufgeklappt}
-            umschalten={() => { setAufgeklappt((v) => !v); }}
-          />
-          <button
-            type="button"
-            title={t('tree.focusSystem')}
-            onClick={() => { fahreZuSystem(); }}
-            className="rounded px-1 py-0.5 text-left font-semibold hover:bg-white/10"
-          >
-            {name}
-          </button>
-        </li>
-        {aufgeklappt ? baum.map((knoten) => <Zeile key={knoten.id} knoten={knoten} tiefe={1} />) : null}
-      </ul>
-    </Panel>
+    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+      <li className="flex items-center gap-2">
+        <KlappKnopf
+          name={name}
+          aufgeklappt={aufgeklappt}
+          umschalten={() => { setAufgeklappt((v) => !v); }}
+        />
+        <button
+          type="button"
+          title={t('tree.focusSystem')}
+          onClick={() => { bildFreigeben(); fahreZuSystem(); }}
+          className="rounded px-1 py-0.5 text-left font-semibold hover:bg-white/10"
+        >
+          {name}
+        </button>
+      </li>
+      {aufgeklappt ? baum.map((knoten) => <Zeile key={knoten.id} knoten={knoten} tiefe={1} />) : null}
+    </ul>
   );
 }

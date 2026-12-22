@@ -2,11 +2,10 @@ import { useEffect } from 'react';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { toggleCinema, nextScene, stopCinema, cinemaAktiv } from '../cinemaControl';
 import { INFO_PANEL, infoOffen, istSchmal } from '../info/konstanten';
-import { useBogen } from '../bogen';
+import { useWerkzeug } from '../werkzeug';
 import { useMusikStand } from '../musikStand';
 import { useInfoKarte } from '../infokarte/zustand';
 import { useSteuerKarte } from '../steuerkarte/zustand';
-import { useEreignisKarte } from '../ereignisse/zustand';
 import { himmelUmschalten, himmelVerlassen } from '../himmelsmodus';
 import { beendeEreignis } from '../ereignisse/ablauf';
 
@@ -37,9 +36,9 @@ export async function vollbildUmschalten(): Promise<void> {
   }
 }
 
-/** Eine der drei modalen Karten (Info, Steuerung, Ereignisse) ist offen. */
+/** Eine der beiden modalen Karten (Info, Steuerung) ist offen. */
 function kartenOffen(): boolean {
-  return useInfoKarte.getState().offen || useSteuerKarte.getState().offen || useEreignisKarte.getState().offen;
+  return useInfoKarte.getState().offen || useSteuerKarte.getState().offen;
 }
 
 /** Die Tastenbelegung als reine Funktion — ohne sie wäre sie nicht prüfbar. */
@@ -75,6 +74,11 @@ export function handleShortcut(taste: string): boolean {
       nextScene();
       return true;
     case 'Escape':
+      // Zuerst das offene Werkzeug, sofern es zu sehen ist.
+      if (!s.ui.hidden && useWerkzeug.getState().offen !== null) {
+        useWerkzeug.getState().schliessen();
+        return true;
+      }
       // Beendet den Film (auch einen nur angehaltenen) und fällt auf den
       // Zustand von vor dem Start zurück; sonst beendet sie die Ereignisansicht,
       // danach verlässt sie den Himmelsmodus. Ohne alles bleibt die Taste frei.
@@ -98,11 +102,11 @@ export function handleShortcut(taste: string): boolean {
       s.setUi({ language: s.ui.language === 'de' ? 'en' : 'de' });
       return true;
     case 'i':
-      // Im Kompaktmodus gibt es höchstens einen Bogen (ui/bogen.ts); die
+      // Im Kompaktmodus gibt es höchstens einen Bogen (ui/werkzeug.ts); die
       // Taste kippt den Infobogen und lässt ui.panels unberührt. Auf breiten
       // Bildschirmen gilt das Panel ohne Eintrag als offen (infoOffen).
       if (istSchmal()) {
-        useBogen.getState().kippen('info');
+        useWerkzeug.getState().kippenInfo();
         return true;
       }
       s.setUi({ panels: { ...s.ui.panels, [INFO_PANEL]: !infoOffen(s.ui.panels, false) } });
@@ -114,7 +118,13 @@ export function handleShortcut(taste: string): boolean {
       useSteuerKarte.getState().oeffnen();
       return true;
     case 'k':
-      useEreignisKarte.getState().oeffnen();
+      // Bei ausgeblendeter Oberfläche öffnete sich das Werkzeug unsichtbar.
+      if (s.ui.hidden) {
+        s.setUi({ hidden: false });
+        useWerkzeug.getState().oeffnen('ereignisse');
+        return true;
+      }
+      useWerkzeug.getState().kippen('ereignisse');
       return true;
     case 'm':
       // Nur mit Musik des Betreibers belegt (Entwurf Phase 5 §6.4); sonst bleibt die Taste frei.

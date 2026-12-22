@@ -1,17 +1,12 @@
 import { useStore } from '../store';
 import { useSprache } from './i18n/useSprache';
 import { t } from './i18n';
-import { Kopfzeile } from './Kopfzeile';
-import { Seitenleiste } from './Seitenleiste';
-import { Bogenreiter } from './Bogenreiter';
+import { Werkzeugleiste } from './Werkzeugleiste';
+import { Werkzeugfenster } from './Werkzeugfenster';
+import { Ecke } from './Ecke';
+import { useWerkzeug } from './werkzeug';
 import { useSchmal } from './fenster';
 import { TimePanel } from './panels/TimePanel';
-import { ScalePanel } from './panels/ScalePanel';
-import { CinemaPanel } from './panels/CinemaPanel';
-import { CameraPanel } from './panels/CameraPanel';
-import { DisplayPanel } from './panels/DisplayPanel';
-import { AnsichtenPanel } from './panels/AnsichtenPanel';
-import { BodyTree } from './panels/BodyTree';
 import { InfoPanel } from './info/InfoPanel';
 import { useShortcuts } from './shortcuts/useShortcuts';
 import { useIdleHide } from './idle';
@@ -23,14 +18,10 @@ import { InfoKarte } from './infokarte/InfoKarte';
 import { useInfoKarte } from './infokarte/zustand';
 import { SteuerKarte } from './steuerkarte/SteuerKarte';
 import { useSteuerKarte } from './steuerkarte/zustand';
-import { HilfeKnopf } from './HilfeKnopf';
-import { EreignisKnopf } from './EreignisKnopf';
-import { EreignisKarte } from './ereignisse/EreignisKarte';
-import { useEreignisKarte } from './ereignisse/zustand';
 
 /**
  * Die Bedienoberfläche liegt als eigene Ebene über der Canvas. Sie lässt
- * Zeigereignisse durch (`pointer-events-none`); nur die Panels selbst fangen
+ * Zeigereignisse durch (`pointer-events-none`); nur Leiste, Fenster und Panels fangen
  * sie wieder ein, damit das Ziehen der Kamera überall sonst funktioniert.
  */
 export function App(): React.JSX.Element {
@@ -44,8 +35,9 @@ export function App(): React.JSX.Element {
   const laeuftKino = useStore((s) => s.cinema.running);
   const infoOffen = useInfoKarte((s) => s.offen);
   const steuerOffen = useSteuerKarte((s) => s.offen);
-  const ereignisOffen = useEreignisKarte((s) => s.offen);
-  const karteOffen = infoOffen || steuerOffen || ereignisOffen;
+  const karteOffen = infoOffen || steuerOffen;
+  // Im Kompaktmodus gehört die Fläche über der Leiste dem offenen Bogen.
+  const bogenOffen = useWerkzeug((s) => s.infoBogen || (s.offen !== null && s.offen !== 'teilen'));
   // Solange der Film läuft, darf der Bildschirm nicht abschalten.
   useWakeLock(laeuftKino);
 
@@ -61,23 +53,21 @@ export function App(): React.JSX.Element {
     <>
       {sichtbar ? (
         <div
-          className="ui-ebene pointer-events-none fixed inset-0 flex items-start justify-between gap-2 p-3 text-schrift"
+          className="ui-ebene pointer-events-none fixed inset-0 text-schrift"
           inert={karteOffen}
         >
-          <Seitenleiste kopf={<Kopfzeile />}>
-            {/* Die Himmelskörper stehen bewusst gleich unter dem Sprachschalter. */}
-            <BodyTree />
-            <TimePanel />
-            <ScalePanel />
-            <CinemaPanel />
-            <CameraPanel />
-            <DisplayPanel />
-            <AnsichtenPanel />
-          </Seitenleiste>
-          <InfoPanel />
-          {schmal ? <Bogenreiter /> : null}
-          {schmal ? <HilfeKnopf /> : null}
-          {schmal ? <EreignisKnopf /> : null}
+          <span aria-hidden="true" className="marke">{t('app.title')}</span>
+          <Werkzeugleiste />
+          <div className="infospalte pointer-events-none">
+            <InfoPanel />
+          </div>
+          {schmal && bogenOffen ? null : (
+            <div className="zeitrahmen glas pointer-events-auto text-sm">
+              <TimePanel />
+            </div>
+          )}
+          <Ecke />
+          <Werkzeugfenster />
         </div>
       ) : null}
       {/* Außerhalb der ausblendbaren UI-Ebene: Die Minileiste tritt bei
@@ -85,16 +75,14 @@ export function App(): React.JSX.Element {
           unabhängig immer da (Feature Einbettung, Schritt 2). Der Ruhewächter
           läuft nur einmal (siehe useIdleHide oben); die Minileiste bekommt
           seinen Rückgabewert durchgereicht statt ihn ein zweites Mal
-          aufzurufen. Der Bogenreiter (Fix-Runde 1, C3) sitzt nur bei
-          `sichtbar && schmal` an derselben Ecke unten rechts — der Knopf
-          zurück rückt dann darüber. */}
+          aufzurufen. Im Kompaktmodus liegt am unteren Rand die
+          Werkzeugleiste — der Knopf zurück rückt dann darüber. */}
       <Minileiste untaetig={untaetig} />
       <LupenHinweis />
       <EreignisHinweis />
-      <KnopfZurueck ueberBogenreiter={sichtbar && schmal} />
+      <KnopfZurueck ueberLeiste={sichtbar && schmal} />
       <InfoKarte />
       <SteuerKarte />
-      <EreignisKarte />
       {/* Unsichtbar, aber für Suchmaschinen und Screenreader die Überschrift
           der Seite; index.html führt denselben Text vor dem Start. */}
       <h1 className="sr-only">{t('app.dokumenttitel')}</h1>

@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { SCHMAL_ABFRAGE, GROB_ABFRAGE } from './info/konstanten';
 
 /**
- * Fensterhelfer für beide Spalten (Seitenleiste und Infopanel). Früher
- * lokal in InfoPanel.tsx; seit Phase 5 teilen sich beide Spalten dieselbe
- * Messung von rem, Fensterbreite und schmalem Bildschirm.
+ * Fensterhelfer der Oberfläche: rem, Fensterbreite, Kompaktmodus und
+ * grober Zeiger, an einer Stelle gemessen.
  */
 
 /** Pixel je rem; ohne Dokument (Tests in node) 16. */
@@ -53,7 +52,7 @@ export const useGrob = (): boolean => useMedienabfrage(GROB_ABFRAGE);
  * Wirksame Breite einer Spalte in rem: Die Obergrenze ist der kleinere Wert
  * aus Höchstbreite und Anteil der Fensterbreite, nie unter der Mindestbreite.
  * Der gespeicherte Wert wird nur für die Darstellung geklemmt, nie
- * zurückgeschrieben (Seitenleiste 40 %, Infopanel 60 %).
+ * zurückgeschrieben (Infopanel 60 %).
  */
 export function spaltenBreite(
   gespeichert: number, minRem: number, maxRem: number, anteil: number, fensterbreite: number | null,

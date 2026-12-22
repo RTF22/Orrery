@@ -33,7 +33,7 @@ describe('TempoHinweis', () => {
   // höher, damit sich beide nicht überlappen.
   it('steht bei eingeblendeter Oberfläche tiefer als bei ausgeblendeter (Minileiste)', () => {
     render(<TempoHinweis />);
-    expect(screen.getByRole('status').className).toContain('bottom-6');
+    expect(screen.getByRole('status').className).toContain('bottom-36');
     expect(screen.getByRole('status').className).not.toContain('bottom-16');
 
     act(() => { useStore.getState().setUi({ hidden: true }); });

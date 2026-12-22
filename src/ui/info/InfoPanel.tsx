@@ -25,7 +25,7 @@ import { zitierteArbeiten } from './zitate';
 import { Griff } from './Griff';
 import { verweisAusfuehren } from './verweisAusfuehren';
 import { INFO_PANEL, SCHMAL_ABFRAGE, infoOffen } from './konstanten';
-import { useBogen } from '../bogen';
+import { useWerkzeug } from '../werkzeug';
 import { UEBERSCHRIFT_STREIFEN, UEBERSCHRIFT_TEXT } from '../ueberschrift';
 
 // Re-Export: Bestehende Importstellen (u. a. Tests) holen die beiden
@@ -85,11 +85,12 @@ export function InfoPanel(): React.JSX.Element | null {
   const setUi = useStore((s) => s.setUi);
   const panels = useStore((s) => s.ui.panels);
   const schmal = useSchmal();
-  const bogen = useBogen((s) => s.bogen);
-  const setBogen = useBogen((s) => s.setBogen);
-  // Kompaktmodus: offen genau dann, wenn der Infobogen gewählt ist (ui/bogen.ts);
+  const infoBogen = useWerkzeug((s) => s.infoBogen);
+  const werkzeugOffen = useWerkzeug((s) => s.offen !== null);
+  const kippenInfo = useWerkzeug((s) => s.kippenInfo);
+  // Kompaktmodus: offen genau dann, wenn der Infobogen gewählt ist (ui/werkzeug.ts);
   // sonst die gespeicherte Wahl mit „offen“ als Standard.
-  const offen = schmal ? bogen === 'info' : infoOffen(panels, false);
+  const offen = schmal ? infoBogen : infoOffen(panels, false);
   const schluessel = useStore((s) => textSchluessel(aktuellerText(s)));
   const kennung = useMemo<TextKennung>(() => {
     const [art, rest] = schluessel.split(/:(.*)/s);
@@ -213,13 +214,14 @@ export function InfoPanel(): React.JSX.Element | null {
   );
 
   if (!offen) {
-    if (schmal) return null;
+    // Ein offener Bogen braucht den Platz des Reiters.
+    if (schmal && werkzeugOffen) return null;
     return (
       <button
         type="button"
         aria-expanded={false}
         aria-label={t('info.oeffnen')}
-        onClick={() => { setUi({ panels: { ...panels, [INFO_PANEL]: true } }); }}
+        onClick={() => { if (schmal) kippenInfo(); else setUi({ panels: { ...panels, [INFO_PANEL]: true } }); }}
         className="info-reiter pointer-events-auto self-start rounded-lg border border-linie bg-flaeche px-1 py-2 text-xs font-semibold text-schrift backdrop-blur-md hover:bg-white/10"
       >
         {t('panel.info')}
@@ -252,7 +254,7 @@ export function InfoPanel(): React.JSX.Element | null {
           type="button"
           aria-expanded
           aria-label={t('info.schliessen')}
-          onClick={() => { if (schmal) { setBogen(null); } else { setUi({ panels: { ...panels, [INFO_PANEL]: false } }); } }}
+          onClick={() => { if (schmal) { kippenInfo(); } else { setUi({ panels: { ...panels, [INFO_PANEL]: false } }); } }}
           className="text-xs opacity-70 hover:opacity-100"
         >
           ▾

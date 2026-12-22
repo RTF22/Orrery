@@ -1,14 +1,27 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { App } from './App';
 import { useStore, DEFAULT_STATE } from '../store';
-import { useBogen } from './bogen';
-import { SCHMAL_ABFRAGE } from './info/konstanten';
+import { useWerkzeug, type Werkzeug } from './werkzeug';
+import { starteEreignis } from './ereignisse/ablauf';
+import { stopCinema } from './cinemaControl';
+import { GROB_ABFRAGE, SCHMAL_ABFRAGE } from './info/konstanten';
 import { useMusikStand } from './musikStand';
 import { useInfoKarte } from './infokarte/zustand';
 import { useSteuerKarte } from './steuerkarte/zustand';
-import { useEreignisKarte } from './ereignisse/zustand';
+
+/** Fenster, dessen Breite sich im Test ändern lässt. */
+function fenster(schmal: boolean): (schmal: boolean) => void {
+  let jetzt = schmal;
+  const hoerer = new Set<() => void>();
+  vi.stubGlobal('matchMedia', (abfrage: string) => ({
+    get matches() { return abfrage === SCHMAL_ABFRAGE && jetzt; }, media: abfrage,
+    addEventListener: (_: string, f: () => void) => { hoerer.add(f); },
+    removeEventListener: (_: string, f: () => void) => { hoerer.delete(f); },
+  }));
+  return (neu) => { jetzt = neu; act(() => { for (const f of hoerer) f(); }); };
+}
 
 /** Kompaktmodus an: nur SCHMAL_ABFRAGE trifft zu. */
 function kompakt(): void {
@@ -24,43 +37,68 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  useBogen.getState().setBogen(null);
+  useWerkzeug.getState().schliessen();
   useInfoKarte.setState({ offen: false });
   useSteuerKarte.setState({ offen: false });
-  useEreignisKarte.setState({ offen: false });
 });
 
 describe('App', () => {
-  it('setzt die Himmelskörper direkt unter die Kopfzeile', () => {
-    const { container } = render(<App />);
-    const kopfzeile = container.querySelector('header');
-    // Die Kopfzeile sitzt mit dem Einklappknopf in einer eigenen Zeile der Seitenleiste.
-    const naechstes = kopfzeile?.parentElement?.parentElement?.nextElementSibling;
-    expect(naechstes?.querySelector('button')?.textContent).toContain('Himmelskörper');
-  });
-
-  it('zeigt bei eingeklappter Leiste (etwa aus der Sitzung) nur den Reiter', () => {
-    useStore.getState().setUi({ panels: { ...DEFAULT_STATE.ui.panels, leiste: false } });
+  it('beginnt ohne offenes Werkzeug', () => {
     render(<App />);
-    expect(screen.queryByRole('button', { name: 'Link kopieren' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Bedienung öffnen' }));
-    expect(screen.getByRole('button', { name: 'Link kopieren' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Werkzeuge' })).toBeTruthy();
+    expect(document.querySelector('.werkzeugfenster')).toBeNull();
   });
 
-  it('zeigt im Kompaktmodus die Bogenreiter, aber keine Spalte', () => {
+  it('beachtet eine früher eingeklappte Seitenspalte nicht mehr', () => {
+    useStore.getState().setUi({ panels: { ...DEFAULT_STATE.ui.panels, leiste: false, scale: false } });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Darstellung' }));
+    expect(screen.getByRole('button', { name: 'Kompakt' })).toBeTruthy();
+  });
+
+  it('behält das offene Werkzeug beim Wechsel zwischen breit und schmal', () => {
+    const stelle = fenster(false);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
+    const werk = screen.getByRole('region', { name: 'Kamera' });
+    stelle(true);
+    expect(screen.getByRole('region', { name: 'Kamera' })).toBe(werk);
+    expect(useWerkzeug.getState().offen).toBe('kamera');
+    stelle(false);
+    expect(screen.getByRole('region', { name: 'Kamera' })).toBe(werk);
+  });
+
+  it('zeigt breit trotz vorher offenem Infobogen das Infopanel nach ui.panels', () => {
+    const stelle = fenster(true);
+    render(<App />);
+    expect(document.querySelector('.info-panel')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
+    expect(document.querySelector('.info-panel.bogen')).not.toBeNull();
+    stelle(false);
+    expect(document.querySelector('.info-panel')).not.toBeNull();
+    expect(document.querySelector('.info-panel.bogen')).toBeNull();
+  });
+
+  it('zeigt im Kompaktmodus höchstens einen Bogen und gibt ihm den Platz der Zeit', () => {
     kompakt();
     render(<App />);
-    expect(screen.getByRole('button', { name: 'Bedienung' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Link kopieren' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Bedienung' }));
-    expect(screen.getByRole('button', { name: 'Link kopieren' })).toBeTruthy();
+    expect(document.querySelector('.zeitrahmen')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
+    expect(document.querySelectorAll('.bogen')).toHaveLength(1);
+    expect(document.querySelector('.zeitrahmen')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Kino' }));
+    expect(document.querySelector('.info-panel')).toBeNull();
+    expect(document.querySelectorAll('.bogen')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
+    expect(document.querySelectorAll('.bogen')).toHaveLength(0);
+    expect(document.querySelector('.zeitrahmen')).not.toBeNull();
   });
 
-  it('lässt ui.panels beim Wechsel in den Kompaktmodus unberührt', () => {
+  it('lässt ui.panels beim Öffnen des Infobogens unberührt', () => {
     const vorher = structuredClone(useStore.getState().ui.panels);
     kompakt();
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Info' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Infopanel einblenden' }));
     expect(useStore.getState().ui.panels).toEqual(vorher);
   });
 
@@ -87,16 +125,6 @@ describe('App', () => {
     act(() => { useInfoKarte.getState().oeffnen('app'); });
     expect(ebene()?.hasAttribute('inert')).toBe(true);
     act(() => { useInfoKarte.getState().schliessen(); });
-    expect(ebene()?.hasAttribute('inert')).toBe(false);
-  });
-
-  it('legt die UI-Ebene bei offener Ereigniskarte mit inert still', () => {
-    render(<App />);
-    const ebene = () => document.querySelector('.ui-ebene');
-    expect(ebene()?.hasAttribute('inert')).toBe(false);
-    act(() => { useEreignisKarte.getState().oeffnen(); });
-    expect(ebene()?.hasAttribute('inert')).toBe(true);
-    act(() => { useEreignisKarte.getState().schliessen(); });
     expect(ebene()?.hasAttribute('inert')).toBe(false);
   });
 
@@ -164,17 +192,10 @@ describe('App', () => {
     expect(document.activeElement).toBe(infoKnopf);
   });
 
-  it('breit: kein Hilfe-Knopf', () => {
-    render(<App />);
-    expect(document.querySelector('.hilfeknopf')).toBeNull();
-  });
-
-  it('schmal: Hilfe-Knopf öffnet die Info-Karte', () => {
+  it('hat „?“ auch im Kompaktmodus in der Ecke', () => {
     kompakt();
     render(<App />);
-    const knopf = document.querySelector('.hilfeknopf');
-    expect(knopf).toBeTruthy();
-    fireEvent.click(knopf!);
+    fireEvent.click(screen.getByRole('button', { name: 'Info und Hilfe' }));
     expect(useInfoKarte.getState().offen).toBe(true);
   });
 
@@ -198,5 +219,111 @@ describe('App', () => {
     } finally {
       addSpy.mockRestore();
     }
+  });
+});
+
+/** Verbleib jeder Funktion der früheren Seitenspalte (Entwurf Gestaltung §6.1), je Werkzeug mit Beschriftung. */
+const VERBLEIB: Readonly<Record<Werkzeug, { name: string; knoepfe?: string[]; schalter?: string[]; regler?: string[]; felder?: string[]; links?: string[] }>> = {
+  koerper: { name: 'Körper', knoepfe: ['Sonnensystem', 'Sonne', 'Saturn', 'Zwergplaneten', 'Jupiter aufklappen'], felder: ['Neptun anzeigen'] },
+  kino: {
+    name: 'Kino', knoepfe: ['Kino starten', 'Nächste Szene', 'Marsschleife', 'Nur Kino'],
+    schalter: ['Szenen mischen', 'Bei Eingabe anhalten', 'Stumm (M)'], regler: ['Lautstärke'], felder: ['Zufallskeim'],
+  },
+  ereignisse: { name: 'Ereignisse', links: ['Liste als Webseite'] },
+  kamera: {
+    name: 'Kamera', regler: ['Abstand'],
+    knoepfe: ['Frei', 'Geheftet', 'Verfolgung', 'Flug', 'Von der Erde', 'Kinofahrt', 'Draufsicht', 'Seitenansicht', 'Von der Sonne', 'Zur Sonne'],
+  },
+  darstellung: {
+    name: 'Darstellung', knoepfe: ['Realistisch', 'Schaubild', 'Kompakt'],
+    schalter: ['Bahnlinien', 'Beschriftungen', 'Marker', 'Gürtel', 'Milchstraße', 'Wolken', 'Schatten', 'Leuchten'],
+    regler: ['Körpergröße', 'Bahnabstände', 'Sonne dämpfen', 'Helligkeit', 'Lichtabfall', 'Nachtseite', 'Distanzausgleich'],
+  },
+  teilen: {
+    name: 'Teilen und speichern', schalter: ['Sitzung merken'], felder: ['Name der Ansicht'],
+    knoepfe: ['Link kopieren', 'Einbetten', 'Zurücksetzen', 'Speichern', 'Exportieren', 'Importieren'],
+  },
+};
+
+describe('jede Funktion ist erreichbar', () => {
+  beforeEach(() => { useMusikStand.setState({ verfuegbar: true }); });
+
+  it.each(Object.entries(VERBLEIB))('Werkzeug %s', (_, w) => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: w.name }));
+    const f = within(screen.getByRole('region', { name: w.name }));
+    // hidden: Zugeklapptes unter „Feineinstellung“ und „Mehr“ gehört dazu.
+    for (const n of w.knoepfe ?? []) expect(f.getByRole('button', { name: n, hidden: true })).toBeTruthy();
+    for (const n of w.schalter ?? []) expect(f.getByRole('switch', { name: n, hidden: true })).toBeTruthy();
+    for (const n of w.regler ?? []) expect(f.getByRole('slider', { name: n, hidden: true })).toBeTruthy();
+    for (const n of w.felder ?? []) expect(f.getByLabelText(n)).toBeTruthy();
+    for (const n of w.links ?? []) expect(f.getByRole('link', { name: n })).toBeTruthy();
+  });
+
+  it('außerhalb der Werkzeuge: Zeit, Sprache, Hilfe und Infopanel', () => {
+    render(<App />);
+    for (const n of ['Pause', 'Richtung umkehren', 'Jetzt', 'Sprache umschalten: DE', 'Info und Hilfe', 'Infopanel ausblenden']) {
+      expect(screen.getByRole('button', { name: n })).toBeTruthy();
+    }
+    expect(screen.getByLabelText('Datum')).toBeTruthy();
+    expect(screen.getByRole('slider', { name: /Geschwindigkeit/ })).toBeTruthy();
+  });
+
+  it('am Touchgerät fehlt nur das Einbetten', () => {
+    vi.stubGlobal('matchMedia', (abfrage: string) => ({
+      matches: abfrage === SCHMAL_ABFRAGE || abfrage === GROB_ABFRAGE, media: abfrage,
+      addEventListener: () => {}, removeEventListener: () => {},
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Teilen und speichern' }));
+    const f = within(screen.getByRole('region', { name: 'Teilen und speichern' }));
+    expect(f.queryByRole('button', { name: 'Einbetten' })).toBeNull();
+    expect(f.getByRole('button', { name: 'Link kopieren' })).toBeTruthy();
+  });
+
+  it('von der Erde aus: Himmelsschalter in der Darstellung, Bildwinkel und Lupe in der Kamera', () => {
+    useStore.getState().setCamera({ mode: 'geozentrisch' });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Darstellung' }));
+    for (const n of ['Planetenspuren (1 Jahr)', 'Ekliptik', 'Himmelsäquator']) expect(screen.getByRole('switch', { name: n })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Kamera' }));
+    expect(screen.getByRole('slider', { name: 'Bildwinkel' })).toBeTruthy();
+    expect(screen.getByRole('slider', { name: 'Scheiben vergrößern' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Geheftet' }));
+    expect(useStore.getState().camera.mode).toBe('attached');
+  });
+});
+
+describe('Tasten bei offenem Werkzeug', () => {
+  const druecke = (key: string) => { fireEvent.keyDown(document.body, { key }); };
+  afterEach(() => { stopCinema(); });
+
+  it('K kippt das Werkzeug Ereignisse und gibt den Fokus zurück', () => {
+    render(<App />);
+    druecke('k');
+    expect(screen.getByRole('region', { name: 'Ereignisse' })).toBeTruthy();
+    druecke('k');
+    expect(screen.queryByRole('region', { name: 'Ereignisse' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ereignisse' }));
+  });
+
+  it('Esc schließt zuerst das Werkzeug, dann Kino, Ereignis und Himmelsansicht', () => {
+    starteEreignis('sofi-2027-08-02');
+    useStore.setState((s) => ({ camera: { ...s.camera, mode: 'geozentrisch' }, cinema: { ...s.cinema, running: true, pauseOnInput: false } }));
+    render(<App />);
+    act(() => { useWerkzeug.getState().oeffnen('kamera'); });
+    const stand = () => {
+      const s = useStore.getState();
+      return [useWerkzeug.getState().offen !== null, s.cinema.running, s.ui.ereignis !== null, s.camera.mode === 'geozentrisch'];
+    };
+    expect(stand()).toEqual([true, true, true, true]);
+    druecke('Escape');
+    expect(stand()).toEqual([false, true, true, true]);
+    druecke('Escape');
+    expect(stand()).toEqual([false, false, true, true]);
+    druecke('Escape');
+    expect(stand()).toEqual([false, false, false, true]);
+    druecke('Escape');
+    expect(stand()).toEqual([false, false, false, false]);
   });
 });

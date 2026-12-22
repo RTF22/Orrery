@@ -46,25 +46,34 @@ describe('ScalePanel', () => {
     expect(useStore.getState().scale.preset).toBeNull();
   });
 
-  it('blendet in der Himmelsansicht Presets und Maßstabsregler aus und zeigt nur Grund und Lupe', () => {
+  it('stellt die drei Regler unter „Feineinstellung“', () => {
+    render(<ScalePanel />);
+    const regler = screen.getAllByRole('slider', { hidden: true });
+    expect(regler.map((r) => r.getAttribute('aria-label'))).toEqual(['Körpergröße', 'Bahnabstände', 'Sonne dämpfen']);
+    for (const r of regler) expect(r.closest('details')).not.toBeNull();
+  });
+
+  it('bringt einen laufenden Übergang beim Schließen des Fensters zu Ende', () => {
+    const { unmount } = render(<ScalePanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Realistisch' }));
+    unmount();
+    expect(useStore.getState().scale).toEqual({ ...SCALE_PRESETS.realistisch, preset: 'realistisch' });
+  });
+
+  it('zeigt in der Himmelsansicht statt Vorgaben und Reglern nur den Grund', () => {
     useStore.getState().setCamera({ mode: 'geozentrisch' });
     render(<ScalePanel />);
     expect(screen.queryByRole('button', { name: 'Kompakt' })).toBeNull();
-    expect(screen.queryByLabelText('Körpergröße')).toBeNull();
+    expect(screen.queryByRole('slider', { hidden: true })).toBeNull();
     expect(screen.getByText(/Von der Erde aus gilt der Maßstab/)).toBeTruthy();
-    const lupe = screen.getByLabelText('Scheiben vergrößern') as HTMLInputElement;
-    fireEvent.change(lupe, { target: { value: '1' } });
-    expect(useStore.getState().camera.geo.lupe).toBeCloseTo(50, 6);
-    expect(useStore.getState().scale).toEqual(DEFAULT_STATE.scale);
   });
 
-  it('zeigt in einer Himmelsszene des Kinos den Grund, aber keinen Lupenregler', () => {
+  it('zeigt auch in einer Himmelsszene des Kinos nur den Grund', () => {
     const nummer = SCENES.findIndex((s) => s.path === 'himmel');
     useStore.getState().setCinema({ nummer, shuffle: false });
     useStore.getState().setCamera({ mode: 'cinema' });
     render(<ScalePanel />);
     expect(screen.getByText(/Von der Erde aus gilt der Maßstab/)).toBeTruthy();
-    expect(screen.queryByLabelText('Scheiben vergrößern')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Kompakt' })).toBeNull();
   });
 
@@ -74,6 +83,5 @@ describe('ScalePanel', () => {
     useStore.getState().setCamera({ mode: 'attached' });
     rerender(<ScalePanel />);
     expect(screen.getByRole('button', { name: 'Kompakt' })).toBeTruthy();
-    expect(screen.queryByLabelText('Scheiben vergrößern')).toBeNull();
   });
 });

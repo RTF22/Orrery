@@ -77,44 +77,142 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
    Bewegung von selbst zurück (siehe ui/idle.ts). */
 .zeiger-aus, .zeiger-aus * { cursor: none !important; }
 
-/* Reiter der eingeklappten Spalten auf breiten Bildschirmen. */
-.info-reiter, .leiste-reiter { writing-mode: vertical-rl; }
-
-/* Kompaktmodus (Entwurf Phase 5 §4.1): höchstens ein Bogen, zwei Reiter unten
-   rechts. Die Abfrage ist ein Zwilling von SCHMAL_ABFRAGE in
-   src/ui/info/konstanten.ts — beide Stellen nur gemeinsam ändern. */
-.bogenreiter {
-  position: fixed;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  display: flex;
-  gap: 0.5rem;
+/* Lage der Oberfläche. Breit: Leiste links, Fenster daneben, Ecke oben rechts,
+   darunter der Infotext, Zeit unten Mitte. */
+:root { --leistenhoehe: 62px; }
+.marke {
+  position: absolute;
+  top: calc(var(--spacing-rand) + 6px);
+  left: var(--spacing-rand);
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 28px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px #000;
 }
+.ecke {
+  position: absolute;
+  top: var(--spacing-rand);
+  right: var(--spacing-rand);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 26px;
+}
+.werkzeugleiste {
+  position: absolute;
+  top: 92px;
+  left: var(--spacing-rand);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 148px;
+  padding: 6px;
+}
+.werkzeugleiste button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.werkzeugfenster {
+  position: absolute;
+  z-index: 10;
+  top: 92px;
+  left: calc(var(--spacing-rand) + 158px);
+  display: flex;
+  flex-direction: column;
+  width: 304px;
+  max-height: calc(100% - 200px);
+  animation: fenster-auf .3s cubic-bezier(.2, .75, .25, 1);
+}
+.teilenfenster {
+  top: 70px;
+  right: var(--spacing-rand);
+  left: auto;
+  max-height: calc(100% - 70px - var(--spacing-rand));
+}
+@keyframes fenster-auf { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes bogen-auf { from { opacity: 0; transform: translateY(40px); } }
+.infospalte {
+  position: absolute;
+  top: 70px;
+  right: var(--spacing-rand);
+  bottom: var(--spacing-rand);
+}
+.info-reiter { writing-mode: vertical-rl; }
+.zeitrahmen {
+  position: absolute;
+  bottom: var(--spacing-rand);
+  left: 50%;
+  width: max-content;
+  padding: 10px 12px;
+  transform: translateX(-50%);
+}
+.ueber-leiste { bottom: calc(var(--leistenhoehe) + 8px); }
+
+/* Kompaktmodus: Leiste am unteren Rand, darüber höchstens ein Bogen. Die
+   Abfrage ist ein Zwilling von SCHMAL_ABFRAGE in src/ui/info/konstanten.ts —
+   beide Stellen nur gemeinsam ändern. */
 @media (max-width: 899px), (max-height: 499px) {
-  /* Hochformat: Bogen von unten mit 55 % der Höhe; die Reiter wandern über
-     seine Oberkante, damit sie erreichbar bleiben. */
-  .bogen {
-    position: fixed;
-    left: 0;
+  .marke { top: 16px; left: 10px; font-size: 16px; }
+  .ecke { top: 10px; right: 10px; }
+  .werkzeugleiste {
+    top: auto;
     right: 0;
     bottom: 0;
-    width: auto !important;
-    height: 55vh;
-    max-height: none;
-    border-radius: 0.5rem 0.5rem 0 0;
+    left: 0;
+    flex-direction: row;
+    justify-content: space-around;
+    width: auto;
+    height: var(--leistenhoehe);
+    padding: 4px 4px 7px;
+    border-width: 1px 0 0;
+    border-radius: 0;
   }
-  .bogenreiter[data-offen="true"] { bottom: calc(55vh + 0.5rem); }
+  .werkzeugleiste button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 50px;
+    min-width: 58px;
+    padding: 0 4px;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  .teilenfenster { top: 68px; right: 10px; max-height: calc(100% - 76px - var(--leistenhoehe)); }
+  .bogen {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: var(--leistenhoehe);
+    left: 0;
+    width: auto !important;
+    height: 46vh;
+    max-height: none;
+    border-radius: 16px 16px 0 0;
+    animation: bogen-auf .35s cubic-bezier(.2, .75, .25, 1);
+  }
+  /* Reiter „Info“ links und „orrery3d.de ↗“ rechts teilen sich eine Zeile über
+     der Leiste, die Zeit steht darüber. */
+  .infospalte { top: auto; right: auto; bottom: calc(var(--leistenhoehe) + 8px); left: 10px; }
+  .info-reiter { padding-inline: .75rem; writing-mode: horizontal-tb; }
+  .zeitrahmen { bottom: calc(var(--leistenhoehe) + 60px); }
 }
+/* Querformat: Bogen von links über die volle Höhe. */
 @media (orientation: landscape) and (max-width: 899px), (orientation: landscape) and (max-height: 499px) {
-  /* Querformat: Bogen von links über die volle Höhe; die Reiter bleiben unten rechts. */
   .bogen {
     top: 0;
     right: auto;
+    width: min(24rem, 52vw) !important;
     height: auto;
-    width: min(24rem, 55vw) !important;
-    border-radius: 0 0.5rem 0.5rem 0;
+    border-radius: 0 14px 0 0;
+    animation-name: fenster-auf;
   }
-  .bogenreiter[data-offen="true"] { bottom: 0.75rem; }
 }
 
 /* Eigene Bedienelemente. --spur (ungefüllte Spur, Rand der Kästchen) hebt sich
@@ -192,8 +290,8 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   outline: 2px solid var(--akzent);
   outline-offset: 2px;
 }
-/* Abschnittsköpfe füllen die rollende Spalte; ein Umriss außen würde beschnitten. */
-.ui-ebene section > button[aria-expanded]:focus-visible { outline-offset: -2px; }
+/* Zeilen füllen das rollende Fenster; ein Umriss außen würde beschnitten. */
+.werkzeugfenster :is(button, summary):focus-visible { outline-offset: -2px; }
 
 /* Grober Zeiger: größerer Knopf am Regler. */
 @media (pointer: coarse) {
@@ -210,13 +308,15 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
 
 /* Grober Zeiger (Entwurf Phase 5 §4.2): Bedienziele mindestens 44 × 44 px.
    Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Kästchen 24 px und
-   Griffe 24 px (Plan 5-2, Ruling); ihre Zeilen werden über die Knöpfe hoch genug. */
+   Griffe 24 px; ihre Zeilen werden über die Knöpfe hoch genug. */
 @media (pointer: coarse) {
   .ui-ebene :is(button, select, input[type="number"], input[type="text"], input[type="date"]) {
     min-height: 44px;
     min-width: 44px;
   }
   .ui-ebene input[type="range"] { min-height: 44px; }
+  .ui-ebene summary { min-height: 44px; padding-block: 12px; }
+  .werkzeugfenster a { display: flex; align-items: center; min-height: 44px; }
   .ui-ebene input[type="checkbox"] { width: 24px; height: 24px; }
   .ui-ebene [role="separator"][aria-orientation="vertical"] { width: 24px; }
   .ui-ebene [role="separator"][aria-orientation="horizontal"] { height: 24px; }
