@@ -290,7 +290,7 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
   lambertsch mal $1 - F$ mit dem [Fresnel-Faktor](thema:photometrie) $F$ am Halbvektor; eine solche
   Kugel hat im Modell, ohne Glanz und Fülllicht nachgerechnet, ohne Wolken die geometrische Albedo
   0,278 und die Bond-Albedo 0,415, mit Wolken 0,200 und 0,299. Gemessen sind 0,434 und 0,294; dass
-  die letzte Zahl fast stimmt, ist Zufall.
+  die Bond-Albedo mit Wolken dem Messwert fast gleicht, ist Zufall.
 - **Wolken, Lichter, Luft:** Die Wolken sind ein festes Musterbild mit 23,1 % mittlerer Deckung,
   nicht das Wetter des Tages, und drehen sich starr mit der Erde. Stadtlichter erscheinen auf der
   Nachtseite, voll ab 8,6° Sonnentiefe, und sind heller gesetzt als in Wirklichkeit; auch der Glanz

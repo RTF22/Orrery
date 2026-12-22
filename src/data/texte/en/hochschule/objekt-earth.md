@@ -286,7 +286,7 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   Lambertian times $1 - F$, with the [Fresnel factor](thema:photometrie) $F$ at the half vector; such
   a sphere has in the model, computed without gloss and fill light, the geometric albedo 0.278 and
   the Bond albedo 0.415 without clouds, and 0.200 and 0.299 with clouds. The measured values are
-  0.434 and 0.294; that the last figure almost matches is a coincidence.
+  0.434 and 0.294; that the Bond albedo with clouds almost matches is a coincidence.
 - **Clouds, lights, air:** the clouds are a fixed pattern image with a mean cover of 23.1%, not the
   weather of the day, and turn rigidly with the Earth. City lights appear on the night side, fully
   from a solar depression of 8.6°, and are set brighter than in reality; the glint of the seas is

@@ -253,7 +253,7 @@ the inner to the outer edge) and aligned to the pole (`ringAusrichtung`); the D,
 any thickness, any individual particle and any gap other than those of the texture strip are absent,
 as are density waves and self-gravity waves. The visible structure carries an image file (see
 `ASSETS.md`): its alpha channel supplies the radial banding as opacity, its RGB the colour. A
-calculation in the scratchpad gave, for the unlinearised RGB mean over the whole file, about 0.146
+calculation gave, for the unlinearised RGB mean over the whole file, about 0.146
 linear – the code comment "about 0.15 linear" thus does match the mean of the actual file, even
 though Saturn's real ring albedo, at 0.5 to 0.6, lies far above it; the alpha-weighted mean (only the
 actually visible, opaque image regions) is somewhat lower still, at about 0.125.
@@ -283,8 +283,8 @@ model – produces a pronounced seasonal effect: at today's small solar elevatio
 degrees wide near the equator, whereas at the greatest tilt near the solstice (26.7°, the same as the
 obliquity itself) it instead reaches as a broad band all the way to the winter polar cap – just as
 Cassini images of the ring shadow migrating across the cloud tops showed between 2004 and 2017
-([Photojournal Saturn](quelle:jpl-photojournal-saturn)), even though the model has no clouds, only a
-textured sphere. This interaction is known neither to the shadow model for sphere occluders nor
+([Photojournal Saturn](quelle:jpl-photojournal-saturn)), even though Saturn in the model carries no
+clouds and is only a textured sphere. This interaction is known neither to the shadow model for sphere occluders nor
 otherwise to [Eclipses](thema:finsternis), because only the ring, as an occluder, is a plane rather
 than a sphere.
 

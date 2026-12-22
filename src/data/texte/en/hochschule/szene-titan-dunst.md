@@ -2,8 +2,8 @@
 
 The camera circles [Titan](objekt:titan) almost all the way around. In visible light any camera
 would see a uniformly orange sphere whose surface the haze hides completely – much like the cloud
-deck of [Venus](objekt:venus), except that Titan's veil is photochemistry rather than sulfuric-acid
-droplets. The scene instead shows the map of the surface and hints at the haze as a glow at the
+deck of [Venus](objekt:venus), except that Titan's veil consists of organic particles rather than
+sulfuric-acid droplets. The scene instead shows the map of the surface and hints at the haze as a glow at the
 limb. [Saturn](objekt:saturn) crosses the frame with good, but not guaranteed, odds; the companion
 scene [Enceladus in brilliant light](szene:enceladus-hell) shows the same planet from the vicinity
 of a smaller, brighter moon.

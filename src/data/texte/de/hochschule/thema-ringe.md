@@ -259,7 +259,7 @@ UV-Koordinate von der Innen- zur Außenkante) und nach dem Pol ausgerichtet (`ri
 D-, F-, G- und E-Ring, jede Dicke, jedes einzelne Teilchen und jede Lücke außer denen des
 Texturstreifens fehlen, ebenso Dichtewellen und Selbstgravitationswellen. Die sichtbare Struktur
 trägt eine Bilddatei (siehe `ASSETS.md`): Ihr Alphakanal liefert die radiale Bänderung als Deckkraft,
-ihr RGB die Farbe. Eine Nachrechnung im Scratchpad ergab für das unlinearisierte RGB-Mittel über die
+ihr RGB die Farbe. Eine Nachrechnung ergab für das unlinearisierte RGB-Mittel über die
 gesamte Datei rund 0,146 linear – der Code-Kommentar „rund 0,15 linear" trifft das Mittel der
 tatsächlichen Datei also, obwohl Saturns reale Ringalbedo mit 0,5 bis 0,6 weit darüber liegt; das
 alphagewichtete Mittel (nur die tatsächlich sichtbaren, deckenden Bildbereiche) liegt mit rund 0,125
@@ -292,8 +292,8 @@ der Ringebene (rund −7,5° am 21. September 2026) liegt der Schatten des Rings
 schmales Band von wenigen Grad Breite nahe dem Äquator, bei größter Kippung nahe dem Solstitium
 (26,7°, wie die Achsneigung selbst) reicht er dagegen als breites Band bis zur Winterpolkappe – ganz
 wie es Cassini-Aufnahmen des über die Wolkendecke wandernden Ringschattens zwischen 2004 und 2017
-zeigten ([Photojournal Saturn](quelle:jpl-photojournal-saturn)), obwohl das Modell keine Wolken,
-sondern nur eine texturierte Kugel kennt. Diese Wechselwirkung
+zeigten ([Photojournal Saturn](quelle:jpl-photojournal-saturn)), obwohl Saturn im Modell keine Wolken
+trägt, sondern nur eine texturierte Kugel ist. Diese Wechselwirkung
 kennt weder das Schattenmodell für Kugel-Okkluder noch [Finsternisse](thema:finsternis) sonst, weil
 nur der Ring als Okkluder eine Ebene statt einer Kugel ist.
 

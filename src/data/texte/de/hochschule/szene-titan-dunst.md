@@ -2,8 +2,8 @@
 
 Die Kamera umkreist [Titan](objekt:titan) einmal fast ganz. Im sichtbaren Licht sähe jede Kamera
 eine einheitlich orange Kugel, deren Oberfläche der Dunst vollständig verbirgt – ähnlich der
-Wolkendecke der [Venus](objekt:venus), nur dass Titans Schleier aus Photochemie statt aus
-Schwefelsäuretröpfchen besteht. Die Szene zeigt stattdessen die Karte der Oberfläche und deutet den
+Wolkendecke der [Venus](objekt:venus), nur dass Titans Schleier aus organischen Teilchen
+statt aus Schwefelsäuretröpfchen besteht. Die Szene zeigt stattdessen die Karte der Oberfläche und deutet den
 Dunst als Schimmer am Rand an. [Saturn](objekt:saturn) zieht dabei mit
 guter, aber nicht garantierter Chance durchs Bild; die Begleitszene
 [Enceladus im hellen Glanz](szene:enceladus-hell) zeigt denselben Planeten aus der Nähe eines
