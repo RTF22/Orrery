@@ -51,8 +51,9 @@ const WOERTER: Record<Sprache, Woerter> = {
       'Alle Sonnenfinsternisse und alle totalen und partiellen Mondfinsternisse 2026 bis 2035 mit Zeitpunkt, Art und Sichtbarkeit, je mit Link in die Orrery-Simulation.',
     einleitung:
       'Diese Liste nennt alle Sonnenfinsternisse und alle totalen und partiellen Mondfinsternisse der Jahre 2026 bis 2035. ' +
-      '„In Orrery ansehen“ öffnet die Simulation beim Ereignis: Die Zeit läuft im Zeitraffer, und aus dem All sieht man den ' +
-      'Schatten über die Erde oder den Mond ziehen. Angegeben ist der Zeitpunkt der größten Finsternis in Weltzeit (UTC).',
+      '„In Orrery ansehen“ öffnet die Simulation beim Ereignis, und die Zeit läuft im Zeitraffer. Eine Sonnenfinsternis ' +
+      'erlebt man vom Boden aus am besten Ort; auf Wunsch zeigt der Blick aus dem All den Schatten auf der Erde. Bei einer ' +
+      'Mondfinsternis zieht der Erdschatten über den Mond. Angegeben ist der Zeitpunkt der größten Finsternis in Weltzeit (UTC).',
     ansehen: 'In Orrery ansehen',
     quelle: (sonne, mond) =>
       `Quelle: „${NAMENSNENNUNG}“ — Dekadentabellen der ${sonne} und der ${mond}. ` +
@@ -64,8 +65,9 @@ const WOERTER: Record<Sprache, Woerter> = {
       'All solar eclipses and all total and partial lunar eclipses from 2026 to 2035 with time, type and visibility, each with a link into the Orrery simulation.',
     einleitung:
       'This list gives all solar eclipses and all total and partial lunar eclipses from 2026 to 2035. ' +
-      '“View in Orrery” opens the simulation at the event: time runs in fast motion, and from space you watch the ' +
-      'shadow cross the Earth or the Moon. The time given is that of greatest eclipse in Universal Time (UTC).',
+      '“View in Orrery” opens the simulation at the event, and time runs in fast motion. You watch a solar eclipse ' +
+      'from the ground at the best location; a view from space shows the shadow on the Earth. In a lunar eclipse ' +
+      'the Earth’s shadow crosses the Moon. The time given is that of greatest eclipse in Universal Time (UTC).',
     ansehen: 'View in Orrery',
     quelle: (sonne, mond) =>
       `Source: “${NAMENSNENNUNG}” — decade tables for ${sonne} and ${mond}. ` +

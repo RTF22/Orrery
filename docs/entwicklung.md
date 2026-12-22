@@ -131,8 +131,31 @@ Betreten aus der Liste, Beenden (Knopf, Esc), die Wahl eines anderen Körpers,
 Pos1, G und ein anderer Kameramodus im Werkzeug „Kamera“ wechseln Maßstab, Datum
 und Kamera im Dunkeln einer Blende (`src/ui/blende.ts`); Flugtasten und Kino (C)
 wechseln direkt. Beim Laden mit einem Link steht die Ansicht sofort. Wählt man
-den Körper, den sie zeigt, geschieht nichts; sein Infotext bleibt über ≡
-erreichbar.
+den Körper, den sie zeigt, bleibt sie stehen; sein Infotext ist über ≡
+erreichbar. Vom Boden aus führt die Wahl der Erde ins All.
+
+Eine Sonnenfinsternis beginnt **vom Boden** (`ui.ereignis.ansicht: 'boden'`), am
+Ort der größten Finsternis des Modells, bei partiellen dort, wo die Sonne 6° hoch
+steht. „Aus dem All“ oder B wechselt über die Blende zur Erde mit Schatten und
+Zentrallinie; die Uhrzeit bleibt. Mondfinsternisse gibt es nur aus dem All.
+
+- `src/sim/beobachter.ts`: Azimut, Höhe, Bedeckung und Kontakte C1 bis C4 am Ort.
+- `src/render/boden/regie.ts`: Zeitachse über 65 s Wanduhr (streng monoton und
+  glatt), dazu Bildwinkel, Blick und Sonnenfilter als reine Funktionen. Bei
+  totalen läuft die Zeit um den Diamantring langsam, sodass er vor dem zweiten
+  und nach dem dritten Kontakt je rund 3 s steht. Die Bildschleife
+  (`src/app/loop.ts`) nimmt das Tempo daraus, solange `ui.ereignis.stopJd` gesetzt ist.
+- `src/render/boden/bild.ts` und `shader.ts`: das Bild in einem bildfüllenden Shader
+  statt der 3D-Szene. `mondrand.ts` erzeugt das Randprofil des Mondes; Perlschnur
+  und Diamantring folgen daraus. Läuft der Shader auf einem Gerät nicht, zeigt
+  die Ansicht die Finsternis aus dem All und bietet den Boden nicht mehr an.
+- `src/render/boden/blick.ts`: eigener Blick. Ziehen, Pfeiltasten und WASD
+  schwenken, Mausrad, zwei Finger und Q/E zoomen; der Ablauf läuft dabei weiter.
+  In Infotext und Werkzeugfenstern rollen die Pfeiltasten wie sonst den Text.
+
+R spult mit dem gerade gültigen Tempo zurück; noch einmal R oder „Kamera folgt“
+nimmt die Regie an der aktuellen Uhrzeit wieder auf. Am Ende hält die Uhr an;
+„Abspielen“ beginnt dieselbe Ansicht von vorn, der Wechsel in die andere ebenso.
 
 ## Einbettung
 
@@ -150,7 +173,8 @@ dann ganz (`src/ui/TeilenMenue.tsx`).
 
 Solange die Oberfläche ausgeblendet ist — im iframe wie im
 Präsentationsmodus (`ui=off`) —, zeigt eine kleine Leiste unten mittig
-Zeit Start/Stopp, Vollbild und „Oberfläche einblenden“; sie blendet nach
+Zeit Start/Stopp, Vollbild und „Oberfläche einblenden“, bei einer
+Sonnenfinsternis dazu die Ansichtswahl und „Kamera folgt“; sie blendet nach
 kurzer Ruhe wieder aus, genau wie der Mauszeiger im Kino
 (`src/ui/Minileiste.tsx`). Nur im iframe kommt unten rechts ein
 dauerhafter Knopf „orrery3d.de ↗“ hinzu: Er öffnet `https://orrery3d.de/`

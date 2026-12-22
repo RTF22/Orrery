@@ -75,9 +75,10 @@ export interface BesterOrt {
 export const PARTIELL_SONNENHOEHE_DEG = 6;
 
 /**
- * Radien von Mond und Sonne wie im NASA-Kanon statt aus dem `BodyIndex`: der Mond
+ * Radien von Mond und Sonne wie in Finsternisrechnungen der NASA statt aus dem `BodyIndex`: der Mond
  * mit k = 0,272281 Erdradien, weil in den Tälern seines Rands bis zuletzt
- * Sonnenlicht steht, die Sonne mit 959,63″ in 1 AE. Mit den Körperradien
+ * Sonnenlicht steht, die Sonne mit 959,63″ in 1 AE (so auch NASA SVS,
+ * https://svs.gsfc.nasa.gov/4711: 959,634″). Mit den Körperradien
  * (1737,4 km und 695 700 km) dauerte die Totalität rund 4 s zu lang, die
  * Ringphase bis 7 s zu kurz.
  */

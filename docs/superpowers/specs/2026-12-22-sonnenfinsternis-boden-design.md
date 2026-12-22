@@ -39,18 +39,21 @@ hängen ebenfalls nur an `s`. Gesamtdauer 60 bis 75 s.
 | Abschnitt (total) | Dauer | Bild |
 |---|---|---|
 | C1 bis kurz vor C2 | rund 20 s | nah (3°) mit Sonnenfilter, dann weit: Landschaft wird fahl |
-| Diamantring | rund 5 s | nah (4°), ohne Filter |
+| Diamantring | rund 5 s, davon rund 3 s der einzelne Punkt | nah (4°), ohne Filter |
 | Totalität | rund 20 s | nah: Korona; Mitte weit: Planeten und Dämmerring am Horizont; wieder nah |
 | zweiter Diamantring | rund 5 s | nah |
 | bis C4 | rund 15 s | weit: der Tag kehrt zurück, dann nah mit Filter |
 
 - Ringförmig: Ringphase statt Totalität, nah mit Filter, dazwischen einmal weit. Partiell: nah, um das Maximum weit und
   ruhiger, wieder nah.
-- Weit: Bildwinkel 60° bis 85°, Sonne im oberen Bildteil, Horizont im Bild, soweit die Sonnenhöhe es zulässt.
+- Weit: Bildwinkel 60° bis 92° (hochkant 75° bis 95°), bei ringförmigen ab 38° (hochkant 50°), Sonne im oberen Bildteil
+  mit etwas Luft darüber, Horizont im Bild, soweit die Sonnenhöhe es zulässt.
 - **Sonnenfilter:** In der Nahaufnahme außerhalb der Totalität erscheint die Sonne wie durch eine Finsternisbrille
   (bernsteinfarbene Scheibe mit Randverdunkelung, dunkler Himmel). Sonst wäre der angeknabberte Rand überstrahlt.
 - Ändert jemand Datum oder Tempo, gilt sein Tempo; der Ablauf ist dann frei (wie bisher `stopJd: null`). Bild und Filter
-  folgen weiter der Stelle auf der Zeitachse.
+  folgen weiter der Stelle auf der Zeitachse. R (erneut) oder „Kamera folgt“ nimmt die Zeitachse von der aktuellen
+  Uhrzeit an wieder auf.
+- Am Ende beginnt „Abspielen“ die gezeigte Ansicht von vorn, ebenso der Wechsel ins All mit dessen Tempo und Haltepunkt.
 
 ## 5. Bild (`render/boden/`)
 
@@ -65,17 +68,20 @@ hängen ebenfalls nur an `s`. Gesamtdauer 60 bis 75 s.
 - **Horizont:** schematische, gestaffelte Hügelsilhouetten; ihre Farbe folgt dem Licht.
 - **Planeten:** Merkur bis Saturn an ihrer Stelle, sichtbar nach Helligkeit und Himmelsdunkel, mit Namen, wenn
   Beschriftungen an sind.
-- Kein Farbstreifen im Verlauf (Rauschen unter einer Helligkeitsstufe). Bei `prefers-reduced-motion` Schnitte über die
-  Blende statt Zoomfahrten.
+- Kein Farbstreifen im Verlauf (Rauschen unter einer Helligkeitsstufe). Bei `prefers-reduced-motion` harte
+  Schnitte statt Zoomfahrten; auch die Blende wechselt dort sofort.
 
 ## 6. Bedienung
 
 - `ui.ereignis` erhält `ansicht: 'boden' | 'all'` und `blick` (eigener Blick oder `null`), beide flüchtig. Start einer
   Sonnenfinsternis, auch über `#event=`, mit `boden`; Mondfinsternis immer `all`.
-- Ereigniszeile: Umschalter „Vom Boden“ / „Aus dem All“ (Wechsel über die Blende, die Uhrzeit bleibt; liegt sie außerhalb
-  des Fensters am Ort, beginnt es vorn), dazu eine kurze Zeile zum Stand: Phase, Bedeckung in Prozent, Sonnenhöhe,
+- Eigene Zeile über der Zeitleiste: Umschalter „Vom Boden“ / „Aus dem All“, Taste B (Wechsel über die
+  Blende, die Uhrzeit bleibt; liegt sie außerhalb des Fensters am Ort, beginnt es vorn), dazu eine kurze Zeile zum Stand: Phase, Bedeckung in Prozent, Sonnenhöhe,
   Himmelsrichtung.
-- Ziehen schwenkt, Rad und Zwei-Finger-Geste zoomen (1,5° bis 100°); danach führt „Kamera folgt“ zurück zur Regie.
+- Ziehen, Pfeiltasten, WASD und linker Stick schwenken, Rad, Zwei-Finger-Geste und Q/E zoomen (1,5° bis 100°); in
+  Infotext und Werkzeugfenstern rollen die Pfeiltasten den Text; danach führt „Kamera folgt“ zurück zur Regie.
+- Bei ausgeblendeter Oberfläche und im iframe trägt die kleine Leiste Ansichtswahl und „Kamera folgt“.
+- Wahl der Erde vom Boden aus: Wechsel ins All. Läuft der Shader auf einem Gerät nicht, gilt immer die Ansicht aus dem All.
 - Esc, ×, anderer Körper, Kino und Links wie bisher. Zentrallinie nur aus dem All.
 - Beim Haltepunkt bleibt das letzte Bild stehen, wie bisher.
 
