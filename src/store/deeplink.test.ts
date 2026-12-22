@@ -142,6 +142,13 @@ describe('fragmentAuswerten: body', () => {
     expect(fragmentAuswerten('#body=sun')?.patch?.camera).not.toHaveProperty('azimuth');
   });
 
+  it.each(['%20', '%60', ' ', '.', ')', '%22', '%0A'])('Zeichen „%s“ hinter dem Wert stört nicht', (rest) => {
+    expect(fragmentAuswerten(`#event=sofi-2026-08-12${rest}`)?.ereignisId).toBe('sofi-2026-08-12');
+    expect(fragmentAuswerten(`#date=2026-08-12T17:46Z${rest}`)?.patch).toEqual(fragmentAuswerten('#date=2026-08-12T17:46Z')?.patch);
+    const p = '#p=' + encodePatch({ camera: { targetId: 'mars' } });
+    expect(fragmentAuswerten(p + rest)).toEqual(fragmentAuswerten(p));
+  });
+
   it('unbekannter Körper (katalogfremde Kennung) wird ignoriert', () => {
     expect(fragmentAuswerten('#body=vulcan')).toEqual({ patch: null, szeneId: null, ereignisId: null });
   });

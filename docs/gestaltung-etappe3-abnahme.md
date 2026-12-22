@@ -262,7 +262,14 @@ Ereignisansicht. Der Klick auf deren Körper bewegt die Kamera nicht mehr. Ein g
 - Der Klick auf den gezeigten Körper merkt keine Auswahl mehr; sonst ging der Infotext erst nach dem Beenden auf. Über ≡
   bleibt er erreichbar.
 
-Endstand: 6727 Tests, Hauptchunk 1 674,70 kB.
+- **Link nach erneutem Laden** (zweiter Befund von Jens: Link landet in der Demo, erst Esc zeigt die Finsternis): Der
+  Start nimmt den Link aus der Adresse; wurde die Seite danach noch einmal geladen, begann sie mit Demo und Sitzung. Der
+  Link steht jetzt zusätzlich im Verlaufseintrag des Tabs (`history.state`, kein Speicher der Seite). Neu geladen
+  startet ein laufendes Ereignis wieder, sonst gilt die Sitzung, beides ohne Demo. Leer- und Satzzeichen hinter einem
+  Wert stören nicht mehr, und ein Fragment mit bekanntem Schlüssel startet nie die Demo. Im Browser 14 Wege geprüft
+  (Erstbesuch, Sitzung, Demo, neuer Tab, zweimal, neu geladen, beendet, Kopierreste): alle am Ziel.
+
+Endstand: 6745 Tests, Hauptchunk 1 675,23 kB.
 
 ## Entscheidungen (22.12.2026)
 

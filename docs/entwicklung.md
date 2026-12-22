@@ -117,6 +117,12 @@ in `src/store/deeplink.ts`. Öffnet jemand einen gültigen Link in einem Tab, in
 dem die Anwendung schon läuft, lädt sie neu (`src/app/linkwechsel.ts`); ein
 ungültiges Fragment bleibt ohne Wirkung.
 
+Der Link bleibt im Verlaufseintrag des Tabs (`history.state.orreryLink`). Wird
+der Tab neu geladen, startet die Demo deshalb nicht: Ein Ereignis oder eine
+Szene, die noch lief, beginnt neu, sonst gilt die Sitzung und ohne sie noch
+einmal der Link. Leer- und Satzzeichen, die beim Kopieren hinter einen Wert
+geraten, zählen nicht.
+
 ## Ereignisansicht
 
 Sie zeigt eine Finsternis im echten Maßstab (`src/ui/ereignisse/ablauf.ts`).

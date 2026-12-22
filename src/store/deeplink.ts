@@ -35,7 +35,9 @@ export interface FragmentErgebnis {
  * Schlüssel und Wert werden einzeln URL-dekodiert; scheitert das (kaputte
  * Prozent-Folge), bleibt der rohe Text stehen — er fällt dann ohnehin bei der
  * Feldprüfung durch. Bei doppeltem Schlüssel zählt der erste Eintrag, ein
- * Paar ohne „=" gilt als Schlüssel mit leerem Wert.
+ * Paar ohne „=" gilt als Schlüssel mit leerem Wert. Was beim Kopieren aus
+ * einem Text an den Wert geraten ist (Leerzeichen, Satz- und
+ * Anführungszeichen am Ende), fällt weg; kein gültiger Wert endet so.
  */
 function paare(inhalt: string): Map<string, string> {
   const ergebnis = new Map<string, string>();
@@ -53,7 +55,7 @@ function paare(inhalt: string): Map<string, string> {
       }
     };
     const schluessel = dekodieren(rohSchluessel);
-    if (!ergebnis.has(schluessel)) ergebnis.set(schluessel, dekodieren(rohWert));
+    if (!ergebnis.has(schluessel)) ergebnis.set(schluessel, dekodieren(rohWert).trim().replace(/[^\w-]+$/, ''));
   }
   return ergebnis;
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { linkWechselAnhaengen } from './linkwechsel';
+import { gemerkterLink, linkMerken, linkWechselAnhaengen, nenntLink } from './linkwechsel';
 
 const JD = 2461397;
 let loesen: () => void = () => undefined;
@@ -33,4 +33,22 @@ describe('Link in einem offenen Tab', () => {
     wechsle('#body=mars');
     expect(neuLaden).toHaveBeenCalledTimes(2);
   });
+});
+
+describe('Link nach erneutem Laden', () => {
+  it('bleibt im Verlaufseintrag, während die Adresse ihn verliert', () => {
+    history.replaceState(null, '', '/Orrery/#event=sofi-2026-08-12');
+    expect(gemerkterLink(history)).toBeNull();
+    linkMerken(history, { hash: '#event=sofi-2026-08-12', vorstellung: true }, '/Orrery/');
+    expect(location.hash).toBe('');
+    expect(gemerkterLink(history)).toEqual({ hash: '#event=sofi-2026-08-12', vorstellung: true });
+  });
+
+  it.each([null, 'x', {}, { orreryLink: null }, { orreryLink: { hash: 3 } }])('fremder Verlaufszustand %j gilt nicht', (state) => {
+    expect(gemerkterLink({ state })).toBeNull();
+  });
+
+  it.each([
+    ['#event=vulcan', true], ['#lang=en&body=x', true], ['#abschnitt', false], ['#xbody=mars', false], ['', false],
+  ])('%s nennt einen Link: %s', (hash, soll) => { expect(nenntLink(hash)).toBe(soll); });
 });

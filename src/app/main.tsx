@@ -15,7 +15,7 @@ import { QUALITY_SETTINGS } from './quality';
 import { ablageHolen, nenntZiel, sitzungLesen, sitzungMerkenLesen, startJd } from '../store/persist';
 import { fragmentAuswerten } from '../store/deeplink';
 import { dateToJd } from '../sim/time';
-import { istLink, linkWechselAnhaengen } from './linkwechsel';
+import { gemerkterLink, linkMerken, linkWechselAnhaengen, nenntLink } from './linkwechsel';
 import { sicherungStarten, startZustand } from './persistenz';
 import { eingebettetErkennen } from './einbettung';
 import { SCENES } from '../data/scenes';
@@ -219,13 +219,19 @@ if (wurzelElement === null) {
 // gedrosselte Sicherung bis zum Schließen der Seite. Der Themenverfall startet
 // erst nach dem Startzustand, damit dessen Thema Sonnensystem stehen bleibt.
 const ablage = ablageHolen();
-const hashBeimStart = window.location.hash;
+// Ohne Fragment, aber mit gemerktem Link wurde ein Tab neu geladen, den ein Link
+// geöffnet hat (app/linkwechsel.ts). Dann gilt die Sitzung, die seinen Stand
+// trägt, sonst noch einmal der Link; eine laufende Vorstellung beginnt neu.
+const gemerkt = window.location.hash === '' ? gemerkterLink(window.history) : null;
+const sitzungDa = sitzungMerkenLesen(ablage) && sitzungLesen(ablage) !== null;
+const hashBeimStart = gemerkt === null || (sitzungDa && !gemerkt.vorstellung) ? window.location.hash : gemerkt.hash;
 // Einmal gelesen, damit beide Auswertungen denselben Zeitpunkt sehen.
 const jetztJd = dateToJd(new Date());
 // Dieselbe Auswertung wie in startZustand, vor dem Entfernen des Fragments
-// gelesen. Ein geteilter Link zeigt sofort seinen Inhalt, ohne Demo.
+// gelesen. Ein geteilter Link zeigt sofort seinen Inhalt, ohne Demo; das gilt
+// für jeden bekannten Schlüssel, auch mit ungültigem Wert.
 const fragmentErgebnis = fragmentAuswerten(hashBeimStart, jetztJd);
-const mitLink = istLink(fragmentErgebnis);
+const mitLink = nenntLink(hashBeimStart) || gemerkt !== null;
 linkWechselAnhaengen(window, jetztJd);
 // Gültige Szenen-Kennung aus dem Fragment (Parameter `scene`).
 const szeneId = fragmentErgebnis?.szeneId ?? null;
@@ -244,7 +250,10 @@ const eingebettet = eingebettetErkennen(window);
 const startzustand = startZustand({
   hash: hashBeimStart,
   fragmentEntfernen: () => {
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    linkMerken(
+      window.history, { hash: hashBeimStart, vorstellung: szeneId !== null || ereignisId !== null },
+      window.location.pathname + window.location.search,
+    );
   },
   ablage: eingebettet ? null : ablage,
   navigatorLanguage: navigator.language,
@@ -263,6 +272,14 @@ if (szeneId !== null) {
   if (index !== -1) starteSzene(index);
 } else if (ereignisId !== null) {
   starteEreignis(ereignisId);
+}
+// Ist die Vorstellung des Links vorbei, führt ein Neuladen nicht mehr zu ihr.
+if (szeneId !== null || ereignisId !== null) {
+  const loesen = useStore.subscribe((s) => {
+    if (vorstellungLaeuft(s)) return;
+    loesen();
+    linkMerken(window.history, { hash: hashBeimStart, vorstellung: false });
+  });
 }
 
 // Demo nach dem Start. Mit gemerkter Sitzung führt das Aufwachen zu deren
