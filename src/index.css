@@ -27,6 +27,12 @@ html, body, #root { height: 100%; margin: 0; background: #05070d; }
   white-space: nowrap;
 }
 
+/* Name unter oder über der Scheibe: Der Ankerpunkt ist seine obere Mitte. */
+.koerper-label.zentriert {
+  margin: 0;
+  translate: -50% 0;
+}
+
 .koerper-glyphe {
   width: 6px;
   height: 6px;

@@ -5,7 +5,7 @@ import {
 import * as THREE from 'three';
 import {
   apparentRadiusPixels, needsMarker, MARKER_MIN_PIXEL, zeigeLabel, LABEL_MIN_PIXEL_MOND,
-  createLabelOverlay, projectToScreen,
+  createLabelOverlay, projectToScreen, nameLage,
 } from './labels';
 import type { LabelEintrag } from './labels';
 
@@ -59,6 +59,19 @@ describe('zeigeLabel', () => {
     // Sonst stünden in der Systemschau 20 Mondlabels übereinander — genau
     // der Zustand, den die Schwelle verhindern soll.
     expect(LABEL_MIN_PIXEL_MOND).toBeGreaterThan(MARKER_MIN_PIXEL);
+  });
+});
+
+describe('nameLage', () => {
+  it('setzt den Namen erst ab einer sichtbaren Scheibe unter den Rand', () => {
+    expect(nameLage({ x: 500, y: 500 }, 13, 1000, false)).toEqual({ x: 500, y: 500, art: 'neben' });
+    expect(nameLage({ x: 500, y: 500 }, 100, 1000, false)).toEqual({ x: 500, y: 606, art: 'unter' });
+  });
+
+  it('weicht nach oben aus und entfällt, wenn der Körper das Bild füllt', () => {
+    expect(nameLage({ x: 500, y: 900 }, 100, 1000, false)).toEqual({ x: 500, y: 774, art: 'ueber' });
+    expect(nameLage({ x: 500, y: 500 }, 600, 1000, false)).toBeNull();
+    expect(nameLage({ x: 500, y: 500 }, 600, 1000, true)).toEqual({ x: 500, y: 974, art: 'unter' });
   });
 });
 
@@ -142,9 +155,10 @@ describe('createLabelOverlay — Rang vor Tiefe (Flackern bei Mondüberlappung)'
     'zeigt das Planetenlabel, wenn ein näherer, überlappender Mond ebenfalls ein Label will '
     + '(der gemeldete Fall: Mond zieht vor dem Planeten durch dessen Beschriftung)',
     () => {
-      // Jupiter: 1000 Einheiten entfernt, 100 Pixel groß — weit über jeder
+      // Jupiter: 1000 Einheiten entfernt, 50 Pixel groß — weit über jeder
       // Schwelle, zeigt sicher Text.
-      const jupiter = koerper('jupiter', 'body.jupiter.name', false, 1000, 100);
+      const jupiter = koerper('jupiter', 'body.jupiter.name', false, 1000, 50);
+      // Gleicher Scheibenradius, damit beide Namen denselben Anker bekommen.
       // Io: NÄHER als Jupiter (500 < 1000, also kleinere/vordere Tiefe) und
       // mit 50 Pixeln ebenfalls klar über LABEL_MIN_PIXEL_MOND (8) — Io
       // würde bei reiner Tiefensortierung zuerst verarbeitet und Jupiters
@@ -253,7 +267,7 @@ describe('createLabelOverlay — Rang vor Tiefe (Flackern bei Mondüberlappung)'
   });
 
   it('setzt den hervorgehobenen Mond vor den überlappenden Planeten', () => {
-    const jupiter = koerper('jupiter', 'body.jupiter.name', false, 1000, 100);
+    const jupiter = koerper('jupiter', 'body.jupiter.name', false, 1000, 50);
     const io = koerper('io', 'body.io.name', true, 500, 50);
     const { overlay, container } = baueOverlay();
     overlay.update([jupiter, io], testKamera(), true, true, 'de', 'io');
@@ -290,6 +304,72 @@ describe('createLabelOverlay — Rang vor Tiefe (Flackern bei Mondüberlappung)'
     overlay.update([verschoben], kamera, true, true, 'en');
     expect(spion.mock.calls.length).toBeGreaterThan(messungen);
     spion.mockRestore();
+  });
+
+  describe('Name unter der Scheibe', () => {
+    const jupiterMit = (radiusPx: number) => koerper('jupiter', 'body.jupiter.name', false, 1000, radiusPx);
+    /** Namensrechteck, das wie im Browser am Anker des Wrappers hängt. */
+    const messung = () => vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (!this.classList.contains('koerper-name')) return new DOMRect(0, 0, BREITE, HOEHE);
+        const t = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(this.parentElement!.style.transform)!;
+        return new DOMRect(Number(t[1]) - 20, Number(t[2]), 40, 14);
+      });
+
+    it('führt das Namensrechteck bei wachsendem Radius mit, ohne neu zu messen', () => {
+      const spion = messung();
+      const { overlay, container } = baueOverlay();
+      overlay.update([jupiterMit(50)], testKamera(), true, true, 'de');
+      const oben = overlay.namensRechtecke()[0]!.oben;
+      expect(oben).toBeGreaterThan(HOEHE / 2 + 50);
+      expect(wrapperVon(container, 'Jupiter')!.classList.contains('zentriert')).toBe(true);
+      const messungen = spion.mock.calls.length;
+      overlay.update([jupiterMit(100)], testKamera(), true, true, 'de');
+      expect(overlay.namensRechtecke()[0]!.oben - oben).toBeCloseTo(50, 0);
+      expect(spion.mock.calls.length).toBe(messungen);
+      spion.mockRestore();
+    });
+
+    it('misst beim Wechsel der Lage neu', () => {
+      const spion = messung();
+      const { overlay, container } = baueOverlay();
+      overlay.update([jupiterMit(10)], testKamera(), true, true, 'de');
+      expect(wrapperVon(container, 'Jupiter')!.classList.contains('zentriert')).toBe(false);
+      const messungen = spion.mock.calls.length;
+      overlay.update([jupiterMit(20)], testKamera(), true, true, 'de');
+      expect(spion.mock.calls.length).toBeGreaterThan(messungen);
+      spion.mockRestore();
+    });
+
+    it('rechnet mit dem Rand der Kugel, der bei großer Scheibe weiter außen liegt', () => {
+      const spion = messung();
+      const { overlay } = baueOverlay();
+      overlay.update([jupiterMit(300)], testKamera(), true, true, 'de');
+      // Radius/Abstand = 0,28: Der Umriss reicht rund 12 px über die lineare Näherung hinaus.
+      expect(overlay.namensRechtecke()[0]!.oben).toBeGreaterThan(HOEHE / 2 + 300 + 6 + 10);
+      spion.mockRestore();
+    });
+
+    it('lässt ohne Platz den Namen weg, behält die Trefferscheibe und zeigt ihn unter dem Zeiger', () => {
+      const { overlay, container } = baueOverlay();
+      overlay.update([jupiterMit(600)], testKamera(), true, true, 'de');
+      expect(overlay.namensRechtecke()).toEqual([]);
+      expect(wrapperVon(container, 'Jupiter')?.hidden ?? true).toBe(true);
+      expect(overlay.trefferScheiben().map((s) => s.id)).toEqual(['jupiter']);
+      overlay.update([jupiterMit(600)], testKamera(), true, true, 'de', 'jupiter');
+      expect(overlay.namensRechtecke().map((r) => r.id)).toEqual(['jupiter']);
+    });
+
+    it('bleibt mit Lichtpunkt und in der Himmelsansicht neben dem Körper', () => {
+      const { overlay, container } = baueOverlay();
+      overlay.update([{ ...jupiterMit(100), lichtpunktPx: 8 }], testKamera(), true, true, 'de');
+      expect(wrapperVon(container, 'Jupiter')!.classList.contains('zentriert')).toBe(false);
+      overlay.update([jupiterMit(600)], testKamera(), true, true, 'de', null, true);
+      const w = wrapperVon(container, 'Jupiter')!;
+      expect(w.hidden).toBe(false);
+      expect(w.classList.contains('zentriert')).toBe(false);
+      expect(w.style.transform).toBe(`translate(${BREITE / 2}px, ${HOEHE / 2}px)`);
+    });
   });
 
   it('ersetzt mit Lichtpunkt die Glyphe und nimmt dessen Radius als Trefferscheibe', () => {

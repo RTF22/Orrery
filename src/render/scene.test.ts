@@ -157,6 +157,14 @@ describe('buildScene — Bahnlinien', () => {
         .update(2451545.0, 0.016, mitKamera({ mode: 'geozentrisch', targetId: 'mars' }));
       expect(letzteRadien()).toBeNull();
     });
+
+    it('meldet der Beschriftung die Himmelsansicht', () => {
+      const szene = buildScene(fakeContext(), overlay, (k) => k);
+      szene.update(2451545.0, 0.016, DEFAULT_STATE);
+      expect(labelsUpdateSpion.mock.lastCall?.[6]).toBe(false);
+      szene.update(2451545.0, 0.016, mitKamera({ mode: 'geozentrisch', targetId: 'mars' }));
+      expect(labelsUpdateSpion.mock.lastCall?.[6]).toBe(true);
+    });
   });
 });
 

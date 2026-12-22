@@ -294,7 +294,7 @@ export function buildScene(
       // vor dem nächsten Animationsframe, sodass Kennung und Tabelle hier
       // nie auseinanderlaufen.
       labels.update(
-        eintraege, ctx.camera, state.display.labels, state.display.markers, state.ui.language, hover,
+        eintraege, ctx.camera, state.display.labels, state.display.markers, state.ui.language, hover, himmel,
       );
 
       // Treffer erst nach dem Projizieren; die Hervorhebung folgt im nächsten
