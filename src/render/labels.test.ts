@@ -5,7 +5,7 @@ import {
 import * as THREE from 'three';
 import {
   apparentRadiusPixels, needsMarker, MARKER_MIN_PIXEL, zeigeLabel, LABEL_MIN_PIXEL_MOND,
-  createLabelOverlay, projectToScreen, nameLage,
+  createLabelOverlay, projectToScreen, nameLage, istVerdeckt,
 } from './labels';
 import type { LabelEintrag } from './labels';
 
@@ -72,6 +72,29 @@ describe('nameLage', () => {
     expect(nameLage({ x: 500, y: 900 }, 100, 1000, false)).toEqual({ x: 500, y: 774, art: 'ueber' });
     expect(nameLage({ x: 500, y: 500 }, 600, 1000, false)).toBeNull();
     expect(nameLage({ x: 500, y: 500 }, 600, 1000, true)).toEqual({ x: 500, y: 974, art: 'unter' });
+  });
+});
+
+describe('istVerdeckt', () => {
+  const kugel = [{ id: 'a', mitte: { x: 0, y: 0, z: -10 }, radius: 2 }];
+
+  it('erkennt einen Punkt hinter der Kugel', () => {
+    expect(istVerdeckt({ x: 0, y: 0, z: -30 }, 'b', kugel)).toBe(true);
+  });
+
+  it('lässt Punkte davor, daneben und hinter der Kamera sichtbar', () => {
+    expect(istVerdeckt({ x: 0, y: 0, z: -5 }, 'b', kugel)).toBe(false);
+    expect(istVerdeckt({ x: 10, y: 0, z: -30 }, 'b', kugel)).toBe(false);
+    expect(istVerdeckt({ x: 0, y: 0, z: 30 }, 'b', kugel)).toBe(false);
+  });
+
+  it('verdeckt den eigenen Körper nie', () => {
+    expect(istVerdeckt({ x: 0, y: 0, z: -30 }, 'a', kugel)).toBe(false);
+  });
+
+  it('zählt eine Kugel nicht, in der die Kamera steht', () => {
+    const umKamera = [{ id: 'a', mitte: { x: 0, y: 0, z: -1 }, radius: 2 }];
+    expect(istVerdeckt({ x: 0, y: 0, z: -30 }, 'b', umKamera)).toBe(false);
   });
 });
 
@@ -405,6 +428,62 @@ describe('createLabelOverlay — Rang vor Tiefe (Flackern bei Mondüberlappung)'
       expect(w.hidden).toBe(false);
       expect(w.classList.contains('zentriert')).toBe(false);
       expect(w.style.transform).toBe(`translate(${BREITE / 2}px, ${HOEHE / 2}px)`);
+    });
+  });
+
+  describe('verdeckte Körper', () => {
+    // Jupiter mit 100 Pixeln Radius, Io dahinter auf derselben Blickachse.
+    const jupiter = () => koerper('jupiter', 'body.jupiter.name', false, 1000, 100);
+    const dahinter = (px: number) => koerper('io', 'body.io.name', true, 2000, px);
+
+    it.each([1, 20])('lässt bei %i px Name, Glyphe und Trefferscheibe weg', (px) => {
+      const { overlay, container } = baueOverlay();
+      overlay.update([jupiter(), dahinter(px)], testKamera(), true, true, 'de');
+      expect(wrapperVon(container, 'Io')).toBeUndefined();
+      expect(overlay.namensRechtecke().map((r) => r.id)).toEqual(['jupiter']);
+      expect(overlay.trefferScheiben().map((s) => s.id)).toEqual(['jupiter']);
+    });
+
+    it('blendet einen schon gezeigten Körper aus und wieder ein', () => {
+      const { overlay, container } = baueOverlay();
+      const io = dahinter(1);
+      const daneben = { ...io, renderPos: { x: 600, y: 0, z: -2000 } };
+      const sichtbar = () => !(wrapperVon(container, 'Io')?.hidden ?? true);
+      overlay.update([jupiter(), daneben], testKamera(), true, true, 'de');
+      expect(sichtbar()).toBe(true);
+      overlay.update([jupiter(), io], testKamera(), true, true, 'de');
+      expect(sichtbar()).toBe(false);
+      overlay.update([jupiter(), daneben], testKamera(), true, true, 'de');
+      expect(sichtbar()).toBe(true);
+    });
+
+    it('behält den Namen unter dem Zeiger, ohne Glyphe und Trefferscheibe', () => {
+      const { overlay, container } = baueOverlay();
+      overlay.update([jupiter(), dahinter(1)], testKamera(), true, true, 'de', 'io');
+      const w = wrapperVon(container, 'Io')!;
+      expect(w.hidden).toBe(false);
+      expect(w.querySelector<HTMLElement>('.koerper-name')!.hidden).toBe(false);
+      expect(w.querySelector<HTMLElement>('.koerper-glyphe')!.hidden).toBe(true);
+      expect(overlay.trefferScheiben().map((s) => s.id)).toEqual(['jupiter']);
+    });
+
+    it('lässt dem Planeten Name und Trefferscheibe, wenn ein kleinerer Mond vor seiner Mitte steht', () => {
+      const { overlay } = baueOverlay();
+      overlay.update([jupiter(), koerper('io', 'body.io.name', true, 500, 20)], testKamera(), true, true, 'de');
+      expect(overlay.namensRechtecke().map((r) => r.id)).toContain('jupiter');
+      expect(overlay.trefferScheiben().map((s) => s.id).sort()).toEqual(['io', 'jupiter']);
+    });
+
+    it('bleibt in der Himmelsansicht unverändert', () => {
+      const { overlay } = baueOverlay();
+      overlay.update([jupiter(), dahinter(1)], testKamera(), true, true, 'de', null, true);
+      expect(overlay.trefferScheiben().map((s) => s.id).sort()).toEqual(['io', 'jupiter']);
+    });
+
+    it('zählt einen ausgeblendeten Körper nicht als Verdecker', () => {
+      const { overlay } = baueOverlay();
+      overlay.update([{ ...jupiter(), sichtbar: false }, dahinter(1)], testKamera(), true, true, 'de');
+      expect(overlay.trefferScheiben().map((s) => s.id)).toEqual(['io']);
     });
   });
 
