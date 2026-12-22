@@ -13,7 +13,7 @@ Jede Etappe folgt demselben Aufbau: **Ziel** nennt die Absicht zu Beginn,
 **Ergebnis** die am Ende gemessenen Kennzahlen, **Fehler und Korrekturen** die im
 Material verzeichneten Fälle samt der Prüfung, die sie fing, und **Tokens** den
 Sprachmodell-Verbrauch der Etappe. Die Zahlen bis zum Abschnitt „Weg zur Domain“ haben
-den Stichtag 25.09.2026; die fünf Etappen danach führen den Bericht bis zum 22.12.2026
+den Stichtag 25.09.2026; die sechs Etappen danach führen den Bericht bis zum 22.12.2026
 fort, ohne Tokenbilanz (Grund im [Anhang](#anhang-tokens)). Die Kürzel in Klammern und unter **Commits** sind
 Commits im Repository `RTF22/Orrery` und lassen sich mit `git show <Kürzel>`
 nachschlagen. Wo ein Screenshot zur Etappe passt, steht er direkt darunter, mit
@@ -46,7 +46,8 @@ beziehungsweise Phase 4d.
 21. [Nach dem Start: Finsternisse](#finsternisse)
 22. [Nach dem Start: Doku-Seiten mit Farbschema und Vorlesen](#doku-seiten)
 23. [Nach dem Start: Gestaltung](#gestaltung)
-24. [Anhang: Tokenbilanz](#anhang-tokens)
+24. [Nach dem Start: Sonnenfinsternis vom Boden](#sonnenfinsternis-boden)
+25. [Anhang: Tokenbilanz](#anhang-tokens)
 
 <a id="idee"></a>
 ## Die Idee (11.09.2026)
@@ -909,7 +910,8 @@ stiegen von 5845 auf 6149, der Hauptchunk von 1 592,53 kB auf 1 631,29 kB.
 ![Die totale Sonnenfinsternis vom 12.08.2026 um 17:25 Uhr UTC: Der Kernschatten liegt am Ende der Zentrallinie über dem Norden Grönlands, eine gelbe Linie umrandet das Finsternisgebiet.](bilder/entstehung/sonnenfinsternis.jpg)
 
 Das Bild entstand am 22.12.2026; Oberfläche und Erde zeigen deshalb schon den Stand der
-Etappe [Gestaltung](#gestaltung).
+Etappe [Gestaltung](#gestaltung). Inzwischen ist dies die zweite Ansicht; eine Sonnenfinsternis
+beginnt [am Boden](#sonnenfinsternis-boden).
 
 **Fehler und Korrekturen:** Der lehrreichste Fall betraf die Prüfung selbst. Die
 Sichtprüfung hatte den Kernschatten bestätigt, allerdings an einer grau eingefärbten Erde
@@ -1007,6 +1009,48 @@ danach sofort hätte anspringen können — gefangen durch die Schlussprüfung (
 **Commits:** 56, von `06157b3` (10:46 Uhr) bis zur Abnahme `006e18b` (19:11 Uhr),
 einschließlich des Plans für die Fortsetzung dieser Chronik.
 
+<a id="sonnenfinsternis-boden"></a>
+## Nach dem Start: Sonnenfinsternis vom Boden (22.12.2026)
+
+**Ziel:** Wer eine Sonnenfinsternis ansieht, soll auf der Erde stehen und sie in rund einer
+Minute erleben. Die Ansicht aus dem All stimmte auf Bruchteile einer Minute, doch Jens
+Fricke fand schon am 03.10.2026, dass sie trotz richtiger Rechnung nicht gut aussieht.
+
+**Entscheidungen:** Damit kehrte sich eine Festlegung vom 02.10.2026 um, nach der der Blick
+aus dem All kommt und nicht vom Standort eines Beobachters. Jens wählte nun den Blick vom
+Boden, automatisch am besten Ort, und wünschte sich einen realistischen Diamantring. Die
+übrigen Entscheidungen übertrug er. Der Entwurf setzte die Kamera nicht auf die Erdkugel
+der 3D-Szene, weil dort Himmel und Horizont fehlen, sondern zeichnet ein eigenes Bild aus
+den Richtungen, die für den Ort gerechnet werden. Der Blick aus dem All bleibt als zweite
+Ansicht (Taste B).
+
+**Ergebnis:** In 65 Sekunden schiebt sich der Mond vor die Sonne, die Landschaft wird fahl,
+der Diamantring steht rund drei Sekunden am Mondrand, dann folgen Korona, Planeten und ein
+Dämmerring am Horizont, zuletzt der zweite Diamantring und der Tag. Um den Diamantring läuft
+die Zeit nur rund doppelt so schnell wie in Wirklichkeit, sonst im Zeitraffer. Bei neun totalen und ringförmigen Finsternissen von
+2024 bis 2030 weicht die Dauer der Totalität oder Ringphase am besten Ort höchstens 0,2
+Sekunden von den Tafeln der NASA ab. Erfunden sind die Landschaft, die Form der Korona und
+die Zacken des Mondrands, aus denen die Lichtperlen entstehen. Die Tests stiegen von 6747
+auf 6967, der Hauptchunk von 1 676,02 kB auf 1 713,83 kB.
+
+![Der Diamantring der totalen Sonnenfinsternis vom 12.08.2026 vom Boden aus: ein gleißender Punkt links am Mondrand, ringsum die strahlige Korona.](bilder/entstehung/sonnenfinsternis-diamantring.jpg)
+![Dieselbe Finsternis in der Totalität: die verdunkelte Sonne mit Jupiter und Merkur am tiefblauen Himmel, darunter ein orangefarbener Dämmerring über dunklen Hügeln.](bilder/entstehung/sonnenfinsternis-boden.jpg)
+
+**Fehler und Korrekturen:** Mit den Radien, die Orrery sonst für Sonne und Mond verwendet,
+dauerte die Totalität bis zu 4,8 Sekunden zu lang und die Ringphase bis zu 6,6 Sekunden zu
+kurz; der Vergleich mit der NASA zeigte es, und die Bodenansicht rechnet seither mit den
+in der Finsternisrechnung üblichen Radien (Commit `0041aba`). Eine Prüfung des Codes fand
+13 weitere Mängel; zwölf wurden behoben (Commit `1b715c1`), einer blieb bewusst: Wer am
+Gerät weniger Bewegung einstellt, sieht harte Schnitte. Wer nach dem Ende ins All
+wechselte, sah den Schatten fast stillstehen, weil das auslaufende Tempo der Bodenansicht
+weitergalt: 7,1 statt 274 Sekunden je Sekunde. Und wer die Uhr über das Ende hinaus laufen
+ließ, hatte acht Stunden später einen taghellen Himmel, obwohl die Sonne 9,3° unter dem
+Horizont stand. Eine Vermutung aus der Nachprüfung bestätigte erst die Messung: In einem
+eingebetteten Fenster überlappten zwei Bedienelemente auf 75 mal 26 Pixeln (Commit
+`8f1f239`).
+
+**Commits:** 11, von `d7265b8` (20:56 Uhr) bis `38b8ef0` (22:11 Uhr).
+
 <a id="anhang-tokens"></a>
 ## Anhang: Tokenbilanz
 
@@ -1075,7 +1119,7 @@ Cache-Lesen je Tag als eigene Reihe — je Etappe rund Faktor 100 bis 300 über 
 Ausgabe (siehe Tabellen oben); erst die eigene Achse hält den Verlauf der Ausgabe
 daneben überhaupt noch sichtbar.
 
-**Nach dem Stichtag:** Für die Zeit danach — die fünf Etappen ab
+**Nach dem Stichtag:** Für die Zeit danach — die sechs Etappen ab
 [Veröffentlichung, Links und Einbettung](#veroeffentlichung) — gibt es keine
 Tokenbilanz. Die lokalen Protokolle sind für diesen Zeitraum nicht vollständig
 erhalten, und eine Schätzung wäre keine Messung.

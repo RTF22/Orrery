@@ -13,7 +13,7 @@ Every stage follows the same structure: **Goal** names the intent at the outset,
 figures measured at the end, **Errors and Corrections** the cases recorded in the material
 along with the review that caught them, and **Tokens** the stage's language-model
 consumption. All figures up to the section "Path to the Domain" have a cut-off date of
-25 September 2026; the five stages after it carry the account on to 22 December 2026,
+25 September 2026; the six stages after it carry the account on to 22 December 2026,
 without token figures (for the reason, see the [appendix](#anhang-tokens)).
 The short hashes in parentheses and under **Commits** are commits in the
 `RTF22/Orrery` repository and can be looked up with `git show <hash>`. Where a screenshot
@@ -46,7 +46,8 @@ with phase 4c and phase 4d respectively.
 21. [After the Launch: Eclipses](#finsternisse)
 22. [After the Launch: Colour Scheme and Read-Aloud for These Pages](#doku-seiten)
 23. [After the Launch: Redesign](#gestaltung)
-24. [Appendix: Token Balance](#anhang-tokens)
+24. [After the Launch: A Solar Eclipse from the Ground](#sonnenfinsternis-boden)
+25. [Appendix: Token Balance](#anhang-tokens)
 
 <a id="idee"></a>
 ## The Idea (11 September 2026)
@@ -870,7 +871,8 @@ from 1,592.53 kB to 1,631.29 kB.
 ![The total solar eclipse of 12 August 2026 at 17:25 UTC, with the German interface: the umbra lies at the end of the central line over northern Greenland, and a yellow line outlines the area of visibility.](bilder/entstehung/sonnenfinsternis.jpg)
 
 The picture was taken on 22 December 2026; its interface and its Earth therefore already
-show the state of the [Redesign](#gestaltung) stage.
+show the state of the [Redesign](#gestaltung) stage. This is now the second view; a solar
+eclipse begins [on the ground](#sonnenfinsternis-boden).
 
 **Errors and Corrections:** The most instructive case concerned the checking itself. The
 visual check had confirmed the umbra, but on an Earth coloured grey and without fill
@@ -967,6 +969,48 @@ started the moment the film ended — caught by the final review (commit `a4f016
 **Commits:** 56, from `06157b3` (10:46) to the acceptance report `006e18b` (19:11),
 including the plan for continuing this chronicle.
 
+<a id="sonnenfinsternis-boden"></a>
+## After the Launch: A Solar Eclipse from the Ground (22 December 2026)
+
+**Goal:** Anyone watching a solar eclipse should stand on the Earth and experience it in
+about a minute. The view from space was correct to within fractions of a minute, but as
+early as 3 October 2026 Jens Fricke found that, for all its accuracy, it did not look good.
+
+**Decisions:** This reversed a choice made on 2 October 2026, by which the view was to come
+from space and not from an observer's location. Jens now chose the view from the ground,
+automatically at the best place, and asked for a realistic diamond ring. He delegated the
+remaining decisions. The design did not put the camera on the globe of the 3D scene, which
+has neither sky nor horizon; instead, it draws a picture of its own from the directions
+computed for that place. The view from space remains as a second view (B key).
+
+**Result:** Within 65 seconds the Moon moves in front of the Sun, the landscape turns pale,
+and the diamond ring stands at the Moon's edge for about three seconds; then come the
+corona, planets, and a ring of twilight along the horizon, and finally the second diamond
+ring and daylight. Around the diamond ring, time runs only about twice as fast as in reality, elsewhere in
+fast motion. For
+nine total and annular eclipses from 2024 to 2030, the duration of totality or annularity
+at the best place differs from NASA's tables by at most 0.2 seconds. The landscape, the
+shape of the corona, and the jagged edge of the Moon that produces the beads of light are
+invented. Tests rose from 6,747 to 6,967, the main chunk from 1,676.02 kB to 1,713.83 kB.
+
+![The diamond ring of the total solar eclipse of 12 August 2026 seen from the ground, with the German interface: a dazzling point on the left edge of the Moon, surrounded by the streaming corona.](bilder/entstehung/sonnenfinsternis-diamantring.jpg)
+![The same eclipse during totality: the darkened Sun with Jupiter and Mercury in a deep blue sky, below it an orange ring of twilight above dark hills.](bilder/entstehung/sonnenfinsternis-boden.jpg)
+
+**Errors and Corrections:** With the radii Orrery otherwise uses for the Sun and the Moon,
+totality lasted up to 4.8 seconds too long and annularity up to 6.6 seconds too short; the
+comparison with NASA revealed it, and the view from the ground has since used the radii
+customary in eclipse computation (commit `0041aba`). A code review found 13 further
+defects; twelve were fixed (commit `1b715c1`), one was kept on purpose: anyone who sets
+their device to reduced motion sees hard cuts. Anyone switching to space after the end saw
+the shadow almost standing still, because the view from the ground was slowing to a halt
+and its pace still applied: 7.1 instead of 274 seconds per second. And anyone letting the
+clock run on past the end had a bright daytime sky eight hours later, although the Sun was
+9.3° below the horizon. One suspicion raised by the follow-up review was confirmed only by
+measuring: in an embedded window, two controls overlapped by 75 by 26 pixels (commit
+`8f1f239`).
+
+**Commits:** 11, from `d7265b8` (20:56) to `38b8ef0` (22:11).
+
 <a id="anhang-tokens"></a>
 ## Appendix: Token Balance
 
@@ -1036,7 +1080,7 @@ cache-read count per day as a separate series — per stage, roughly a factor of
 to 300 above the output (see the tables above); only this separate axis keeps the
 course of the output visible at all alongside it.
 
-**After the cut-off date:** For the period since then — the five stages from
+**After the cut-off date:** For the period since then — the six stages from
 [Publication, Links, and Embedding](#veroeffentlichung) onwards — there is no token
 balance. The local logs for that period have not survived in full, and an estimate
 would not be a measurement.

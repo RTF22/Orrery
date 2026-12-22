@@ -64,7 +64,9 @@ of 25 September 2026 is already included in the first table.
 | 3 October 2026 | Eclipses, teaching texts updated | — | 23 |
 | 10 October 2026 | These pages: colour scheme, read-aloud | — | 18 |
 | 11 October 2026 | These pages: correction | — | 1 |
-| 22 December 2026 | Redesign | — | 56 |
+| 22 December 2026, until 19:11 | Redesign | — | 56 |
+| 22 December 2026, until 20:43 | These pages continued, follow-up work on the redesign | — | 18 |
+| 22 December 2026, from 20:56 | A solar eclipse from the ground | — | 11 |
 
 ## 3. Phases
 
@@ -316,7 +318,7 @@ has run under <https://orrery3d.de>, uploaded via FTPS; the older address
 <a id="nach-dem-start"></a>
 ## 9. After the Launch
 
-With its own domain the site was online, but not finished. Five stages followed. The routine stayed
+With its own domain the site was online, but not finished. Six stages followed. The routine stayed
 the same: Jens Fricke set goals and direction and signed off the results; Claude Code drafted,
 implemented, and checked.
 
@@ -378,6 +380,21 @@ sees a camera flight through the solar system.
 Making things prettier can break them too: the smoothed edges darkened the asteroid belts by almost a
 third, which only a brightness measurement revealed. [Chronicle](chronik.en.md#gestaltung)
 
+### Beneath the Moon's Shadow
+
+The shadow on the globe was computed correctly, but Jens did not find it beautiful. So he reversed
+his own decision: a solar eclipse now begins on the ground, at the best place on Earth. Within
+65 seconds the light turns pale, the diamond ring blazes at the Moon's edge, and then the corona and
+the planets stand in a dark sky. The length of totality agrees with NASA's tables to within
+0.2 seconds; the hills and the corona are invented. The view from space is still one key press away.
+
+![The diamond ring from the ground, with the German interface: a dazzling point at the Moon's edge, surrounded by the corona.](bilder/entstehung/sonnenfinsternis-diamantring.jpg)
+![Totality: the darkened Sun, Jupiter, and Mercury above an orange ring of twilight.](bilder/entstehung/sonnenfinsternis-boden.jpg)
+
+Here too, the first attempt was not accurate enough. With the usual radii of the Sun and the Moon,
+totality lasted up to 4.8 seconds too long; only the comparison with NASA revealed it.
+[Chronicle](chronik.en.md#sonnenfinsternis-boden)
+
 ## 10. Key Figures
 
 As of 25 September 2026:
@@ -393,9 +410,10 @@ As of 25 September 2026:
 - **Textures** in several tiers (KTX2); the Milky Way map alone in three tiers, from 59,941 bytes
   (1k) through 1,069,543 bytes (2k) to 30,310,600 bytes (8k).
 
-As of 22 December 2026, including the eclipses and the redesign:
+As of 22 December 2026, including the eclipses, the redesign, and the view from the ground:
 
-- **276 further commits** on eleven calendar days, counted up to the acceptance of the redesign.
-- **6,747 tests** in 188 test files, main chunk 1,676.02 kB (gzip 472.04 kB).
+- **305 further commits** on eleven calendar days, counted up to the acceptance report for the solar
+  eclipse from the ground, without merges.
+- **6,967 tests** in 194 test files, main chunk 1,713.83 kB (gzip 486.72 kB).
 - **763 academic publications** in the literature catalogue and 92 curated source cards.
 - **20 cinema scenes** and 36 eclipses from 2026 to 2035.

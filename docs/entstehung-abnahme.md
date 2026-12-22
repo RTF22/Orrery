@@ -457,3 +457,15 @@ die Zeit nach dem 25.09.2026 weiter (fünf Etappen, fünf neue Bilder).
 - **Gebaute Seiten:** vier Seiten in 1440×900 dunkel und 412×892 hell: alle Bilder geladen, kein Überlauf, Konsole
   leer. Überschriften stehen am Handy nach einem Sprung jetzt unter dem Knopf „Inhalt“.
 - **Offen:** Durchsicht durch Jens.
+
+### Nachtrag Sonnenfinsternis vom Boden (22.12.2026)
+
+Überblick, Chronik und beide READMEs beschreiben jetzt auch die Bodenansicht (sechste Etappe, zwei neue Bilder). Die
+Kennzahlen gelten bis `38b8ef0`: 305 Commits nach dem Stichtag ohne Zusammenführungen, 6967 Tests in 194 Dateien.
+
+- **Fachprüfung:** zwei kleine Befunde, behoben; Zahlen Deutsch gegen Englisch gleich.
+- **Gebaute Seiten:** vier Seiten in 1440×900 dunkel und 412×892 hell: alle Bilder geladen, kein Überlauf, keine toten
+  Sprungziele, Konsole leer.
+- **Standzeile im laufenden Ablauf** (2026, 633 Stichproben): wechselt am zweiten und dritten Kontakt zwischen „Partielle
+  Phase“ und „Totalität“; Abweichungen nur bis zum nächsten Takt von 0,25 s. Konsole ohne Fehler.
+- **Offen:** Durchsicht durch Jens.

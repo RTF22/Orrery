@@ -73,7 +73,8 @@ planets.
   with Kirkwood gaps, the Kuiper belt, a star catalogue and the Milky Way at its true position.
 - Shadows: moon shadows on planets, ring shadows, the blood moon; the cinema scene *Lunar eclipse*
   jumps to the next real eclipse.
-- Eclipses: all solar eclipses (penumbra region on the Earth, for central ones also the central line) and the total and
+- Eclipses: all solar eclipses, seen from the best place on the ground (total ones with diamond ring and corona) or from
+  space (penumbra region on the Earth, for central ones also the central line), and the total and
   partial lunar eclipses of 2026–2035 in the *Events* tool (key K) with a timed playback and a
   page at <https://orrery3d.de/ereignisse/>; links such as `https://orrery3d.de/#event=sofi-2027-08-02`.
 - View from Earth: the sky as seen from the centre of the Earth (key G), with the planets' tracks over one year,

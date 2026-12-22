@@ -75,7 +75,8 @@ der Planeten.
   ihrer wahren Lage.
 - Schatten: Mondschatten auf Planeten, Ringschatten, Blutmond; die Kinoszene *Mondfinsternis*
   springt zur nächsten echten Finsternis.
-- Finsternisse: alle Sonnenfinsternisse (Halbschattengebiet auf der Erde, bei zentralen auch die Zentrallinie) und die
+- Finsternisse: alle Sonnenfinsternisse, vom Boden am besten Ort (totale mit Diamantring und Korona) oder aus dem All
+  (Halbschattengebiet auf der Erde, bei zentralen auch die Zentrallinie), und die
   totalen und partiellen Mondfinsternisse 2026–2035 im Werkzeug *Ereignisse* (Taste K) mit
   Zeitraffer-Ablauf und einer Webseite unter <https://orrery3d.de/ereignisse/>; Links wie
   `https://orrery3d.de/#event=sofi-2027-08-02`.

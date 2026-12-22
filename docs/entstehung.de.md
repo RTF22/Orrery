@@ -64,7 +64,9 @@ Nach dem Stichtag ging es in größeren Abständen weiter. Einen der 13 Commits 
 | 03.10.2026 | Finsternisse, Lehrtexte nachgeführt | — | 23 |
 | 10.10.2026 | Doku-Seiten: Farbschema, Vorlesen | — | 18 |
 | 11.10.2026 | Doku-Seiten: Korrektur | — | 1 |
-| 22.12.2026 | Gestaltung | — | 56 |
+| 22.12.2026, bis 19:11 Uhr | Gestaltung | — | 56 |
+| 22.12.2026, bis 20:43 Uhr | Diese Seiten fortgeschrieben, Nacharbeiten zur Gestaltung | — | 18 |
+| 22.12.2026, ab 20:56 Uhr | Sonnenfinsternis vom Boden | — | 11 |
 
 ## 3. Phasen
 
@@ -322,7 +324,7 @@ die Symbole zogen deshalb in einen eigenen Ordner um. Seither läuft die Seite u
 <a id="nach-dem-start"></a>
 ## 9. Nach dem Start
 
-Mit der Domain war die Seite erreichbar, fertig war sie nicht. Fünf Etappen folgten. Der Ablauf
+Mit der Domain war die Seite erreichbar, fertig war sie nicht. Sechs Etappen folgten. Der Ablauf
 blieb derselbe: Jens Fricke gab Ziel und Richtung vor und nahm ab, Claude Code entwarf, setzte um
 und prüfte.
 
@@ -382,6 +384,21 @@ Funktion. Die Erde bekam Wolken, Stadtlichter und Meeresglanz, und wer die Seite
 Schöner heißt nicht gleich richtig: Die geglätteten Kanten dunkelten die Asteroidengürtel um fast
 ein Drittel ab, was erst eine Helligkeitsmessung zeigte. [Chronik](chronik.de.md#gestaltung)
 
+### Unter dem Mondschatten
+
+Der Schatten auf der Erdkugel war richtig gerechnet, aber Jens fand ihn nicht schön. Also drehte
+er die eigene Vorgabe um: Eine Sonnenfinsternis beginnt nun am Boden, am besten Ort der Erde. In
+65 Sekunden wird das Licht fahl, am Mondrand gleißt der Diamantring, dann stehen Korona und Planeten
+am dunklen Himmel. Wie lange die Totalität dauert, stimmt mit den Tafeln der NASA auf 0,2 Sekunden
+überein; Hügel und Korona sind erfunden. Der Blick aus dem All bleibt einen Tastendruck entfernt.
+
+![Der Diamantring vom Boden aus: ein gleißender Punkt am Mondrand, ringsum die Korona.](bilder/entstehung/sonnenfinsternis-diamantring.jpg)
+![Die Totalität: verdunkelte Sonne, Jupiter und Merkur über einem orangefarbenen Dämmerring.](bilder/entstehung/sonnenfinsternis-boden.jpg)
+
+Genau genug war auch hier nicht der erste Versuch. Mit den gewohnten Radien von Sonne und Mond
+dauerte die Totalität bis zu 4,8 Sekunden zu lang; erst der Vergleich mit der NASA zeigte es.
+[Chronik](chronik.de.md#sonnenfinsternis-boden)
+
 ## 10. Kennzahlen
 
 Stand 25.09.2026:
@@ -397,10 +414,10 @@ Stand 25.09.2026:
 - **Texturen** in mehreren Stufen (KTX2); die Milchstraßenkarte allein in drei Stufen von
   59 941 Bytes (1k) über 1 069 543 Bytes (2k) bis 30 310 600 Bytes (8k).
 
-Stand 22.12.2026, Finsternisse und Gestaltung eingeschlossen:
+Stand 22.12.2026, Finsternisse, Gestaltung und Bodenansicht eingeschlossen:
 
-- **276 weitere Commits** an elf Kalendertagen, gezählt bis zur Abnahme der
-  Gestaltung.
-- **6747 Tests** in 188 Testdateien, Hauptchunk 1 676,02 kB (gzip 472,04 kB).
+- **305 weitere Commits** an elf Kalendertagen, gezählt bis zum Abnahmeprotokoll der
+  Sonnenfinsternis vom Boden, ohne Zusammenführungen.
+- **6967 Tests** in 194 Testdateien, Hauptchunk 1 713,83 kB (gzip 486,72 kB).
 - **763 Fachpublikationen** im Literaturkatalog und 92 kuratierte Quellenkarten.
 - **20 Kinoszenen** und 36 Finsternisse von 2026 bis 2035.
