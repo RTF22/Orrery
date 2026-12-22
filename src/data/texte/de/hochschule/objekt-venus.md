@@ -300,7 +300,7 @@ als die bisherigen Missionen ([Widemann et al. 2023](literatur:widemann-2023)).
   [Albedo und Helligkeit](thema:photometrie) für alle Planeten belegt. Nach dem dort hergeleiteten
   Streumodell (Lambert-Kugel mal Fresnel-Faktor, Materialrauheit 1) erscheint eine Kugel dieser Albedo
   im Bild bei voller Phase ohne Nachtseitenfüllung mit $0{,}640\cdot 0{,}689 = 0{,}441$, mit Füllung
-  mit $0{,}890\cdot 0{,}689 = 0{,}613$, als Bond-Albedo-Analog mit $0{,}955\cdot 0{,}689 = 0{,}658$ –
+  mit $0{,}760\cdot 0{,}689 = 0{,}524$, als Bond-Albedo-Analog mit $0{,}955\cdot 0{,}689 = 0{,}658$ –
   keine dieser Zahlen ist selbst eine Albedo. Bei der echten Venus liegt die gemessene Bond-Albedo mit
   0,76 sogar **über** der geometrischen Albedo, weil die Wolken das Licht stark nach vorn streuen
   ([Mallama und Hilton 2018](literatur:mallama-2018)); Orrerys immer gleiche geometrische Streuung
@@ -308,9 +308,10 @@ als die bisherigen Missionen ([Widemann et al. 2023](literatur:widemann-2023)).
   trifft die reale Venus damit in der Richtung falsch, nicht nur im Betrag.
 - **Textur:** Die Bilddatei zeigt nach `ASSETS.md` die von Magellans Radar abgeleitete,
   falschfarbenkodierte Oberflächenkarte, nicht die Wolkendecke, die ein Beobachter im sichtbaren
-  Licht tatsächlich allein zu sehen bekäme. Weder Atmosphäre noch Streulicht noch Treibhauseffekt
-  gehen in die Darstellung ein; `render/bodies.ts` kennt für keinen Körper eine eigene
-  Atmosphärenschicht.
+  Licht tatsächlich allein zu sehen bekäme. Von der Atmosphäre zeigt Orrery nur einen blassgelben
+  Schimmer am Rand (`render/atmosphaeren.ts`), 182 km hoch und damit überhöht; er ist gestaltet,
+  nicht aus Streulicht gerechnet, und verdeckt die Oberflächenkarte nicht. Wolkendecke und
+  Treibhauseffekt gehen in die Darstellung nicht ein.
 - **Datenblock:** Masse, $GM$ und Volumenmittelradius entsprechen dem NSSDC-Faktenblatt
   ([NSSDC Venus Fact Sheet](quelle:nssdc-venus)). Das Modell-$GM$ aus CODATA-$G$ mal Katalogmasse
   ergibt $324858{,}2\,\mathrm{km^3\,s^{-2}}$, nur 0,0006 % unter dem gemessenen
@@ -324,4 +325,4 @@ als die bisherigen Missionen ([Widemann et al. 2023](literatur:widemann-2023)).
   bei allen Körpern unverändert nur mit `sizeScale` skaliert.
 - Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

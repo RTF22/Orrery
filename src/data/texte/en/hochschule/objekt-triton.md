@@ -254,15 +254,15 @@ Neptune's own raw versus corrected pole (noted in a comment in `neptun-monde.ts`
 Triton's own, again slightly different pole.
 
 Albedo 0.72 is normalised to the catalogue albedo like every body
-([Albedo and Brightness](thema:photometrie)); Orrery's renderer has no concept of atmospheres, haze
-or geysers – Triton appears as a sharply bounded, directly lit sphere with the Voyager 2 mosaic
-texture (`ASSETS.md`), whose unlit northern hemisphere at the time of the flyby stayed unexposed and
-appears black in the model. As a satellite (`isSatellite`, with `parent` set to Neptune, not the
-Sun), Triton's orbital radius around Neptune scales, like its own radius and Neptune's, with
-`sizeScale`, not with the distance compression applied to the planets' own orbits
-(`scaledPositionAt`, [Limits of the Model](thema:modell)). The scene
-[Triton's Retrograde Orbit](szene:triton-rueckwaerts) shows the strongly inclined, retrograde orbital
-ellipse from a perspective in which Triton itself no longer carries a label, owing to the camera
-distance – the subject is the orbit, not a close view of the moon.
+([Albedo and Brightness](thema:photometrie)); Orrery draws neither atmosphere nor haze nor geysers
+for Triton – it appears as a sharply bounded, directly lit sphere with the Voyager 2 mosaic texture
+(`ASSETS.md`), whose unlit northern hemisphere at the time of the flyby stayed unexposed and appears
+black in the model. As a satellite (`isSatellite`, with `parent` set to Neptune, not the Sun),
+Triton's orbital radius around Neptune scales, like its own radius and Neptune's, with `sizeScale`,
+not with the distance compression applied to the planets' own orbits (`scaledPositionAt`,
+[Limits of the Model](thema:modell)). The scene
+[Triton's Retrograde Orbit](szene:triton-rueckwaerts) shows the strongly inclined, retrograde
+orbital ellipse from a perspective in which Triton itself no longer carries a label, owing to the
+camera distance – the subject is the orbit, not a close view of the moon.
 
-*As of September 2026*
+*As of December 2026*

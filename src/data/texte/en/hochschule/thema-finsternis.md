@@ -363,11 +363,12 @@ around the planet's equinoxes.
   the Eddington approximation a small body in front of the disc centre would block 25 % more light
   than its area, at the limb only half. For a central annular eclipse at mean apogee the model leaves
   15.1 % of the light, with Eddington limb darkening it would be 10.5 %.
-- **Colour:** only the Earth carries an umbral colour. Orrery sets the umbra of a moon without a
-  colour entry of its own to black; the fill light laid over the whole sphere is then dimmed only on
-  the day side of the shadowed body. The shadow of Jupiter or Saturn on a moon, by contrast, stays
-  colour-neutral and merely darkens. The shadow factor itself acts on the direct light, not on the
-  fill light. All of this applies only with the "Shadows" switch on and the shadow
-  caster visible. Further simplifications: [limits of the model](thema:modell).
+- **Colour:** only the Earth carries an umbral colour; it tints the Moon's fill light and doubles
+  it. Orrery sets the umbra of a moon without a colour entry of its own to black; the fill light
+  laid over the whole sphere is then dimmed only on the day side of the shadowed body. The shadow of
+  Jupiter or Saturn on a moon, by contrast, stays colour-neutral and merely darkens. The shadow
+  factor itself acts on the direct light, not on the fill light. All of this applies only with the
+  "Shadows" switch on and the shadow caster visible. Further simplifications:
+  [limits of the model](thema:modell).
 
-*As of October 2026*
+*As of December 2026*

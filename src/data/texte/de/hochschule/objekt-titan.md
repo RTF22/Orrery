@@ -293,12 +293,13 @@ Länge insgesamt rund 175 km zurücklegen.
   getroffen, und wird wie bei jedem Körper auf die Katalogalbedo normiert
   ([Albedo und Helligkeit](thema:photometrie)). Die Textur ist eine aus Cassini-RADAR- und
   Infrarotaufnahmen zusammengesetzte Oberflächenkarte (`ASSETS.md`) – eine Ansicht, die im
-  sichtbaren Licht wegen des in diesem Text
-  beschriebenen Dunstes real nie zu sehen ist. Orrerys Renderer kennt darüber hinaus keine
-  Atmosphären- oder Dunstschicht: In `render/` gibt es kein solches Modul, Titan erscheint als
-  scharf begrenzte, direkt beleuchtete Kugel mit dieser Oberflächenkarte, ohne Streulicht, Dunstglühen
-  am Rand oder Rötung des durchtretenden Lichts. Damit fehlt gerade jene Eigenschaft, die Titan
-  unter den Monden einzigartig macht.
+  sichtbaren Licht wegen des in diesem Text beschriebenen Dunstes real nie zu sehen ist. Den Dunst
+  deutet Orrery nur an: Um die Kugel mit dieser Oberflächenkarte liegt am Rand ein orangefarbener
+  Schimmer (`render/atmosphaeren.ts`), der im Gegenlicht heller wird. Er ist gestaltet, nicht aus
+  Streuung gerechnet, und reicht mit 180 km weniger hoch als der
+  [wirkliche Dunst](szene:titan-dunst). Er verdeckt die Oberfläche nicht und rötet kein
+  durchtretendes Licht; die Eigenschaft, die Titan unter den Monden einzigartig macht, fehlt damit
+  weitgehend.
 - **Schatten:** Titan ist einer der vier von `waehleOkkluder` gewählten Okkluder Saturns (neben
   Tethys, Dione und Rhea; Zahlen wie [Finsternisse](thema:finsternis)); sein Schatten auf Saturn
   und Saturns eigener sowie der Ringschatten auf ihm folgen derselben Geometrie. Der von Titans
@@ -314,4 +315,4 @@ Länge insgesamt rund 175 km zurücklegen.
   [Innerer Aufbau](thema:innerer-aufbau)). Weitere Vereinfachungen:
   [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

@@ -56,10 +56,11 @@ et al., L = 0 occurred only when the stratospheric aerosol optical depth exceede
   Only the search enlarges the umbra by 2%. The Earth's shadow on the Moon is computed delayed by
   the light time from the Earth to the Moon (about 1.3 s); the body positions themselves stay
   geometric.
-- **Colour:** inside the umbra only the night-side fill light remains (by default a quarter of
-  the day level), tinted with the fixed colour value #ff9a5c, and in the penumbra in proportion
-  to the covered part of the solar disc. The linear luminance at the centre of the disc thus
-  drops by 2.4 to 2.6 magnitudes depending on the angle of incidence, regardless of eclipse depth
+- **Colour:** inside the umbra only the night-side fill light remains, doubled there from its default
+  to 0.24 of the day level and tinted with the fixed colour value #ff9a5c, and in the penumbra in
+  proportion to the covered part of the solar disc. The doubling and the tint are designed to keep
+  the copper red visible. The linear luminance at the centre of the disc thus drops by 2.3 to
+  2.5 magnitudes depending on the angle of incidence, regardless of eclipse depth
   and lunar distance. On 30 December 1963 the totally eclipsed Moon reached only +4.1 mag
   ([Herald and Sinnott 2014](literatur:herald-2014)), almost 17 magnitudes below the
   [mean full Moon](quelle:nssdc-moon).
@@ -74,4 +75,4 @@ et al., L = 0 occurred only when the stratospheric aerosol optical depth exceede
   coming from 0.9 days per second, about 2 h pass in the first second (60 frames/s), and all or
   part of the eclipse goes by unseen.
 
-*As of October 2026*
+*As of December 2026*

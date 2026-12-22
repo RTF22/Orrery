@@ -280,10 +280,10 @@ fällt auf die Hälfte bei $\gamma \approx 153^\circ$ (rund 27° von der exakten
 auf ein Hundertstel bei $\gamma \approx 118^\circ$ – ein schmaler, aber nicht extrem eng begrenzter
 Aufhellungskegel,
 wie ihn die Cassini-Gegenlichtaufnahmen zeigen. Unter Standardeinstellungen (Helligkeit 1,
-Nachtseite 0,25) und Saturns großer Halbachse ergibt eine Nachrechnung im Scratchpad für einen
-Ringpunkt bei alltäglicher Beleuchtung (kein Gegenlicht) einen Direktlichtanteil von 53 % gegen 47 %
+Nachtseite 0,12) und Saturns großer Halbachse ergibt eine Nachrechnung für einen
+Ringpunkt bei alltäglicher Beleuchtung (kein Gegenlicht) einen Direktlichtanteil von 70 % gegen 30 %
 Nachtseitenfüllung; nahe exaktem Gegenlicht kehrt sich das Verhältnis um, und die Streuung allein
-trägt bis zu 44 % der Gesamthelligkeit bei. Der Schatten des Planeten auf seinem eigenen Ring
+trägt bis zu 56 % der Gesamthelligkeit bei. Der Schatten des Planeten auf seinem eigenen Ring
 (`RingOkkluder`) löscht dabei nur das Direktlicht vollständig und lässt `RING_SCHATTEN_RESTLICHT`
 (0,3) der Nachtseitenfüllung als Planetenschein stehen (siehe den Text zu Saturn); die
 Rückrechnung mit `ringTreffer` zeigt außerdem, dass allein die Geometrie – ohne jedes weitere
@@ -304,4 +304,4 @@ physikalische Deckkraft der schmalen Ringe folgt dagegen $1 - e^{-\tau}$ und rei
 λ-Ring bis 78 % beim dichten ε-Ring. Neptun und Jupiter erscheinen ganz ohne Ringe. Der Datenblock
 zeigt zu keinem Ringsystem eigene Werte. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

@@ -39,6 +39,10 @@ werden ihre Bahnen als mittlere Ellipsen.
 - **Zeit und Finsternisse:** Die Uhr zeigt UTC; die Bahnen rechnet die Simulation in der
   gleichmäßigen Zeitskala TT (Terrestrische Zeit; Unterschied 2026 rund 69 s, das Modell nimmt 75,5 s).
   Finsternisse treffen den NASA-Katalog auf eine Viertelminute.
+- **Gestaltetes Bild:** Der Schimmer um [Erde](objekt:earth), [Venus](objekt:venus),
+  [Mars](objekt:mars) und [Titan](objekt:titan), die Wolken und Stadtlichter der Erde und die
+  leichte Aufhellung der Nachtseiten sind gestaltet, nicht berechnet. Die Wolken zeigen nicht
+  das Wetter des Tages; Lichtbrechung und Dämmerungsfarben fehlen.
 
 Quellen: [JPL Approximate Positions](quelle:jpl-approx-pos) für die Bahnelemente,
 [NSSDC Fact Sheets](quelle:nssdc-factsheets) für die Kennzahlen,

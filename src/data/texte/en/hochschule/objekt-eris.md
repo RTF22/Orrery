@@ -199,8 +199,8 @@ Pluto ([Brown et al. 2005](literatur:brown-trujillo-rabinowitz-2005); context un
   Eris' surface.
 - **Exposure at about 96 AU:** On 17 September 2026, Eris' displayed distance is
   $95.5\,\mathrm{AU}$; with the default settings (`brightness = 1`, `lightFalloff = 2`,
-  `lightCompensation = 0.7`, `nightFill = 0.25`), `bodyLighting` gives a day-side level of
-  about 6.5 % and a night-side level of about 1.6 % of the reference brightness (checked
+  `lightCompensation = 0.7`, `nightFill = 0.12`), `bodyLighting` gives a day-side level of
+  about 6.5 % and a night-side level of about 0.8 % of the reference brightness (checked
   in code: `render/lighting.ts`); if the camera exposes on Eris itself, `targetExposure`
   raises the overall illumination by a factor of about 48 (checked in code:
   `render/exposure.ts`). The calibration value documented in `render/lighting.test.ts`
@@ -213,4 +213,4 @@ Pluto ([Brown et al. 2005](literatur:brown-trujillo-rabinowitz-2005); context un
   Eris' much wider orbit — otherwise cinema scenes would be disproportionately inflated.
   Further simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

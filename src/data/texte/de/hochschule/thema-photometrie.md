@@ -320,12 +320,15 @@ zusammen mit einer abgestrahlten Leistung von 14,098 W m⁻² ergab sich ein inn
 - **Karte und Faktor:** Die Texturen sind keine Reflexionskarten; die Karte von Enceladus hat im
   Mittel nur 0,172. Orrery mittelt ihre linearen Farbwerte, die drei Kanäle zu gleichen Teilen, mit
   dem Kosinus der Breite gewichtet und ohne Datenlücken unter 0,005, und skaliert die Materialfarbe
-  mit geometrischer Albedo durch dieses Mittel, begrenzt auf 0,1 bis 30. Die Erdkarte hat das Mittel
-  0,134 und wird mit 3,24 multipliziert, die Mondkarte mit 0,384, die von Enceladus mit 5,80. Die
-  mittlere Reflexion der dargestellten Oberfläche ist damit die geometrische Albedo. Nach der
-  Leuchtdichte gewichtet hätte die Erdkarte das Mittel 0,116. Der Kontrast der Karte bleibt: Bei
-  Iapetus hat die um die dunkelste Blickrichtung zentrierte Halbkugel die mittlere Reflexion 0,053,
-  die um die hellste 0,373.
+  mit geometrischer Albedo durch dieses Mittel, begrenzt auf 0,1 bis 30. Die Mondkarte wird so mit
+  0,384 multipliziert, die von Enceladus mit 5,80, die Tageskarte der Erde, Mittel 0,133, ohne
+  Wolken mit 3,26. Die mittlere Reflexion der dargestellten Oberfläche ist damit die geometrische
+  Albedo. Die Ausnahme ist die Erde mit Wolken, die Standardansicht: Das Kartenmittel steigt auf
+  0,2845, und ein Ausgleich von 0,72, der einen Helligkeitssprung nach der Tonwertkurve vermeidet,
+  senkt den Faktor von 1,526 auf 1,098; die mittlere Reflexion beträgt dann 0,3125 statt 0,434. Nach
+  der Leuchtdichte gewichtet hätte die Tageskarte das Mittel 0,116. Der Kontrast der Karte bleibt:
+  Bei Iapetus hat die um die dunkelste Blickrichtung zentrierte Halbkugel die mittlere Reflexion
+  0,053, die um die hellste 0,373.
 - **Streuung:** Das Material von three.js 0.186 mit Rauheit 1 und ohne Metallanteil streut
   lambertsch mal $1 - F$. Der Fresnel-Faktor $F$ gilt am Halbvektor zwischen Licht- und
   Blickrichtung und hängt deshalb nur vom Phasenwinkel ab: 0,04 bei voller Phase, 0,13 bei 135°,
@@ -333,15 +336,22 @@ zusammen mit einer abgestrahlten Leistung von 14,098 W m⁻² ergab sich ein inn
   Eine Kugel der Reflexion $p$ hat im Modell deshalb, ohne Glanz und Fülllicht nachgerechnet, die
   geometrische Albedo $0{,}640\,p$, das Phasenintegral 1,49, wegen des wachsenden $F$ etwas unter
   1,5, und die Bond-Albedo $0{,}955\,p$; der Glanz addiert bei einem Ziel in 1 AE etwa 0,011 zur
-  geometrischen Albedo. Die Erde erscheint so mit 0,278 und 0,415 statt der Messwerte 0,434 und
-  0,293, Enceladus mit 0,64 statt 1,24. Oppositionseffekt, Lommel-Seeliger- oder Hapke-Verhalten,
-  Wolken und Streuung in Atmosphären fehlen; die Erdkarte ist wolkenlos.
-- **Fülllicht:** Die Nachtseitenfüllung, im Standard ein Viertel des Tagniveaus, liegt mit derselben
+  geometrischen Albedo. Die Erde erscheint so ohne Wolken mit 0,278 und 0,415, mit Wolken mit 0,200
+  und 0,299 statt der Messwerte 0,434 und 0,293, Enceladus mit 0,64 statt 1,24. Oppositionseffekt,
+  Lommel-Seeliger- oder Hapke-Verhalten fehlen.
+- **Zugaben:** Die Wolken der Erde sind ein Musterbild und streuen wie der Boden lambertsch; das
+  Wasser hat die Rauheit 0,35, sein Glanz ist 1,5-fach verstärkt. Der Schimmer am Rand von Erde,
+  Venus, Mars und Titan ist gestaltet: Er folgt der Sonne und wird im Gegenlicht bis dreimal so
+  hell, eine Streuung in der Atmosphäre rechnet Orrery aber nicht. In den Albedowerten oben sind
+  Glanz und Schimmer nicht enthalten.
+- **Fülllicht:** Die Nachtseitenfüllung, im Standard 0,12 des Tagniveaus, liegt mit derselben
   Karte über der ganzen sichtbaren Scheibe, auch auf der Tagseite. Bei voller Phase hebt sie das
-  Scheibenmittel von $0{,}640\,p$ auf $0{,}890\,p$; bei 90° Phasenwinkel stammen 55 %, bei 135° 90 %
-  des Scheibenlichts aus ihr. Die Phasenkurve im Bild folgt deshalb keinem physikalischen Gesetz. In
-  der [Mondfinsternis](szene:mondfinsternis) bleibt vom Mond im Kernschatten nur diese Füllung,
-  getönt mit dem Farbwert #ff9a5c, und die Kamera belichtet dort auf die Erde.
+  Scheibenmittel von $0{,}640\,p$ auf $0{,}760\,p$; bei 90° Phasenwinkel stammen 37 %, bei 135° 81 %
+  des Scheibenlichts aus ihr. Die Erde erhält nur 0,066 des Tagniveaus, dort sind es 25 % und 70 %;
+  auf ihrer Nachtseite kommen die Stadtlichter hinzu, die nicht am Fülllicht hängen. Die Phasenkurve
+  im Bild folgt deshalb keinem physikalischen Gesetz. In der
+  [Mondfinsternis](szene:mondfinsternis) bleibt vom Mond im Kernschatten nur diese Füllung,
+  verdoppelt und getönt mit dem Farbwert #ff9a5c, und die Kamera belichtet dort auf die Erde.
 - **Belichtung:** Die Kamera setzt die Beleuchtung so, dass eine weiße Lambert-Fläche am Ziel bei
   senkrechtem Licht, ohne Fresnel-Faktor und Füllung, den linearen Wert 1 erreicht. Jedes Ziel
   erscheint damit gleich hell, wie weit es auch von der Sonne steht, obwohl Neptun am 17. September
@@ -352,13 +362,13 @@ zusammen mit einer abgestrahlten Leistung von 14,098 W m⁻² ergab sich ein inn
   0,295 ihres Tagniveaus statt mit 0,00113, also 261-mal zu hell, in der Darstellung „Realistisch"
   115-mal.
 - **Tonwertkurve:** Die Bildwerte durchlaufen die ACES-Kurve von three.js und die sRGB-Kodierung.
-  Der lineare Wert 1 landet bei 226 von 255, mit der Füllung, also 1,25, bei 233. Am subsolaren
-  Punkt einer Fläche der Reflexion 0,12 stehen samt Fresnel-Faktor und Füllung 112, bei der
-  Reflexion 1 stehen 232: Die 8,3-fache Leuchtdichte wird zum 2,1-fachen Bildwert, und Leuchtdichten
+  Der lineare Wert 1 landet bei 226 von 255, mit der Füllung, also 1,12, bei 230. Am subsolaren
+  Punkt einer Fläche der Reflexion 0,12 stehen samt Fresnel-Faktor und Füllung 104, bei der
+  Reflexion 1 stehen 229: Die 8,3-fache Leuchtdichte wird zum 2,2-fachen Bildwert, und Leuchtdichten
   unter 0,0020 werden schwarz. Helligkeiten im Bild sind deshalb keine Messgrößen; weder $p$ noch
   $A$ lassen sich aus ihnen zurückgewinnen.
 - **Ringe:** Sie erhalten einen gestalteten Aufhellungsterm, der nur im Gegenlicht wirkt, aber keine
   Rückstreuspitze; die starke Aufhellung der Saturnringe bei voller Phase zeigt Orrery nicht.
   Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

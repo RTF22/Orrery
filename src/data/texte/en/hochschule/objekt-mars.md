@@ -265,10 +265,10 @@ deposits and carved the observed valley networks
   [Mallama et al. 2017](literatur:mallama-2017), as documented for all planets in
   [Albedo and brightness](thema:photometrie). Under the scattering model derived there, a sphere of
   this albedo appears, at full phase without night-side fill light, at
-  $0.640 \cdot 0.170 = 0.109$, and with fill light at $0.890 \cdot 0.170 = 0.151$ – pure
+  $0.640 \cdot 0.170 = 0.109$, and with fill light at $0.760 \cdot 0.170 = 0.129$ – pure
   image values before the tone curve, not an albedo. The texture (Solar System Scope, CC BY 4.0, see
-  ASSETS.md) is a static colour map without seasonal polar caps, clouds or dust storms; Orrery does
-  not render an atmosphere at all.
+  ASSETS.md) is a static colour map without seasonal polar caps, clouds or dust storms; of the
+  atmosphere Orrery shows only a designed glow at the limb, exaggerated at a height of 85 km.
 - **Data panel:** The model's $GM$, from CODATA $G$ times the catalogue mass, gives
   $42828.3\,\mathrm{km^3\,s^{-2}}$, about 7 ppm above the NSSDC value. The orbital period
   computed from the catalogue mass and semi-major axis via Kepler's third law comes to 686.98 days,
@@ -280,4 +280,4 @@ deposits and carved the observed valley networks
   scene [Low pass over Phobos](szene:phobos-tiefflug), are in their own texts. Further
   simplifications: [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

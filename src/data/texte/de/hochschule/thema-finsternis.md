@@ -373,12 +373,12 @@ Tagundnachtgleichen häufen.
   fehlt: Nach Eddington hielte ein kleiner Körper vor der Scheibenmitte 25 % mehr Licht zurück als
   seine Fläche, am Rand nur die Hälfte. Bei zentraler ringförmiger Bedeckung im mittleren Apogäum
   lässt das Modell 15,1 % des Lichts übrig, mit Eddington-Randverdunklung wären es 10,5 %.
-- **Farbe:** Nur die Erde trägt eine Kernschattenfarbe. Orrery setzt den Kernschatten eines Mondes
-  ohne eigenen Farbeintrag schwarz an; das über die ganze Kugel gelegte Fülllicht wird dann nur auf
-  der Tagseite des beschatteten Körpers gedämpft. Der Schatten von Jupiter oder Saturn auf einem
-  Mond bleibt dagegen farbneutral und dunkelt nur ab. Der Schattenfaktor selbst wirkt auf das
-  direkte Licht, nicht auf das Fülllicht. All das gilt nur bei eingeschaltetem Schalter „Schatten"
-  und eingeblendetem Schattenwerfer. Weitere Vereinfachungen:
-  [Grenzen des Modells](thema:modell).
+- **Farbe:** Nur die Erde trägt eine Kernschattenfarbe; sie tönt das Fülllicht des Mondes und
+  verdoppelt es. Orrery setzt den Kernschatten eines Mondes ohne eigenen Farbeintrag schwarz an; das
+  über die ganze Kugel gelegte Fülllicht wird dann nur auf der Tagseite des beschatteten Körpers
+  gedämpft. Der Schatten von Jupiter oder Saturn auf einem Mond bleibt dagegen farbneutral und
+  dunkelt nur ab. Der Schattenfaktor selbst wirkt auf das direkte Licht, nicht auf das Fülllicht.
+  All das gilt nur bei eingeschaltetem Schalter „Schatten" und eingeblendetem Schattenwerfer.
+  Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: Oktober 2026*
+*Stand: Dezember 2026*

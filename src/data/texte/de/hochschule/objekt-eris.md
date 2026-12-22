@@ -211,8 +211,8 @@ Mittelbewegungsresonanz eingefangen zu werden
   schlicht kein Bildmaterial von Eris' Oberfläche.
 - **Belichtung bei rund 96 AE:** Am 17. September 2026 liegt Eris' dargestellter Abstand bei
   $95{,}5\,\mathrm{AU}$; mit den Standardreglern (`brightness = 1`, `lightFalloff = 2`,
-  `lightCompensation = 0{,}7`, `nightFill = 0{,}25`) ergibt `bodyLighting` daraus ein
-  Tagniveau von rund 6,5 % und ein Nachtniveau von rund 1,6 % der
+  `lightCompensation = 0{,}7`, `nightFill = 0{,}12`) ergibt `bodyLighting` daraus ein
+  Tagniveau von rund 6,5 % und ein Nachtniveau von rund 0,8 % der
   Referenzhelligkeit (Nachrechnung am Code: `render/lighting.ts`); belichtet die Kamera auf
   Eris selbst, hebt `targetExposure` die gesamte Beleuchtung um den Faktor rund 48
   (Nachrechnung am Code: `render/exposure.ts`). Der in `render/lighting.test.ts` dokumentierte
@@ -226,4 +226,4 @@ Mittelbewegungsresonanz eingefangen zu werden
   (`AEUSSERSTER_PLANET`) und nicht an Eris' viel weiterer Bahn – sonst würden Kinoszenen
   unverhältnismäßig aufgebläht. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

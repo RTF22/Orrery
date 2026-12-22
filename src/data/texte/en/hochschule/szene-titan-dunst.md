@@ -1,11 +1,12 @@
 # Scene: Hazy Titan in front of Saturn
 
-The camera circles [Titan](objekt:titan) almost all the way around and shows it exactly as any
-camera would in visible light: a uniformly orange sphere whose surface the haze hides completely –
-much like the cloud deck of [Venus](objekt:venus), except that Titan's veil is photochemistry rather
-than sulfuric-acid droplets. [Saturn](objekt:saturn) crosses the frame with good, but not guaranteed,
-odds; the companion scene [Enceladus in brilliant light](szene:enceladus-hell) shows the same planet
-from the vicinity of a smaller, brighter moon.
+The camera circles [Titan](objekt:titan) almost all the way around. In visible light any camera
+would see a uniformly orange sphere whose surface the haze hides completely – much like the cloud
+deck of [Venus](objekt:venus), except that Titan's veil is photochemistry rather than sulfuric-acid
+droplets. The scene instead shows the map of the surface and hints at the haze as a glow at the
+limb. [Saturn](objekt:saturn) crosses the frame with good, but not guaranteed, odds; the companion
+scene [Enceladus in brilliant light](szene:enceladus-hell) shows the same planet from the vicinity
+of a smaller, brighter moon.
 
 ## What the view shows
 
@@ -61,11 +62,12 @@ haze came from the Huygens probe during its descent on 14 January 2005
 
 ## Model limitations
 
-- **No atmosphere in the renderer:** Titan shows a surface map assembled from Cassini RADAR and
-  infrared images (`ASSETS.md`), which in reality lies hidden beneath the haze described above; no
-  limb glow, no forward scattering – only Saturn's ring carries such a term in `render/rings.ts`,
-  Titan as a sphere does not. The albedo 0.22 (the real haze's geometric albedo) is applied to this
-  surface map, which is not the haze.
+- **Haze only as a glow:** Titan shows a surface map assembled from Cassini RADAR and infrared
+  images (`ASSETS.md`), which in reality lies hidden beneath the haze described above. At the limb
+  lies an orange glow 180 km high (`render/atmosphaeren.ts`), lower than the detached haze layer
+  mentioned above; in backlight it becomes up to three times as bright. This brightening is
+  designed; Orrery does not compute scattering by haze particles. The albedo 0.22 (the real haze's
+  geometric albedo) is applied to this surface map, which is not the haze.
 - **Exposure:** without a `lookAtId`, the camera exposes on Titan itself (`exposureTargetId`,
   `render/exposure.ts`).
 - **Saturn:** a sphere without flattening, the ring a disc without thickness – the same
@@ -76,4 +78,4 @@ haze came from the Huygens probe during its descent on 14 January 2005
   number on that: about 9% of the scene's time on average, appearing at all in less than half of the
   draws. Further simplifications: [limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

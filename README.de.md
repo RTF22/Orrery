@@ -29,7 +29,7 @@ Helligkeiten überhöhen, damit kleine und ferne Körper sichtbar bleiben. Wie s
 | Mond- und Sonnenfinsternisse | Werden gerechnet, nicht aus Tabellen entnommen, mit Lichtlaufzeit zwischen Schattenwerfer und Empfänger; geprüft gegen den NASA-Katalog (Espenak) | Mond: im Abgleich 1951 bis 2050 alle 143 Kernschattenfinsternisse gefunden (im Mittel +0,02 min, höchstens 0,24 min), im Test 48 Fälle 1960 bis 2030; Sonne: 8 Fälle 1999 bis 2030, Zeit auf 0,23 min, Ort auf 0,7 bis 5,2 km; der gezeichnete Schatten weicht bis rund 20 km ab |
 | Sternkatalog | HYG-Datenbank (Astronexus), Version 4.1, CC BY-SA 4.0 | 5070 Sterne bis Helligkeit 6,0 |
 | Milchstraße | NASA SVS „Deep Star Maps 2020“, aus Gaia DR2 | SVS gemeinfrei; Gaia-Anteil CC BY-NC 3.0 IGO |
-| Texturen | Solar System Scope (CC BY 4.0) und NASA/USGS Astrogeology (gemeinfrei) | 14 CC-BY-Karten, 15 gemeinfreie Karten |
+| Texturen | Solar System Scope (CC BY 4.0) und NASA/USGS Astrogeology (gemeinfrei) | 14 CC-BY-Karten und eine Zusatzkarte der Erde (Wolken, Stadtlichter, Wasser; CC BY), 15 gemeinfreie Karten |
 | Prüfung gegen JPL Horizons | JPL-Horizons-Vektortafel; verglichen werden 8 Planeten und 5 Zwergplaneten, 5 Zeitpunkte 1850–2040 (65 Punkte); der Erdmittelpunkt zusätzlich an 25 Zeitpunkten 1900–2044 | Toleranz bei den Planeten 500 bis 9 000 000 km |
 
 Das Thema *Grenzen des Modells* in der App beschreibt die Vereinfachungen des Modells und

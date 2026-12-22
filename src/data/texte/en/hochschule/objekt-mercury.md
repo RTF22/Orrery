@@ -244,7 +244,7 @@ comprehensively than MESSENGER, using radio science to test general relativity o
   [Albedo and brightness](thema:photometrie). Using the scattering model derived there (Lambertian
   sphere times Fresnel factor, material roughness 1), a sphere of this albedo appears in the image
   at full phase without night-side fill as $0.640 \cdot 0.142 = 0.091$, with fill as
-  $0.890 \cdot 0.142 = 0.126$ – neither of these numbers is itself an albedo; both are plain image
+  $0.760 \cdot 0.142 = 0.108$ – neither of these numbers is itself an albedo; both are plain image
   values before the tone curve.
 - **Data block:** mass and volumetric mean radius match the NSSDC fact sheet
   ([NSSDC Mercury Fact Sheet](quelle:nssdc-mercury)); the slightly larger equatorial radius of the
@@ -260,4 +260,4 @@ comprehensively than MESSENGER, using radio science to test general relativity o
   [Mercury on the inner orbit](szene:merkurjagd); further simplifications:
   [Limits of the model](thema:modell).
 
-*As of September 2026*
+*As of December 2026*

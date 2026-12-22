@@ -202,12 +202,12 @@ Beobachtung sie bestätigt oder widerlegt.
   Saturn. Ihr reales Schattenfenster liegt bei
   $\arcsin(R_\mathrm{Saturn}/a_\mathrm{Rhea}) \approx 6{,}3^\circ$ (Nachrechnung am Code, Formel
   wie oben), deutlich unter Saturns $26{,}7^\circ$ Achsneigung.
-- **Kein Ring, keine Exosphäre:** Orrerys Renderer kennt weder Ringe um Monde noch Atmosphären
-  oder Exosphären. Dass Rhea deshalb ohne Ring dargestellt wird, trifft im Fall des einst
-  vermuteten, inzwischen widerlegten Ringsystems zufällig den heutigen Kenntnisstand – kein
-  bewusstes Modellergebnis, sondern eine grundsätzliche Vereinfachung, die auch alle anderen
-  Monde ohne Ring betrifft. Dieselbe Vereinfachung blendet auch die real nachgewiesene
-  Sauerstoff-Kohlendioxid-Exosphäre aus.
+- **Kein Ring, keine Exosphäre:** Orrerys Renderer kennt weder Ringe um Monde noch Exosphären; einen
+  Atmosphärenschimmer trägt unter den Monden nur [Titan](objekt:titan). Dass Rhea deshalb ohne Ring
+  dargestellt wird, trifft im Fall des einst vermuteten, inzwischen widerlegten Ringsystems zufällig
+  den heutigen Kenntnisstand – kein bewusstes Modellergebnis, sondern eine grundsätzliche
+  Vereinfachung, die auch alle anderen Monde ohne Ring betrifft. Dieselbe Vereinfachung blendet auch
+  die real nachgewiesene Sauerstoff-Kohlendioxid-Exosphäre aus.
 - **Maßstab:** Rhea ist ein Satellit (`isSatellite`, `parent` ist Saturn, nicht die Sonne); ihr
   Bahnradius skaliert deshalb wie ihr eigener und Saturns Radius mit `sizeScale`, nicht mit der
   Abstandskompression der Planetenbahnen.
@@ -216,4 +216,4 @@ Beobachtung sie bestätigt oder widerlegt.
   (0,15 %) über dem an der Bahnverfolgung gemessenen Wert der obigen Tabelle. Weitere
   Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: September 2026*
+*Stand: Dezember 2026*

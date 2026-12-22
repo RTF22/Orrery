@@ -190,31 +190,40 @@ streut lambertsch mal einem Fresnel-Faktor $F$, der am Halbvektor zwischen Licht
 Blickrichtung gilt und deshalb mit dem Phasenwinkel wächst — 0,04 bei voller Phase, 0,13 bei
 135° und 0,41 bei 160° —, dazu kommt ein kleiner ungefärbter Glanz. Eine Kugel der linearen
 Reflexion $p$ erreicht dadurch, ohne Glanz und Fülllicht, nur die geometrische Albedo
-$0{,}640\,p$: Die Erdkugel zeigt so 0,278 und 0,415 statt der gemessenen 0,434 und 0,293,
-Enceladus 0,64 statt der gemessenen 1,24 ([Albedo und Helligkeit](thema:photometrie)).
-Die Nachtseite bleibt trotzdem nie ganz schwarz: Ein Fülllicht (`nightFill`), im Standard ein
-Viertel des Tagniveaus, hellt sie mit derselben Textur, aber ohne den Streufaktor auf — eine
-gestalterische Zugabe ohne physikalisches Vorbild, notwendig, damit die verdeckte Seite eines
-Körpers im Bild nicht spurlos verschwindet. Schatten zeichnet Orrery nur zwischen Kugeln, mit
-höchstens vier gleichzeitigen Verdeckern (`MAX_OKKLUDER`); der Schatten, der zur Zeit $t$ auf
-einen Körper fällt, stammt vom Werfer zur Zeit $t - d/c$ (Lichtlaufzeit zwischen Werfer und
-Empfänger), die Körperpositionen selbst bleiben geometrisch, ohne Lichtlaufzeit zum Betrachter und
-ohne Aberration; wo ein System mehr Kandidaten hat als
-diese Grenze erlaubt, entscheidet der größte dargestellte Winkelradius — bei Saturn bleiben so
-Titan, Tethys, Dione und Rhea übrig, bei Uranus fällt Oberon als kleinster heraus
-([Finsternisse](thema:finsternis)). Ob ein Mond überhaupt einen Schatten auf seinen Planeten
-werfen kann, folgt geometrisch aus $\arcsin(R_\mathrm{p}/a)$ mit dem Planetenradius $R_\mathrm{p}$
-und dem Bahnradius $a$ des Monds, verglichen mit der Achsneigung des Planeten; für die vier
-Galileischen Monde und Jupiters Achsneigung von rund 3,1°
-bedeutet das etwa, dass nur Kallisto zeitweise ganz ohne eigenen Schatten bleibt. Gegen den
-NASA-Kanon findet die Mondfinsternis-Suche 1951 bis 2050 alle 143 Kernschattenfinsternisse
-mit der richtigen Art und meldet zwei Halbschattenfinsternisse zusätzlich als partiell; die Maxima liegen im Mittel +0,02 min neben den
-Kanonzeiten und höchstens 0,24 min ([Finsternisse](thema:finsternis)). Außerhalb von 1951 bis 2050
-ist die Suche nicht gegen den Kanon geprüft. Die Sonnenfinsternis-Rechnung weicht an acht Fällen
-von 1999 bis 2030 in der Zeit höchstens 0,23 min vom Kanon ab, in sieben zentralen Fällen im Ort
-um 0,7 bis 5,2 km ([Espenak und Meeus 2006](literatur:espenak-2006)). Der Sternhintergrund schließlich zeigt
-5070 Sterne der HYG-Datenbank als reine Punktgrößen ohne Spektrum jenseits der Farbindex-Färbung
-und ohne veränderliche Helligkeit.
+$0{,}640\,p$: Die Erdkugel zeigt so ohne Wolken 0,278 und 0,415, mit den Wolken der
+Standardansicht 0,200 und 0,299 statt der gemessenen 0,434 und 0,293, Enceladus 0,64 statt der
+gemessenen 1,24 ([Albedo und Helligkeit](thema:photometrie)).
+Die Nachtseite bleibt im Standard trotzdem nicht ganz schwarz: Ein Fülllicht (`nightFill`) von 0,12
+des Tagniveaus, bei der Erde 0,066, hellt sie mit derselben Textur, aber ohne den Streufaktor auf –
+eine gestalterische Zugabe ohne physikalisches Vorbild, notwendig, damit die verdeckte Seite eines
+Körpers im Bild nicht spurlos verschwindet.
+
+Gestaltet und nicht gerechnet sind auch Luft, Wolken und Lichter: Erde, Venus, Mars und Titan tragen
+am Rand einen farbigen Schimmer, bei der Erde 223 km hoch und wie bei Venus und Mars überhöht, bei
+Titan mit 180 km niedriger als der wirkliche Dunst. Die Wolken der Erde sind ein Musterbild, nicht
+das Wetter des Tages; ihre Stadtlichter und der Glanz ihrer Meere sind heller gesetzt, als sie im
+Verhältnis zur Tagseite wären. Lichtbrechung, wellenlängenabhängige Streuung und Dämmerungsfarben
+fehlen.
+
+Schatten zeichnet Orrery nur zwischen Kugeln, mit höchstens vier gleichzeitigen Verdeckern
+(`MAX_OKKLUDER`); der Schatten, der zur Zeit $t$ auf einen Körper fällt, stammt vom Werfer zur Zeit
+$t - d/c$ (Lichtlaufzeit zwischen Werfer und Empfänger), die Körperpositionen selbst bleiben
+geometrisch, ohne Lichtlaufzeit zum Betrachter und ohne Aberration; wo ein System mehr Kandidaten
+hat als diese Grenze erlaubt, entscheidet der größte dargestellte Winkelradius — bei Saturn bleiben
+so Titan, Tethys, Dione und Rhea übrig, bei Uranus fällt Oberon als kleinster heraus
+([Finsternisse](thema:finsternis)). Ob ein Mond überhaupt einen Schatten auf seinen Planeten werfen
+kann, folgt geometrisch aus $\arcsin(R_\mathrm{p}/a)$ mit dem Planetenradius $R_\mathrm{p}$ und dem
+Bahnradius $a$ des Monds, verglichen mit der Achsneigung des Planeten; für die vier Galileischen
+Monde und Jupiters Achsneigung von rund 3,1° bedeutet das etwa, dass nur Kallisto zeitweise ganz
+ohne eigenen Schatten bleibt. Gegen den NASA-Kanon findet die Mondfinsternis-Suche 1951 bis 2050
+alle 143 Kernschattenfinsternisse mit der richtigen Art und meldet zwei Halbschattenfinsternisse
+zusätzlich als partiell; die Maxima liegen im Mittel +0,02 min neben den Kanonzeiten und höchstens
+0,24 min ([Finsternisse](thema:finsternis)). Außerhalb von 1951 bis 2050 ist die Suche nicht gegen
+den Kanon geprüft. Die Sonnenfinsternis-Rechnung weicht an acht Fällen von 1999 bis 2030 in der Zeit
+höchstens 0,23 min vom Kanon ab, in sieben zentralen Fällen im Ort um 0,7 bis 5,2 km
+([Espenak und Meeus 2006](literatur:espenak-2006)). Der Sternhintergrund schließlich zeigt 5070
+Sterne der HYG-Datenbank als reine Punktgrößen ohne Spektrum jenseits der Farbindex-Färbung und ohne
+veränderliche Helligkeit.
 
 ## Maßstab
 
@@ -286,4 +295,4 @@ Kuipergürtel mischt 60 % kalte klassische Objekte (Neigungsstreuung 3°), 25 % 
   aussteht ([Archinal et al. 2018](literatur:archinal-2018)); Orrerys Datensatz kann diesem
   Beschluss frühestens mit seiner Veröffentlichung folgen.
 
-*Stand: Oktober 2026*
+*Stand: Dezember 2026*

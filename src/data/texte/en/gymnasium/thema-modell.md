@@ -36,6 +36,10 @@ orbits are mean ellipses.
 - **Time and eclipses:** The clock shows UTC; it computes the orbits in the
   uniform time scale TT (Terrestrial Time; difference in 2026 about 69 s, the model uses 75.5 s). Eclipses
   match the NASA catalogue to about a quarter of a minute.
+- **Designed picture:** The glow around the [Earth](objekt:earth), [Venus](objekt:venus),
+  [Mars](objekt:mars) and [Titan](objekt:titan), the clouds and city lights of the Earth and
+  the slight brightening of the night sides are designed, not computed. The clouds do not show
+  the weather of the day; refraction and twilight colours are missing.
 
 Sources: [JPL Approximate Positions](quelle:jpl-approx-pos) for the orbital
 elements, [NSSDC Fact Sheets](quelle:nssdc-factsheets) for the key figures,

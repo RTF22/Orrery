@@ -56,10 +56,11 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
   eingeblendeter Erde. Nur die Suche vergrößert den Kernschatten um 2 %. Der Erdschatten auf dem
   Mond ist um die Lichtlaufzeit von der Erde zum Mond (rund 1,3 s) verzögert gerechnet; die
   Körperpositionen selbst bleiben geometrisch.
-- **Farbe:** Im Kernschatten bleibt nur das Fülllicht der Nachtseite (Standard: ein Viertel des
-  Tagniveaus), getönt mit dem festen Farbwert #ff9a5c, im Halbschatten anteilig zum verdeckten
-  Teil der Sonnenscheibe. Die lineare Leuchtdichte der Scheibenmitte sinkt so je nach
-  Einfallswinkel um 2,4 bis 2,6 Größenklassen, unabhängig von Finsternistiefe und Mondabstand.
+- **Farbe:** Im Kernschatten bleibt nur das Fülllicht der Nachtseite, dort gegenüber dem Standard
+  verdoppelt auf 0,24 des Tagniveaus und getönt mit dem festen Farbwert #ff9a5c, im Halbschatten
+  anteilig zum verdeckten Teil der Sonnenscheibe. Verdopplung und Farbton sind gestaltet, damit das
+  Kupferrot sichtbar bleibt. Die lineare Leuchtdichte der Scheibenmitte sinkt so je nach
+  Einfallswinkel um 2,3 bis 2,5 Größenklassen, unabhängig von Finsternistiefe und Mondabstand.
   Am 30. Dezember 1963 erreichte der total verfinsterte Mond nur +4,1 mag
   ([Herald und Sinnott 2014](literatur:herald-2014)), knapp 17 Größenklassen unter dem
   [mittleren Vollmond](quelle:nssdc-moon).
@@ -74,4 +75,4 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
   je Sekunde vergehen so in der ersten Sekunde rund 2 h (60 Bilder/s), und die Finsternis läuft
   ganz oder teilweise ungesehen ab.
 
-*Stand: Oktober 2026*
+*Stand: Dezember 2026*

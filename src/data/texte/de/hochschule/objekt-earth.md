@@ -284,13 +284,18 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
   ([Petit und Luzum 2010](literatur:petit-2010)). Die Achsneigung 23,4° im Datenblock ist der
   Winkel des Pols J2000 zur Bahnnormale zur Epoche, 23,43928°; am 17. September 2026 beträgt
   die mittlere Schiefe 23,4358°.
-- **Albedo:** Ein Faktor von rund 3,2 hebt die mittlere lineare Reflexion der wolkenlosen
-  Tageskarte, rund 0,13, auf die geometrische Albedo 0,434; die Helligkeit der Wolken liegt so
-  auf Land und Meer. Das Material streut lambertsch mal $1 - F$ mit dem
-  [Fresnel-Faktor](thema:photometrie) $F$ am Halbvektor; eine solche Kugel der Reflexion 0,434
-  hat im Modell, ohne Glanz und Fülllicht nachgerechnet, die geometrische Albedo 0,278 und die
-  Bond-Albedo 0,415 und trifft also keinen der Messwerte 0,434 und 0,294. Wolken und Atmosphäre
-  fehlen.
+- **Albedo:** Ohne Wolken hebt ein Faktor von 3,26 die mittlere lineare Reflexion der Tageskarte,
+  0,133, auf die geometrische Albedo 0,434. Mit Wolken, der Standardansicht, liegt die mittlere
+  Reflexion bei 0,3125, damit die Erde beim Zuschalten nicht heller wirkt. Das Material streut
+  lambertsch mal $1 - F$ mit dem [Fresnel-Faktor](thema:photometrie) $F$ am Halbvektor; eine solche
+  Kugel hat im Modell, ohne Glanz und Fülllicht nachgerechnet, ohne Wolken die geometrische Albedo
+  0,278 und die Bond-Albedo 0,415, mit Wolken 0,200 und 0,299. Gemessen sind 0,434 und 0,294; dass
+  die letzte Zahl fast stimmt, ist Zufall.
+- **Wolken, Lichter, Luft:** Die Wolken sind ein festes Musterbild mit 23,1 % mittlerer Deckung,
+  nicht das Wetter des Tages, und drehen sich starr mit der Erde. Stadtlichter erscheinen auf der
+  Nachtseite, voll ab 8,6° Sonnentiefe, und sind heller gesetzt als in Wirklichkeit; auch der Glanz
+  der Meere ist verstärkt. Der Schimmer am Rand ist 223 km hoch und damit überhöht. Er ist gestaltet,
+  nicht gerechnet: Lichtbrechung, wellenlängenabhängige Streuung und Dämmerungsfarben fehlen.
 - **Finsternisse:** Der Schatten, der zur Zeit $t$ auf die Erde fällt, stammt vom Werfer zur Zeit
   $t - d/c$ (Lichtlaufzeit); die Körperpositionen selbst bleiben geometrisch, ohne Lichtlaufzeit
   zum Betrachter und ohne Aberration. Für Sonnenfinsternisse bestimmt Orrery Schattenachse,
@@ -303,4 +308,4 @@ Erde früher lag ([Valley et al. 2014](literatur:valley-2014)).
 - Die Tag-Nacht-Grenze aus der Nähe zeigt [Sonnenaufgang über dem Erdrand](szene:erdaufgang);
   weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
-*Stand: Oktober 2026*
+*Stand: Dezember 2026*

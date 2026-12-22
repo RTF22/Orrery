@@ -29,7 +29,7 @@ built-in compromise.
 | Lunar and solar eclipses | Computed, not read from tables, with light travel time between shadow caster and receiver; checked against the NASA eclipse catalog (Espenak) | Lunar: in a comparison 1951–2050 all 143 umbral eclipses found (mean +0.02 min, at most 0.24 min), 48 cases 1960–2030 in the test; solar: 8 cases 1999–2030, time within 0.23 min, place within 0.7–5.2 km; the drawn shadow is up to about 20 km off |
 | Star catalogue | HYG database (Astronexus), version 4.1, CC BY-SA 4.0 | 5070 stars to magnitude 6.0 |
 | Milky Way | NASA SVS "Deep Star Maps 2020", from Gaia DR2 | SVS public domain; Gaia share CC BY-NC 3.0 IGO |
-| Textures | Solar System Scope (CC BY 4.0) and NASA/USGS Astrogeology (public domain) | 14 CC BY maps, 15 public-domain maps |
+| Textures | Solar System Scope (CC BY 4.0) and NASA/USGS Astrogeology (public domain) | 14 CC BY maps plus an extra Earth map (clouds, city lights, water; CC BY), 15 public-domain maps |
 | Check against JPL Horizons | JPL Horizons vector table; compares 8 planets and 5 dwarf planets, 5 dates 1850–2040 (65 points); the Earth's centre also on 25 dates 1900–2044 | Planet tolerance 500–9,000,000 km |
 
 The topic *Limits of the model* in the app describes the model's simplifications and

@@ -280,13 +280,18 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   ([Petit and Luzum 2010](literatur:petit-2010)). The axial tilt of 23.4° in the data block is
   the angle of the J2000 pole to the orbit normal at epoch, 23.43928°; on 17 September 2026 the
   mean obliquity is 23.4358°.
-- **Albedo:** a factor of about 3.2 raises the mean linear reflectance of the cloud-free day
-  map, about 0.13, to the geometric albedo of 0.434, so the brightness of the clouds lies on
-  land and sea. The material scatters Lambertian times $1 - F$, with the
-  [Fresnel factor](thema:photometrie) $F$ at the half vector; such a sphere of reflectance 0.434
-  has in the model, computed without gloss and fill light, the geometric albedo 0.278 and the
-  Bond albedo 0.415, matching neither measured value, 0.434 or 0.294. Clouds and atmosphere are
-  missing.
+- **Albedo:** without clouds, a factor of 3.26 raises the mean linear reflectance of the day map,
+  0.133, to the geometric albedo of 0.434. With clouds, the default view, the mean reflectance is
+  0.3125, so that the Earth does not look brighter when they are switched on. The material scatters
+  Lambertian times $1 - F$, with the [Fresnel factor](thema:photometrie) $F$ at the half vector; such
+  a sphere has in the model, computed without gloss and fill light, the geometric albedo 0.278 and
+  the Bond albedo 0.415 without clouds, and 0.200 and 0.299 with clouds. The measured values are
+  0.434 and 0.294; that the last figure almost matches is a coincidence.
+- **Clouds, lights, air:** the clouds are a fixed pattern image with a mean cover of 23.1%, not the
+  weather of the day, and turn rigidly with the Earth. City lights appear on the night side, fully
+  from a solar depression of 8.6°, and are set brighter than in reality; the glint of the seas is
+  amplified as well. The glow at the limb is 223 km high and thus exaggerated. It is designed, not
+  computed: refraction, wavelength-dependent scattering and twilight colours are missing.
 - **Eclipses:** the shadow that falls on the Earth at time $t$ comes from the caster at time
   $t - d/c$ (light time); the body positions themselves remain geometric, without light time to
   the observer and without aberration. For solar eclipses Orrery determines the shadow axis, the
@@ -300,4 +305,4 @@ earlier ([Valley et al. 2014](literatur:valley-2014)).
   [Sunrise over the limb of the Earth](szene:erdaufgang); further simplifications:
   [Limits of the model](thema:modell).
 
-*As of October 2026*
+*As of December 2026*

@@ -173,35 +173,44 @@ without thickness, and without density waves ([Ring systems](thema:ringe)).
 
 ## Light and image
 
-Every body except the Sun carries a geometric albedo, mostly from V-band measurements; only the
-Sun itself emits its own light, every other body scatters it. The material model scatters
-Lambertian times a Fresnel factor $F$ that applies at the half-vector between light and view
-direction and therefore grows with phase angle — 0.04 at full phase, 0.13 at 135°, and 0.41 at
-160° — plus a small uncolored specular term. A sphere of linear reflectance $p$ therefore
-reaches, without specular and fill light, only the geometric albedo $0.640\,p$: the Earth sphere
-shows 0.278 and 0.415 instead of the measured 0.434 and 0.293, Enceladus 0.64 instead of the
-measured 1.24 ([Albedo and brightness](thema:photometrie)). The night side is never fully black
-regardless: a fill light (`nightFill`), a quarter of the day level by default, brightens it with
-the same texture but without the scattering factor — a design addition without a physical model,
-needed so the hidden side of a body does not vanish without a trace on screen. Orrery draws
-shadows only between spheres, with at most four simultaneous occluders (`MAX_OKKLUDER`); the shadow that falls on a body at time
-$t$ comes from the caster at time $t - d/c$ (light time between caster and receiver), while body
-positions themselves stay geometric, with no light time to the observer and no aberration; where a
-system has more candidates than this limit allows, the largest displayed angular radius decides
-— for Saturn, Titan, Tethys, Dione and Rhea remain, for Uranus Oberon drops out as the smallest
-([Eclipses](thema:finsternis)). Whether a moon can cast a shadow on its planet at all follows
-geometrically from $\arcsin(R_\mathrm{p}/a)$ with planet radius $R_\mathrm{p}$ and the moon's
-orbital radius $a$, compared against the planet's obliquity; for
-the four Galilean moons and Jupiter's obliquity of about 3.1°, that means only Callisto is
-sometimes entirely without its own shadow. Against the NASA canon, the lunar-eclipse search finds
-all 143 umbral eclipses from 1951 to 2050 with the correct type and reports two penumbral
-eclipses additionally as partial; the maxima lie on average
-+0.02 min from the canon times and at most 0.24 min ([Eclipses](thema:finsternis)). Outside
-1951 to 2050 the search is not checked against the canon. The solar-eclipse calculation deviates
-from the canon in eight cases from 1999 to 2030 by at most 0.23 min in time and, in seven central
-cases, by 0.7 to 5.2 km in position ([Espenak and Meeus 2006](literatur:espenak-2006)). The star background, finally, shows
-5070 stars from the HYG database as pure point sizes, with no spectrum beyond color-index tinting
-and no variable brightness.
+Every body except the Sun carries a geometric albedo, mostly from V-band measurements; only the Sun
+itself emits its own light, every other body scatters it. The material model scatters Lambertian
+times a Fresnel factor $F$ that applies at the half-vector between light and view direction and
+therefore grows with phase angle — 0.04 at full phase, 0.13 at 135°, and 0.41 at 160° — plus a small
+uncolored specular term. A sphere of linear reflectance $p$ therefore reaches, without specular and
+fill light, only the geometric albedo $0.640\,p$: the Earth sphere shows 0.278 and 0.415 without
+clouds, and 0.200 and 0.299 with the clouds of the default view, instead of the measured 0.434 and
+0.293, Enceladus 0.64 instead of the measured 1.24 ([Albedo and brightness](thema:photometrie)). By
+default the night side is still not fully black: a fill light (`nightFill`) of 0.12 of the day
+level, 0.066 for the Earth, brightens it with the same texture but without the scattering factor — a
+design addition without a physical model, needed so the hidden side of a body does not vanish
+without a trace on screen.
+
+Air, clouds and lights are likewise designed, not computed: Earth, Venus, Mars and Titan carry a
+coloured glow at the limb, 223 km high for the Earth and exaggerated there as for Venus and Mars,
+but at 180 km lower than the real haze for Titan. The Earth's clouds are a pattern image, not the
+weather of the day; its city lights and the glint of its seas are set brighter than they would be
+relative to the day side. Refraction, wavelength-dependent scattering and twilight colours are
+missing.
+
+Orrery draws shadows only between spheres, with at most four simultaneous occluders
+(`MAX_OKKLUDER`); the shadow that falls on a body at time $t$ comes from the caster at time
+$t - d/c$ (light time between caster and receiver), while body positions themselves stay geometric,
+with no light time to the observer and no aberration; where a system has more candidates than this
+limit allows, the largest displayed angular radius decides — for Saturn, Titan, Tethys, Dione and
+Rhea remain, for Uranus Oberon drops out as the smallest ([Eclipses](thema:finsternis)). Whether a
+moon can cast a shadow on its planet at all follows geometrically from $\arcsin(R_\mathrm{p}/a)$
+with planet radius $R_\mathrm{p}$ and the moon's orbital radius $a$, compared against the planet's
+obliquity; for the four Galilean moons and Jupiter's obliquity of about 3.1°, that means only
+Callisto is sometimes entirely without its own shadow. Against the NASA canon, the lunar-eclipse
+search finds all 143 umbral eclipses from 1951 to 2050 with the correct type and reports two
+penumbral eclipses additionally as partial; the maxima lie on average +0.02 min from the canon times
+and at most 0.24 min ([Eclipses](thema:finsternis)). Outside 1951 to 2050 the search is not checked
+against the canon. The solar-eclipse calculation deviates from the canon in eight cases from 1999 to
+2030 by at most 0.23 min in time and, in seven central cases, by 0.7 to 5.2 km in position
+([Espenak and Meeus 2006](literatur:espenak-2006)). The star background, finally, shows 5070 stars
+from the HYG database as pure point sizes, with no spectrum beyond color-index tinting and no
+variable brightness.
 
 ## Scale
 
@@ -274,4 +283,4 @@ individual orbits over time.
   group is still pending ([Archinal et al. 2018](literatur:archinal-2018)); Orrery's dataset
   can follow that decision only once it is published.
 
-*As of October 2026*
+*As of December 2026*
