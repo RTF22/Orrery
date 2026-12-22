@@ -12,7 +12,10 @@ Every stage follows the same structure: **Goal** names the intent at the outset,
 **Decisions** the choices made in the design document or by Jens Fricke, **Result** the
 figures measured at the end, **Errors and Corrections** the cases recorded in the material
 along with the review that caught them, and **Tokens** the stage's language-model
-consumption. The short hashes in parentheses and under **Commits** are commits in the
+consumption. All figures up to the section "Path to the Domain" have a cut-off date of
+25 September 2026; the five stages after it carry the account on to 22 December 2026,
+without token figures (for the reason, see the [appendix](#anhang-tokens)).
+The short hashes in parentheses and under **Commits** are commits in the
 `RTF22/Orrery` repository and can be looked up with `git show <hash>`. Where a screenshot
 fits a stage, it appears directly below it, with alt text. Inserted stages (Clickable Hit
 Areas, Time Range, Flight) come after the phase in which they began, and overlap in time
@@ -38,7 +41,12 @@ with phase 4c and phase 4d respectively.
 16. [Info Card](#infokarte)
 17. [Odds and Ends](#kleinigkeiten)
 18. [Path to the Domain](#domain)
-19. [Appendix: Token Balance](#anhang-tokens)
+19. [After the Launch: Publication, Links, and Embedding](#veroeffentlichung)
+20. [After the Launch: The View from Earth](#geozentrisch)
+21. [After the Launch: Eclipses](#finsternisse)
+22. [After the Launch: Colour Scheme and Read-Aloud for These Pages](#doku-seiten)
+23. [After the Launch: Redesign](#gestaltung)
+24. [Appendix: Token Balance](#anhang-tokens)
 
 <a id="idee"></a>
 ## The Idea (11 September 2026)
@@ -177,7 +185,7 @@ count or main-chunk value for this stage on its own (the next recorded figure al
 belongs to phase 4a). The stage took about 8.7 hours according to the timestamps,
 entirely on 13 September 2026 — the day with 7 main sessions and 68 subagent runs, on
 which phase 3a also ended and phase 4a began. By the end of this third day, according to
-the timeline, 147 of the eventual 673 commits to project completion had already been
+the timeline, 147 of the 673 commits up to 25 September 2026 had already been
 made (18 on 11 September, 67 on 12 September, 62 on 13 September).
 
 **Errors and Corrections:** For this stage too, the reviewed logs record no case.
@@ -632,8 +640,8 @@ Sonnet 5 (53.5% of the output tokens), ahead of Claude Opus 5.5 (43.4%).
 **Goal:** Add the Milky Way to the background of the scene.
 
 **Decisions:** From the overall acceptance review (Jens Fricke, 25 September 2026):
-the measured Coalsack contrast ratio of 0.707 was accepted, with the brightness
-curve left unchanged. The hands-on check passed, tag
+the measured Coalsack contrast ratio of 0.707 was accepted despite the
+target of below 0.6, with the brightness curve left unchanged. The hands-on check passed, tag
 `v0.7.0` was set, pushed to `master`, and rolled out to the web space.
 
 **Result:** Tests rose from 5,301 to 5,328, the main chunk from 1,529.67 kB to
@@ -739,10 +747,10 @@ upload with retries on network errors (commit `217a4f7`).
 relative paths work under both addresses, the development server stays on
 `/Orrery/`. `f3807c7` (20:30) moved the app icons to `symbole/`, because a global
 server alias `/icons/` would otherwise have served its own icons there instead of
-the app's (404 responses for the favicon and manifest icons). According to
-`docs/entwicklung.md`, the site has since run under `https://orrery3d.de` and
-`https://www.jensfricke.com/Orrery/`, uploaded via FTPS. According to the
-timestamps, the stage itself took about five minutes.
+the app's (404 responses for the favicon and manifest icons). After that, the
+site ran under `https://orrery3d.de` and `https://www.jensfricke.com/Orrery/`,
+uploaded via FTPS; the second address now redirects to the first (as of
+22 December 2026). According to the timestamps, the stage itself took about five minutes.
 
 **Errors and Corrections:** For this stage, the reviewed logs record no case.
 
@@ -753,11 +761,217 @@ Opus 5.5 (100.0% of the output tokens).
 
 **Commits:** `c07b521`, `04fe610`, `60fa468`, `1e08dba`, `f3807c7`.
 
+<a id="veroeffentlichung"></a>
+## After the Launch: Publication, Links, and Embedding (25–29 September 2026)
+
+**Goal:** The site was online, but hard to find and usable only as a whole. It was to
+explain itself, be readable for search engines, allow links to individual bodies, and
+fit into other people's pages.
+
+**Decisions:** Set by Jens Fricke on 26 September 2026: links carry readable English
+parameters (`date`, `body`, `scene`, `lang`); a date without a time means 12:00 UTC with
+the clock paused; the device's share menu appears only with touch input. When embedded,
+Orrery shows a picture with few controls, detects the surrounding frame by itself, and
+leaves scrolling to the host page, as map services do. Since then the code has been
+under the MIT licence, and the project's own texts and images under CC BY-SA 4.0 (commit
+`42e8f0f`).
+
+**Result:** These making-of pages came first, along with a generator of their own
+(commit `1ecacef`); Jens put them online on 26 September 2026. They were followed by
+`robots.txt`, a sitemap, and a permanent redirect to `https://orrery3d.de` (`be16c41`),
+readable links such as `#date=1990-05-17&body=mars` (`bbf002a` to `783d303`), embedding
+and the presentation mode `ui=off` (`fc51703` to `76162ab`), the list of third-party
+material in two languages, a notice for browsers without JavaScript, and the legal
+notice, privacy policy, and third-party licences. A review of the code on
+28 September 2026 closed the stage; its findings were recorded as numbered issues, and
+ten of them were fixed in full or in part that same evening. Tests rose from 5,402 to
+5,667, the main chunk from 1,557.08 kB to 1,569.20 kB.
+
+**Errors and Corrections:** In the second half of every minute, a link shared with the
+app's own button did not open exactly the view that had been shared: the minute was
+rounded on writing but truncated on comparison, so the date overrode the exact state,
+including the pause — caught by the specialist review, fixed by truncating on both sides
+(commit `303b5f4`). When embedded, the time button had no effect in cinema mode, and the
+link back to Orrery could be out of date — also findings of the specialist review
+(commit `89bf5be`). Two errors survived every check of their own stage and came to light
+only in the code review: a link with `body=constructor` left the page blank, because the
+name matches an inherited property of every JavaScript object (commit `8f2139a`), and
+the search for the next lunar eclipse skipped a maximum shortly after its starting
+point, so the cinema scene jumped half a year too far (commit `4aef42d`).
+
+**Commits:** 83, from `da9cfc7` (25 September 2026, 20:52) to `8a9e0ec`
+(28 September 2026, 21:34), plus a straggler on 29 September 2026 (`55e4d00`).
+
+<a id="geozentrisch"></a>
+## After the Launch: The View from Earth (29 September – 2 October 2026, v0.8.0)
+
+**Goal:** To show the sky as an observer at the centre of the Earth would see it, and so
+answer an old question: why planets sometimes move backwards across the sky even though
+they always orbit the Sun in the same direction.
+
+**Decisions:** Set by Jens Fricke on 29 September 2026: the basis is the real sky with
+true angles, with time-lapse and trails on top; the observer sits at the centre of the
+Earth, with no horizon and no location. A diagram with enlarged planets was ruled out
+because its directions would be wrong. After the first hands-on check, a principle was
+added on 30 September 2026: directions stay exact, only the rendering is exaggerated,
+and every enlargement is announced on screen.
+
+**Result:** The G key switches to the sky view. Planets draw a trail covering 365 days,
+the ecliptic and the celestial equator can be shown, and a magnifier enlarges the discs
+up to fifty times. The new, twentieth cinema scene, "Mars retrograde loop", shows the next
+opposition; in it, Mars moves backwards for 81 days, across 19.5° of sky. The link
+`view=geo` opens the view directly. Tests rose from 5,667 via 5,804 to 5,845, the main
+chunk from 1,569.20 kB to 1,592.53 kB. Jens signed off the hands-on check and all
+34 rulings; tag `v0.8.0`.
+
+![The Mars loop in the sky view: the red trail of Mars crosses itself, with Jupiter's smaller turn below it near the ecliptic.](bilder/entstehung/geozentrisch.jpg)
+
+**Errors and Corrections:** The first version computed correctly and disappointed all
+the same. In Jens' hands-on check, the column held sliders with no effect, the Moon had
+no orbit line, the planets were barely visible, the Sun was orange, and the full Moon
+dark. This led to a follow-up on the look of the sky, with points of light scaled by
+apparent brightness and a dazzling white Sun (`7614e88` to `52b2bf5`). The first points of
+light turned out too sharp — Jupiter measured 3 to 4 pixels instead of the planned 4 to
+12 — caught by pixel measurement (commit `ca86d0b`). The university-level text on the
+Mars loop gave a deviation of 0.74 hours from JPL Horizons for the opposition; the
+specialist review recalculated it and arrived at five seconds (commit `903d3ad`). And
+Shift+W in the scene picked Deimos, Mars, or Jupiter as its target depending on the
+moment — caught by an automated run through the hands-on checklist (commit `5790731`).
+
+**Commits:** 31, from `3cd22bc` (29 September 2026, 13:06) to `82a9107` (2 October 2026,
+08:08).
+
+<a id="finsternisse"></a>
+## After the Launch: Eclipses (2–3 October 2026)
+
+**Goal:** To show from space how the Moon's shadow crosses the rotating Earth, in the
+right place and at the right time. The target was two minutes and 50 km against NASA's
+eclipse canon.
+
+**Decisions:** Set by Jens Fricke on 2 October 2026: compute the eclipses instead of
+playing back a ready-made table, with the canon serving only as a yardstick; look from
+space at the Earth, not from an observer's location at the sky; enter through a list,
+both in the app and as a web page of its own. As an exception, the reviewed teaching
+texts could be changed, because they described the old approximations.
+
+**Result:** First, the computation became more accurate. The Earth follows the VSOP87
+theory: on five reference dates, the largest deviation from JPL Horizons fell from
+12,381 to 214 km, and at 25 points in time from 1900 to 2044 it stays below 296 km. The
+Moon is off by at most 7.0 km in distance. Eight solar eclipses match the canon to within
+0.23 minutes and 5.2 km, all 143 lunar eclipses from 1951 to 2050 to within 0.24 minutes.
+The controls build on this: 36 eclipses from 2026 to 2035, 22 of the Sun and 14 of the
+Moon, are on offer (K key); each runs for about 60 seconds and then stops. For a solar
+eclipse, the camera looks at the Earth, the area of visibility is dimmed and outlined,
+and where the axis of the shadow meets the Earth — that is, in total and annular
+eclipses — the central line remains behind the shadow. For a lunar eclipse, it looks at
+the Moon darkening in the Earth's shadow. Tests rose from 5,845 to 6,149, the main chunk
+from 1,592.53 kB to 1,631.29 kB.
+
+![The total solar eclipse of 12 August 2026 at 17:25 UTC, with the German interface: the umbra lies at the end of the central line over northern Greenland, and a yellow line outlines the area of visibility.](bilder/entstehung/sonnenfinsternis.jpg)
+
+The picture was taken on 22 December 2026; its interface and its Earth therefore already
+show the state of the [Redesign](#gestaltung) stage.
+
+**Errors and Corrections:** The most instructive case concerned the checking itself. The
+visual check had confirmed the umbra, but on an Earth coloured grey and without fill
+light. When Jens asked about the shadow, a measurement with default settings showed that
+it was practically invisible there, because the fill light brightened it; since then, the
+Moon's shadow has dimmed that light as well (commit `c73ffae`). The rotation of the
+bodies was still computed in UTC when their orbits already ran on the uniform time scale
+TT; as a result, Phobos was turned by 0.8° at the reference date in the year 2000. This
+came to light while re-measuring values for the teaching texts (commit `7580271`). After
+switching from an eclipse to cinema mode and back, the camera ended up inside the Earth;
+the visual check and the final review found several ways of getting there (commit
+`5dc4a87`). The Moon's axial tilt came out at 6.81° instead of 6.68°, and the tests even
+pinned the wrong value in place until the specialist review objected (commit `9a1353f`).
+Once, the measurement was at fault: an apparent offset of the shadow of about 250 km was
+an artefact of the measuring method; the real figure is about 20 km.
+
+**Commits:** 87, from `5d411fe` (2 October 2026, 08:42) to `ef108f5` (3 October 2026,
+01:48).
+
+<a id="doku-seiten"></a>
+## After the Launch: Colour Scheme and Read-Aloud for These Pages (10–11 October 2026)
+
+**Goal:** These making-of pages came only in dark, and only for reading yourself. They
+were to follow the device's light or dark setting and to be able to read themselves
+aloud.
+
+**Decisions:** Set by Jens Fricke on 10 October 2026: the system setting applies, and a
+switch in the header can override it; reading aloud uses the voices of the reader's own
+device, with no pre-recorded audio files. No text leaves the device for this.
+
+**Result:** A switch moves between automatic, light, and dark. Reading aloud has its own
+bar with pause, speed, and jumps from paragraph to paragraph, and highlights what is
+being read; without a suitable local voice, the button stays hidden. Measured on the
+published version, that is, without the eclipses, tests rose from 5,845 to 5,906; the
+main chunk stayed at 1,592.53 kB, because only these pages changed. Jens uploaded the
+result on 10 October 2026 and checked the reading with sound.
+
+**Errors and Corrections:** A new test was meant to guard the structure of the texts and
+was green, but checked nothing: its search pattern contained a control character instead
+of the word boundary, so it never found a heading. The linter flagged the character;
+since then, the test has required at least one heading (commit `44911aa`). After the
+upload, the colour switch had no effect in Firefox, because the browser combined the new
+page with the old stylesheet from its cache; the stylesheet's address now carries a
+fingerprint of its contents (commit `68fd7b6`). Two further corrections concerned
+navigation: without JavaScript, the table of contents scrolled out of view (`60c0822`),
+and on phones, the contents button lay on top of the opened sidebar (`4b3ef96`).
+
+**Commits:** 19, from `60c0822` (10 October 2026, 16:58) to `6c81feb` (11 October 2026,
+09:49); one correction made identically on two branches counts once.
+
+<a id="gestaltung"></a>
+## After the Launch: Redesign (22 December 2026)
+
+**Goal:** To put the solar system centre stage. A look at the app through the eyes of a
+first-time visitor had found a good foundation, but also jagged orbit lines, an Earth
+that looked flat and had no clouds, and a left column with 107 controls whose contents,
+2,559 pixels high, did not fit on the screen.
+
+**Decisions:** Out of three approaches, Jens Fricke chose "Bühne frei" ("clear the
+stage"): timeline at the bottom, tools behind labelled icons, text only once something is
+selected. Before the rebuild came a click-through mock-up, which he approved. He asked
+for a demo without any interface after launch and when idle, turned the events into a tool
+like all the others, and had the camera arrive on the sunlit side of a body. The redesign
+and the eclipses were to go online together.
+
+**Result:** The first step smoothed edges and the ring shadow, drew orbits as gradients
+in the direction of travel, and let the simulation start on today's date instead of in
+the year 2000. The second gave the Earth clouds, city lights, and sunlight glinting on
+the sea, added an atmospheric glow to Earth, Venus, Mars, and Titan, and darkened the
+night sides. The third and fourth replaced the column with five tools, a search, and a
+timeline, and brought the demo: a camera flight of 164 seconds past six stops. When idle,
+the interface now covers 6.5% of the picture; before, measured in a somewhat larger
+window, it was about a third. With a text open it is 27.8%. No function was dropped.
+Tests rose from 6,212, the state after merging the eclipses and the changes to these
+pages, via 6,315 and 6,380 to 6,707, the main chunk from 1,631.29 kB via 1,635.61 kB and
+1,644.00 kB to 1,675.26 kB.
+
+![The new interface on the desktop, set to German: five tools on the left, the timeline at the bottom, and on the right the text for the selected Earth with its clouds.](bilder/entstehung/buehne-frei.jpg)
+![The same interface on a phone: Saturn in the upper half, below it the text and the tools along the bottom edge.](bilder/entstehung/buehne-frei-handy.jpg)
+![Saturn in the demo: a camera flight without any interface, the rings casting their shadow on the planet.](bilder/entstehung/demo-saturn.jpg)
+
+**Errors and Corrections:** Improvements to the picture had side effects that only
+measuring revealed. Smoothing the edges made the asteroid belts 30.5% darker; after
+compensation, 3.1% remained (commit `81bb38c`). The method planned for the ring shadow
+blurred it by up to 6.5 pixels close to the ring; the implementer measured it and chose a
+simpler ramp (commit `de71fb8`). Starting on today's date broke four cinema scenes and
+five university-level texts that had silently assumed the year 2000; the cameras have
+since been aligned with the position of the Sun (`cb61c1b`), and the texts were found by
+the overall review (`e88d877`). Dark specks on Saturn's rings, noticed during the
+acceptance review, proved to be belt particles that actually lie behind the ring (commit
+`c478209`). And the demo kept counting its idle time during cinema mode, so it could have
+started the moment the film ended — caught by the final review (commit `a4f0168`).
+
+**Commits:** 56, from `06157b3` (10:46) to the acceptance report `006e18b` (19:11),
+including the plan for continuing this chronicle.
+
 <a id="anhang-tokens"></a>
 ## Appendix: Token Balance
 
-This appendix summarises the language-model consumption of the entire project,
-evaluated from the assistant's local session logs for this project; only sums are
+This appendix summarises the language-model consumption up to the cut-off date of
+25 September 2026, evaluated from the assistant's local session logs for this project; only sums are
 published, never log contents.
 
 **Method:** Every response counts once, identified by its message id; under
@@ -822,6 +1036,7 @@ cache-read count per day as a separate series — per stage, roughly a factor of
 to 300 above the output (see the tables above); only this separate axis keeps the
 course of the output visible at all alongside it.
 
-**After the cut-off date:** Sessions after this cut-off date — for instance for the
-bilingual README and for this chronicle stage itself — are already under way, but
-are not included in the figures above, because their total is still growing.
+**After the cut-off date:** For the period since then — the five stages from
+[Publication, Links, and Embedding](#veroeffentlichung) onwards — there is no token
+balance. The local logs for that period have not survived in full, and an estimate
+would not be a measurement.
