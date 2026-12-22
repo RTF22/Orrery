@@ -292,4 +292,5 @@ Endstand: 6747 Tests, Hauptchunk 1 676,02 kB.
 - **Handprüfung:** Jens: „ok“, ohne Einzelbefunde.
 - **Hauptchunk:** Der Literaturkatalog wird nicht nachgeladen. Die Grenze steigt auf 1 725 kB (Endstand 1 675,40 kB
   plus rund 50 kB); erst darüber steht die Frage wieder an.
-- **Offen:** Datenschutztext im Homepage-Projekt; Merge, Push, Tag und Deploy.
+- **Abschluss (22.12.2026):** Merge, Tag `v0.9.0` und Push von Jens freigegeben. Bilder im README, Vorschaubild und Hinweis ohne
+  JavaScript zeigen das neue Bild. Der Datenschutztext wird im Homepage-Projekt nachgezogen.

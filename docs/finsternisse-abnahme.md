@@ -246,3 +246,11 @@ Tests, Deploy nur nach Jens' Ja, nicht von hier aus):
   `orrery.infokarte.gesehen.v1` bleiben die einzigen), **keine** Anfragen an fremde Server zur Laufzeit, **keine** neuen
   Browserfunktionen oder Berechtigungen, keine Änderung an Einbettung, Domain, Deploy-Ziel oder `public/.htaccess`; Projektkarte,
   `BrowserOrrery.astro`, `SpeicherOrrery.astro` und `EinbettungOrrery.astro` bleiben unberührt. Die Datenschutzerklärung bleibt richtig.
+
+## Abschluss (22.12.2026)
+
+- **Freigabe:** Jens hat Prüfung, offene Entscheidungen und Abschluss übertragen („mach bitte alles selbst, wenn was nicht geht,
+  melde dich“). Finsternisse und Gestaltung gehen gemeinsam als `v0.9.0` nach `master`.
+- **Handprüfliste (§5):** nicht einzeln von Hand abgearbeitet. Zeilen 1 bis 5 beschreiben teils die alte Bedienung; die
+  Sonnenfinsternis beginnt inzwischen am Boden (`docs/sonnenfinsternis-boden-abnahme.md`). Offen bleibt die Bildrate am A55.
+- **§7 Nr. 4, 5 und 7:** bleiben, keine Fehler der Rechnung. Nr. 6: Die Nachtaufhellung liegt seit der Gestaltung bei 0,12.
