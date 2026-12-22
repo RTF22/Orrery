@@ -4,13 +4,15 @@
 
 ![Saturn mit dem Schatten des Planeten auf den Ringen, dargestellt von Orrery.](bilder/orrery-saturn.jpg)
 
-Orrery ist eine interaktive 3D-Simulation des Sonnensystems im Browser, entstanden zwischen dem
-11. und dem 25.09.2026 — 15 Kalendertage, 673 Commits, vom Ursprungsprompt bis zur Seite unter
-<https://orrery3d.de>. Diese Seite erzählt zwei Geschichten zugleich: die von Orrery als
-Werkzeug der Wissenschaftskommunikation, mit belegten Quellen auf drei Niveaustufen, und die
-eines Wegs, mit dem KI-Coding-Assistenten Claude Code (Anthropic) — einem nicht deterministisch
-arbeitenden Sprachmodell — eine deterministische, überprüfbare Anwendung zu bauen. Einzelheiten,
-Commit-Kürzel und Belege für jede Zahl auf dieser Seite liefert die [Chronik](chronik.de.md).
+Orrery ist eine interaktive 3D-Simulation des Sonnensystems im Browser. Die erste Fassung entstand
+zwischen dem 11. und dem 25.09.2026 — 15 Kalendertage, 673 Commits, vom Ursprungsprompt bis zur
+Seite unter <https://orrery3d.de>. Davon handeln die Abschnitte 1 bis 8; was seither dazukam,
+steht unter [Nach dem Start](#nach-dem-start), Stand 22.12.2026. Diese Seite erzählt zwei Geschichten
+zugleich: die von Orrery als Werkzeug der Wissenschaftskommunikation, mit belegten Quellen auf drei
+Niveaustufen, und die eines Wegs, mit dem KI-Coding-Assistenten Claude Code (Anthropic) — einem
+nicht deterministisch arbeitenden Sprachmodell — eine deterministische, überprüfbare Anwendung zu
+bauen. Einzelheiten, Commit-Kürzel und Belege für jede Zahl auf dieser Seite liefert die
+[Chronik](chronik.de.md).
 
 ## 1. Die Idee
 
@@ -47,9 +49,26 @@ Meilenstein und Commit-Zahl je Tag; „Tag“ nennt die an diesem Tag gesetzte V
 | 24.09.2026 | Phase 5, Mobile, Texturen, Musik | — | 33 |
 | 25.09.2026 | Abschluss Phase 5, Milchstraße, Info-Karte, Kleinigkeiten, Domain | v0.6.0–v0.7.2 | 46 |
 
+Nach dem Stichtag ging es in größeren Abständen weiter. Sechs der 13 Commits vom Abend des
+25.09.2026 zählt schon die erste Tabelle mit.
+
+| Datum | Meilenstein | Tag | Commits |
+|---|---|---|---:|
+| 25.09.2026, ab 20:30 Uhr | README, erste Making-of-Texte | — | 13 |
+| 26.09.2026 | Making-of online, Lizenz, lesbare Links, Einbettung | — | 45 |
+| 27.09.2026 | Einbettung, Startseite, Rechtliches | — | 11 |
+| 28.09.2026 | Durchsicht des Codes | — | 14 |
+| 29.09.2026 | Blick von der Erde | — | 15 |
+| 30.09.2026 | Nachtrag zum Himmelsbild | — | 14 |
+| 02.10.2026 | Abschluss Blick von der Erde, Finsternisse | v0.8.0 | 67 |
+| 03.10.2026 | Finsternisse, Lehrtexte nachgeführt | — | 23 |
+| 10.10.2026 | Doku-Seiten: Farbschema, Vorlesen | — | 18 |
+| 11.10.2026 | Doku-Seiten: Korrektur | — | 1 |
+| 22.12.2026 | Gestaltung | — | 56 |
+
 ## 3. Phasen
 
-Von der ersten lauffähigen Szene bis zur heutigen Simulation liegen 15 Tage:
+Von der ersten lauffähigen Szene bis zum Stand vom 25.09.2026 liegen 15 Tage:
 
 ![Früher Entwicklungsstand v0.1.0 mit einfacher Oberfläche.](bilder/entstehung/alt-v0.1.0.jpg)
 ![Das gesamte Sonnensystem mit Bahnlinien aller Planeten und Zwergplaneten um die Sonne.](bilder/entstehung/systemblick.jpg)
@@ -141,7 +160,7 @@ Brainstorming, Entwurf, Plan und die subagentengesteuerte Umsetzung selbst.
 
 ## 5. Deterministisch mit einem nicht deterministischen Werkzeug
 
-Die durchgesehenen Protokolle verzeichnen 37 Fälle, in denen ein Sprachmodell — als Umsetzer
+Die durchgesehenen Protokolle verzeichnen bis zum 25.09.2026 37 Fälle, in denen ein Sprachmodell — als Umsetzer
 oder als Prüfer — etwas falsch lieferte und eine deterministische Prüfung das fing: Fachprüfungen
 fingen 25 davon, Build oder Typprüfung 2, eine Pixelmessung 1, die maschinelle Literaturprüfung
 1, eine grepbasierte Durchsicht 2, Jens' eigene Handprüfung 1, eine Gesamtabnahme 4 und ein
@@ -155,7 +174,7 @@ brach mit einem Fehler ab, und die Bildschleife blieb stehen. Eine Fachprüfung 
 Arbeit an den Hochschultexten fand den Fall; die Antwort war kein Sonderfall im Code, sondern ein
 fester, dokumentierter Zeitbereich vom 1. Januar 1 bis zum 31. Dezember 9999.
 
-**Tests als Vertrag.** Die Testzahl wuchs von 152 beim ersten Durchstich auf 5402 am Ende; vor
+**Tests als Vertrag.** Die Testzahl wuchs von 152 beim ersten Durchstich auf 5402 am 25.09.2026; vor
 jedem „fertig“ liefen `lint`, `tsc -b --noEmit` und `build` dazu. Dass ein grüner `npm
 test`-Lauf keine Typen prüft, zeigte sich mehrfach: Ein literaler Import aus `node:fs` in einer
 Testdatei ließ den Build erst nach dem Testlauf abbrechen, noch am selben Tag behoben.
@@ -170,8 +189,8 @@ bloße Rangfolge nach Bildtiefe statt nach Nähe zum Zeiger entschied. Erst eine
 das offen; die Korrektur gab jeder Scheibe ein eigenes Feld für ihre Art und eine zweistufige
 Rangfolge.
 
-**Belege statt Behauptungen.** 761 Fachpublikationen bilden den Literaturkatalog der
-Hochschultexte, jede maschinell gegen Crossref oder arXiv geprüft — und jede Aussage zusätzlich
+**Belege statt Behauptungen.** 761 Fachpublikationen bildeten am 25.09.2026 den Literaturkatalog
+der Hochschultexte, jede maschinell gegen Crossref oder arXiv geprüft — und jede Aussage zusätzlich
 gegen die zitierte Arbeit selbst, nicht gegen einen Kommentar im Code. Ein Thema zu den
 Bahnelementen schrieb die Herkunft aller Mondraten pauschal einer einzigen Quelle zu; tatsächlich
 stammte eine der Raten aus der siderischen Umlaufzeit, nicht aus jener Quelle. Eine Fachprüfung
@@ -270,24 +289,104 @@ Aufschlüsselung nach Tag, Phase und Modell steht im
   hätte Sichtprüfungen und Messungen gegenseitig verfälscht — deshalb lief zu jedem Zeitpunkt
   höchstens eine Umsetzung.
 
+Drei kamen nach dem Start hinzu:
+
+- **Prüfen, was Besucher sehen.** Ein Messaufbau mit grauer Erde bestätigte einen Kernschatten, der
+  mit normalen Einstellungen nicht zu erkennen war. Sichtprüfungen laufen seither immer auch mit
+  Standardeinstellungen.
+- **Grün heißt nicht richtig.** Bei der Achsneigung des Mondes hielten die Tests einen falschen Wert
+  fest, ein anderer Test fand wegen eines Tippfehlers im Suchmuster nie etwas zu prüfen. Aufgefallen
+  ist das der Fachprüfung und dem Lint.
+- **Wer eine Grundlage ändert, muss alle Nutzer prüfen.** Nach der Umstellung der Zeitskala rechneten
+  die Bahnen neu, die Drehung der Körper noch alt; nach dem Wechsel des Startdatums passten Texte und
+  Kameras nicht mehr, die vom Jahr 2000 ausgingen.
+
 ## 8. Weg zur Domain
 
 Das Repository blieb von Anfang an privat, ohne Deployment vor der Fertigstellung — eine der
 ersten Entscheidungen des Projekts, drei Minuten nach dem Design-Dokument. Am 14.09.2026 entstand
 das Deploy-Skript für die Veröffentlichung per FTPS samt Umgebungsvorlage; am 19.09.2026 wurde
-das Repository öffentlich, mit offener Lizenz. Am 24.09.2026 kam eine installierbare Web-App mit
+das Repository öffentlich, die Lizenz blieb zunächst offen. Am 24.09.2026 kam eine installierbare Web-App mit
 Vollbildstart und eigenem Symbol dazu, dazu ein Hochladen Datei für Datei mit Wiederholung bei
 Netzfehlern.
 
 Zwei Commits am 25.09.2026 lösten schließlich die letzten Hindernisse für die eigene Domain: Die
 feste Basis für alle Pfade erzeugte unter `https://orrery3d.de` 500-Antworten des Servers, weil
-die Domain direkt auf den Projektordner zeigt; relative Pfade laufen seither unter beiden
+die Domain direkt auf den Projektordner zeigt; mit relativen Pfaden lief sie unter beiden
 Adressen. Ein globaler Server-Alias lieferte außerdem eigene Symbole statt der App-Symbole aus;
 die Symbole zogen deshalb in einen eigenen Ordner um. Seither läuft die Seite unter
-<https://orrery3d.de> ebenso wie unter <https://www.jensfricke.com/Orrery/>, hochgeladen per
-FTPS. [Chronik](chronik.de.md#domain)
+<https://orrery3d.de>, hochgeladen per FTPS; die ältere Adresse
+<https://www.jensfricke.com/Orrery/> leitet inzwischen dorthin weiter.
+[Chronik](chronik.de.md#domain)
 
-## 9. Kennzahlen
+<a id="nach-dem-start"></a>
+## 9. Nach dem Start
+
+Mit der Domain war die Seite erreichbar, fertig war sie nicht. Fünf Etappen folgten. Der Ablauf
+blieb derselbe: Jens Fricke gab Ziel und Richtung vor und nahm ab, Claude Code entwarf, setzte um
+und prüfte.
+
+### Verlinkt und eingebettet
+
+Zuerst ging es darum, dass andere Orrery benutzen können. Wer den Mars am eigenen Geburtstag zeigen
+will, schreibt Datum und Körper lesbar in die Adresse; wer eine eigene Seite betreibt, baut Orrery
+als Fenster ein, und das Mausrad scrollt dort weiter die Seite statt zu zoomen. Eine Durchsicht
+des Codes fand danach, was die Prüfungen der einzelnen Etappen übersehen hatten: Ein Link mit dem
+Wort `constructor` anstelle eines Planeten ließ den Bildschirm leer.
+[Chronik](chronik.de.md#veroeffentlichung)
+
+### Der Himmel von der Erde aus
+
+Warum laufen Planeten am Himmel manchmal rückwärts? Von außen gesehen ist die Antwort
+einleuchtend, von der Erde aus sieht man die Frage. Taste G versetzt die Kamera in den
+Erdmittelpunkt, die Planeten ziehen Spuren, und Mars dreht seine Schleife. Der erste Stand rechnete
+richtig und sah nach wenig aus: Jens fand in der Handprüfung wirkungslose Regler, kaum sichtbare
+Planeten und einen dunklen Vollmond. Die Lösung war ein Grundsatz: Die Richtungen bleiben exakt,
+überhöht wird nur die Darstellung, und jede Vergrößerung wird angezeigt.
+
+![Die Marsschleife in der Himmelsansicht: Die rote Spur des Mars kreuzt sich selbst.](bilder/entstehung/geozentrisch.jpg)
+
+[Chronik](chronik.de.md#geozentrisch)
+
+### Der Schatten des Mondes
+
+Für Finsternisse reichte die bisherige Rechnung nicht. Jens entschied, selbst zu rechnen, statt eine
+fertige Tabelle abzuspielen; der Finsterniskanon der NASA blieb Prüfmaßstab. Die Zeiten treffen ihn
+nun auf Bruchteile einer Minute. Zu sehen ist, wie der Kernschatten über die Erde zieht und seine
+Bahn hinter sich lässt, für 36 Finsternisse bis 2035. Veröffentlicht ist das noch nicht.
+
+![Die totale Sonnenfinsternis vom 12.08.2026: Kernschatten, Zentrallinie und umrandetes Finsternisgebiet auf der Erde.](bilder/entstehung/sonnenfinsternis.jpg)
+
+Hier irrte ausgerechnet die Sichtprüfung. Sie hatte den Schatten an einer grauen Messerde ohne
+Fülllicht bestätigt; mit normalen Einstellungen war er praktisch unsichtbar. Erst Jens' Frage nach
+dem Schatten brachte das ans Licht. [Chronik](chronik.de.md#finsternisse)
+
+### Lesen und zuhören
+
+Diese Seiten folgen seit dem 10.10.2026 der hellen oder dunklen Einstellung des Geräts und lesen
+sich auf Wunsch mit dessen eigenen Stimmen vor; kein Text verlässt dafür den Rechner. Nach dem
+Hochladen schien der Farbschalter in Firefox defekt: Der Browser verwendete noch das alte Stylesheet.
+Seither trägt dessen Adresse eine Kennung des Inhalts. [Chronik](chronik.de.md#doku-seiten)
+
+### Bühne frei
+
+Die Bedienung war mit der Zeit gewachsen, auf 107 Elemente allein in der linken Spalte. Jens
+wählte unter drei Wegen „Bühne frei“ und nahm vor dem Umbau ein
+Klickmodell ab. Nun stehen fünf Werkzeuge am Rand, die Zeit liegt unten, und der Text kommt, wenn
+man einen Körper wählt. In Ruhe verdeckt die Oberfläche noch 6,5 % des Bildes statt rund eines
+Drittels; weggefallen ist keine Funktion. Die Erde bekam Wolken, Stadtlichter und Meeresglanz, und
+wer die Seite öffnet, sieht zuerst eine Kamerafahrt durch das Sonnensystem.
+
+![Die neue Oberfläche: Werkzeuge links, Zeitleiste unten, rechts der Text zur Erde.](bilder/entstehung/buehne-frei.jpg)
+![Saturn in der Demo, ohne Oberfläche.](bilder/entstehung/demo-saturn.jpg)
+
+Auch Schöneres kann Fehler machen: Die geglätteten Kanten dunkelten die Asteroidengürtel um fast
+ein Drittel ab, was erst eine Helligkeitsmessung zeigte. Handprüfung und Veröffentlichung stehen
+noch aus, gemeinsam mit den Finsternissen. [Chronik](chronik.de.md#gestaltung)
+
+## 10. Kennzahlen
+
+Stand 25.09.2026:
 
 - **673 Commits** in 15 Kalendertagen (11.–25.09.2026).
 - **5402 Tests** in 127 Testdateien, Hauptchunk 1 557,08 kB (gzip 430,04 kB) — Stand nach dem
@@ -299,3 +398,11 @@ FTPS. [Chronik](chronik.de.md#domain)
 - **Zeitbereich** vom 1. Januar des Jahres 1 bis zum 31. Dezember 9999.
 - **Texturen** in mehreren Stufen (KTX2); die Milchstraßenkarte allein in drei Stufen von
   59 941 Bytes (1k) über 1 069 543 Bytes (2k) bis 30 310 600 Bytes (8k).
+
+Stand 22.12.2026, Finsternisse und Gestaltung eingeschlossen:
+
+- **277 weitere Commits** an elf Kalendertagen seit dem Stichtag, gezählt bis zur Abnahme der
+  Gestaltung.
+- **6712 Tests** in 186 Testdateien, Hauptchunk 1 675,26 kB (gzip 471,87 kB).
+- **763 Fachpublikationen** im Literaturkatalog und 92 kuratierte Quellenkarten.
+- **20 Kinoszenen** und 36 Finsternisse von 2026 bis 2035.
