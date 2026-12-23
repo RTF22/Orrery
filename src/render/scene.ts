@@ -301,6 +301,7 @@ export function buildScene(
           radiusUnits: mesh.scale.x,
           sichtbar: mesh.visible,
           istMond: body.kind === 'moon',
+          istStern: body.kind === 'star',
         }];
       });
       // Lichtpunkte der Himmelsansicht (Entwurf §11.2): Größe nach scheinbarer

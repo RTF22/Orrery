@@ -137,14 +137,16 @@ export interface LabelEintrag {
   /**
    * Für die Mond-Schwelle in zeigeLabel (LABEL_MIN_PIXEL_MOND) UND als
    * Rangkriterium in der Kollisionsauflösung von update() — Sonne, Planeten
-   * und Zwergplaneten (istMond === false) vor Monden. Kein eigenes
+   * und Zwergplaneten (istMond === false) vor Monden, die Sonne (istStern) zuerst. Kein eigenes
    * Rang-Feld: body.kind kennt zwar vier Klassen (star/planet/moon/dwarf),
-   * aber die Beschriftung braucht durchgehend nur die binäre Unterscheidung
+   * aber die Schwelle braucht nur die binäre Unterscheidung
    * Mond/Nicht-Mond. Ein zusätzliches Feld würde exakt dieselbe Tatsache ein
    * zweites Mal tragen — zwei Quellen, die auseinanderlaufen könnten, für
    * eine Information, die dieses eine Flag bereits vollständig abbildet.
    */
   istMond: boolean;
+  /** Die Sonne: steht im Rang vor den Planeten, sonst nähme ihr ein näherer Merkur Namen und Punkt. */
+  istStern?: boolean;
   /**
    * Durchmesser des Lichtpunkts in Pixeln (Himmelsansicht, Entwurf §11.2). Ist
    * er gesetzt, entfällt die Ersatzglyphe; Treffer und Platz nehmen seinen
@@ -260,7 +262,7 @@ export function createLabelOverlay(
       });
 
       // Erst alles projizieren, dann zweistufig sortiert platzieren: zuerst
-      // nach Rang (Sonne, Planeten und Zwergplaneten vor Monden), erst
+      // nach Rang (Sonne vor Planeten und Zwergplaneten, diese vor Monden), erst
       // INNERHALB desselben Rangs weiter nach Tiefe. Reine Tiefensortierung
       // würde Planet und Mond gleichrangig behandeln — zieht ein Mond vor
       // seinem Planeten vorbei, ist er der vordere und verdrängt dessen
@@ -286,12 +288,12 @@ export function createLabelOverlay(
         if (verborgen && eintrag.id !== hervorgehoben) return [];
         return [{ eintrag, p, radiusPixel, randPixel, verborgen }];
       });
-      const rang = (istMond: boolean): 0 | 1 => (istMond ? 1 : 0);
+      const rang = (e: LabelEintrag): 0 | 1 | 2 => (e.istStern ? 0 : e.istMond ? 2 : 1);
       kandidaten.sort((a, b) => {
         // Der Körper unter dem Zeiger wird zuerst gesetzt (Entwurf Klickflächen §7).
         if (a.eintrag.id === hervorgehoben) return -1;
         if (b.eintrag.id === hervorgehoben) return 1;
-        const rangUnterschied = rang(a.eintrag.istMond) - rang(b.eintrag.istMond);
+        const rangUnterschied = rang(a.eintrag) - rang(b.eintrag);
         if (rangUnterschied !== 0) return rangUnterschied;
         return a.p.tiefe - b.p.tiefe;
       });

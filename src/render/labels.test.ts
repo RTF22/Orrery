@@ -206,6 +206,20 @@ describe('createLabelOverlay — Rang vor Tiefe (Flackern bei Mondüberlappung)'
     },
   );
 
+  it('lässt die Sonne ihren Namen behalten, auch wenn ein Planet näher steht', () => {
+    namen = { 'body.sun.name': 'Sonne', 'body.mercury.name': 'Merkur' };
+    const sonne: LabelEintrag = { ...koerper('sun', 'body.sun.name', false, 1000, 1), istStern: true };
+    const merkur = koerper('mercury', 'body.mercury.name', false, 990, 1);
+
+    const { overlay, container } = baueOverlay();
+    overlay.update([merkur, sonne], testKamera(), true, true, 'de');
+
+    const knoten = wrapperVon(container, 'Sonne');
+    expect(knoten?.hidden).toBe(false);
+    expect(knoten?.querySelector<HTMLElement>('.koerper-name')?.hidden).toBe(false);
+    expect(wrapperVon(container, 'Merkur')).toBeUndefined();
+  });
+
   it('lässt innerhalb desselben Rangs weiterhin den vorderen Körper gewinnen (Mond gegen Mond)', () => {
     // Beide Monde, beide mit vollem Textlabel (50 Pixel, über der
     // Mondschwelle) — Io ist näher (500 < 800) und muss wie bisher gewinnen.
