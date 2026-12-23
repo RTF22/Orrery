@@ -4,7 +4,8 @@ import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { CinemaPanel } from './CinemaPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { noteUserInput, stopCinema } from '../cinemaControl';
-import { SCENES } from '../../data/scenes';
+import { blendeSofort } from '../blende';
+import { KINO_EREIGNISSE, SCENES } from '../../data/scenes';
 import { t } from '../i18n';
 import { sceneIndexFor } from '../../sim/director';
 import { useMusikStand } from '../musikStand';
@@ -59,7 +60,7 @@ describe('CinemaPanel', () => {
   it('listet alle Szenen und markiert die laufende mit ●', () => {
     useStore.getState().setCinema({ running: true, nummer: 3, shuffle: false });
     render(<CinemaPanel />);
-    expect(zeilen()).toHaveLength(SCENES.length);
+    expect(zeilen()).toHaveLength(SCENES.length + KINO_EREIGNISSE.length);
     expect(markiert()).toHaveLength(1);
     expect(markiert()[0]!.textContent).toBe(`●${t(SCENES[3]!.titleKey)} (läuft)`);
     for (const k of zeilen()) expect(k.textContent).not.toContain('['); // kein fehlender Sprachschlüssel
@@ -99,6 +100,16 @@ describe('CinemaPanel', () => {
     render(<CinemaPanel />);
     fireEvent.click(zeilen()[2]!);
     expect(useStore.getState().cinema).toMatchObject({ running: true, nummer: 2 + SCENES.length, elapsedSec: 0 });
+  });
+
+  it('nennt Himmelsereignisse nach Datum und startet eine Finsternis als Ereignis', () => {
+    render(<CinemaPanel />);
+    const termine = zeilen().slice(-5);
+    expect(termine.map((k) => /\d\d\.\d\d\.2027/.exec(k.textContent)?.[0])).toEqual(
+      ['06.02.2027', '11.02.2027', '02.08.2027', '18.10.2027', '25.11.2027']);
+    fireEvent.click(termine[0]!);
+    act(() => { blendeSofort(); });
+    expect(useStore.getState().ui.ereignis?.kennung).toBe('sofi-2027-02-06');
   });
 
   it('übernimmt einen eingegebenen Zufallskeim', () => {

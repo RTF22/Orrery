@@ -45,8 +45,10 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  /* Der Ankerpunkt sitzt am Körper; Glyphe und Text stehen daneben. */
-  margin: -0.5rem 0 0 0.6rem;
+  /* Der Ankerpunkt sitzt auf der Körpermitte, die Glyphe genau darauf, der Text
+     daneben. Die Mindesthöhe ist eine Textzeile: Auch ohne Namen bleibt die Mitte. */
+  min-height: 0.9rem;
+  margin: -0.45rem 0 0 0.6rem;
   color: #e8edf7;
   font: 500 0.75rem/1.2 system-ui, sans-serif;
   text-shadow: 0 0 3px #05070d, 0 0 6px #05070d;
@@ -70,7 +72,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 .koerper-glyphe {
   width: 6px;
   height: 6px;
-  margin-left: -0.95rem;
+  margin-left: calc(-0.6rem - 3px);
   border-radius: 50%;
   box-shadow: 0 0 4px currentColor;
 }

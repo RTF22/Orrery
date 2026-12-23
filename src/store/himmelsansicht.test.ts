@@ -11,7 +11,7 @@ const himmelSzene: Scene = {
   id: 'probe-himmel', titleKey: 'scene.probe', targetId: 'mars', path: 'himmel',
   distanceBasis: 'bodyRadius',
   params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
-  durationSec: 60, timeRateDaysPerSec: 2.7, himmel: { fovDeg: 30 },
+  durationSec: 60, timeRateDaysPerSec: 2.7, himmel: { fovDeg: 30, querDeg: 36 },
   variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
 };
 const zustand = (

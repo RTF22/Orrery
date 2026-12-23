@@ -150,7 +150,9 @@ float saum(vec2 q) {
   return max(s, bogen);
 }
 
-vec3 landschaft(vec3 farbe, float hoehe, float azimut, float pixelGrad) {
+/** Hügel vor dem Himmel; verdeckt ist danach der Anteil des Pixels, den sie einnehmen. */
+vec3 landschaft(vec3 farbe, float hoehe, float azimut, float pixelGrad, out float verdeckt) {
+  verdeckt = 0.0;
   if (hoehe > 7.0 * uHuegel) return farbe;
   // In der Totalität stehen die Hügel fast schwarz vor dem Dämmerring.
   vec3 dunst = himmel(0.6, azimut) * mix(1.0, 0.022, uNacht);
@@ -166,6 +168,7 @@ vec3 landschaft(vec3 farbe, float hoehe, float azimut, float pixelGrad) {
     float kante = fuss + hub * berg;
     float deckt = smoothstep(-0.7 * pixelGrad, 0.7 * pixelGrad, kante - hoehe);
     if (deckt <= 0.0) continue;
+    verdeckt = max(verdeckt, deckt);
     float nah = k / 5.0;
     vec3 boden = mix(vec3(0.055, 0.085, 0.10), vec3(0.040, 0.066, 0.022), nah) * licht;
     boden *= 0.75 + 0.5 * rauschen(vec3(azimut * 1.3, hoehe * (9.0 - k), k + 40.0));
@@ -220,7 +223,8 @@ void main() {
   farbe = mix(farbe, scheibe, mond);
   farbe += frei * 60.0 * uTiefrot;
 
-  farbe = landschaft(farbe, hoehe, azimut, uPixel * GRAD);
+  float verdeckt;
+  farbe = landschaft(farbe, hoehe, azimut, uPixel * GRAD, verdeckt);
 
   // Überstrahlung: ein scharfer Kern, ein weicher Hof, dazu Streulicht der Luft.
   // Vor der Mondscheibe liegt davon nur der Hof des letzten Lichts, sonst wäre
@@ -244,6 +248,9 @@ void main() {
     float zacken = pow(rauschen(vec3(n * 7.0, 4.0)), 3.0) + 0.7 * pow(rauschen(vec3(n * 19.0, 8.0)), 5.0);
     summe += uDiamant.z * mix(2.4, 0.5, mond) * zacken * exp(-g / 0.045);
   }
+  // Hinter den Hügeln ist die Sonne weg: Ihr Umriss darf nicht als Schein durch sie hindurchtreten.
+  summe *= 1.0 - verdeckt;
+  weit *= 1.0 - 0.75 * verdeckt;
   float vorMond = mix(1.0, smoothstep(0.02, 0.12, uFrei), mond);
   float schein = 0.35 * uTag * exp(-gradAb / 7.0);
   farbe += (70.0 * summe * vec3(1.0, 0.985, 0.95) + vorMond * (0.07 * weit * vec3(0.72, 0.88, 1.15) + schein))
@@ -254,7 +261,8 @@ void main() {
     float mu = sqrt(max(0.0, 1.0 - r * r));
     float rand = 1.0 - 0.62 * (1.0 - mu);
     vec3 glas = frei * rand * vec3(2.3, 0.86, 0.13) * uTiefrot.g / max(uTiefrot.r, 0.01);
-    glas += vec3(0.0045, 0.0030, 0.0022) + vec3(0.055, 0.017, 0.002) * exp(-abs(r - 0.95) * 2.6) * smoothstep(0.0, 0.05, uFrei);
+    glas *= 1.0 - verdeckt;
+    glas += vec3(0.0045, 0.0030, 0.0022) + vec3(0.055, 0.017, 0.002) * exp(-abs(r - 0.95) * 2.6) * smoothstep(0.0, 0.05, uFrei) * (1.0 - verdeckt);
     // Der Wechsel läuft über die Belichtung: Der Himmel taucht aus dem Dunkel auf, statt grau durchzuscheinen.
     farbe = farbe * exp(-7.5 * uFilter) * (1.0 - smoothstep(0.85, 1.0, uFilter)) + glas * uFilter * uFilter;
   }

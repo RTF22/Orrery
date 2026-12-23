@@ -1,11 +1,11 @@
 import { useStore } from '../store';
 import type { AppState } from '../store/types';
-import { SCENES, type Scene } from '../data/scenes';
+import { SCENES, terminMs, type Scene } from '../data/scenes';
 import { plannedSceneAt } from '../sim/director';
 import { naechsteMondfinsternis } from '../sim/finsternis';
 import { naechsteOpposition } from '../sim/geozentrisch';
 import { bodyIndex } from '../data/index';
-import { imZeitbereich } from '../sim/time';
+import { dateToJd, imZeitbereich } from '../sim/time';
 
 /**
  * Schaltet die Szene fort. Höchstens eine Szene je Aufruf: Ein Riesenschritt
@@ -54,16 +54,19 @@ export function szenenBeginn(
 const MAX_PARTIELLE_SPRUENGE = 12;
 
 /**
- * Ziel des Zeitsprungs beim Beginn einer Szene mit `zeitpunkt`, oder null
- * (ohne `zeitpunkt` oder wenn die Suche nichts findet — dann läuft die Szene
+ * Ziel des Zeitsprungs beim Beginn einer Szene mit `zeitpunkt` oder `termin`,
+ * oder null (ohne beides oder wenn die Suche nichts findet — dann läuft die Szene
  * ohne Sprung). Mondfinsternis: die nächste totale; partielle werden
  * übersprungen (höchstens `MAX_PARTIELLE_SPRUENGE`, sonst kein Sprung).
  * Ein Zehntel der Durchgangsdauer vor dem Eintritt in den Kernschatten, der Mond läuft noch unverfinstert ein.
  * Opposition (Entwurf geozentrische Sicht §4.5): so weit davor, dass sie in
  * der Mitte der Szene liegt, halbe Szenendauer mal Zeitraffer der Szene mal
- * `tempo` (AppState.cinema.tempo).
+ * `tempo` (AppState.cinema.tempo). Ebenso liegt ein `termin` in der Mitte.
  */
 export function sprungZiel(scene: Scene, jd: number, tempo = 1): number | null {
+  const halbeSzene = (scene.durationSec / 2) * scene.timeRateDaysPerSec * tempo;
+  const termin = terminMs(scene);
+  if (termin !== null) return dateToJd(new Date(termin)) - halbeSzene;
   if (scene.zeitpunkt === 'naechste-mondfinsternis') {
     let start = jd;
     for (let i = 0; i <= MAX_PARTIELLE_SPRUENGE; i++) {
@@ -76,7 +79,7 @@ export function sprungZiel(scene: Scene, jd: number, tempo = 1): number | null {
   }
   if (scene.zeitpunkt === 'naechste-opposition') {
     const opposition = naechsteOpposition(scene.targetId, bodyIndex, jd);
-    return opposition === null ? null : opposition - (scene.durationSec / 2) * scene.timeRateDaysPerSec * tempo;
+    return opposition === null ? null : opposition - halbeSzene;
   }
   return null;
 }

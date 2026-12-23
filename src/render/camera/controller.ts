@@ -272,7 +272,7 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
    */
   const himmel = (state: AppState, jd: number, dt: number, s: ScaleSettings): Vec3 => {
     const position = scaledPositionAt('earth', bodyIndex, jd, s);
-    const soll = himmelsBlick(state, jd);
+    const soll = himmelsBlick(state, jd, SCENES, camera.aspect);
     if (!imHimmel) {
       himmelBlick = pose?.blick ?? soll.richtung;
       nullen(vHimmel);
@@ -280,7 +280,12 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
       imFlug = false;
     }
     wiederherstellungGemeldet = false;
-    himmelBlick = normiert(smoothDampVec3(himmelBlick, soll.richtung, vHimmel, HIMMEL_DAEMPFUNG_S, dt));
+    if (soll.sofort) {
+      himmelBlick = normiert(soll.richtung);
+      nullen(vHimmel);
+    } else {
+      himmelBlick = normiert(smoothDampVec3(himmelBlick, soll.richtung, vHimmel, HIMMEL_DAEMPFUNG_S, dt));
+    }
     camera.fov = soll.fovDeg;
     ausrichten(himmelBlick, HIMMEL_EBENEN_ABSTAND);
     merke({ positionKm: position, blick: himmelBlick, jd });

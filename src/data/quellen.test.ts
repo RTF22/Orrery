@@ -35,7 +35,7 @@ describe('Quellenkatalog', () => {
     const kennungen = [
       ...Object.keys(bodyIndex).map((id) => `objekt:${id}`),
       ...THEMEN.map((thema) => `thema:${thema.id}`),
-      ...SCENES.map((szene) => `szene:${szene.id}`),
+      ...SCENES.filter((s) => s.textVon === undefined).map((szene) => `szene:${szene.id}`),
     ];
     expect(kennungen.filter((kennung) => quellenFuer(kennung).length === 0)).toEqual([]);
   });

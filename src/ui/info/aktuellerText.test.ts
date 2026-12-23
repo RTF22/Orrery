@@ -20,10 +20,17 @@ describe('aktuellerText', () => {
     expect(grundlage(s)).toBe('objekt:saturn');
   });
 
+  it('nimmt für eine Szene mit festem Termin den Text, auf den sie zeigt', () => {
+    const nummer = SCENES.findIndex((s) => s.id === 'saturn-2027');
+    const s = zustand((z) => { z.cinema.running = true; z.cinema.nummer = nummer; z.cinema.shuffle = false; });
+    expect(aktuellerText(s)).toEqual({ art: 'objekt', kennung: 'saturn' });
+    expect(grundlage(s)).toBe('szene:saturn-2027');
+  });
+
   it('nimmt die laufende Szene, auch bei Mischung', () => {
     const s = zustand((z) => { z.cinema.running = true; z.cinema.nummer = 7; z.cinema.shuffle = true; });
     const erwartet = SCENES[sceneIndexFor(7, SCENES.length, s.cinema.seed, true)]!.id;
-    expect(aktuellerText(s)).toEqual({ art: 'szene', kennung: erwartet });
+    expect(aktuellerText(s)).toEqual(SCENES.find((x) => x.id === erwartet)!.textVon ?? { art: 'szene', kennung: erwartet });
     expect(grundlage(s)).toBe(`szene:${erwartet}`);
   });
 

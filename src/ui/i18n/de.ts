@@ -179,6 +179,7 @@ export const de = {
   'cinema.shuffle': 'Szenen mischen',
   'cinema.pauseOnInput': 'Bei Eingabe anhalten',
   'cinema.szenen': 'Szenen',
+  'cinema.termine': 'Himmelsereignisse',
   'cinema.szeneStarten': 'Kino ab dieser Szene starten',
   'cinema.laeuft': 'läuft',
   'cinema.naechsterStart': 'nächster Start',
@@ -223,6 +224,9 @@ export const de = {
   // Richtung Szene → Sprachschlüssel prüft, nicht umgekehrt.
   'scene.mondfinsternis': 'Mondfinsternis',
   'scene.marsschleife': 'Marsschleife',
+  'scene.jupiterMars': 'Jupiter und Mars in Opposition',
+  'scene.saturnFernrohr': 'Saturn im Fernrohr',
+  'scene.venusMars': 'Venus begegnet Mars',
   'model.outOfRange': 'Außerhalb des Gültigkeitsfensters — Positionen ungenau.',
   'shortcuts.language': 'Sprache umschalten',
   'key.home': 'Pos1',

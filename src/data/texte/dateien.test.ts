@@ -242,7 +242,7 @@ describe('Textdateien', () => {
     // Thema mit Hochschultext in Deutsch und Englisch.
     const namen = [
       ...bodies.map((b) => `objekt-${b.id}`),
-      ...SCENES.map((s) => `szene-${s.id}`),
+      ...SCENES.filter((s) => s.textVon === undefined).map((s) => `szene-${s.id}`),
       ...THEMEN.map((t) => `thema-${t.id}`),
     ];
     expect(namen).toHaveLength(70);

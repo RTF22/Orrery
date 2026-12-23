@@ -26,12 +26,12 @@ function laufendeSzene(s: Auswahlzustand): string | null {
 /**
  * Welche Kennung das Panel gerade zeigt (Entwurf 4c §3.3): ein per Verweis
  * gewähltes Thema, sonst die Szene des laufenden oder angehaltenen Kinos,
- * sonst das Kameraziel.
+ * oder der Text, auf den sie mit `textVon` zeigt, sonst das Kameraziel.
  */
 export function aktuellerText(s: Auswahlzustand): TextKennung {
   if (s.ui.info.thema !== null) return { art: 'thema', kennung: s.ui.info.thema };
   const szene = laufendeSzene(s);
-  if (szene !== null) return { art: 'szene', kennung: szene };
+  if (szene !== null) return SCENES.find((x) => x.id === szene)?.textVon ?? { art: 'szene', kennung: szene };
   return { art: 'objekt', kennung: s.camera.targetId };
 }
 

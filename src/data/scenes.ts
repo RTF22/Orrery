@@ -53,8 +53,23 @@ export interface Scene {
   azimutBezug?: 'sonne';
   durationSec: number;
   timeRateDaysPerSec: number;
-  /** Nur Bahntyp `himmel`: vertikaler Bildwinkel in Grad. */
-  himmel?: { fovDeg: number };
+  /**
+   * Nur Bahntyp `himmel`: vertikaler Bildwinkel in Grad. Mit `fernrohr` hält
+   * der Blick das Ziel in der Bildmitte, statt fest vor den Sternen zu stehen,
+   * und verengt sich in `zoomSec` Sekunden von `vonFovDeg` auf `fovDeg`.
+   * `querDeg` muss mindestens in die Breite passen; am hochkant gehaltenen
+   * Handy weitet sich das Bild dafür.
+   */
+  himmel?: { fovDeg: number; querDeg: number; fernrohr?: { vonFovDeg: number; zoomSec: number } };
+  /**
+   * Datum des gezeigten Ereignisses (UTC), bei zweien von Anfang und Ende. Die
+   * Szene springt an ihrem Beginn so, dass es in ihrer Mitte liegt – anders als
+   * bei `zeitpunkt` immer auf dasselbe Datum, damit ein Link auch danach noch
+   * zu diesem Ereignis führt. Im Kino-Abschnitt steht sie unter „Himmelsereignisse“.
+   */
+  termin?: readonly [string, string?];
+  /** Text, den die Infospalte statt eines eigenen Szenentexts zeigt (Szenen mit `termin`). */
+  textVon?: { art: 'objekt' | 'szene'; kennung: string };
   /**
    * Verlangt beim Beginn dieser Szene (Wechsel oder Kinostart auf ihr) einen
    * Zeitsprung: `tickCinema` (app/cinema.ts) sucht dann mit
@@ -94,6 +109,9 @@ export interface Scene {
  * Die 20. Szene, `marsschleife`, ist die zweite mit `zeitpunkt` und die
  * einzige mit Bahntyp `himmel`: Blick aus dem Erdmittelpunkt, Sprung zur
  * nächsten Marsopposition.
+ *
+ * Danach folgen die Szenen zu Himmelsereignissen mit festem Datum (`termin`);
+ * scenes.test.ts rechnet ihre Daten nach.
  */
 export const SCENES: readonly Scene[] = [
   {
@@ -656,8 +674,65 @@ export const SCENES: readonly Scene[] = [
     params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
     durationSec: 60,
     timeRateDaysPerSec: 2.7,
-    himmel: { fovDeg: 30 },
+    himmel: { fovDeg: 30, querDeg: 36 },
     zeitpunkt: 'naechste-opposition',
     variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
+  {
+    // Beide Oppositionen fallen 2027 auf acht Tage; ihre Schleifen liegen im
+    // Löwen nebeneinander. 162 Tage zeigen beide Umkehrpunkte des Mars.
+    id: 'jupiter-mars-2027',
+    titleKey: 'scene.jupiterMars',
+    targetId: 'mars',
+    path: 'himmel',
+    distanceBasis: 'bodyRadius',
+    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    durationSec: 60,
+    timeRateDaysPerSec: 2.7,
+    himmel: { fovDeg: 24, querDeg: 38 },
+    termin: ['2027-02-11T01:02', '2027-02-19T15:42'],
+    textVon: { art: 'szene', kennung: 'marsschleife' },
+    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
+  },
+  {
+    // Vom Lichtpunkt zur Scheibe mit Ringen: 0,025° Bildhöhe sind
+    // 90 Bogensekunden, doppelt so viel, wie die Ringe breit sind. Elf Tage, die inneren Monde laufen um.
+    id: 'saturn-2027',
+    titleKey: 'scene.saturnFernrohr',
+    targetId: 'saturn',
+    path: 'himmel',
+    distanceBasis: 'bodyRadius',
+    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    durationSec: 45,
+    timeRateDaysPerSec: 0.25,
+    himmel: { fovDeg: 0.025, querDeg: 0.018, fernrohr: { vonFovDeg: 25, zoomSec: 14 } },
+    termin: ['2027-10-18T02:12'],
+    textVon: { art: 'objekt', kennung: 'saturn' },
+    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
+  },
+  {
+    // Venus zieht in zwölf Tagen an Mars vorbei, am dichtesten 0,31°.
+    id: 'venus-mars-2027',
+    titleKey: 'scene.venusMars',
+    targetId: 'venus',
+    path: 'himmel',
+    distanceBasis: 'bodyRadius',
+    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    durationSec: 40,
+    timeRateDaysPerSec: 0.3,
+    himmel: { fovDeg: 12, querDeg: 16 },
+    termin: ['2027-11-25T01:00'],
+    textVon: { art: 'objekt', kennung: 'venus' },
+    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
+  },
 ];
+
+/** Mitte des Ereignisses einer Szene mit `termin` in ms seit 1970 (UTC), sonst `null`. */
+export function terminMs(scene: Scene): number | null {
+  if (scene.termin === undefined) return null;
+  const [von, bis = von] = scene.termin;
+  return (Date.parse(`${von}Z`) + Date.parse(`${bis}Z`)) / 2;
+}
+
+/** Finsternisse, die der Kino-Abschnitt neben den Szenen mit `termin` anbietet (Kennungen aus data/ereignisse.ts). */
+export const KINO_EREIGNISSE: readonly string[] = ['sofi-2027-02-06', 'sofi-2027-08-02'];

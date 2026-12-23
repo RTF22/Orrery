@@ -231,7 +231,7 @@ describe('sprungZiel', () => {
     id: 'probe-himmel', titleKey: 'scene.probe', targetId: 'mars', path: 'himmel',
     distanceBasis: 'bodyRadius',
     params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
-    durationSec: 60, timeRateDaysPerSec: 2.7, himmel: { fovDeg: 30 }, zeitpunkt: 'naechste-opposition',
+    durationSec: 60, timeRateDaysPerSec: 2.7, himmel: { fovDeg: 30, querDeg: 36 }, zeitpunkt: 'naechste-opposition',
     variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   };
 
@@ -274,5 +274,17 @@ describe('sprungZiel', () => {
   it('gibt ohne zeitpunkt und ohne Opposition null', () => {
     expect(sprungZiel({ ...himmel, zeitpunkt: undefined }, 2461314.5)).toBeNull();
     expect(sprungZiel({ ...himmel, targetId: 'venus' }, 2461314.5)).toBeNull();
+  });
+});
+
+describe('Szenen mit festem Termin', () => {
+  it('legen ihren Termin aus jeder Zeit und mit jedem Tempo in die Mitte der Szene', () => {
+    const saturn = SCENES.find((s) => s.id === 'saturn-2027')!;
+    const termin = dateToJd(new Date('2027-10-18T02:12Z'));
+    for (const jd of [J2000, termin + 5000]) {
+      for (const tempo of [1, 4]) {
+        expect(sprungZiel(saturn, jd, tempo)).toBeCloseTo(termin - 22.5 * 0.25 * tempo, 6);
+      }
+    }
   });
 });

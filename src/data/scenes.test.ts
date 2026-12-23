@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { SCENES } from './scenes';
+import { KINO_EREIGNISSE, SCENES, terminMs } from './scenes';
+import { ereignisZuKennung } from './ereignisse';
+import { geozentrischeRichtung, naechsteOpposition } from '../sim/geozentrisch';
 import { bodyIndex } from './index';
 import { de } from '../ui/i18n/de';
 import { t } from '../ui/i18n';
 import { positionAt } from '../sim/orbit';
-import { J2000 } from '../sim/time';
+import { J2000, dateToJd } from '../sim/time';
 import { compressDistance, scaledRadius, SCALE_PRESETS } from '../sim/scale';
 
 describe('Szenenkatalog', () => {
@@ -307,5 +309,64 @@ describe('Szene marsschleife', () => {
     expect(s.himmel?.fovDeg).toBe(30);
     // Halbe Szenendauer in simulierten Tagen gegen den späteren Stillstand 2027 (40,9 Tage nach der Opposition).
     expect((s.durationSec / 2) * s.timeRateDaysPerSec).toBeGreaterThan(40.9);
+  });
+});
+
+describe('Szenen mit festem Termin', () => {
+  const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
+  const termine = (id: string): number[] => SCENES.find((s) => s.id === id)!.termin!.flatMap((d) => (d === undefined ? [] : [jd(d)]));
+  const JANUAR = jd('2027-01-01T00:00');
+  const MINUTE = 1 / 1440;
+
+  it('nennen die gerechneten Oppositionen', () => {
+    const erwartet = [['jupiter-mars-2027', 'jupiter', 0], ['jupiter-mars-2027', 'mars', 1], ['saturn-2027', 'saturn', 0]] as const;
+    for (const [szene, koerper, stelle] of erwartet) {
+      expect(Math.abs(termine(szene)[stelle]! - naechsteOpposition(koerper, bodyIndex, JANUAR)!), koerper).toBeLessThan(2 * MINUTE);
+    }
+  });
+
+  it('Venus steht zum Termin am dichtesten bei Mars, 0,31° entfernt', () => {
+    const abstand = (t: number): number => {
+      const [a, b] = ['venus', 'mars'].map((id) => geozentrischeRichtung(id, bodyIndex, t)) as [ReturnType<typeof geozentrischeRichtung>, ReturnType<typeof geozentrischeRichtung>];
+      const l = Math.hypot(a.x, a.y, a.z) * Math.hypot(b.x, b.y, b.z);
+      return (Math.acos((a.x * b.x + a.y * b.y + a.z * b.z) / l) * 180) / Math.PI;
+    };
+    const [t] = termine('venus-mars-2027') as [number];
+    expect(abstand(t)).toBeCloseTo(0.31, 2);
+    expect(abstand(t - 0.1)).toBeGreaterThan(abstand(t));
+    expect(abstand(t + 0.1)).toBeGreaterThan(abstand(t));
+  });
+
+  it('halten beide Planeten während der ganzen Szene in der geforderten Breite', () => {
+    const laenge = (id: string, t: number): number => {
+      const v = geozentrischeRichtung(id, bodyIndex, t);
+      return (Math.atan2(v.y, v.x) * 180) / Math.PI;
+    };
+    for (const [szene, ...koerper] of [['jupiter-mars-2027', 'jupiter', 'mars'], ['venus-mars-2027', 'venus', 'mars']] as const) {
+      const s = SCENES.find((x) => x.id === szene)!;
+      const mitte = dateToJd(new Date(terminMs(s)!));
+      const halb = (s.durationSec / 2) * s.timeRateDaysPerSec;
+      for (const k of koerper) {
+        for (let t = mitte - halb; t <= mitte + halb; t += halb / 40) {
+          const seitlich = Math.abs(((laenge(k, t) - laenge(s.targetId, mitte) + 540) % 360) - 180);
+          expect(seitlich, `${szene}: ${k}`).toBeLessThan(s.himmel!.querDeg / 2);
+        }
+      }
+    }
+  });
+
+  it('haben ein Datum, keinen Suchauftrag und einen vorhandenen Text; ohne Termin gibt es keinen fremden Text', () => {
+    for (const s of SCENES) {
+      expect(s.textVon === undefined, s.id).toBe(s.termin === undefined);
+      if (s.termin === undefined) { expect(terminMs(s)).toBeNull(); continue; }
+      expect(s.zeitpunkt, s.id).toBeUndefined();
+      expect(Number.isFinite(terminMs(s)), s.id).toBe(true);
+      const { art, kennung } = s.textVon!;
+      expect(art === 'objekt' ? Object.hasOwn(bodyIndex, kennung) : SCENES.some((x) => x.id === kennung && x.textVon === undefined), s.id).toBe(true);
+    }
+  });
+
+  it('die Finsternisse des Kinos stehen im Ereigniskatalog', () => {
+    for (const k of KINO_EREIGNISSE) expect(ereignisZuKennung(k), k).toBeDefined();
   });
 });

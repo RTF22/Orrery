@@ -18,6 +18,7 @@ import { szeneFreigeben } from './freigeben';
 import { createLabelOverlay, apparentRadiusPixels } from './labels';
 import type { LabelEintrag } from './labels';
 import { createCameraController } from './camera/controller';
+import { HIMMEL_FOV_MIN_GRAD } from '../store/types';
 import { himmelsansicht, dargestellterMassstab } from '../store/himmelsansicht';
 import { createExposureMeter } from './exposure';
 import type { LightingSettings } from './lighting';
@@ -202,6 +203,9 @@ export function buildScene(
       // Kameraposition in Kilometern.
       const { x, y, z } = kamera.update(state, jd, dt, massstab);
       const cameraKm = new THREE.Vector3(x, y, z);
+      // Im Fernrohr (enger, als sich der Himmel von Hand zoomen lässt) lägen
+      // Hilfslinien und Namen quer über der Planetenscheibe.
+      const fernrohr = himmel && ctx.camera.fov < HIMMEL_FOV_MIN_GRAD;
 
       // lookAt setzt nur die Quaternion; die Blickmatrix erneuert sonst erst der
       // Renderer. Overlay und Trefferprüfung projizieren aber schon hier.
@@ -212,7 +216,7 @@ export function buildScene(
         ...state.display, brightness: state.display.brightness * exposure,
       };
 
-      himmelsLinien.update(himmel, jd, state.display);
+      himmelsLinien.update(himmel && !fernrohr, jd, state.display);
 
       // Vor den Körpern, damit Wolkenblende und Albedofaktor im selben Bild
       // zusammenpassen; die Größe der Erde stammt aus dem vorigen Bild.
@@ -240,7 +244,7 @@ export function buildScene(
       messeSystemradien();
       bahnradien = himmel ? null : systemradien;
       bahnen.update(
-        cameraKm, state.visible, state.display.orbits, jd, massstab, hover, himmel ? 'moon' : null,
+        cameraKm, state.visible, state.display.orbits && !fernrohr, jd, massstab, hover, himmel ? 'moon' : null,
         bahnradien,
       );
       sonnenschein.update(himmel, koerper.meshes.get('sun'));
@@ -331,7 +335,7 @@ export function buildScene(
       // vor dem nächsten Animationsframe, sodass Kennung und Tabelle hier
       // nie auseinanderlaufen.
       labels.update(
-        eintraege, ctx.camera, state.display.labels, state.display.markers, state.ui.language, hover, himmel,
+        eintraege, ctx.camera, state.display.labels && !fernrohr, state.display.markers, state.ui.language, hover, himmel,
       );
 
       // Treffer erst nach dem Projizieren; die Hervorhebung folgt im nächsten

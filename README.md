@@ -82,7 +82,7 @@ planets.
   the retrograde loop.
 - Time control from 1 January of year 1 to 31 December 9999: pause, speed, reverse, date jump.
 - Separate scale sliders for size and distance.
-- Cinema mode: full screen, automatic camera flights through 20 curated scenes.
+- Cinema mode: full screen, automatic camera flights through 23 curated scenes, including sky events of 2027.
 - Demo: right after loading and after two minutes without input, a camera flight runs without the interface; a
   click, tap or key press hands control back.
 - Installable web app; works on phones, with keyboard, mouse and game controller.

@@ -54,6 +54,11 @@ export function formatJd(jd: number): string {
   return (d.getUTCFullYear() < 1 ? datumsformatVorChristus() : datumsformat()).format(d);
 }
 
+/** Nur das Datum (UTC), geschrieben wie in `formatJd`. */
+export function formatTag(jd: number): string {
+  return new Intl.DateTimeFormat(locale(), { ...datumsfelder(locale()), timeZone: 'UTC' }).format(jdToDate(jd));
+}
+
 /**
  * JD → „2026-09-11" für `<input type="date">`. Leer bei nicht endlichen Daten
  * und bei Jahren (UTC) außerhalb 1 bis 9999 — `<input type="date">` kann
