@@ -38,10 +38,10 @@ const STABIL = 30;
 const MAX_SCHRITTE = 900;
 
 /**
- * Selektor der kleinen Leiste aus `src/ui/Minileiste.tsx`. Sie wird per Stil
- * versteckt und deshalb nicht mehr geprüft.
+ * Kleine Leiste (`src/ui/Minileiste.tsx`) und Hinweiszeile der Finsternisse
+ * (`src/ui/EreignisHinweis.tsx`). Sie werden per Stil versteckt und deshalb nicht mehr geprüft.
  */
-const LEISTE = '.minileiste';
+const LEISTE = '.minileiste, .ereignis-hinweis';
 /** Vorhang beim Laden und Fläche der Blenden: Die Aufnahme setzt den Zustand selbst und blendet im Schnitt. */
 const ABDUNKLUNG = '.vorhang, .blende';
 /** Hülle aller Panels (`src/ui/App.tsx`); sie fehlt im DOM, solange `ui.hidden` gilt. */

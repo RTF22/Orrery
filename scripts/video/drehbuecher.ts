@@ -4,6 +4,7 @@
  */
 import type { Drehbuch } from './drehbuch.ts';
 import { LANG, SCHLUSS_B } from './drehbuch-lang.ts';
+import { SOFI_RING, SOFI_TOTAL } from './drehbuch-sofi.ts';
 import { SHORT_A, SHORT_B_OBEN, SHORT_B_UNTEN } from './drehbuch-short.ts';
 
 export const DREHBUECHER: Record<string, Drehbuch> = {
@@ -12,6 +13,8 @@ export const DREHBUECHER: Record<string, Drehbuch> = {
   'short-a': SHORT_A,
   'short-b-oben': SHORT_B_OBEN,
   'short-b-unten': SHORT_B_UNTEN,
+  'sofi-ring': SOFI_RING,
+  'sofi-total': SOFI_TOTAL,
 };
 
 /** Short B als ein Drehbuch für Texte und Ton: Einstellungen von `short-b-oben`, dann der Schluss aus `short-a`; 540×960. */

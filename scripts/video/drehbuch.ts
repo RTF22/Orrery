@@ -26,12 +26,38 @@ export interface Bildtext {
   bis: number;
   text: Record<Sprache, string>;
   ort: 'oben' | 'mitte' | 'unten';
+  /** Schriftgröße als Vielfaches der üblichen (ohne Angabe 1). */
+  groesse?: number;
+  /** Zweite Zeile unter einem gleichzeitigen Bildtext desselben Orts. */
+  zeile?: 2;
+}
+
+/** Uhrzeit (UTC als JD) bei `t` Sekunden seit Beginn der Einstellung. */
+export interface Zeitpunkt { t: number; jd: number }
+
+/**
+ * Blick vom Boden bei `t`: senkrechter Bildwinkel, Platz der Sonne (−1 unten bis 1 oben) und Sonnenfilter (0 bis 1).
+ * `glut` färbt das Bild wie eine lange Brennweite bei Sonnenuntergang (0 bis 1, ohne Angabe 0).
+ */
+export interface Blickpunkt { t: number; fovGrad: number; sonneY: number; filter: number; glut?: number }
+
+export interface BodenAngaben {
+  /** Kennung aus `src/data/ereignisse.ts`. */
+  kennung: string;
+  ort: { breiteDeg: number; laengeDeg: number };
+  /** Streng steigend; dazwischen verläuft die Zeit monoton und ohne Knick. */
+  zeit: Zeitpunkt[];
+  blick: Blickpunkt[];
+  /** Die Kamera steht still und blickt dorthin, wo die Sonne zu dieser Zeit steht (ohne Angabe folgt sie ihr). */
+  festJd?: number;
+  /** Laufende Uhr im Bild: Ortsname und Stunden vor UTC. */
+  uhr?: { name: Record<Sprache, string>; stunden: number };
 }
 
 export interface Einstellung {
   id: string;
   dauer: number;
-  art: 'kamera' | 'szene' | 'himmel' | 'schluss';
+  art: 'kamera' | 'szene' | 'himmel' | 'schluss' | 'boden';
   jdStart: number;
   tageJeSekunde: number;
   preset: 'schaubild' | 'realistisch';
@@ -44,6 +70,8 @@ export interface Einstellung {
   szene?: { id: string; seed: number; startSek: number };
   /** `lupe` = Größenüberhöhung der Himmelssicht (ohne Angabe 1). */
   himmel?: { ziel: string; fovGrad: number; lupe?: number };
+  /** Art `boden`: Sonnenfinsternis vom Boden; Uhrzeit und Blick stehen hier, nicht in `jdStart`. */
+  boden?: BodenAngaben;
   /** Art `schluss`; die Variante wertet erst das Zusammensetzen aus. */
   schluss?: { variante: 'A' | 'B' };
   einblendung?: 'sichtlinie';
@@ -118,4 +146,35 @@ export function sprechdauer(text: string, woerterJeMinute = 130): number {
 
 export function bilderZahl(e: Einstellung, fps: number): number {
   return Math.round(e.dauer * fps);
+}
+
+/** Uhrzeit bei `t`: monotoner kubischer Verlauf (Fritsch und Carlson) durch die Zeitpunkte, außerhalb geklemmt. */
+export function jdBei(zeit: Zeitpunkt[], t: number): number {
+  const erster = zeit[0];
+  const letzter = zeit[zeit.length - 1];
+  if (!erster || !letzter) throw new Error('Keine Zeitpunkte');
+  if (t <= erster.t) return erster.jd;
+  if (t >= letzter.t) return letzter.jd;
+  // Tage ab dem ersten Punkt: JD selbst hat für Sekundenbruchteile wenig Stellen übrig.
+  const y = zeit.map((p) => p.jd - erster.jd);
+  const m = zeit.slice(1).map((p, i) => (y[i + 1]! - y[i]!) / (p.t - zeit[i]!.t));
+  const steigung = zeit.map((_, i) => {
+    const a = m[i - 1];
+    const b = m[i];
+    if (a === undefined || b === undefined) return (a ?? b)!;
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  });
+  let i = 0;
+  while (t >= zeit[i + 1]!.t) i++;
+  const h = zeit[i + 1]!.t - zeit[i]!.t;
+  const u = (t - zeit[i]!.t) / h;
+  return erster.jd + (2 * u ** 3 - 3 * u ** 2 + 1) * y[i]! + (u ** 3 - 2 * u ** 2 + u) * h * steigung[i]!
+    + (3 * u ** 2 - 2 * u ** 3) * y[i + 1]! + (u ** 3 - u ** 2) * h * steigung[i + 1]!;
+}
+
+/** Ortszeit `HH:MM` zu einer Uhrzeit in UTC. */
+export function ortszeit(jd: number, stunden: number): string {
+  const minuten = Math.floor((jd + 0.5 + stunden / 24) % 1 * 1440 + 1e-6);
+  const zwei = (n: number): string => String(n).padStart(2, '0');
+  return `${zwei(Math.floor(minuten / 60) % 24)}:${zwei(minuten % 60)}`;
 }

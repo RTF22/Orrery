@@ -39,7 +39,11 @@ export const LEISTE_BREITE_MAX_REM = 32;
  * Azimut (nach rechts) und Höhe, damit er im Zeitraffer mit ihr zieht; dazu der
  * vertikale Bildwinkel.
  */
-export interface BodenBlick { seitDeg: number; hochDeg: number; fovDeg: number }
+export interface BodenBlick {
+  seitDeg: number; hochDeg: number; fovDeg: number;
+  /** Fester Sonnenfilter, 0 aus bis 1 voll; ohne Angabe folgt er Bildwinkel und Uhrzeit. */
+  filter?: number;
+}
 
 export interface EreignisZustand {
   kennung: string;

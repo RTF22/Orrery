@@ -3,8 +3,8 @@
  * SRT-Untertiteldatei für YouTube (nicht im Bild).
  * Importiert nichts aus `src/`.
  */
-import type { Drehbuch, Sprache } from './drehbuch.ts';
-import { sprechzeit, startzeiten } from './drehbuch.ts';
+import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
+import { jdBei, ortszeit, sprechzeit, startzeiten } from './drehbuch.ts';
 
 /** Höchstzahl Zeichen je SRT-Eintrag: zwei Zeilen zu 42 Zeichen. */
 export const SRT_MAX_ZEICHEN = 84;
@@ -93,6 +93,22 @@ const gesnull = (n: number): number => (n === 0 ? 1 : n);
 
 const ORT_TAG = { oben: '', mitte: '{\\an5}', unten: '{\\an2}' } as const;
 
+/** Laufende Uhr einer Einstellung mit `boden.uhr`: je Minute ein Eintrag mit Ort und Ortszeit. */
+function uhrzeilen(d: Drehbuch, e: Einstellung, start: number, sprache: Sprache, bildGroesse: number): string[] {
+  const uhr = e.boden?.uhr;
+  if (!e.boden || !uhr) return [];
+  const zeilen: string[] = [];
+  const bilder = Math.round(e.dauer * d.fps);
+  let von = 0;
+  for (let i = 1; i <= bilder; i++) {
+    const jetzt = ortszeit(jdBei(e.boden.zeit, von / d.fps), uhr.stunden);
+    if (i < bilder && ortszeit(jdBei(e.boden.zeit, i / d.fps), uhr.stunden) === jetzt) continue;
+    zeilen.push(`Dialogue: 0,${zeitstempelAss(start + von / d.fps)},${zeitstempelAss(start + i / d.fps)},Bildtext,,0,0,${Math.round(d.hoehe * 0.25)},,{\\an2}{\\fs${Math.round(bildGroesse * 0.95)}}${maskiere(uhr.name[sprache])}\\N{\\fs${Math.round(bildGroesse * 1.5)}}${jetzt}`);
+    von = i;
+  }
+  return zeilen;
+}
+
 /** Bildtexte nach Ort als ASS; der Sprechtext steht nur in `srtAus`. */
 export function assAus(d: Drehbuch, sprache: Sprache): string {
   const bildGroesse = Math.round(Math.min(d.breite, d.hoehe) * 0.06);
@@ -119,8 +135,14 @@ export function assAus(d: Drehbuch, sprache: Sprache): string {
     for (const b of e.bildtexte ?? []) {
       const text = b.text[sprache];
       if (text.trim().length === 0) continue;
-      zeilen.push(`Dialogue: 1,${zeitstempelAss(start + b.von)},${zeitstempelAss(start + b.bis)},Bildtext,,0,0,0,,${ORT_TAG[b.ort]}${maskiere(text)}`);
+      const schrift = b.groesse === undefined ? '' : `{\\fs${Math.round(bildGroesse * b.groesse)}}`;
+      // Unten bleibt Platz für die Bedienung der Shorts, wenn der Text eigene Größen nutzt.
+      const rand2 = b.groesse === undefined ? 0
+        : b.ort === 'unten' ? Math.round(d.hoehe * (b.zeile === 2 ? 0.215 : 0.25))
+          : Math.round(d.hoehe * (b.zeile === 2 ? 0.155 : 0.09));
+      zeilen.push(`Dialogue: 1,${zeitstempelAss(start + b.von)},${zeitstempelAss(start + b.bis)},Bildtext,,0,0,${rand2},,${ORT_TAG[b.ort]}${schrift}${maskiere(text)}`);
     }
+    zeilen.push(...uhrzeilen(d, e, start, sprache, bildGroesse));
   });
   return `${zeilen.join('\n')}\n`;
 }

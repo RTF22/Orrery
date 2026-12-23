@@ -63,7 +63,7 @@ function ziel(e: Einstellung): string {
 
 describe('Drehbücher: Schlüssel', () => {
   it('enthält alle Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual(['lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten']);
+    expect(Object.keys(DREHBUECHER).sort()).toEqual(['lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total']);
   });
   it('Schlussbild: eine Einstellung mit Oberfläche, Variante B, Versatz wandert um 10°', () => {
     const e = DREHBUECHER['schluss-b']!.einstellungen;
@@ -77,7 +77,7 @@ describe('Drehbücher: Schlüssel', () => {
   it('Auflösung und Bildrate', () => {
     for (const [id, d] of alle()) {
       expect(d.fps).toBe(30);
-      const soll = id === 'short-a' ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
+      const soll = id === 'short-a' || id.startsWith('sofi-') ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
       expect([d.breite, d.hoehe], id).toEqual(soll);
     }
   });
@@ -88,6 +88,8 @@ describe('Drehbücher: Sprechtext', () => {
     it(`Zahlen (${sprache}) stehen in den Quellen`, () => {
       const fehler: string[] = [];
       for (const [id, d] of alle()) {
+        // Die Zahlen der Finsternisse rechnet drehbuch-sofi.test.ts nach.
+        if (id.startsWith('sofi-')) continue;
         for (const e of d.einstellungen) {
           const quelle = quelltext(e, sprache);
           for (const z of zahlen(e.sprechtext[sprache])) if (!kommtVor(z, quelle)) fehler.push(`${id}/${e.id}: ${z}`);

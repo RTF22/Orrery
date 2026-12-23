@@ -268,6 +268,8 @@ async function rendereEinstellungen(
       }
       await setze(index, 0);
       await blendeEin(null);
+      // Der Shader der Bodenansicht wird in echter Zeit übersetzt.
+      if (e.art === 'boden') for (let i = 0; i < 20; i++) { await sitzung.schritt(1000 / fps); await sitzung.seite.waitForTimeout(100); }
       const ziel = await zielFuer(e);
       if (ziel) {
         try {

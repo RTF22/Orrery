@@ -10,8 +10,11 @@ import { bodyIndex } from '../../src/data/index';
 import { SCENES } from '../../src/data/scenes';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../../src/sim/geozentrisch';
 import { useStore, DEFAULT_STATE } from '../../src/store/index';
-import { oberflaecheSichtbar } from './drehbuch';
-import type { Einstellung, Kamerapunkt } from './drehbuch';
+import { kontakte, richtungAmOrt } from '../../src/sim/beobachter';
+import { bodenPlan } from '../../src/render/boden/regie';
+import type { EreignisZustand } from '../../src/store/types';
+import { jdBei, oberflaecheSichtbar } from './drehbuch';
+import type { BodenAngaben, Blickpunkt, Einstellung, Kamerapunkt } from './drehbuch';
 
 export interface BildZustand {
   camera: Record<string, unknown>;
@@ -22,6 +25,8 @@ export interface BildZustand {
   cinema: Record<string, unknown>;
   /** Faktor für die Albedo der Gürtelpunkte (nur im Video gedämpft). */
   guertelFaktor: number;
+  /** Art `boden`: Bodenansicht der Sonnenfinsternis samt Ort. */
+  boden?: { ort: BodenAngaben['ort']; ereignis: EreignisZustand; glut: number };
 }
 
 /**
@@ -153,6 +158,64 @@ export function interpoliere(punkte: Kamerapunkt[], t: number): Kamerapunkt {
   return r;
 }
 
+/** Blick zur Zeit `t`: Bildwinkel im Logarithmus, alles weich zwischen den Punkten. */
+export function blickBei(punkte: Blickpunkt[], t: number): Blickpunkt {
+  const erster = punkte[0];
+  const letzter = punkte[punkte.length - 1];
+  if (!erster || !letzter) throw new Error('Keine Blickpunkte');
+  if (t <= erster.t) return erster;
+  if (t >= letzter.t) return letzter;
+  let i = 0;
+  while (t >= punkte[i + 1]!.t) i++;
+  const a = punkte[i]!;
+  const b = punkte[i + 1]!;
+  const u = glatt((t - a.t) / (b.t - a.t));
+  return {
+    t, fovGrad: geometrisch(a.fovGrad, b.fovGrad, u),
+    sonneY: a.sonneY + (b.sonneY - a.sonneY) * u, filter: a.filter + (b.filter - a.filter) * u,
+    glut: (a.glut ?? 0) + ((b.glut ?? 0) - (a.glut ?? 0)) * u,
+  };
+}
+
+/** Uhrzeit und Bodenansicht zur Zeit `lokal`. */
+function bodenZustand(b: BodenAngaben, lokal: number): { jd: number; ereignis: EreignisZustand; glut: number } {
+  const jd = jdBei(b.zeit, lokal);
+  const p = blickBei(b.blick, lokal);
+  const sonne = richtungAmOrt(bodyIndex, b.ort, jd, 'sun');
+  const hin = b.festJd === undefined ? sonne : richtungAmOrt(bodyIndex, b.ort, b.festJd, 'sun');
+  const ablage = Math.atan(p.sonneY * Math.tan((p.fovGrad / 2) * GRAD)) / GRAD;
+  return {
+    jd,
+    glut: p.glut ?? 0,
+    ereignis: {
+      kennung: b.kennung, stopJd: null, ansicht: 'boden', tempoDavor: null,
+      // Die App zählt den Blick von der Sonne aus, unter dem Horizont von dort.
+      blick: {
+        seitDeg: ((hin.azimutDeg - sonne.azimutDeg + 540) % 360) - 180,
+        hochDeg: hin.hoeheDeg - ablage - Math.max(0, sonne.hoeheDeg),
+        fovDeg: p.fovGrad, filter: p.filter,
+      },
+    },
+  };
+}
+
+/** Farbe der Sonnenuntergangsaufnahme als CSS-Filter: Mittlere Töne werden orange, die Sonne bleibt hell. */
+export function glutFilter(g: number): string {
+  if (g <= 0) return 'none';
+  return `sepia(${g}) saturate(${1 + 3 * g}) hue-rotate(${-20 * g}deg) brightness(${1 + 0.9 * g}) contrast(${1 + 0.15 * g})`;
+}
+
+/** Verlegt den Ablauf der Finsternis an einen anderen Ort; dort gelten eigene Kontakte. */
+function verlegePlan(kennung: string, ort: BodenAngaben['ort']): void {
+  const plan = bodenPlan(kennung);
+  if (!plan) throw new Error(`Keine Bodenansicht zu ${kennung}`);
+  if (plan.ort.breiteDeg === ort.breiteDeg && plan.ort.laengeDeg === ort.laengeDeg) return;
+  const k = kontakte(bodyIndex, ort, plan.kontakte.max);
+  if (!k) throw new Error(`${kennung} ist am Ort nicht zu sehen`);
+  const hoehe = (jd: number): number => richtungAmOrt(bodyIndex, ort, jd, 'sun').hoeheDeg;
+  Object.assign(plan, { ort, kontakte: k, sonneMinDeg: Math.max(0, Math.min(hoehe(k.c1), hoehe(k.c4))) });
+}
+
 /** App-Zustand zur Zeit `lokal` (Sekunden seit Beginn) der Einstellung. */
 export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
   const jd = e.jdStart + e.tageJeSekunde * lokal;
@@ -168,7 +231,12 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     guertelFaktor: GUERTEL_FAKTOR,
   };
 
-  if (e.art === 'szene') {
+  if (e.art === 'boden') {
+    if (!e.boden) throw new Error(`Einstellung ${e.id}: Bodenansicht fehlt`);
+    const { jd: uhrzeit, ereignis, glut } = bodenZustand(e.boden, lokal);
+    z.time.jd = uhrzeit;
+    z.boden = { ort: e.boden.ort, ereignis, glut };
+  } else if (e.art === 'szene') {
     if (!e.szene) throw new Error(`Einstellung ${e.id}: Szene fehlt`);
     const nummer = SCENES.findIndex((x) => x.id === e.szene!.id);
     if (nummer < 0) throw new Error(`Unbekannte Szene: ${e.szene.id}`);
@@ -204,6 +272,15 @@ export function wendeAn(z: BildZustand): void {
   st.setScale(z.scale as never);
   st.setDisplay(z.display as never);
   st.setUi(z.ui);
+  if (z.boden) {
+    // In einem Zug: Die Setter für Zeit und Kamera verlassen sonst die Ereignisansicht.
+    const { ort, ereignis, glut } = z.boden;
+    const leinwand = document.querySelector('canvas');
+    if (leinwand) leinwand.style.filter = glutFilter(glut);
+    verlegePlan(ereignis.kennung, ort);
+    useStore.setState((s) => ({ time: z.time, ui: { ...s.ui, ereignis, zentrallinie: false } }));
+    return;
+  }
   st.setCamera(z.camera as never);
   // Nur in der Seite (DEV-Build): im Test gibt es keine Szene.
   const szene = (globalThis as { scene?: GuertelSzene }).scene;

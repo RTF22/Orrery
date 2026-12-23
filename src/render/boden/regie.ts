@@ -374,7 +374,7 @@ export function bildMitBlick(plan: BodenPlan, jd: number, blick: BodenBlick): Bo
     fovDeg: blick.fovDeg,
     azimutDeg: (sonne.azimutDeg + blick.seitDeg + 360) % 360,
     hoeheDeg: Math.min(BLICK_HOEHE_DEG[1], Math.max(BLICK_HOEHE_DEG[0], Math.max(0, sonne.hoeheDeg) + blick.hochDeg)),
-    filter: filterBei(plan, jd, blick.fovDeg),
+    filter: blick.filter ?? filterBei(plan, jd, blick.fovDeg),
   };
 }
 
