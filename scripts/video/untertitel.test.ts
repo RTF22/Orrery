@@ -149,6 +149,12 @@ describe('Ordinalzahl und Zeichengrenze', () => {
     expect(t.join(' ')).toBe(satz);
     expect(t[0]).toBe('aaaaaaaaaa bbbbbbbbbb cccccccccc dddddddddd eeeeeeeeee');
   });
+  it('trennt nicht hinter einer Zahl', () => {
+    const satz = 'Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.';
+    expect(teileLangenSatz(satz, 80)).toEqual([
+      'Cassini tauchte 2017 zweiundzwanzigmal durch den', '2 000 km breiten Spalt zwischen Ring und Planet.',
+    ]);
+  });
   it('kein Eintrag der Drehbücher ist länger als zwei Untertitelzeilen (SRT_MAX_ZEICHEN = 84)', () => {
     expect(SRT_MAX_ZEICHEN).toBe(84);
     for (const [name, d] of Object.entries(DREHBUECHER)) {

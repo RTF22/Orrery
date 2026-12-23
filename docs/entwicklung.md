@@ -80,6 +80,15 @@ Mit Liste steht im Werkzeug „Kino“ unter „Mehr“ die Wahl „Aus / Nur Ki
 Lautstärkeregler und „Stumm (M)“. Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
 gleicht Orrery nicht an.
 
+Drei ruhige Klangflächen lassen sich mit `scripts/klaenge.py` selbst berechnen (numpy und
+ffmpeg, keine fremden Aufnahmen):
+
+```
+python -I scripts/klaenge.py schimmer <ordner>
+```
+
+Zur Wahl stehen `weite`, `tiefe` und `schimmer`; das Skript schreibt je eine WAV- und eine MP3-Datei.
+
 **Rechte:** Für die hinterlegten Stücke ist allein der Betreiber der Seite
 verantwortlich, einschließlich Lizenz, Namensnennung und Nutzungsrechten.
 

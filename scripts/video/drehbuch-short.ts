@@ -78,7 +78,7 @@ export const SHORT_A: Drehbuch = {
       ],
       sprechtext: { de: 'Sehen Sie selbst.', en: 'See for yourself.' },
       bildtexte: [
-        { von: 0, bis: 4, ort: 'oben', text: { de: '19.02.2027', en: '19.02.2027' } },
+        { von: 0, bis: 4, ort: 'oben', text: { de: '19.02.2027', en: '19 Feb 2027' } },
         { von: 0, bis: 4, ort: 'unten', text: { de: 'orrery3d.de', en: 'orrery3d.de' } },
       ],
       quellen: QUELLE,

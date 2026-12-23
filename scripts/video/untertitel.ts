@@ -69,7 +69,11 @@ export function teileLangenSatz(satz: string, maxZeichen = Infinity): string[] {
       if (d < abstand) { abstand = d; beste = i + 1; }
     }
   }
-  if (beste < 0) beste = Math.ceil(ws.length / 2);
+  if (beste < 0) {
+    beste = Math.ceil(ws.length / 2);
+    // Nicht hinter einer Zahl trennen: „2 000 km“ und „42 Jahre“ bleiben beisammen.
+    while (beste > 1 && /^\d/.test(ws[beste - 1]!)) beste--;
+  }
   return [...teileLangenSatz(ws.slice(0, beste).join(' '), maxZeichen), ...teileLangenSatz(ws.slice(beste).join(' '), maxZeichen)];
 }
 

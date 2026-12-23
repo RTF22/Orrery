@@ -20,7 +20,7 @@ const JD_AUFTAKT = 2461414.92;
 const JD_SUCHE_OPPOSITION = 2461336.0;
 
 /** Bildtexte, die Daten der Einstellung selbst nennen und keine Quelle brauchen. */
-const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', 'orrery3d.de'];
+const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d.de'];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
