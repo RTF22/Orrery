@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { erzeugeFolge, mischeRunde, sollSpielen } from './musikFolge';
+import { erzeugeFolge, mischeRunde } from './musikFolge';
+import { sollSpielen } from '../ui/musikStand';
 
 /** Einfacher, wiederholbarer Zufall für Tests (lineare Kongruenz). */
 function zufallAus(keim: number): () => number {
@@ -11,7 +12,7 @@ function zufallAus(keim: number): () => number {
 }
 
 describe('sollSpielen', () => {
-  const ton = (modus: 'aus' | 'kino' | 'immer', stumm = false) => ({ modus, lautstaerke: 0.5, stumm });
+  const ton = (modus: 'aus' | 'kino' | 'immer', stumm = false) => ({ modus, stumm });
 
   it('spielt im Modus immer, wenn sichtbar und nicht stumm', () => {
     expect(sollSpielen(ton('immer'), false, true)).toBe(true);

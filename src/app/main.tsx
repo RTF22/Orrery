@@ -366,14 +366,14 @@ if (sollDemoStarten({
   vorhangSchliessen();
 }
 
-// Musik des Betreibers (Entwurf Phase 5 §6): ohne musik/stuecke.json bleibt es
-// still. Eingebettet spielt grundsätzlich keine Musik (Feature Einbettung,
+// Musik des Betreibers (Entwurf Phase 5 §6) und eigene Klänge: ohne ein Stück
+// bleibt es still. Eingebettet spielt grundsätzlich keine Musik (Feature Einbettung,
 // Schritt 1). Im Entwicklungslauf liegt der Spieler für Messungen unter
 // window.musik.
 if (!eingebettet) {
   void musikStarten({ basis: import.meta.env.BASE_URL }).then((musik) => {
-    if (import.meta.env.DEV && musik !== null) {
-      (window as unknown as { musik: unknown }).musik = musik.spieler;
+    if (import.meta.env.DEV) {
+      (window as unknown as { musik: unknown }).musik = musik;
     }
   }).catch(() => { /* Ohne Musik läuft die Anwendung unverändert weiter. */ });
 }

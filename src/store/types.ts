@@ -130,9 +130,10 @@ export interface AppState {
   quality: { tier: QualityTier };
   /**
    * Musik aus Dateien des Betreibers (Entwurf Phase 5 §6.2). `stumm` trägt die
-   * Taste M, damit der gewählte Modus erhalten bleibt.
+   * Taste M, damit der gewählte Modus erhalten bleibt. `nurEigene` lässt die Stücke des
+   * Betreibers aus, solange es eigene Klänge gibt (ui/klangAblage.ts).
    */
-  ton: { modus: TonModus; lautstaerke: number; stumm: boolean };
+  ton: { modus: TonModus; lautstaerke: number; stumm: boolean; nurEigene: boolean };
   ui: {
     hidden: boolean;
     /** Läuft die Demo nach dem Start und bei Ruhe von selbst an (ui/demo/)? */

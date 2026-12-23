@@ -40,10 +40,10 @@ describe('SteuerKarte', () => {
   it('zeigt M nur mit Musik des Betreibers', () => {
     useSteuerKarte.getState().oeffnen();
     const { rerender } = render(<SteuerKarte />);
-    expect(screen.queryByText('Musik stumm schalten')).toBeNull();
+    expect(screen.queryByText('Musik an/aus')).toBeNull();
     act(() => { useMusikStand.setState({ verfuegbar: true }); });
     rerender(<SteuerKarte />);
-    expect(screen.getByText('Musik stumm schalten')).toBeTruthy();
+    expect(screen.getByText('Musik an/aus')).toBeTruthy();
   });
 
   it('wechselt auf Controller und schließt mit Escape', () => {

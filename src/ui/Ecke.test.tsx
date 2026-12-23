@@ -7,6 +7,7 @@ import { setSprache } from './i18n';
 import { useWerkzeug } from './werkzeug';
 import { useInfoKarte } from './infokarte/zustand';
 import { useStore, DEFAULT_STATE } from '../store';
+import { useMusikStand } from './musikStand';
 
 function Probe(): React.JSX.Element { useSprache(); return <Ecke />; }
 
@@ -15,9 +16,25 @@ afterEach(() => {
   setSprache('de');
   useInfoKarte.setState({ offen: false });
   useWerkzeug.getState().schliessen();
+  useMusikStand.setState({ verfuegbar: false, gesperrt: false });
 });
 
 describe('Ecke', () => {
+  it('schaltet die Musik neben der Sprache an und aus, sobald es welche gibt', () => {
+    render(<Probe />);
+    expect(screen.queryByRole('switch')).toBeNull();
+    act(() => { useMusikStand.setState({ verfuegbar: true, gesperrt: true }); });
+    const knopf = screen.getByRole('switch', { name: 'Musik' });
+    expect(knopf.getAttribute('aria-checked')).toBe('false');
+    expect(knopf.title).toBe('Musik einschalten (M)');
+    act(() => { useMusikStand.setState({ gesperrt: false }); });
+    expect(knopf.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(knopf);
+    expect(useStore.getState().ton.stumm).toBe(true);
+    expect(knopf.getAttribute('aria-checked')).toBe('false');
+    expect(knopf.nextElementSibling?.textContent).toBe('DE');
+  });
+
   it('zeigt die aktive Sprache und schaltet sie um', () => {
     render(<Probe />);
     const knopf = screen.getByRole('button', { name: 'Sprache umschalten: DE' });

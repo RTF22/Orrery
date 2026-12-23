@@ -52,7 +52,7 @@ export const DEFAULT_STATE: AppState = {
   },
   visible: {},
   quality: { tier: 'auto' },
-  ton: { modus: 'kino', lautstaerke: 0.5, stumm: false },
+  ton: { modus: 'immer', lautstaerke: 0.5, stumm: false, nurEigene: false },
   ui: {
     hidden: false,
     demoBeiRuhe: true,

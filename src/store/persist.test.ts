@@ -428,7 +428,7 @@ describe('ui.leiste in den Profilen', () => {
 describe('ton in den Profilen', () => {
   it('reist mit der Sitzung, nicht im Link und nicht in Ansichten', () => {
     const state = structuredClone(DEFAULT_STATE);
-    state.ton = { modus: 'immer', lautstaerke: 0.3, stumm: true };
+    state.ton = { modus: 'kino', lautstaerke: 0.3, stumm: true, nurEigene: true };
     expect(patchFuer(state, 'sitzung')).toHaveProperty('ton');
     expect(patchFuer(state, 'link')).not.toHaveProperty('ton');
     expect(patchFuer(state, 'ansicht')).not.toHaveProperty('ton');
@@ -436,8 +436,8 @@ describe('ton in den Profilen', () => {
 
   it('bleibt beim Zurücksetzen erhalten', () => {
     const state = structuredClone(DEFAULT_STATE);
-    state.ton = { modus: 'aus', lautstaerke: 0.2, stumm: true };
-    expect(zurueckgesetzt(state, J2000).ton).toEqual({ modus: 'aus', lautstaerke: 0.2, stumm: true });
+    state.ton = { modus: 'aus', lautstaerke: 0.2, stumm: true, nurEigene: true };
+    expect(zurueckgesetzt(state, J2000).ton).toEqual({ modus: 'aus', lautstaerke: 0.2, stumm: true, nurEigene: true });
   });
 });
 

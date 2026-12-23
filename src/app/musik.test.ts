@@ -3,6 +3,9 @@ import { erzeugeSpieler, musikStarten, type Tonkontext, type Tonumgebung } from 
 import { BLENDE_S, UEBERBLENDUNG_S } from './musikFolge';
 import { useMusikStand, type MusikEintrag } from '../ui/musikStand';
 import { useStore, DEFAULT_STATE } from '../store';
+import { klaengeLesen } from '../ui/klangAblage';
+
+vi.mock('../ui/klangAblage', () => ({ klaengeLesen: vi.fn(() => Promise.resolve([])) }));
 
 class TestParam {
   ereignisse: [string, number, number][] = [];
@@ -190,19 +193,58 @@ describe('erzeugeSpieler', () => {
   });
 });
 
+describe('setzeListe', () => {
+  const [a, b, c] = LISTE as [MusikEintrag, MusikEintrag, MusikEintrag];
+
+  it('lässt ein weiterhin enthaltenes Stück laufen', () => {
+    const t = testUmgebung();
+    const spieler = erzeugeSpieler([a], '/o/musik/', t.umgebung, vi.fn());
+    spieler.setze(true, 0.5);
+    spieler.setzeListe([a, b]);
+    expect(t.elemente[0]!.loop).toBe(false);
+    expect(t.elemente[0]!.play).toHaveBeenCalledOnce();
+    expect(t.elemente[1]!.play).not.toHaveBeenCalled();
+  });
+
+  it('blendet vom entfernten Stück zu einem verbliebenen über', () => {
+    const t = testUmgebung();
+    const spieler = erzeugeSpieler([a], '/o/musik/', t.umgebung, vi.fn());
+    spieler.setze(true, 0.5);
+    spieler.setzeListe([b, c]);
+    expect(t.elemente[1]!.play).toHaveBeenCalledOnce();
+    expect(t.verstaerker[2]!.gain.letzteRampe()).toEqual(['rampe', 0, 10 + UEBERBLENDUNG_S]);
+    expect(['b c.mp3', 'c.mp3']).toContain(spieler.stand().stueck);
+  });
+
+  it('verstummt ohne Stücke und beginnt mit dem ersten neuen wieder', () => {
+    const t = testUmgebung();
+    const beiStueck = vi.fn();
+    const spieler = erzeugeSpieler([a], '/o/musik/', t.umgebung, beiStueck);
+    spieler.setze(true, 0.5);
+    spieler.setzeListe([]);
+    expect(t.elemente[0]!.paused).toBe(true);
+    expect(beiStueck).toHaveBeenLastCalledWith(null);
+    spieler.setzeListe([{ datei: 'meins.ogg', adresse: 'blob:x' }]);
+    expect(t.elemente[0]!.src).toBe('blob:x');
+    expect(t.elemente[0]!.paused).toBe(false);
+  });
+});
+
 describe('musikStarten', () => {
   const ereignisse = () => ({ visibilityState: 'visible' as DocumentVisibilityState, addEventListener: vi.fn(), removeEventListener: vi.fn() });
 
   beforeEach(() => {
-    useMusikStand.setState({ verfuegbar: false, aktuell: null });
+    useMusikStand.setState({ bereit: false, verfuegbar: false, gesperrt: false, aktuell: null, eigene: [] });
+    vi.mocked(klaengeLesen).mockResolvedValue([]);
     useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+    useStore.getState().setTon({ modus: 'kino' });
   });
 
   it('bleibt ohne Liste still und legt keinen Tonkontext an', async () => {
     const t = testUmgebung();
     const laden = vi.fn(() => Promise.resolve({ ok: false, json: () => Promise.resolve(null) }));
     const ergebnis = await musikStarten({ basis: '/o/', laden, umgebung: t.umgebung, dokument: ereignisse(), fenster: ereignisse() });
-    expect(ergebnis).toBeNull();
+    expect(ergebnis.spieler()).toBeNull();
     expect(laden).toHaveBeenCalledWith('/o/musik/stuecke.json');
     expect(t.umgebung.kontext).not.toHaveBeenCalled();
     expect(useMusikStand.getState().verfuegbar).toBe(false);
@@ -215,7 +257,8 @@ describe('musikStarten', () => {
       { ok: true, json: () => Promise.resolve([{ titel: 'ohne Datei' }]) },
     ]) {
       const ergebnis = await musikStarten({ basis: '/o/', laden: () => Promise.resolve(antwort), umgebung: t.umgebung, dokument: ereignisse(), fenster: ereignisse() });
-      expect(ergebnis).toBeNull();
+      expect(ergebnis.spieler()).toBeNull();
+      ergebnis.beenden();
     }
     expect(t.umgebung.kontext).not.toHaveBeenCalled();
   });
@@ -227,8 +270,8 @@ describe('musikStarten', () => {
       basis: '/o/', laden: () => Promise.resolve({ ok: true, json: () => Promise.resolve(LISTE) }),
       umgebung, dokument: ereignisse(), fenster: ereignisse(),
     });
-    expect(ergebnis).toBeNull();
-    expect(useMusikStand.getState().verfuegbar).toBe(false);
+    expect(ergebnis.spieler()).toBeNull();
+    expect(useMusikStand.getState()).toMatchObject({ bereit: false, verfuegbar: false });
   });
 
   it('meldet verfügbare Musik und spielt, sobald das Kino läuft', async () => {
@@ -237,14 +280,60 @@ describe('musikStarten', () => {
       basis: '/o/', laden: () => Promise.resolve({ ok: true, json: () => Promise.resolve(LISTE) }),
       umgebung: t.umgebung, dokument: ereignisse(), fenster: ereignisse(),
     });
-    expect(ergebnis).not.toBeNull();
-    expect(useMusikStand.getState().verfuegbar).toBe(true);
-    expect(ergebnis!.spieler.stand().spielt).toBe(false);
+    expect(useMusikStand.getState()).toMatchObject({ bereit: true, verfuegbar: true });
+    expect(ergebnis.spieler()!.stand().spielt).toBe(false);
     useStore.getState().setCinema({ running: true });
-    expect(ergebnis!.spieler.stand().spielt).toBe(true);
+    expect(ergebnis.spieler()!.stand().spielt).toBe(true);
     expect(useMusikStand.getState().aktuell).not.toBeNull();
     useStore.getState().setTon({ stumm: true });
-    expect(ergebnis!.spieler.stand().spielt).toBe(false);
-    ergebnis!.beenden();
+    expect(ergebnis.spieler()!.stand().spielt).toBe(false);
+    ergebnis.beenden();
+  });
+
+  it('spielt eigene Klänge ohne Liste des Betreibers, auf Wunsch nur sie', async () => {
+    const adressen = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:eigen');
+    const klang = { id: 1, name: 'Regen.ogg', blob: new Blob(['x']) };
+    vi.mocked(klaengeLesen).mockResolvedValue([klang]);
+    useStore.getState().setTon({ modus: 'immer' });
+    const t = testUmgebung();
+    const ergebnis = await musikStarten({
+      basis: '/o/', laden: () => Promise.resolve({ ok: false, json: () => Promise.resolve(null) }),
+      umgebung: t.umgebung, dokument: ereignisse(), fenster: ereignisse(),
+    });
+    expect(useMusikStand.getState()).toMatchObject({ verfuegbar: true, aktuell: { titel: 'Regen', adresse: 'blob:eigen' } });
+    useMusikStand.setState({ eigene: [] });
+    expect(useMusikStand.getState().verfuegbar).toBe(false);
+    ergebnis.beenden();
+
+    useStore.getState().setTon({ nurEigene: true });
+    const u = testUmgebung();
+    const zweites = await musikStarten({
+      basis: '/o/', laden: () => Promise.resolve({ ok: true, json: () => Promise.resolve(LISTE) }),
+      umgebung: u.umgebung, dokument: ereignisse(), fenster: ereignisse(),
+    });
+    expect(zweites.spieler()!.stand().stueck).toBe('Regen.ogg');
+    expect(u.elemente[0]!.loop).toBe(true);
+    // Ohne eigene Klänge gelten wieder die des Betreibers.
+    useMusikStand.setState({ eigene: [] });
+    expect(LISTE.map((e) => e.datei)).toContain(zweites.spieler()!.stand().stueck);
+    zweites.beenden();
+    adressen.mockRestore();
+  });
+
+  it('meldet den gesperrten Ton und gibt ihn nach einer Eingabe frei', async () => {
+    const t = testUmgebung();
+    t.kontext.state = 'suspended';
+    t.kontext.resume = vi.fn(() => { t.kontext.state = 'running'; return Promise.resolve(); });
+    const fenster = new EventTarget() as unknown as Window;
+    const ergebnis = await musikStarten({
+      basis: '/o/', laden: () => Promise.resolve({ ok: true, json: () => Promise.resolve(LISTE) }),
+      umgebung: t.umgebung, dokument: ereignisse(), fenster,
+    });
+    expect(useMusikStand.getState().gesperrt).toBe(true);
+    fenster.dispatchEvent(new Event('pointerdown'));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(useMusikStand.getState().gesperrt).toBe(false);
+    ergebnis.beenden();
   });
 });

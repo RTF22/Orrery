@@ -75,9 +75,12 @@ Orrery bringt keine Musik mit. Wer die Seite betreibt, kann eigene Stücke hinte
    Pflicht ist nur `datei` (Dateiname ohne Ordner); `titel`, `urheber` und `link`
    erscheinen, wenn vorhanden, in der Zeile zum laufenden Stück.
 
-Ohne Liste oder mit leerer Liste zeigt Orrery keine Musikbedienung und bleibt still.
-Mit Liste steht im Werkzeug „Kino“ unter „Mehr“ die Wahl „Aus / Nur Kino / Immer“, ein
-Lautstärkeregler und „Stumm (M)“. Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
+Ohne Liste oder mit leerer Liste bleibt Orrery still. Mit Liste läuft die Musik im Standard
+immer; Browser lassen sie erst nach der ersten Eingabe zu. Der Knopf neben der Sprache und die
+Taste M schalten sie an und aus. Im Werkzeug „Kino“ stehen unter „Mehr“ die Wahl
+„Aus / Nur Kino / Immer“, ein Lautstärkeregler und „Stumm (M)“. Darunter lassen sich eigene
+Klänge vom Gerät hinzufügen, auch ohne Liste; sie liegen nur in der IndexedDB des Browsers
+(`orrery.klaenge`, `src/ui/klangAblage.ts`). Die Stücke laufen in gemischter Folge. Lautheit und Format der Dateien
 gleicht Orrery nicht an.
 
 Drei ruhige Klangflächen lassen sich mit `scripts/klaenge.py` selbst berechnen (numpy und

@@ -1,18 +1,7 @@
-import type { AppState } from '../store/types';
-
-/** Ein- und Ausblenden bei jedem Wechsel von sollSpielen (Entwurf Phase 5 §6.3). */
+/** Ein- und Ausblenden bei jedem Wechsel von sollSpielen in ui/musikStand.ts (Entwurf Phase 5 §6.3). */
 export const BLENDE_S = 1.5;
 /** Überblendung zum nächsten Stück. */
 export const UEBERBLENDUNG_S = 3;
-
-/**
- * Soll Musik zu hören sein? Nie stumm geschaltet oder bei verdeckter Seite;
- * sonst im Modus „immer", oder im Modus „kino" bei laufendem Kino.
- */
-export function sollSpielen(ton: AppState['ton'], kinoLaeuft: boolean, sichtbar: boolean): boolean {
-  if (ton.stumm || !sichtbar) return false;
-  return ton.modus === 'immer' || (ton.modus === 'kino' && kinoLaeuft);
-}
 
 /**
  * Eine gemischte Runde der Nummern 0 bis anzahl − 1 (Fisher-Yates mit

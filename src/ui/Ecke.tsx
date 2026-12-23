@@ -3,11 +3,36 @@ import { t } from './i18n';
 import { Symbol } from './Symbol';
 import { useInfoKarte, startReiter } from './infokarte/zustand';
 import { grobJetzt, laeuftAlsApp } from './infokarte/geraet';
+import { musikKippen, sollSpielen, useMusikStand } from './musikStand';
 import { useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
 
 const KNOPF = 'grid min-h-8 min-w-9.5 place-items-center rounded-full px-2.5 hover:bg-white/10 hover:text-schrift';
 
-/** Ecke oben rechts: Sprache, „Teilen und speichern“, Info und Hilfe. */
+/** Musik an und aus; nur, wenn es Stücke gibt. „An“ heißt: Es ist gerade etwas zu hören. */
+function Musikknopf(): React.JSX.Element | null {
+  const verfuegbar = useMusikStand((s) => s.verfuegbar);
+  const gesperrt = useMusikStand((s) => s.gesperrt);
+  const an = useStore((s) => sollSpielen(s.ton, s.cinema.running, true)) && !gesperrt;
+  if (!verfuegbar) return null;
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={an}
+      aria-label={t('musik.titel')}
+      title={`${t(an ? 'musik.ausschalten' : 'musik.einschalten')} (M)`}
+      // Der Klick schaltet selbst und hält den Film nicht an (app/musik.ts, ui/idle.ts).
+      data-musikknopf=""
+      data-cinema-control=""
+      onClick={musikKippen}
+      className={`${KNOPF} ${an ? 'text-sonne' : ''}`}
+    >
+      <Symbol name={an ? 'ton' : 'tonAus'} />
+    </button>
+  );
+}
+
+/** Ecke oben rechts: Musik, Sprache, „Teilen und speichern“, Info und Hilfe. */
 export function Ecke(): React.JSX.Element {
   const language = useStore((s) => s.ui.language);
   const setUi = useStore((s) => s.setUi);
@@ -18,6 +43,7 @@ export function Ecke(): React.JSX.Element {
   const code = language.toUpperCase();
   return (
     <div className="ecke glas pointer-events-auto text-sm text-leise">
+      <Musikknopf />
       <button
         type="button"
         aria-label={`${t('shortcuts.language')}: ${code}`}
