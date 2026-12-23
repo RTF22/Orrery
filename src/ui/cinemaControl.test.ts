@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   startCinema, stopCinema, toggleCinema, nextScene, noteUserInput, resumeIfIdle,
-  naechsteNummerFuer, starteSzene,
-} from './cinemaControl';
+  naechsteNummerFuer, starteSzene, kinoTempoSetzen } from './cinemaControl';
 import { useStore, DEFAULT_STATE } from '../store';
 import { useWerkzeug } from './werkzeug';
 import { SCENES } from '../data/scenes';
@@ -348,5 +347,44 @@ describe('starteSzene', () => {
     // startCinema löscht die Pausenmarke; die abgelaufene Ruhefrist ändert nichts mehr.
     resumeIfIdle(Date.now() + 10 * 3600 * 1000);
     expect(useStore.getState().cinema).toMatchObject({ running: true, nummer });
+  });
+});
+
+describe('Zeitablauf des Films', () => {
+  const rate = (): number => useStore.getState().time.rateDaysPerSec;
+  beforeEach(() => {
+    stopCinema();
+    useStore.getState().replaceAll(structuredClone(DEFAULT_STATE));
+    useStore.getState().setCinema({ shuffle: false, nummer: SCENES.findIndex((s) => s.id === 'systemblick') });
+    useStore.getState().setTime({ rateDaysPerSec: 365.25 });
+  });
+
+  it('gilt schon mit dem Start, nicht erst nach dem ersten Bild', () => {
+    startCinema();
+    expect(rate()).toBe(30);
+  });
+
+  it('folgt dem Regler auch im angehaltenen Film und bleibt in den Grenzen', () => {
+    startCinema();
+    noteUserInput();
+    kinoTempoSetzen(2);
+    expect(rate()).toBe(60);
+    kinoTempoSetzen(1000);
+    expect(useStore.getState().cinema.tempo).toBe(8);
+  });
+
+  it('lässt sich vor dem Start wählen, ohne die Uhr davor zu ändern', () => {
+    kinoTempoSetzen(0.5);
+    expect(rate()).toBe(365.25);
+    startCinema();
+    expect(rate()).toBe(15);
+  });
+
+  it('endet mit dem Film: danach gilt wieder die Voreinstellung und das alte Tempo der Uhr', () => {
+    startCinema();
+    kinoTempoSetzen(4);
+    stopCinema();
+    expect(useStore.getState().cinema.tempo).toBe(1);
+    expect(rate()).toBe(365.25);
   });
 });

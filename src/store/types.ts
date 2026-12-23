@@ -124,6 +124,8 @@ export interface AppState {
     pauseOnInput: boolean;
     /** Nach so vielen Sekunden ohne Eingabe läuft er wieder an. */
     idleResumeSec: number;
+    /** Faktor auf den voreingestellten Zeitraffer jeder Szene; 1 nach jedem Ende des Films. */
+    tempo: number;
   };
   /** Nur Abweichungen vom Standard „sichtbar" — siehe toggleVisible in index.ts. */
   visible: Record<string, boolean>;

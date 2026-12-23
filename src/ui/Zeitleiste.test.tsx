@@ -312,7 +312,12 @@ describe('Zeitleiste im Kino', () => {
     render(<Zeitleiste />);
     expect(screen.getByRole('status').textContent).toBe(titel());
     expect(screen.getByText(/\(UTC\)/)).toBeTruthy();
-    expect(screen.queryByRole('slider')).toBeNull();
+    // Statt der Geschwindigkeit der Uhr der Zeitablauf des Films, relativ zur Szene.
+    expect(screen.queryByRole('slider', { name: 'Geschwindigkeit' })).toBeNull();
+    const regler = screen.getByRole('slider', { name: 'Zeitablauf' });
+    fireEvent.change(regler, { target: { value: '1' } });
+    expect(useStore.getState().cinema.tempo).toBe(2);
+    expect(regler.getAttribute('aria-valuetext')).toMatch(/^2× · /);
     const vorher = titel();
     fireEvent.click(knopf('Nächste'));
     expect(titel()).not.toBe(vorher);

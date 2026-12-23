@@ -72,8 +72,8 @@ haze came from the Huygens probe during its descent on 14 January 2005
   `render/exposure.ts`).
 - **Saturn:** a sphere without flattening, the ring a disc without thickness – the same
   simplifications as at [Saturn](objekt:saturn) itself.
-- **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.3 days/s
-  (`RATE_BLEND_SEC`).
+- **Time-lapse:** the rate is preset to 0.3 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8.
 - **Saturn in frame:** the scene comment calls it "not guaranteed" – the calculation above puts a
   number on that: about 9% of the scene's time on average, appearing at all in less than half of the
   draws. Further simplifications: [limits of the model](thema:modell).

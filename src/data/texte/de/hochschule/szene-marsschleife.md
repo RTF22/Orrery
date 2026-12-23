@@ -5,7 +5,7 @@ die [Erde](objekt:earth) ihn auf der Innenbahn überholt.
 
 ## Was das Bild zeigt
 
-Der Beobachter sitzt im Erdmittelpunkt und blickt nach der Blende der ersten 2 s (siehe unten) fest in die Richtung, in der der Mars zur Mitte der Szene steht. Die Erdkugel wird nicht gezeichnet;
+Der Beobachter sitzt im Erdmittelpunkt und blickt fest in die Richtung, in der der Mars zur Mitte der Szene steht. Die Erdkugel wird nicht gezeichnet;
 der Maßstab ist „Realistisch“, damit Richtungen und Winkelgrößen stimmen. Der senkrechte
 Bildwinkel beträgt 30°, bei 16:9 also waagerecht 50,9°. Der Mars misst bei der Opposition 13,8″
 und ist bei 1440 Pixel Bildhöhe (75″ je Pixel) nur eine beschriftete Markierung. Er hinterlässt
@@ -28,13 +28,11 @@ Mars von 140,5° bis 160,0° Länge bei 1,8° bis 4,5° Breite. Auch Jupiter ste
 137° bis 147° Länge und 0,8° bis 1,1° Breite; seine Opposition liegt im Modell am 11. Februar 2027
 um 01:02.
 
-Der Zeitraffer gleitet in den ersten 2 s geometrisch vom Wert der vorigen Szene auf 2,7 Tage je
-Sekunde. Die Opposition liegt deshalb nicht genau bei 30 s, sondern bei 30,7 s nach 1 Tag je
-Sekunde, bei 23,6 s nach 30 Tagen je Sekunde und bei 31,7 s nach dem kleinsten Wert des Katalogs
-(0,0035 Tage je Sekunde). Der Blick richtet sich auf den Mars zu einer Schätzung der Szenenmitte;
-sie liegt je nach Vorgänger 4,6 Tage vor bis 17,3 Tage nach der Opposition, die Bildmitte bei
-152,2° bis 144,1° Länge; während der Blende wandert der Blick dorthin, bis zu 6,3°. Die Rückläufigkeit bleibt dabei ganz im Bild, und die Szene endet 76 bis
-98 Tage nach der Opposition.
+Der Zeitraffer ist fest auf 2,7 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild. Die
+Opposition liegt deshalb bei 30 s, in der Mitte der Szene, und die Bildmitte bei 150,4° Länge. Die
+Rückläufigkeit bleibt ganz im Bild, und die Szene endet 81 Tage nach der Opposition. Der Regler
+„Zeitablauf“ ändert den Zeitraffer um den Faktor 1/8 bis 8; der Blick wandert dann langsam mit dem
+Mars mit.
 
 ## Hintergrund
 

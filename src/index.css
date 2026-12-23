@@ -297,6 +297,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-nacht); }
 .zeitleiste button { font-size: 14px; }
 .zeitleiste .datum { font-size: 15px; }
 .tempo { position: relative; flex: none; width: 172px; height: 40px; }
+.kino-tempo { width: 200px; }
+.werkzeugfenster .kino-tempo { width: 100%; }
 /* Der Regler reicht unter die Schrift: So ist die ganze Höhe Bedienfläche. */
 .tempo input[type="range"] { display: block; width: 100%; height: 100%; margin: 0; padding-bottom: 14px; }
 .tempo-text {

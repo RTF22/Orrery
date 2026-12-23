@@ -4,7 +4,7 @@ Abrufe und Nachrechnungen vom 21.09.2026. „Herleitung" heißt: folgt rechneris
 oder bereits genannten Werten, ohne eigene Literaturstelle. „Nachrechnung am Code" heißt: mit Node
 (reine Typentfernung, keine Abhängigkeiten) im Scratchpad ausgeführt, mit den Formeln 1:1 aus dem
 Quellbaum übernommen (`render/camera/cinema.ts` `aufKugel`, `sim/frames.ts` `poleVector`/
-`axialTiltDeg`, `render/renderer.ts` `KAMERA_FOV_GRAD`, `app/cinema.ts` `blendedRate`), nicht aus
+`axialTiltDeg`, `render/renderer.ts` `KAMERA_FOV_GRAD`, `app/cinema.ts`), nicht aus
 Kommentaren übernommen (auch nicht aus dem Kommentar am Eintrag `saturn-ringkante` in
 `data/scenes.ts` selbst); Skripte nicht versioniert. Maßstab „Realistisch" (`sizeScale = 1`,
 dargestellter Saturnradius = `radiusKm` = 58 232 km).

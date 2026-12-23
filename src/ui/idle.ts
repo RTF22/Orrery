@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
-import { noteUserInput, resumeIfIdle } from './cinemaControl';
+import { cinemaAktiv, noteUserInput, resumeIfIdle } from './cinemaControl';
 
 /** Nach so vielen Sekunden ohne Eingabe verschwinden UI und Mauszeiger. */
 export const IDLE_HIDE_SEC = 3;
@@ -114,7 +114,9 @@ export function useIdleHide(): boolean {
       // Die Bedienung des Kino-Modus zählt nicht als Störung — sonst hielte
       // der Start ihn sofort wieder an und „Nächste Szene" bliebe stehen.
       const istSteuertaste = e instanceof KeyboardEvent
-        && (e.key === 'c' || e.key === 'n' || e.key === 'm' || e.key === 'Escape');
+        && (['c', 'n', 'm', 'Escape'].includes(e.key)
+          // Im Kino stellen die Pfeile den Zeitablauf des Films (useShortcuts.ts).
+          || (cinemaAktiv() && ['ArrowLeft', 'ArrowRight'].includes(e.key)));
       const ausKinoBedienung = e.target instanceof Element
         && e.target.closest('[data-cinema-control]') !== null;
       waechter.handleInput(Date.now());

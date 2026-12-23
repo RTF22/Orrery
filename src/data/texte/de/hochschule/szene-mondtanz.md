@@ -26,7 +26,7 @@ bleiben bei 16:9 im Mittel 96 % der Linie im Bild, vollständig in gut zwei Drit
 
 45 s zum Sollwert von 0,9 Tagen je Sekunde sind 40,5 Tage, 1,48 siderische Umläufe zu je 30,4 s;
 weil die Kamera in derselben Richtung mitwandert, zieht der Mond gegenüber dem Bildausschnitt nur
-1,42-mal herum. Die Blende lässt etwas mehr Zeit vergehen (siehe Zeitraffer unten).
+1,42-mal herum.
 
 ## Hintergrund
 
@@ -92,7 +92,7 @@ Erdmittelpunkt deshalb im Monatstakt um bis zu 6,9″.
   vermindert auf +4067,6168° und −1935,5333° je Jahrhundert. Sie wird zur Uhrzeit über die
   exzentrische Anomalie abgetastet, doch der Mond sitzt nicht auf ihr: Er weicht im Mittel rund
   2900 km und höchstens rund 7000 km von ihr ab (1800 bis 2050). Während der Szene dreht
-  sich die Apsidenlinie um 4,5° bis 4,9°, die Knotenlinie um −2,1° bis −2,4°.
+  sich die Apsidenlinie um 4,5°, die Knotenlinie um −2,1°.
 - **Erdmittelpunkt:** Er folgt der Reihe VSOP87D ([Erde](objekt:earth)); der Mond steht relativ zu
   ihm, und die Kamera hängt an ihm. Das Taumeln der Erde um den gemeinsamen Schwerpunkt steckt
   damit in ihrer heliozentrischen Bahn, bleibt in dieser Szene aber unsichtbar.
@@ -100,9 +100,8 @@ Erdmittelpunkt deshalb im Monatstakt um bis zu 6,9″.
   Sonnenabstand wird dagegen komprimiert; weil das Punktlicht in der dargestellten Sonne sitzt,
   weicht die Lichtrichtung am Mond innerhalb eines Monats um bis zu 7,6° („Schaubild") oder 32,6°
   („Kompakt") von der wahren ab, die Phasen entsprechend.
-- **Zeitraffer:** Beim Szenenbeginn gleitet er geometrisch über 2 s vom Wert der vorigen Szene auf
-  0,9 Tage je Sekunde; je nach Vorgänger — der Katalog reicht von 0,0035 bis 30 Tagen je Sekunde —
-  vergehen in den 45 s 40,2 bis 44,4 statt 40,5 Tage.
+- **Zeitraffer:** Er ist fest auf 0,9 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8.
 - **Keine Gezeiten:** Die große Halbachse der Bahnlinie bleibt fest, und die Reihe kennt keine
   Zunahme des Abstands, während die [Gezeitenreibung](thema:gezeiten) den Mond um 3,8 cm je Jahr
   nach außen schiebt; die Gezeitenbeschleunigung der Länge steckt dagegen in der Reihe. Weitere

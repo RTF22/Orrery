@@ -28,7 +28,7 @@ thirds of the cases.
 
 45 s at the nominal rate of 0.9 days per second are 40.5 days, 1.48 sidereal revolutions of 30.4 s
 each; because the camera drifts in the same direction, the Moon goes around only 1.42 times relative
-to the frame. The blend lets a little more time pass (see time-lapse below).
+to the frame.
 
 ## Background
 
@@ -93,8 +93,8 @@ centre therefore wobbles by up to 6.9″ every month.
   longitude, perigee and node run linearly, the rates after Meeus reduced by the general precession
   to +4067.6168° and −1935.5333° per century. It is sampled in eccentric anomaly for the current
   time, yet the Moon does not sit on it: it is off by about 2900 km on average and by at most about
-  7000 km (1800 to 2050). During the scene the line of apsides turns by 4.5° to 4.9°, the
-  line of nodes by −2.1° to −2.4°.
+  7000 km (1800 to 2050). During the scene the line of apsides turns by 4.5°, the
+  line of nodes by −2.1°.
 - **Earth's centre:** it follows the series VSOP87D ([Earth](objekt:earth)); the Moon stands
   relative to it, and the camera hangs on it. The wobble of the Earth about the common barycentre
   is thus contained in its heliocentric orbit but remains invisible in this scene.
@@ -102,9 +102,8 @@ centre therefore wobbles by up to 6.9″ every month.
   solar distance is compressed; because the point light sits in the displayed Sun, the direction of
   the light at the Moon departs from the true one by up to 7.6° ("Diagram") or 32.6° ("Compact")
   within a month, and the phases accordingly.
-- **Time-lapse:** at the start of the scene it glides geometrically over 2 s from the value of the
-  previous scene to 0.9 days per second; depending on the predecessor — the catalogue ranges from
-  0.0035 to 30 days per second — 40.2 to 44.4 days pass in the 45 s instead of 40.5.
+- **Time-lapse:** the rate is preset to 0.9 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8.
 - **No tides:** the semi-major axis of the orbit line stays fixed and the series knows no increase
   of the distance, while [tidal friction](thema:gezeiten) pushes the Moon outwards by 3.8 cm per
   year; the tidal acceleration of the longitude, by contrast, is contained in the series. Further

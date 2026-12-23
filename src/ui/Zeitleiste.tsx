@@ -19,6 +19,7 @@ import { useWerkzeug } from './werkzeug';
 import { Datumswahl, aufJetzt } from './Datumswahl';
 import { Laufrichtung } from './Laufrichtung';
 import { Regler } from './Regler';
+import { KinoTempo } from './KinoTempo';
 import { Bodenzeile } from './Bodenzeile';
 import { Symbol } from './Symbol';
 import { Textknopf } from './Textknopf';
@@ -166,7 +167,7 @@ function Vorstellung({ titel, eng, kino, infoOffen, beenden }: {
   const { text, warnung } = useZeitpunkt();
   return (
     <>
-      {/* Im Kino gibt die Szene den Zeitlauf vor (app/cinema.ts). */}
+      {/* Im Kino gibt die Szene den Zeitlauf vor (app/cinema.ts); verstellbar ist nur sein Faktor. */}
       {kino ? null : <Pausenknopf />}
       <div className={`flex min-w-0 flex-auto ${eng ? 'flex-col text-[13px] leading-snug' : 'items-center gap-4 pl-2'}`}>
         <span role="status" title={titel} className="truncate font-semibold">{titel}</span>
@@ -176,6 +177,8 @@ function Vorstellung({ titel, eng, kino, infoOffen, beenden }: {
         </span>
       </div>
       <span role="alert" className="sr-only">{warnung}</span>
+      {/* Schmal steht der Regler nur im Kino-Fenster. */}
+      {kino && !eng ? <KinoTempo /> : null}
       <Textsymbol offen={infoOffen} />
       {kino ? (
         <button type="button" title={`${t('cinema.next')} (N)`} className={`${KNOPF} flex-none`} onClick={nextScene}>

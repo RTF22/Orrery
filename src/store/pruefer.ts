@@ -101,6 +101,8 @@ const BEREICHE: Readonly<Record<string, readonly [number, number]>> = {
   'cinema.nummer': [0, 1e6],
   'cinema.elapsedSec': [0, 1e7],
   'cinema.idleResumeSec': [1, 3600],
+  // Zwilling von TEMPO_STUFEN in ui/cinemaControl.ts.
+  'cinema.tempo': [1 / 8, 8],
   'ui.info.breiteRem': [INFO_BREITE_MIN_REM, INFO_BREITE_MAX_REM],
   'ui.info.teilung': [INFO_TEILUNG_MIN, INFO_TEILUNG_MAX],
   'ui.leiste.breiteRem': [LEISTE_BREITE_MIN_REM, LEISTE_BREITE_MAX_REM],

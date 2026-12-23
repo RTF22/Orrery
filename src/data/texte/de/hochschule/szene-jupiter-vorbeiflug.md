@@ -87,10 +87,9 @@ Jupiterradien, die die Kamera dieser Szene ungestraft durchfliegt.
   Sonnenhöhe, [Finsternisse](thema:finsternis)) – ein solcher Schatten kann im Bild erscheinen, ohne
   dass die Szene eigens darauf angelegt wäre; gezielt zeigt das
   [Galileisches Schattenspiel](szene:galileisches-schattenspiel).
-- **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,3 Tage/s
-  (`RATE_BLEND_SEC`); je nach vorangehender Szene ergibt das zwischen 10,0 (Vorgänger
-  `mondfinsternis`, 0,0035 Tage/s) und 23,0 simulierten Tagen (Vorgänger `systemblick`, 30 Tage/s)
-  statt der nominellen 10,5 – entsprechend zwischen rund 24 und 56 Jupiterumdrehungen und zwischen
-  5,7 und 13,0 Io-Umläufen. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,3 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. In den 35 s vergehen so 10,5
+  Tage, rund 25 Jupiterumdrehungen und 5,9 Io-Umläufe. Weitere Vereinfachungen: [Grenzen des
+  Modells](thema:modell).
 
 *Stand: September 2026*

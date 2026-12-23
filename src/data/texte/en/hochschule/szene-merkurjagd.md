@@ -19,9 +19,7 @@ $\sin i = 0.122$ of its length out of the ecliptic.
 
 30 seconds at 2 days per second are 60 simulated days, a good two-thirds (68.2%) of the data set's
 orbital period of 87.969 days — the same value as in the
-[fact sheet](quelle:nssdc-mercury). The blend at the scene transition lets 56.6 to 76.9 days pass
-depending on the preceding scene (catalogue extremes 0.0035 to 30 days per second as the
-predecessor rate), that is 64% to 87% of a Mercury year instead of the nominal 68.2%.
+[fact sheet](quelle:nssdc-mercury).
 
 In a vertical field of view of 50°, Mercury subtends about $12.3^\circ$ at the base parameters
 (elevation 10°, factor 1) — identical in all three scale settings, because radius and distance
@@ -83,8 +81,8 @@ or November.
   over a year with full variation, its angular diameter in the Diagram preset ranges from
   $14.8^\circ$ to $19.0^\circ$, a ratio of $1.287$ — close to the
   $(r_\mathrm{aph}/r_\mathrm{peri})^{0.6} = 1.284$ expected from the compression exponent $0.6$.
-- **Time-lapse:** at the start of the scene it glides geometrically over 2 s to the nominal value
-  (see above).
+- **Time-lapse:** the rate is preset to 2 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8.
 - **No shadow cast by Mercury:** `waehleOkkluder` only selects the parent body and sibling moons as
   occluders; since Mercury is a moonless planet, it never casts a shadow in the model and never
   dims the Sun for any other body — Mercury transits and solar eclipses caused by Mercury do not

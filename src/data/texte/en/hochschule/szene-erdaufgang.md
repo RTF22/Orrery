@@ -111,13 +111,9 @@ course of a year; only at the equinoxes does it run through the poles.
   darker in the image after the ACES tone curve. Image brightnesses are therefore not measured
   quantities. The self-luminous Sun is unaffected by this target exposure, but not by the ACES
   curve; only its bloom halo additionally depends on the displayed radius.
-- **Time-lapse:** at the start of the scene it glides geometrically over 2 s from the value
-  of the previous scene to the nominal rate of 0.02 days per second. Because this nominal
-  rate is itself among the lowest in the catalogue, its origin has an outsized effect:
-  depending on the predecessor — the catalogue ranges from 0.0035 to 30 days per second — at
-  60 frames per second and with a scene change that falls exactly on a frame, between 0.80
-  (the nominal rate itself) and about 3.49 days pass in the 40 s, and the globe turns
-  correspondingly between 0.80 and 3.50 times on its own axis. Further simplifications:
-  [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.02 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. 0.80 days thus pass in the 40
+  s, and the globe turns 0.80 times on its own axis. Further simplifications: [limits of the
+  model](thema:modell).
 
 *As of December 2026*

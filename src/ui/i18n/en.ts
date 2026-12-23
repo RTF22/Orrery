@@ -174,6 +174,8 @@ export const en: Record<Key, string> = {
   'cinema.start': 'Start cinema',
   'cinema.stop': 'Stop cinema',
   'cinema.next': 'Next scene',
+  'cinema.tempo': 'Pace of time',
+  'cinema.tempoStandard': 'Default pace',
   'cinema.seed': 'Random seed',
   'cinema.shuffle': 'Shuffle scenes',
   'cinema.pauseOnInput': 'Pause on input',

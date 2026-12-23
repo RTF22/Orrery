@@ -173,6 +173,8 @@ export const de = {
   'cinema.start': 'Kino starten',
   'cinema.stop': 'Kino beenden',
   'cinema.next': 'Nächste Szene',
+  'cinema.tempo': 'Zeitablauf',
+  'cinema.tempoStandard': 'Voreinstellung',
   'cinema.seed': 'Zufallskeim',
   'cinema.shuffle': 'Szenen mischen',
   'cinema.pauseOnInput': 'Bei Eingabe anhalten',

@@ -48,7 +48,7 @@ export const DEFAULT_STATE: AppState = {
     // Fester Standardkeim: Der erste Eindruck ist damit für alle gleich und
     // Fehlerberichte sind nachstellbar. Wer Abwechslung will, würfelt ihn
     // im Panel neu.
-    seed: 20260912, shuffle: true, pauseOnInput: true, idleResumeSec: 30,
+    seed: 20260912, shuffle: true, pauseOnInput: true, idleResumeSec: 30, tempo: 1,
   },
   visible: {},
   quality: { tier: 'auto' },

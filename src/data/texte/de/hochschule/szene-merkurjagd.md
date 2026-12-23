@@ -19,9 +19,7 @@ Bahnebene zeigt nie mehr als $\sin i = 0{,}122$ seiner Länge aus der Ekliptik h
 
 30 Sekunden bei 2 Tagen je Sekunde sind 60 simulierte Tage, gut zwei Drittel (68,2 %) der
 Umlaufzeit des Datensatzes von 87,969 Tagen — derselbe Wert wie im
-[Faktenblatt](quelle:nssdc-mercury). Die Blende beim Szenenübergang lässt je nach vorangehender
-Szene 56,6 bis 76,9 Tage vergehen (Katalogextreme 0,0035 bis 30 Tage je Sekunde als Vorgängerrate),
-also 64 bis 87 % eines Merkurjahres statt der nominellen 68,2 %.
+[Faktenblatt](quelle:nssdc-mercury).
 
 Bei 50° senkrechtem Bildwinkel misst Merkur an den Basiswerten (Elevation 10°, Faktor 1) rund
 $12{,}3^\circ$ — in allen drei Maßstabsstufen identisch, weil Radius und Abstand gleich mit
@@ -85,7 +83,8 @@ und treten deshalb fast nur im Mai oder November auf.
   Winkeldurchmesser im Schaubild von $14{,}8^\circ$ bis $19{,}0^\circ$, im Verhältnis $1{,}287$ —
   nahe dem aus dem Kompressionsexponenten $0{,}6$ erwarteten
   $(r_\mathrm{aph}/r_\mathrm{peri})^{0{,}6} = 1{,}284$.
-- **Zeitraffer:** Beim Szenenbeginn gleitet er geometrisch über 2 s auf den Sollwert (siehe oben).
+- **Zeitraffer:** Er ist fest auf 2 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8.
 - **Kein Schatten durch Merkur:** `waehleOkkluder` wählt nur den Mutterkörper und Geschwistermonde
   als Verschatter; da Merkur ein mondloser Planet ist, wirft er im Modell nie einen Schatten und
   verdunkelt die Sonne für keinen anderen Körper — Merkurtransits und Sonnenfinsternisse durch

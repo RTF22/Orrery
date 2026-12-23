@@ -30,13 +30,31 @@ let vorKino: VorKino | null = null;
  */
 let vollbildVomKino = false;
 
+/** Der Zeitablauf reicht von 2^−3 bis 2^3 der Voreinstellung (Zwilling in store/pruefer.ts). */
+export const TEMPO_STUFEN = 3;
+/** Rastung des Reglers in Zweierpotenzen; so trifft jeder Weg zurück genau die 1. */
+export const TEMPO_RASTE = 0.25;
+
+/** Zeitraffer der laufenden bzw. nächsten Szene samt eingestelltem Faktor. */
+function szenenRate({ nummer, seed, shuffle, tempo }: AppState['cinema']): number {
+  return SCENES[sceneIndexFor(nummer, SCENES.length, seed, shuffle)]!.timeRateDaysPerSec * tempo;
+}
+
+/** Stellt den Zeitablauf des Films; auch das angehaltene Kino, dessen Uhr weiterläuft, folgt sofort. */
+export function kinoTempoSetzen(faktor: number): void {
+  const stufe = Math.round(Math.log2(faktor) / TEMPO_RASTE) * TEMPO_RASTE;
+  const { setCinema, setTime } = useStore.getState();
+  setCinema({ tempo: 2 ** Math.min(Math.max(stufe, -TEMPO_STUFEN), TEMPO_STUFEN) });
+  if (cinemaAktiv()) setTime({ rateDaysPerSec: szenenRate(useStore.getState().cinema) });
+}
+
 export function startCinema(): void {
   pausiertSeitMs = null;
   // Der Film soll nicht hinter einem Fenster laufen. Der Infobogen bleibt: Aus
   // seinem Text lässt sich eine Szene starten.
   if (useWerkzeug.getState().offen !== null) useWerkzeug.getState().schliessen();
   const zustand = useStore.getState();
-  const { setCinema, setCamera, camera, time } = zustand;
+  const { setCinema, setCamera, setTime, camera, time } = zustand;
   // Nur ein echter Start merkt sich den Zustand; ein Wiederanlauf aus der
   // Pause (Kamera schon im Kinomodus) überschriebe sonst das Original.
   if (camera.mode !== 'cinema') {
@@ -48,6 +66,8 @@ export function startCinema(): void {
   }
   setCinema({ running: true, elapsedSec: 0 });
   setCamera({ mode: 'cinema' });
+  // Die Uhr läuft im nächsten Bild vor tickCinema: Das alte Tempo darf dort nicht mehr gelten.
+  setTime({ rateDaysPerSec: szenenRate(useStore.getState().cinema) });
   // Vollbild braucht eine Nutzergeste; der Aufruf steht deshalb hier im
   // Tasten- beziehungsweise Klickpfad und nicht in einem Effekt. Der Merker
   // wird erst gesetzt, wenn das Versprechen erfüllt ist — bei Verweigerung
@@ -74,7 +94,8 @@ export function startCinema(): void {
 export function stopCinema(): void {
   pausiertSeitMs = null;
   const { setCinema, setCamera, setTime, camera, time } = useStore.getState();
-  setCinema({ running: false });
+  // Der nächste Film beginnt wieder mit den voreingestellten Tempi.
+  setCinema({ running: false, tempo: 1 });
   const gemerkt = vorKino;
   vorKino = null;
   // Nur ein vom Kino selbst eingeschaltetes Vollbild wieder verlassen; der

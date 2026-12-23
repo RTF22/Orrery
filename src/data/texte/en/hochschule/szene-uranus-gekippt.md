@@ -103,8 +103,9 @@ rocky material with 10 to 15 % carbon-rich organics – two rings of entirely di
 - **Lighting without an atmosphere** and without seasonal cloud bands; exposure locked onto
   Uranus itself (`exposureTargetId`, `render/exposure.ts`); Miranda through Oberon shown as
   fallback colours without a texture.
-- **Time lapse:** it ramps up geometrically over 2 s at scene start to 0.3 days/s
-  (`RATE_BLEND_SEC`, `app/cinema.ts`); unlike the lunar-eclipse scene, the clock does not jump to
-  a particular date here. Further simplifications: [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.3 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. Unlike the lunar-eclipse
+  scene, the clock does not jump to a particular date here. Further simplifications: [limits of the
+  model](thema:modell).
 
 *As of September 2026*

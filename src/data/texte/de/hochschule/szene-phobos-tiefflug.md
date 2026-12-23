@@ -36,9 +36,7 @@ Tag (rund 6098 km).
 
 Die Szene rafft mit 0,05 Tagen je Sekunde 25 Sekunden lang, macht also 1,25 simulierte Tage: Phobos
 umläuft Mars darin rund 3,9-mal (Umlaufzeit 7,65384 h), während sich Mars um 1,22 Umdrehungen
-($438{,}6^\circ$) dreht (Rotationsperiode 24,6229 h). Wie bei jedem Szenenwechsel gleitet der
-Zeitraffer dabei zunächst zwei Sekunden lang geometrisch auf seinen Sollwert (`RATE_BLEND_SEC`,
-`app/cinema.ts`).
+($438{,}6^\circ$) dreht (Rotationsperiode 24,6229 h).
 
 ## Hintergrund
 
@@ -77,7 +75,8 @@ Phobos festlegten.
   Verschatter (`waehleOkkluder`, `render/shadows.ts`); ob die reale Sonnengeometrie im jeweiligen
   Bild tatsächlich einen Kernschatten auf Phobos wirft, wird pro Bildpunkt berechnet und ist in
   dieser Szene nicht eigens abgestimmt.
-- **Zeitraffer:** Beim Szenenbeginn gleitet er geometrisch über zwei Sekunden auf den Sollwert
-  (siehe oben). Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,05 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild
+  der Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. Weitere Vereinfachungen:
+  [Grenzen des Modells](thema:modell).
 
 *Stand: September 2026*

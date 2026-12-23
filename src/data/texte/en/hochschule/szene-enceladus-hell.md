@@ -87,7 +87,8 @@ outside the frame.
   Sun's direction. Because Saturn's orbit is inclined by only 2.49° to the ecliptic, the Sun as seen
   from Enceladus never stands more than about 2.5° above or below it; this shifts the scene's phase
   angle by no more than that amount.
-- **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.05 days/s
-  (`RATE_BLEND_SEC`). Further simplifications: [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.05 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. Further simplifications:
+  [limits of the model](thema:modell).
 
 *As of December 2026*

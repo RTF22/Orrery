@@ -101,8 +101,8 @@ stehen bei [Iapetus](objekt:iapetus).
 - **Ring als Scheibe ohne Dicke**, Saturn und Iapetus als Kugeln ohne reale Abplattung.
 - **Albedo einfarbig 0,275:** Die reale Zweiteilung (0,05 gegen 0,5) zeigt nur die Textur,
   nicht der Belichtungswert.
-- **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 3 Tage/s
-  (`RATE_BLEND_SEC`, `app/cinema.ts`).
+- **Zeitraffer:** Er ist fest auf 3 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8.
 - **Sonnenbezug nur im Azimut:** Wie bei [Enceladus im hellen Glanz](szene:enceladus-hell) folgt
   nur der Azimut der Kamera der Sonne, die Elevation zählt ab der Ekliptik. Saturns mittlere
   Bewegung ($1222{,}49362201^\circ$ je Jahrhundert, `LDot`) entspricht $12{,}22^\circ$ je Jahr; um

@@ -76,10 +76,9 @@ Band, das die Simulation zeigt.
   23 293 km/s (4,1 bis 7,8 % der Lichtgeschwindigkeit) – weit jenseits jeder realen Sonde.
 - **Feste Ringebene ohne Präzession:** `poleVector` ist zeitlich konstant, wie bei den benachbarten
   Ringszenen.
-- **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,05 Tage/s; je nach
-  vorangehender Szene ergibt das zwischen 1,4 (Vorgänger `mondfinsternis`, 0,0035 Tage/s) und
-  11,0 simulierten Tagen (Vorgänger `systemblick`, 30 Tage/s) statt der nominellen 1,5 – entsprechend
-  zwischen 3,2 und 24,8 Saturnumdrehungen. Kein Kollisions- oder Nahfeldmodell begrenzt die Kamera
-  selbst. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,05 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild
+  der Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. In den 30 s vergehen so 1,5
+  Tage, 3,4 Saturnumdrehungen. Kein Kollisions- oder Nahfeldmodell begrenzt die Kamera selbst.
+  Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
 *Stand: September 2026*

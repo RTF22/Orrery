@@ -110,12 +110,9 @@ zu den Tagundnachtgleichen geht er durch die Pole.
   Bild. Bildhelligkeiten sind deshalb keine Messgrößen. Von dieser Zielbelichtung bleibt die
   selbstleuchtende Sonne unberührt, von der ACES-Kurve dagegen nicht; nur ihr Bloom-Schein hängt
   zusätzlich am dargestellten Radius.
-- **Zeitraffer:** Er gleitet beim Szenenbeginn geometrisch über 2 s vom Wert der vorigen
-  Szene auf den Sollwert 0,02 Tage je Sekunde. Weil dieser Sollwert selbst zu den niedrigsten
-  im Katalog zählt, wirkt sich die Herkunft besonders stark aus: Je nach Vorgänger – der
-  Katalog reicht von 0,0035 bis 30 Tagen je Sekunde – vergehen bei 60 Bildern je Sekunde und
-  bildgenauem Szenenwechsel in den 40 s zwischen 0,80 (dem Sollwert selbst) und rund 3,49
-  Tagen, und der Globus dreht sich entsprechend zwischen 0,80- und 3,50-mal um die eigene
-  Achse. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,02 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild
+  der Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. In den 40 s vergehen so
+  0,80 Tage, und der Globus dreht sich 0,80-mal um die eigene Achse. Weitere Vereinfachungen:
+  [Grenzen des Modells](thema:modell).
 
 *Stand: Dezember 2026*

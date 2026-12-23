@@ -104,8 +104,9 @@ Ursprung ([de Pater et al. 2026](literatur:depater-2026)).
 - **Beleuchtung ohne Atmosphäre** und ohne jahreszeitliche Wolkenbänder; Belichtung auf Uranus
   selbst (`exposureTargetId`, `render/exposure.ts`); Miranda bis Oberon als Ausweichfarben ohne
   Textur.
-- **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,3 Tage/s
-  (`RATE_BLEND_SEC`, `app/cinema.ts`); anders als bei der Mondfinsternis-Szene springt die Uhr
-  hier nicht auf ein bestimmtes Datum. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,3 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. Anders als bei der
+  Mondfinsternis-Szene springt die Uhr hier nicht auf ein bestimmtes Datum. Weitere Vereinfachungen:
+  [Grenzen des Modells](thema:modell).
 
 *Stand: September 2026*

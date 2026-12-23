@@ -76,6 +76,15 @@ describe('handleShortcut', () => {
     expect(useStore.getState().time.rateDaysPerSec).toBeCloseTo(vorher, 12);
   });
 
+  it('stellt im Kino mit den Pfeilen den Zeitablauf des Films, hin und zurück genau auf die Voreinstellung', () => {
+    startCinema();
+    for (let i = 0; i < 3; i++) handleShortcut('ArrowRight');
+    expect(useStore.getState().cinema.tempo).toBeCloseTo(2 ** 1.5, 12);
+    for (let i = 0; i < 3; i++) handleShortcut('ArrowLeft');
+    expect(useStore.getState().cinema.tempo).toBe(1);
+    stopCinema();
+  });
+
   it('kehrt die Laufrichtung um', () => {
     const vorher = useStore.getState().time.rateDaysPerSec;
     handleShortcut('r');

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { advanceCinema, blendedRate, RATE_BLEND_SEC, tickCinema, szenenBeginn, sprungZiel } from './cinema';
+import { advanceCinema, tickCinema, szenenBeginn, sprungZiel } from './cinema';
 import { DEFAULT_STATE, useStore } from '../store';
 import { naechsteMondfinsternis } from '../sim/finsternis';
 import { bodyIndex } from '../data/index';
@@ -51,30 +51,44 @@ describe('advanceCinema', () => {
   });
 });
 
-describe('blendedRate', () => {
-  it('beginnt beim alten und endet beim neuen Zeitraffer', () => {
-    expect(blendedRate(1, 30, 0)).toBeCloseTo(1, 6);
-    expect(blendedRate(1, 30, RATE_BLEND_SEC)).toBeCloseTo(30, 6);
-    expect(blendedRate(1, 30, 60)).toBeCloseTo(30, 6);
+describe('tickCinema — Zeitraffer', () => {
+  const stelle = (id: string, tempo: number, rateDaysPerSec: number): void => {
+    useStore.setState({
+      cinema: { ...basis, nummer: SCENES.findIndex((s) => s.id === id), elapsedSec: 0, shuffle: false, tempo },
+      time: { ...DEFAULT_STATE.time, rateDaysPerSec },
+    });
+  };
+
+  it.each([1, 365.25, -100])('gibt vom ersten Bild an das Tempo der Szene vor, gleich was vorher lief (%s Tage/s)', (vorher) => {
+    stelle('systemblick', 1, vorher);
+    tickCinema(0.016);
+    expect(useStore.getState().time.rateDaysPerSec).toBe(30);
   });
 
-  it('blendet geometrisch, nicht linear', () => {
-    // Linear läge die Mitte zwischen 1 und 100 bei 50,5 — ein sichtbarer
-    // Ruck. Geometrisch liegt sie bei 10.
-    expect(blendedRate(1, 100, RATE_BLEND_SEC / 2)).toBeCloseTo(10, 6);
+  it('nimmt beim Wechsel nichts vom Tempo der vorigen Szene mit', () => {
+    stelle('systemblick', 1, 30);
+    useStore.getState().setCinema({ elapsedSec: 59.99 });
+    tickCinema(0.02);
+    expect(useStore.getState().time.rateDaysPerSec).toBe(SCENES.find((s) => s.id === 'merkurjagd')!.timeRateDaysPerSec);
   });
 
-  it('kommt mit einem Vorzeichenwechsel zurecht', () => {
-    // Rückwärtslauf vor dem Start des Kino-Modus: Der Betrag wird geblendet,
-    // das Vorzeichen des Ziels gilt sofort.
-    const wert = blendedRate(-10, 30, RATE_BLEND_SEC / 2);
-    expect(wert).toBeGreaterThan(0);
-    expect(Number.isFinite(wert)).toBe(true);
+  it('rechnet den eingestellten Faktor ein', () => {
+    stelle('systemblick', 0.5, 1);
+    tickCinema(0.016);
+    expect(useStore.getState().time.rateDaysPerSec).toBe(15);
   });
 
-  it('kommt mit Stillstand zurecht', () => {
-    expect(Number.isFinite(blendedRate(0, 30, 0.5))).toBe(true);
-    expect(Number.isFinite(blendedRate(30, 0, 0.5))).toBe(true);
+  it('zeigt die Finsternis auch nach einem Start mit einem Jahr je Sekunde ganz', () => {
+    stelle('mondfinsternis', 1, 365.25);
+    const f = naechsteMondfinsternis(bodyIndex, J2000)!;
+    // Wie in der Schleife: erst die Uhr, dann das Kino; das erste Bild stellt den Sprung.
+    tickCinema(0.05);
+    for (let i = 0; i < 40; i++) {
+      const { time } = useStore.getState();
+      useStore.getState().setTime({ jd: time.jd + time.rateDaysPerSec * 0.05 });
+      tickCinema(0.05);
+    }
+    expect(useStore.getState().time.jd).toBeLessThan(f.eintrittJd);
   });
 });
 
@@ -225,6 +239,8 @@ describe('sprungZiel', () => {
     const ziel = sprungZiel(himmel, 2461314.5)!;
     // Opposition 19.02.2027 (JD 2461456,0) minus 30 s · 2,7 Tage/s.
     expect(Math.abs(ziel - (2461456.0 - 81))).toBeLessThan(1);
+    // Doppelt so schnell beginnt die Szene doppelt so früh.
+    expect(Math.abs(sprungZiel(himmel, 2461114.5, 2)! - (2461456.0 - 162))).toBeLessThan(1);
   });
 
   it('springt für die Mondfinsternis wie bisher vor den Eintritt', () => {

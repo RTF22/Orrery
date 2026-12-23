@@ -30,10 +30,8 @@ reicht schon beim Grundwert (Faktor 1: 29,5° statt 25°) über den Bildrand hin
 ab Faktor rund 1,17 vollständig hinein; bei gleichverteiltem Streufaktor betrifft das gut die
 Hälfte aller Ziehungen.
 
-Bei 0,5 simulierten Tagen je Sekunde vergehen in 45 Sekunden nominell 22,5 Tage; nach der
-zweisekündigen Zeitraffer-Einblendung (`RATE_BLEND_SEC`) reicht die Spanne je nach Vorgängerszene
-von 21,7 (nach `mondfinsternis`, 0,0035 Tage/s) bis 36,2 Tagen (nach `systemblick`, 30 Tage/s).
-Nominell umläuft Io Jupiter in dieser Zeit 12,7-mal (Umlaufzeit 1,769138 d), Europa 6,3-mal
+Bei 0,5 simulierten Tagen je Sekunde vergehen in 45 Sekunden 22,5 Tage.
+Io umläuft Jupiter in dieser Zeit 12,7-mal (Umlaufzeit 1,769138 d), Europa 6,3-mal
 (3,551181 d), Ganymed 3,1-mal (7,154553 d) und Kallisto 1,3-mal (16,689017 d) – Io, Europa und
 Ganymed also im nahen Verhältnis 4:2:1; Jupiter selbst dreht sich dabei 54,4-mal um seine eigene
 Achse (`rotationPeriodH` 9,9250 h).
@@ -107,9 +105,8 @@ Kallisto und Europa ausgelegt ([Juice bei ESA](quelle:esa-juice)) – Io gehört
   88 und 137 km, jeweils unter 0,2 % des Jupiterradius.
 - **Belichtung:** Ohne `lookAtId` belichtet die Kamera auf Jupiter selbst (`exposureTargetId`,
   `render/exposure.ts`) – wie beim Vorbeiflug an Jupiter.
-- **Zeitraffer:** Er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,5 Tage/s
-  (`RATE_BLEND_SEC`); je nach Vorgängerszene ergibt das zwischen 21,7 und 36,2 simulierten Tagen
-  statt der nominellen 22,5 – entsprechend zwischen 52,5 und 87,4 Jupiterumdrehungen. Weitere
-  Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,5 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. Weitere Vereinfachungen:
+  [Grenzen des Modells](thema:modell).
 
 *Stand: Oktober 2026*

@@ -101,8 +101,8 @@ are in [Iapetus](objekt:iapetus).
   flattening.
 - **Single-colour albedo 0.275:** the real two-tone surface (0.05 versus 0.5) shows only
   in the texture, not in the exposure value.
-- **Time-lapse rate:** it ramps geometrically to 3 days/s over 2 s at scene start
-  (`RATE_BLEND_SEC`, `app/cinema.ts`).
+- **Time-lapse:** the rate is preset to 3 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8.
 - **Solar reference in azimuth only:** as in [Enceladus in brilliant light](szene:enceladus-hell),
   only the camera's azimuth follows the Sun, while the elevation counts from the ecliptic.
   Saturn's mean motion ($1222.49362201^\circ$ per century, `LDot`) equals $12.22^\circ$ per year;

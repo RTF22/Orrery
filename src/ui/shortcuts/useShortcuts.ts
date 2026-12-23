@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useStore, DEFAULT_STATE } from '../../store';
-import { toggleCinema, nextScene, stopCinema, cinemaAktiv } from '../cinemaControl';
+import { toggleCinema, nextScene, stopCinema, cinemaAktiv, kinoTempoSetzen } from '../cinemaControl';
 import { infoOffenJetzt, infoSchliessen, infoUmschalten, useInfoWahl } from '../info/infoWahl';
 import { istSchmal } from '../info/konstanten';
 import { useWerkzeug } from '../werkzeug';
@@ -14,6 +14,8 @@ import { ansichtWechseln, ausEreignisBlenden, ereignisVerlassen, zeitlaufUmschal
 
 /** Faktor je Tastendruck auf die Zeitraffung — multiplikativ, nie additiv. */
 const RATE_SCHRITT = 1.5;
+/** Im Kino zwei Rasten des Reglers (ui/KinoTempo.tsx). */
+const KINO_SCHRITT = Math.SQRT2;
 
 export function istEingabefeld(ziel: EventTarget | null): boolean {
   if (!(ziel instanceof HTMLElement)) return false;
@@ -88,10 +90,12 @@ export function handleShortcut(taste: string): boolean {
       zeitlaufUmschalten();
       return true;
     case 'ArrowLeft':
-      s.setTime({ rateDaysPerSec: s.time.rateDaysPerSec / RATE_SCHRITT });
+      if (cinemaAktiv()) kinoTempoSetzen(s.cinema.tempo / KINO_SCHRITT);
+      else s.setTime({ rateDaysPerSec: s.time.rateDaysPerSec / RATE_SCHRITT });
       return true;
     case 'ArrowRight':
-      s.setTime({ rateDaysPerSec: s.time.rateDaysPerSec * RATE_SCHRITT });
+      if (cinemaAktiv()) kinoTempoSetzen(s.cinema.tempo * KINO_SCHRITT);
+      else s.setTime({ rateDaysPerSec: s.time.rateDaysPerSec * RATE_SCHRITT });
       return true;
     case 'r':
       s.setTime({ rateDaysPerSec: -s.time.rateDaysPerSec });

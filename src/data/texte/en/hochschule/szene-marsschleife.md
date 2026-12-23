@@ -5,8 +5,7 @@ For a while around its opposition, [Mars](objekt:mars) runs backwards against th
 
 ## What the view shows
 
-The observer sits at the centre of the Earth and looks
-fixedly, after the blend of the first 2 s (see below), in the direction in which Mars stands at the middle of the scene. The Earth sphere is not
+The observer sits at the centre of the Earth and looks fixedly in the direction in which Mars stands at the middle of the scene. The Earth sphere is not
 drawn; the scale is "Realistic" so that directions and angular sizes are right. The vertical field
 of view is 30°, so 50.9° horizontally at 16:9. At opposition Mars measures 13.8″ and, at a picture
 height of 1440 pixels (75″ per pixel), is only a labelled marker. It leaves a trail of the last 365
@@ -28,13 +27,11 @@ from 140.5° to 160.0° longitude at 1.8° to 4.5° latitude. Jupiter is in the 
 about 137° to 147° longitude and 0.8° to 1.1° latitude; in the model its opposition is on
 11 February 2027 at 01:02.
 
-The time rate glides geometrically over the first 2 s from the value of the previous scene to 2.7
-days per second. Opposition therefore does not fall exactly at 30 s, but at 30.7 s after 1 day per
-second, at 23.6 s after 30 days per second and at 31.7 s after the smallest value in the catalogue
-(0.0035 days per second). The view is aimed at Mars at an estimate of the scene middle; depending on
-the predecessor it lies 4.6 days before to 17.3 days after opposition, with the picture centre at
-152.2° to 144.1° longitude; during the blend the view moves there, by up to 6.3°. The retrograde motion stays entirely in the picture, and the scene ends
-76 to 98 days after opposition.
+The time rate is preset to 2.7 days per second and applies from the first frame. Opposition
+therefore falls at 30 s, in the middle of the scene, with the picture centre at 150.4° longitude. The
+retrograde motion stays entirely in the picture, and the scene ends 81 days after opposition. The
+"Pace of time" slider changes the time rate by a factor of 1/8 to 8; the view then moves slowly
+along with Mars.
 
 ## Background
 

@@ -76,11 +76,9 @@ shows.
   12,423 to 23,293 km/s (4.1 to 7.8 % of the speed of light) – far beyond any real probe.
 - **Fixed ring plane without precession:** `poleVector` is constant in time, as in the neighbouring
   ring scenes.
-- **Time acceleration:** it glides for 2 s at the start of the scene, geometrically, to 0.05 days/s;
-  depending on the preceding scene this yields between 1.4 (predecessor `mondfinsternis`,
-  0.0035 days/s) and 11.0 simulated days (predecessor `systemblick`, 30 days/s) instead of the nominal
-  1.5 – correspondingly between 3.2 and 24.8 Saturn rotations. No collision or near-field model
-  constrains the camera itself. Further simplifications:
-  [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.05 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. 1.5 days thus pass in the 30
+  s, 3.4 Saturn rotations. No collision or near-field model constrains the camera itself. Further
+  simplifications: [limits of the model](thema:modell).
 
 *As of September 2026*

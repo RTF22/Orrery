@@ -74,10 +74,8 @@ Ringe der Sonne wieder stärker öffneten ([Mitchell et al. 2006](literatur:mitc
   wie [Ringe](thema:ringe)); keine Speichen, keine Dicke, kein Oppositionseffekt.
 - **Belichtung:** ohne `lookAtId` belichtet die Kamera auf Saturn selbst (`exposureTargetId`,
   `render/exposure.ts`).
-- **Zeitraffer:** er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,1 Tage/s
-  (`RATE_BLEND_SEC`); je nach Vorgängerszene ergibt das zwischen 3,4 (Vorgänger `mondfinsternis`,
-  0,0035 Tage/s) und 14,0 simulierten Tagen (Vorgänger `systemblick`, 30 Tage/s) statt der
-  nominellen 3,5 – entsprechend zwischen 7,6 und 31,6 Saturnumdrehungen. Weitere Vereinfachungen:
-  [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,1 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. In den 35 s vergehen so 3,5
+  Tage, 7,9 Saturnumdrehungen. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
 *Stand: September 2026*

@@ -74,10 +74,8 @@ and September 2005 and only returned once the rings opened further toward the Su
   (the same figures as [Rings](thema:ringe)); no spokes, no thickness, no opposition surge.
 - **Exposure:** without a `lookAtId`, the camera exposes on Saturn itself (`exposureTargetId`,
   `render/exposure.ts`).
-- **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.1 days/s
-  (`RATE_BLEND_SEC`); depending on the preceding scene, that yields between 3.4 (predecessor
-  `mondfinsternis`, 0.0035 days/s) and 14.0 simulated days (predecessor `systemblick`, 30 days/s)
-  instead of the nominal 3.5 – correspondingly between 7.6 and 31.6 Saturn rotations. Further
-  simplifications: [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.1 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. 3.5 days thus pass in the 35
+  s, 7.9 Saturn rotations. Further simplifications: [limits of the model](thema:modell).
 
 *As of September 2026*

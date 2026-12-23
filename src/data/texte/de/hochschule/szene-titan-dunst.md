@@ -75,8 +75,8 @@ Sonde Huygens auf ihrem Abstieg am 14. Januar 2005
   `render/exposure.ts`).
 - **Saturn:** Kugel ohne Abplattung, Ring als Scheibe ohne Dicke – dieselben Vereinfachungen wie bei
   [Saturn](objekt:saturn) selbst.
-- **Zeitraffer:** er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,3 Tage/s
-  (`RATE_BLEND_SEC`).
+- **Zeitraffer:** Er ist fest auf 0,3 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
+  Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8.
 - **Saturn im Bild:** Der Szenenkommentar nennt es „nicht garantiert" – die eigene Nachrechnung oben
   beziffert das: rund 9 % der Szenenzeit im Mittel, in weniger als der Hälfte der Ziehungen überhaupt
   einmal. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).

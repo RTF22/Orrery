@@ -1,0 +1,33 @@
+import { useStore } from '../store';
+import { SCENES } from '../data/scenes';
+import { sceneIndexFor } from '../sim/director';
+import { t } from './i18n';
+import { formatRate, formatZahl } from './format';
+import { TEMPO_RASTE, TEMPO_STUFEN, kinoTempoSetzen } from './cinemaControl';
+import { Regler } from './Regler';
+
+/**
+ * Zeitablauf des Films relativ zur Voreinstellung der Szene (`cinema.tempo`),
+ * in Zweierpotenzen: Die Mitte des Reglers ist immer das Tempo, für das die
+ * Szene gebaut ist, gleich ob dort Minuten oder Monate je Sekunde laufen.
+ */
+export function KinoTempo(): React.JSX.Element {
+  const { nummer, seed, shuffle, tempo } = useStore((s) => s.cinema);
+  const rate = SCENES[sceneIndexFor(nummer, SCENES.length, seed, shuffle)]!.timeRateDaysPerSec * tempo;
+  const text = `${formatZahl(tempo)}× · ${formatRate(rate)}`;
+  return (
+    <div className="tempo kino-tempo">
+      <Regler
+        aria-label={t('cinema.tempo')}
+        aria-valuetext={text}
+        title={`${t('cinema.tempo')} (← →)`}
+        min={-TEMPO_STUFEN}
+        max={TEMPO_STUFEN}
+        step={TEMPO_RASTE}
+        value={Math.log2(tempo)}
+        onChange={(stufe) => { kinoTempoSetzen(2 ** stufe); }}
+      />
+      <span aria-hidden="true" className="tempo-text text-leise">{text}</span>
+    </div>
+  );
+}

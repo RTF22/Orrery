@@ -34,6 +34,19 @@ describe('CinemaPanel', () => {
     expect(useStore.getState().camera.mode).not.toBe('cinema');
   });
 
+  it('stellt den Zeitablauf relativ zur Szene und setzt ihn zurück', () => {
+    useStore.getState().setCinema({ shuffle: false, nummer: SCENES.findIndex((s) => s.id === 'systemblick') });
+    render(<CinemaPanel />);
+    const regler = screen.getByRole('slider', { name: 'Zeitablauf' });
+    const standard = screen.getByRole<HTMLButtonElement>('button', { name: 'Voreinstellung' });
+    expect(regler.getAttribute('aria-valuetext')).toBe('1× · 30 Tage/s');
+    expect(standard.disabled).toBe(true);
+    fireEvent.change(regler, { target: { value: '-1' } });
+    expect(regler.getAttribute('aria-valuetext')).toBe('0,5× · 15 Tage/s');
+    fireEvent.click(standard);
+    expect(useStore.getState().cinema.tempo).toBe(1);
+  });
+
   it('springt zur nächsten Szene', () => {
     render(<CinemaPanel />);
     fireEvent.click(screen.getByRole('button', { name: /Nächste Szene/ }));

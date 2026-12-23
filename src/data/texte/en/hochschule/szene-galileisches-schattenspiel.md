@@ -29,10 +29,8 @@ under 21°. Callisto's orbit, however, already exceeds the frame edge at the def
 (factor 1: 29.5° instead of 25°) and only fits completely from a factor of about 1.17 upward;
 with a uniformly drawn scatter factor, that affects a good half of all draws.
 
-At 0.5 simulated days per second, 45 seconds nominally cover 22.5 days; after the two-second
-time-lapse ease-in (`RATE_BLEND_SEC`), the actual span ranges, depending on the preceding scene,
-from 21.7 (after `mondfinsternis`, 0.0035 days/s) to 36.2 days (after `systemblick`, 30 days/s).
-At the nominal rate, Io orbits Jupiter 12.7 times in that span (orbital period 1.769138 d),
+At 0.5 simulated days per second, 45 seconds cover 22.5 days.
+Io orbits Jupiter 12.7 times in that span (orbital period 1.769138 d),
 Europa 6.3 times (3.551181 d), Ganymede 3.1 times (7.154553 d), and Callisto 1.3 times
 (16.689017 d) – Io, Europa and Ganymede thus in the near-ratio 4:2:1; Jupiter itself spins on its
 axis 54.4 times in that time (`rotationPeriodH` 9.9250 h).
@@ -105,9 +103,8 @@ targets the three icy moons Ganymede, Callisto and Europa
   most 44, 62, 88 and 137 km, each under 0.2 % of Jupiter's radius.
 - **Exposure:** without a `lookAtId`, the camera exposes on Jupiter itself (`exposureTargetId`,
   `render/exposure.ts`) – as in the Flyby of Jupiter.
-- **Time-lapse:** it eases in geometrically over 2 s at the start of the scene onto 0.5 days/s
-  (`RATE_BLEND_SEC`); depending on the preceding scene, that yields between 21.7 and 36.2
-  simulated days instead of the nominal 22.5 – correspondingly between 52.5 and 87.4 Jupiter
-  rotations. Further simplifications: [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.5 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. Further simplifications:
+  [limits of the model](thema:modell).
 
 *As of October 2026*

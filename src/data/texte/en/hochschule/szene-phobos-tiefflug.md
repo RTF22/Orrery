@@ -36,8 +36,7 @@ that day (about 6098 km).
 
 The scene runs at 0.05 days per second for 25 seconds, making 1.25 simulated days: within it Phobos
 orbits Mars about 3.9 times (orbital period 7.65384 h), while Mars turns through 1.22 rotations
-($438.6^\circ$, rotation period 24.6229 h). As with every scene change, the time-lapse rate first
-glides geometrically onto its target value over two seconds (`RATE_BLEND_SEC`, `app/cinema.ts`).
+($438.6^\circ$, rotation period 24.6229 h).
 
 ## Background
 
@@ -74,7 +73,8 @@ Surveying the [Martian moons](quelle:nasa-marsmonde) at close range was a core t
   (`waehleOkkluder`, `render/shadows.ts`); whether the real solar geometry actually casts Mars'
   umbra onto Phobos in a given frame is computed per pixel and is not specifically staged in this
   scene.
-- **Time-lapse:** at the start of the scene it glides geometrically over two seconds to the nominal
-  value (see above). Further simplifications: [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.05 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. Further simplifications:
+  [limits of the model](thema:modell).
 
 *As of September 2026*

@@ -3,8 +3,9 @@ import { useStore } from '../../store';
 import { t } from '../i18n';
 import { SCENES } from '../../data/scenes';
 import { sceneIndexFor } from '../../sim/director';
-import { startCinema, stopCinema, nextScene, starteSzene } from '../cinemaControl';
+import { startCinema, stopCinema, nextScene, starteSzene, kinoTempoSetzen } from '../cinemaControl';
 import { MusikSteuerung } from './MusikSteuerung';
+import { KinoTempo } from '../KinoTempo';
 import { Symbol } from '../Symbol';
 import { Schalter } from '../Schalter';
 import { Feineinstellung } from '../Feineinstellung';
@@ -44,6 +45,19 @@ export function CinemaPanel(): React.JSX.Element {
         </button>
         <button type="button" title={`${t('cinema.next')} (N)`} className={KNOPF} onClick={() => { nextScene(); }}>
           {t('cinema.next')}
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-1 px-2">
+        <h3 className={`${ABSCHNITT_TITEL} mb-0`}>{t('cinema.tempo')}</h3>
+        <KinoTempo />
+        <button
+          type="button"
+          className={`${KNOPF} disabled:opacity-50`}
+          disabled={cinema.tempo === 1}
+          onClick={() => { kinoTempoSetzen(1); }}
+        >
+          {t('cinema.tempoStandard')}
         </button>
       </div>
 

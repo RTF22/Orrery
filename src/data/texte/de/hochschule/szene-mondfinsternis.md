@@ -71,8 +71,9 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
   Mittel +0,02 min neben den Kanonzeiten und höchstens 0,24 min. Zwei Halbschattenfinsternisse,
   deren Kernschattengröße im Kanon knapp unter null liegt (3. März 1988, 29. September 2042),
   meldet die Suche als partiell, weil sie den Kernschatten um 2 % vergrößert.
-- **Zeitraffer:** Nach dem Sprung gleitet er vom bisherigen Wert auf den Sollwert; nach 0,9 Tagen
-  je Sekunde vergehen so in der ersten Sekunde rund 2 h (60 Bilder/s), und die Finsternis läuft
-  ganz oder teilweise ungesehen ab.
+- **Zeitraffer:** Er ist fest auf 0,0035 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild
+  der Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. Er gilt unmittelbar nach
+  dem Sprung; die Finsternis läuft deshalb bei jedem Vorgänger gleich ab. Ein höherer Faktor
+  verkürzt sie, ein niedrigerer zeigt nur ihren Anfang.
 
 *Stand: Dezember 2026*

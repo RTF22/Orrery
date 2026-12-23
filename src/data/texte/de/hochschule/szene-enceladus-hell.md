@@ -91,7 +91,8 @@ Tigerstreifen meist außerhalb des Bildausschnitts.
   Sonnenrichtung. Weil Saturns Bahn nur 2,49° gegen die Ekliptik geneigt ist, steht die Sonne von
   Enceladus aus nie weiter als rund 2,5° über oder unter ihr; das verschiebt den Phasenwinkel der
   Szene höchstens um diesen Betrag.
-- **Zeitraffer:** er gleitet beim Szenenbeginn 2 s lang geometrisch auf 0,05 Tage/s
-  (`RATE_BLEND_SEC`). Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
+- **Zeitraffer:** Er ist fest auf 0,05 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild
+  der Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8. Weitere Vereinfachungen:
+  [Grenzen des Modells](thema:modell).
 
 *Stand: Dezember 2026*

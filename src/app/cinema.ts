@@ -7,12 +7,6 @@ import { naechsteOpposition } from '../sim/geozentrisch';
 import { bodyIndex } from '../data/index';
 import { imZeitbereich } from '../sim/time';
 
-/** So lange fährt der Zeitraffer beim Szenenwechsel auf den neuen Wert. */
-export const RATE_BLEND_SEC = 2;
-
-/** Untergrenze für die geometrische Blende — 0 hat keinen Logarithmus. */
-const RATE_EPS = 1e-4;
-
 /**
  * Schaltet die Szene fort. Höchstens eine Szene je Aufruf: Ein Riesenschritt
  * nach einem Tabwechsel soll den Film nicht durchspulen, sondern nur die
@@ -42,19 +36,6 @@ export function advanceCinema(
 }
 
 /**
- * Geometrische Blende des Zeitraffers. Geometrisch, weil Zeitraffer
- * multiplikativ wirken: Von 1 auf 100 ist die gefühlte Mitte 10, nicht 50.
- */
-export function blendedRate(vonRate: number, nachRate: number, elapsedSec: number): number {
-  const t = Math.min(Math.max(elapsedSec / RATE_BLEND_SEC, 0), 1);
-  if (t >= 1) return nachRate;
-  const vorzeichen = nachRate < 0 ? -1 : 1;
-  const von = Math.max(Math.abs(vonRate), RATE_EPS);
-  const nach = Math.max(Math.abs(nachRate), RATE_EPS);
-  return vorzeichen * von * Math.pow(nach / von, t);
-}
-
-/**
  * Beginnt mit diesem Tick eine Szene? Beim Wechsel der Nummer offensichtlich.
  * Außerdem, wenn `elapsedSec` vor dem Tick 0 war: startCinema und nextScene
  * (ui/cinemaControl.ts) setzen den Zähler auf 0, damit springt eine Szene
@@ -79,11 +60,10 @@ const MAX_PARTIELLE_SPRUENGE = 12;
  * übersprungen (höchstens `MAX_PARTIELLE_SPRUENGE`, sonst kein Sprung).
  * Ein Zehntel der Durchgangsdauer vor dem Eintritt in den Kernschatten, der Mond läuft noch unverfinstert ein.
  * Opposition (Entwurf geozentrische Sicht §4.5): so weit davor, dass sie in
- * der Mitte der Szene liegt, halbe Szenendauer mal Zeitraffer der Szene; die
- * Blende der ersten zwei Sekunden kann die Lage der Opposition in der Szene
- * um bis zu rund 17 Tage verschieben.
+ * der Mitte der Szene liegt, halbe Szenendauer mal Zeitraffer der Szene mal
+ * `tempo` (AppState.cinema.tempo).
  */
-export function sprungZiel(scene: Scene, jd: number): number | null {
+export function sprungZiel(scene: Scene, jd: number, tempo = 1): number | null {
   if (scene.zeitpunkt === 'naechste-mondfinsternis') {
     let start = jd;
     for (let i = 0; i <= MAX_PARTIELLE_SPRUENGE; i++) {
@@ -96,14 +76,13 @@ export function sprungZiel(scene: Scene, jd: number): number | null {
   }
   if (scene.zeitpunkt === 'naechste-opposition') {
     const opposition = naechsteOpposition(scene.targetId, bodyIndex, jd);
-    return opposition === null ? null : opposition - (scene.durationSec / 2) * scene.timeRateDaysPerSec;
+    return opposition === null ? null : opposition - (scene.durationSec / 2) * scene.timeRateDaysPerSec * tempo;
   }
   return null;
 }
 
 /**
- * Ein Bild im Kino-Modus: Szene fortschalten und den Zeitraffer der Szene
- * angleichen. Wird aus der Renderschleife gerufen, nicht aus React.
+ * Ein Bild im Kino-Modus: Szene fortschalten und ihren Zeitraffer setzen. Wird aus der Renderschleife gerufen, nicht aus React.
  */
 export function tickCinema(dtSek: number): void {
   const zustand = useStore.getState();
@@ -113,13 +92,6 @@ export function tickCinema(dtSek: number): void {
   const nachher = advanceCinema(vorher, dtSek);
 
   const geplant = plannedSceneAt(nachher.nummer, SCENES, nachher.seed, nachher.shuffle);
-  // Beim Szenenwechsel ist der Ausgangswert der Zeitraffer der vorigen
-  // Szene; innerhalb einer Szene ist er es ohnehin.
-  const vonRate = nachher.nummer === vorher.nummer
-    ? zustand.time.rateDaysPerSec
-    : plannedSceneAt(vorher.nummer, SCENES, vorher.seed, vorher.shuffle)
-      .scene.timeRateDaysPerSec;
-
   // Zeitsprung beim Beginn einer Szene mit `zeitpunkt` (Entwurf §4; Beginn
   // siehe szenenBeginn, Ziel siehe sprungZiel): Die Suche läuft ab der
   // aktuellen Zeit, für die Mondfinsternis wie für die Opposition. Findet
@@ -129,7 +101,7 @@ export function tickCinema(dtSek: number): void {
   // die des Kinos.
   let jdNeu = zustand.time.jd;
   if (szenenBeginn(vorher, nachher)) {
-    const ziel = sprungZiel(geplant.scene, zustand.time.jd);
+    const ziel = sprungZiel(geplant.scene, zustand.time.jd, nachher.tempo);
     if (ziel !== null) jdNeu = ziel;
   }
 
@@ -141,9 +113,9 @@ export function tickCinema(dtSek: number): void {
       // SUCHE_MAX_TAGE), geschrieben wird nur ein geklemmter Wert.
       jd: imZeitbereich(jdNeu),
       paused: false,
-      rateDaysPerSec: blendedRate(
-        vonRate, geplant.scene.timeRateDaysPerSec, nachher.elapsedSec,
-      ),
+      // Ohne Übergang vom vorigen Tempo: Schon zwei Sekunden mit einem Jahr je
+      // Sekunde liefen über die Finsternis hinweg, für die die Szene springt.
+      rateDaysPerSec: geplant.scene.timeRateDaysPerSec * nachher.tempo,
     },
   });
 }

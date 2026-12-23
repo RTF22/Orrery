@@ -71,8 +71,9 @@ et al., L = 0 occurred only when the stratospheric aerosol optical depth exceede
   average +0.02 min from the canon times and at most 0.24 min. Two penumbral eclipses whose umbral
   magnitude in the canon lies just below zero (3 March 1988, 29 September 2042) are reported by the
   search as partial, because it enlarges the umbra by 2 %.
-- **Time-lapse:** after the jump, the rate glides from its previous value to the nominal one;
-  coming from 0.9 days per second, about 2 h pass in the first second (60 frames/s), and all or
-  part of the eclipse goes by unseen.
+- **Time-lapse:** the rate is preset to 0.0035 days per second and applies from the first frame of
+  the scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. It applies immediately
+  after the jump, so the eclipse unfolds in the same way whatever came before. A higher factor
+  shortens it, a lower one shows only its beginning.
 
 *As of December 2026*

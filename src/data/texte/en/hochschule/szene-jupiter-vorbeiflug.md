@@ -88,10 +88,9 @@ scene's camera flies through unharmed.
   solar elevation, [Eclipses](thema:finsternis)) – such a shadow can appear in the picture without
   the scene being built for it; a deliberate view of the moons and their shadows is instead given by
   [Galilean shadow play](szene:galileisches-schattenspiel).
-- **Time-lapse:** it glides for 2 s at the start of the scene, geometrically, onto 0.3 days/s
-  (`RATE_BLEND_SEC`); depending on the preceding scene, that yields between 10.0 (predecessor
-  `mondfinsternis`, 0.0035 days/s) and 23.0 simulated days (predecessor `systemblick`, 30 days/s)
-  instead of the nominal 10.5 – correspondingly between about 24 and 56 Jupiter rotations and
-  between 5.7 and 13.0 Io orbits. Further simplifications: [limits of the model](thema:modell).
+- **Time-lapse:** the rate is preset to 0.3 days per second and applies from the first frame of the
+  scene; the "Pace of time" slider changes it by a factor of 1/8 to 8. 10.5 days thus pass in the 35
+  s, about 25 Jupiter rotations and 5.9 Io orbits. Further simplifications: [limits of the
+  model](thema:modell).
 
 *As of September 2026*

@@ -5,8 +5,7 @@ oder den genannten Werten, ohne eigene Literaturstelle. „Nachrechnung am Code"
 Modulen des Quellbaums ausgeführt (Node mit Typentfernung, Skripte im Scratchpad, nicht
 versioniert): `render/camera/cinema.ts` (`aufKugel`), `data/scenes.ts`, `data/bodies/jupiter.ts`,
 `data/bodies/jupiter-monde.ts`, `render/shadows.ts` (`waehleOkkluder`, `sonnenAnteil`,
-`kernschattenFarbeLinear`), `data/bodies/saturn-monde.ts`, `app/cinema.ts` (`blendedRate`,
-`RATE_BLEND_SEC`). Startmaßstab „Realistisch" (`sizeScale = 1`, dargestellter Jupiterradius =
+`kernschattenFarbeLinear`), `data/bodies/saturn-monde.ts`, `app/cinema.ts`. Startmaßstab „Realistisch" (`sizeScale = 1`, dargestellter Jupiterradius =
 `radiusKm` = 69 911 km), sofern nicht anders angegeben.
 
 Die Bildpassung der Mondbahnen (Nr. 8–10) stammt aus einem eigenen Skript, das `aufKugel` aus
@@ -15,9 +14,7 @@ Azimut (0° bis 360°, Schrittweite 0,5°) und Bahnphase des Mondes (0° bis 360
 0,25°, Mondradius am Apoapsis `a·(1+e)`) berechnet es den Winkel zwischen den Richtungen
 Kamera→Jupiter und Kamera→Mondpunkt und sucht dessen Maximum; eine Bisektion über den
 Streufaktor findet den Schwellenwert, ab dem dieses Maximum die 25° der halben Bildhöhe nicht
-mehr überschreitet. Die Zeitraffer-Blende (Nr. 12) folgt derselben Methode wie beim Beleg zu
-`szene-jupiter-vorbeiflug`: `blendedRate` in einer Schleife wie `src/app/loop.ts` (erst
-`jd += rate · dt`, dann die Blende des nächsten Bildes), 60 Bilder je Sekunde.
+mehr überschreitet. Die Zeilen zum Zeitraffer sind am 23.12.2026 neu gefasst: Er gilt seitdem ab dem ersten Bild einer Szene.
 
 Geöffnete Quellen: Crossref-API (`api.crossref.org`) für Arlot et al. 2014 (Titel, Autoren,
 Zeitschrift, Band, Artikelnummer, DOI; das eigentliche Prüfskript bestätigt denselben Datensatz);
@@ -48,7 +45,7 @@ stützt sich deshalb auf dieselbe, bereits fachgeprüfte Zusammenfassung dieser 
 | 8 | Kallistos Bahn passt erst ab Streufaktor rund 1,17 vollständig ins Bild | 1,17 | Nachrechnung am Code (Bisektion im eigenen Skript, siehe Kopf) | Bisektion (30 Schritte) liefert 1,1667, dort Maximalwinkel exakt 25,000° (worst el=65°, az=0°, Bahnphase≈0°); bei Faktor 1,5 sinkt das Maximum auf 19,190° | ok (Bisektion-Schwellenwert korrekt) |
 | 9 | Bei gleichverteiltem Streufaktor betrifft das gut die Hälfte aller Ziehungen | – | Herleitung (aus Nr. 8, Streubereich [0,8; 1,5]) | Anteil, der den Schwellenwert 1,1667 unterschreitet: (1,1667−0,8)/(1,5−0,8) = 52,4 % | ok (Rechnung korrekt) |
 | 10 | Nominell vergehen in 45 Sekunden bei 0,5 Tagen/s 22,5 Tage | 22,5 | Datensatz: `src/data/scenes.ts` (`durationSec: 45`, `timeRateDaysPerSec: 0.5`); Herleitung | 45·0,5 = 22,5 | ok (Datensatz korrekt) |
-| 11 | Nach der Zeitraffer-Einblendung reicht die Spanne von 21,7 (Vorgänger `mondfinsternis`, 0,0035 Tage/s) bis 36,2 Tagen (Vorgänger `systemblick`, 30 Tage/s) | 21,7; 36,2 | Testlauf am Code: `blendedRate` aus `src/app/cinema.ts` (siehe Kopf); Datensatz: `src/data/scenes.ts` (Katalogextreme `timeRateDaysPerSec`) | 60-Bilder/s-Schleife, `RATE_BLEND_SEC=2`, Zielrate 0,5 Tage/s, 45 s: vonRate 0,0035 → 21,696 Tage; vonRate 30 → 36,157 Tage | ok (Blende-Rechnung korrekt) |
+| 11 | entfällt (Spanne der simulierten Tage je nach Vorgängerszene) | – | – | Den Übergang des Zeitraffers beim Szenenwechsel gibt es seit dem 23.12.2026 nicht mehr | – |
 | 12 | Nominell umläuft Io Jupiter 12,7-mal, Europa 6,3-mal, Ganymed 3,1-mal, Kallisto 1,3-mal (in 22,5 Tagen) | 12,7; 6,3; 3,1; 1,3 | Datensatz: `src/data/bodies/jupiter-monde.ts` (Umlaufzeiten aus Quellenblock); Herleitung | 22,5/1,769138 = 12,718; 22,5/3,551181 = 6,336; 22,5/7,154553 = 3,145; 22,5/16,689017 = 1,348 | ok (Datensatz korrekt) |
 | 13 | Jupiter dreht sich in 22,5 Tagen 54,4-mal um seine eigene Achse; über die Blende-Extreme 52,5 bis 87,4 | 54,4; 52,5; 87,4 | Datensatz: `src/data/bodies/jupiter.ts` (`rotationPeriodH: 9.9250`); Herleitung | 22,5·24/9,9250 = 54,408; 21,696·24/9,9250 = 52,458; 36,157·24/9,9250 = 87,427 | ok (Umlaufzahl korrekt) |
 | 14 | Synodische Periode Io–Europa 3,53 Tage, rund 6,4 Begegnungen in der Szene | 3,53; 6,4 | Herleitung (1/\|1/P_Io − 1/P_Europa\|) | 1/(1/1,769138 − 1/3,551181) = 3,5255 Tage; 22,5/3,5255 = 6,382 | ok (Resonanz-Periode korrekt) |
@@ -74,7 +71,7 @@ stützt sich deshalb auf dieselbe, bereits fachgeprüfte Zusammenfassung dieser 
 | 34 | Die Perijoven von Io und Europa laufen im Datensatz mit 1,33 beziehungsweise 1,46 Jahren Periode vorwärts statt rückwärts | 1,33; 1,46 | gleich `thema-resonanzen`, Abschnitt „Im Modell" | wortgleiche Modellzahl aus dem fachgeprüften Text (gleichlautend aus dem fachgeprüften Text übernommen) | ok (fachgeprüfter Text) |
 | 35 | In den 22,5 Tagen der Szene ein Vorlauf von rund 17° beziehungsweise 15° | 17; 15 | Herleitung (aus Nr. 34) | 360/(1,33·365,25)·22,5 = 16,67°; 360/(1,46·365,25)·22,5 = 15,19° | ok (Herleitung korrekt) |
 | 36 | Ohne `lookAtId` belichtet die Kamera auf Jupiter selbst | – | gleich `szene-jupiter-vorbeiflug`, Beleg Nr. 23; Nachrechnung am Code: `src/render/exposure.ts` (`exposureTargetId`) | `exposureTargetId` liefert im Kino-Modus `scene.lookAtId ?? scene.targetId`; `galileisches-schattenspiel` hat kein `lookAtId`, nur `targetId: 'jupiter'` | ok (Code korrekt) |
-| 37 | Der Zeitraffer gleitet beim Szenenbeginn 2 s lang geometrisch auf die Zielrate | 2 | Datensatz: `src/app/cinema.ts` (`RATE_BLEND_SEC = 2`) | gleiche Konstante wie bei `szene-jupiter-vorbeiflug` (dort Beleg Nr. 28) | ok (Datensatz korrekt) |
+| 37 | Der Zeitraffer ist fest auf 0,5 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild; Regler „Zeitablauf“ mit Faktor 1/8 bis 8 | 0,5; 1/8; 8 | Nachrechnung am Code: `src/app/cinema.ts` (`tickCinema`); Datensatz: `src/data/scenes.ts` | `rateDaysPerSec: geplant.scene.timeRateDaysPerSec * nachher.tempo`; `timeRateDaysPerSec: 0.5`; `TEMPO_STUFEN = 3` in `src/ui/cinemaControl.ts` | ok (23.12.2026 am Code gelesen und nachgerechnet) |
 | 38 | Der Schatten, der zur Zeit t fällt, stammt vom Werfer zur Zeit t − d/c; Laufzeiten von 1,4 s (Io) bis 6,3 s (Kallisto); der Werfer liegt dadurch im Mittel 28, 38, 55 und 90 km (Io, Europa, Ganymed, Kallisto), höchstens 44, 62, 88 und 137 km anders, unter 0,2 % des Jupiterradius; Zeitraum 2026 bis 2038, im heliozentrischen Rahmen mit Jupiters Eigenbewegung | 1,4 s; 6,3 s; 28; 38; 55; 90 km; 44; 62; 88; 137 km; 0,2 % | Nachrechnung am Code: `src/render/bodies.ts`, `src/sim/orbit.ts` | Gleiche Messung wie Belegliste thema-finsternis Nr. 105: `positionAt` der vier Monde bei t und bei t − d/c (d Abstand Mond–Jupiter, 1,401–1,413 s Io, 6,236–6,324 s Kallisto), 12 Jahre ab 01.01.2026 im Schritt 0,37 d; Betrag der Verschiebung Io 5,1–43,7 km (Mittel 28,0), Europa 0,3–61,7 (38,3), Ganymed 5,7–87,7 (55,2), Kallisto 26,2–137,0 (90,3); die frühere Schätzung aus Bahngeschwindigkeit mal Laufzeit (Io rund 25 km) lässt Jupiters eigene Bewegung von 13 km/s aus | neu nach Fachprüfung |
 | 39 | Wie alle Körper des Katalogs außer Erde und Mond bewegen sich die vier Monde auf Ellipsen mit linear fortgeschriebenen Elementen aus der JPL-Tafel | – | Datensatz: src/data/bodies/jupiter-monde.ts, earth.ts, moon.ts; Nachrechnung am Code: src/sim/orbit.ts | Nur `earth.ts` und `moon.ts` tragen ein Feld `modell` (`vsop87-erde`, `meeus47`); die vier Monde in `jupiter-monde.ts` haben Elemente mit linearen Raten (`LDot`, `nodeDot`), `elementsAt` schreibt sie linear in T fort; Erde und Mond rechnen in `positionInParentFrame` nach den Reihen (orbit.ts Z. 43, 44) | neu nach Fachprüfung |
 
