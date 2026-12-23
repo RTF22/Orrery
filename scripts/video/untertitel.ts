@@ -98,7 +98,7 @@ function uhrzeilen(d: Drehbuch, e: Einstellung, start: number, sprache: Sprache,
   const uhr = e.boden?.uhr;
   if (!e.boden || !uhr) return [];
   const zeilen: string[] = [];
-  const bilder = Math.round(e.dauer * d.fps);
+  const bilder = Math.round(Math.min(uhr.bis ?? e.dauer, e.dauer) * d.fps);
   let von = 0;
   for (let i = 1; i <= bilder; i++) {
     const jetzt = ortszeit(jdBei(e.boden.zeit, von / d.fps), uhr.stunden);

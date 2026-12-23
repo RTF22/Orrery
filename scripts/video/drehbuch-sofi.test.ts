@@ -4,7 +4,7 @@ import { ereignisZuKennung } from '../../src/data/ereignisse';
 import { bodenPlan } from '../../src/render/boden/regie';
 import { beobachte, kontakte, richtungAmOrt } from '../../src/sim/beobachter';
 import type { Kontakte, Ort } from '../../src/sim/beobachter';
-import { gesamtdauer, jdBei, ortszeit } from './drehbuch';
+import { gesamtdauer, jdBei, ortszeit, startzeiten } from './drehbuch';
 import { ACCRA, LUXOR, MUENCHEN, SOFI_RING, SOFI_TOTAL, TARIFA } from './drehbuch-sofi';
 import { glutFilter, zustandFuer } from './regie';
 import { assAus } from './untertitel';
@@ -89,6 +89,16 @@ describe('Finsternis-Shorts: Aufbau', () => {
       return Math.max(0, richtungAmOrt(bodyIndex, ACCRA, z.time.jd, 'sun').hoeheDeg) + z.boden!.ereignis.blick!.hochDeg;
     };
     expect(richtung(6)).toBeCloseTo(richtung(0), 9);
+  });
+
+  it('räumt die Ortszeile, bevor im weiten Bild Jupiter erscheint', () => {
+    const stelle = SOFI_TOTAL.einstellungen.findIndex((e) => e.id === 'nacht');
+    const start = startzeiten(SOFI_TOTAL)[stelle]!;
+    const sek = (z: string): number => z.split(':').reduce((summe, teil) => summe * 60 + Number(teil), 0);
+    const uhren = assAus(SOFI_TOTAL, 'de').split('\n').filter((z) => z.includes('Tarifa')).map((z) => z.split(',').slice(1, 3).map(sek) as [number, number]);
+    const nacht = uhren.filter(([von]) => von >= start && von < start + 9.5);
+    expect(nacht.length).toBeGreaterThan(0);
+    expect(Math.max(...nacht.map(([, bis]) => bis))).toBeCloseTo(start + 3.5, 1);
   });
 
   it('Ortszeit und Uhr im Bild', () => {

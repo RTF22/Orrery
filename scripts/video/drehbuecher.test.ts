@@ -423,7 +423,7 @@ describe('shortBGesamt', () => {
 
 describe('Dauern nach der Tonspur', () => {
   const laengen = JSON.parse(readFileSync(new URL('./tonlaengen.json', import.meta.url), 'utf8')) as Record<string, Partial<Record<Sprache, number>>>;
-  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()]];
+  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()], ['sofi-ring', DREHBUECHER['sofi-ring']!], ['sofi-total', DREHBUECHER['sofi-total']!]];
 
   for (const [name, d] of buecher) {
     for (const s of ['de', 'en'] as const) {

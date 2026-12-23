@@ -54,5 +54,57 @@
   "short-b/schluss": {
     "de": 1.36,
     "en": 1.12
+  },
+  "sofi-ring/auftakt": {
+    "de": 5.76,
+    "en": 5.28
+  },
+  "sofi-ring/schliessen": {
+    "de": 6.24,
+    "en": 5.6
+  },
+  "sofi-ring/bahn": {
+    "de": 6.24,
+    "en": 5.76
+  },
+  "sofi-ring/accra": {
+    "de": 5.6,
+    "en": 5.76
+  },
+  "sofi-ring/untergang": {
+    "de": 3.2,
+    "en": 3.2
+  },
+  "sofi-ring/schluss": {
+    "de": 3.68,
+    "en": 2.08
+  },
+  "sofi-total/auftakt": {
+    "de": 6,
+    "en": 5.28
+  },
+  "sofi-total/sichel": {
+    "de": 4.08,
+    "en": 4.24
+  },
+  "sofi-total/diamant": {
+    "de": 5.44,
+    "en": 5.52
+  },
+  "sofi-total/nacht": {
+    "de": 7.2,
+    "en": 7.12
+  },
+  "sofi-total/luxor": {
+    "de": 4.16,
+    "en": 4.08
+  },
+  "sofi-total/deutschland": {
+    "de": 4.96,
+    "en": 4.24
+  },
+  "sofi-total/schluss": {
+    "de": 1.92,
+    "en": 2.4
   }
 }

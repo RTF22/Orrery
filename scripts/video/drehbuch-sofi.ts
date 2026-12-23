@@ -23,7 +23,7 @@ interface Angaben {
   id: string; dauer: number; kennung: string;
   ort: { breiteDeg: number; laengeDeg: number };
   zeit: Zeitpunkt[]; blick: Blickpunkt[]; festJd?: number;
-  uhr?: { name: Text; stunden: number };
+  uhr?: { name: Text; stunden: number; bis?: number };
   uebergang?: 'schnitt' | 'blende';
   sprechtext: Text; aussprache?: Partial<Text>; bildtexte?: Bildtext[];
 }
@@ -49,15 +49,15 @@ export const SOFI_TOTAL: Drehbuch = {
   id: 'sofi-total', breite: 540, hoehe: 960, fps: 30,
   einstellungen: [
     boden({
-      id: 'auftakt', dauer: 6, kennung: TOTAL, ort: TARIFA,
-      zeit: [{ t: 0, jd: TARIFA.c2 - 11 * SEK }, { t: 6, jd: TARIFA.c2 + 1 * SEK }],
-      blick: [{ t: 0, fovGrad: 6, sonneY: 0.1, filter: 0 }, { t: 6, fovGrad: 4.2, sonneY: 0.1, filter: 0 }],
+      id: 'auftakt', dauer: 7, kennung: TOTAL, ort: TARIFA,
+      zeit: [{ t: 0, jd: TARIFA.c2 - 11 * SEK }, { t: 7, jd: TARIFA.c2 + 1 * SEK }],
+      blick: [{ t: 0, fovGrad: 6, sonneY: 0.1, filter: 0 }, { t: 7, fovGrad: 4.2, sonneY: 0.1, filter: 0 }],
       sprechtext: { de: 'Am 2. August 2027 wird in Südspanien der Tag zur Nacht.', en: 'On 2 August 2027, day turns to night in southern Spain.' },
       aussprache: {
         de: 'Am zweiten August zweitausendsiebenundzwanzig wird in Südspanien der Tag zur Nacht.',
         en: 'On the second of August twenty twenty-seven, day turns to night in southern Spain.',
       },
-      bildtexte: [titel(0, 6, '2. August 2027', '2 August 2027'), { ...zeile(0, 6, 'Totale Sonnenfinsternis', 'Total solar eclipse'), zeile: 2 }],
+      bildtexte: [titel(0, 7, '2. August 2027', '2 August 2027'), { ...zeile(0, 7, 'Totale Sonnenfinsternis', 'Total solar eclipse'), zeile: 2 }],
     }),
     boden({
       id: 'sichel', dauer: 7.5, kennung: TOTAL, ort: TARIFA, uhr: UHR_TARIFA,
@@ -81,7 +81,8 @@ export const SOFI_TOTAL: Drehbuch = {
       bildtexte: [zeile(3.2, 6.2, 'Diamantring', 'Diamond ring'), zeile(6.6, 9, 'Korona', 'Corona')],
     }),
     boden({
-      id: 'nacht', dauer: 9.5, kennung: TOTAL, ort: TARIFA, uhr: UHR_TARIFA,
+      // Die Uhr räumt den Platz, an dem gleich Jupiter erscheint.
+      id: 'nacht', dauer: 9.5, kennung: TOTAL, ort: TARIFA, uhr: { ...UHR_TARIFA, bis: 3.5 },
       zeit: [{ t: 0, jd: TARIFA.c2 + 12 * SEK }, { t: 9.5, jd: TARIFA.c3 - 40 * SEK }],
       blick: [{ t: 0, fovGrad: 5.4, sonneY: 0.1, filter: 0 }, { t: 4.2, fovGrad: 62, sonneY: 0.42, filter: 0 }, { t: 9.5, fovGrad: 68, sonneY: 0.42, filter: 0 }],
       sprechtext: {
@@ -101,7 +102,7 @@ export const SOFI_TOTAL: Drehbuch = {
       zeit: [{ t: 0, jd: MUENCHEN.c1 + 6 * MIN }, { t: 6, jd: MUENCHEN.max - 2 * MIN }, { t: 8.5, jd: MUENCHEN.max }],
       blick: [{ t: 0, fovGrad: 3.6, sonneY: 0.1, filter: 1 }, { t: 8.5, fovGrad: 3.2, sonneY: 0.1, filter: 1 }],
       sprechtext: {
-        de: 'In Deutschland verschwindet je nach Ort ein Drittel bis die Hälfte der Sonne.',
+        de: 'In Deutschland verschwindet je nach Ort ein Drittel bis zur Hälfte der Sonne.',
         en: 'In Germany, between a third and half of the Sun disappears.',
       },
       bildtexte: [
@@ -128,15 +129,15 @@ export const SOFI_RING: Drehbuch = {
   id: 'sofi-ring', breite: 540, hoehe: 960, fps: 30,
   einstellungen: [
     boden({
-      id: 'auftakt', dauer: 6.5, kennung: RING, ort: ACCRA,
-      zeit: [{ t: 0, jd: ACCRA.max - 50 * SEK }, { t: 6.5, jd: ACCRA.max + 10 * SEK }],
-      blick: [{ t: 0, fovGrad: 8, sonneY: 0.1, filter: 0.4, glut: 1 }, { t: 6.5, fovGrad: 6, sonneY: 0.1, filter: 0.4, glut: 1 }],
+      id: 'auftakt', dauer: 7, kennung: RING, ort: ACCRA,
+      zeit: [{ t: 0, jd: ACCRA.max - 50 * SEK }, { t: 7, jd: ACCRA.max + 10 * SEK }],
+      blick: [{ t: 0, fovGrad: 8, sonneY: 0.1, filter: 0.4, glut: 1 }, { t: 7, fovGrad: 6, sonneY: 0.1, filter: 0.4, glut: 1 }],
       sprechtext: { de: 'Am 6. Februar 2027 steht ein Ring aus Feuer am Himmel.', en: 'On 6 February 2027, a ring of fire hangs in the sky.' },
       aussprache: {
         de: 'Am sechsten Februar zweitausendsiebenundzwanzig steht ein Ring aus Feuer am Himmel.',
         en: 'On the sixth of February twenty twenty-seven, a ring of fire hangs in the sky.',
       },
-      bildtexte: [titel(0, 6.5, '6. Februar 2027', '6 February 2027'), { ...zeile(0, 6.5, 'Ringförmige Sonnenfinsternis', 'Annular solar eclipse'), zeile: 2 }],
+      bildtexte: [titel(0, 7, '6. Februar 2027', '6 February 2027'), { ...zeile(0, 7, 'Ringförmige Sonnenfinsternis', 'Annular solar eclipse'), zeile: 2 }],
     }),
     boden({
       id: 'schliessen', dauer: 9.5, kennung: RING, ort: ACCRA, uhr: UHR_ACCRA,

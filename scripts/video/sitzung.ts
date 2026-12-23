@@ -62,7 +62,8 @@ export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
   } catch {
     throw new Error(`Entwicklungsserver unter ${basisUrl} nicht erreichbar – bitte \`npm run dev\` starten.`);
   }
-  const browser: Browser = await chromium.launch({ channel: 'chrome', headless: false });
+  // Stumm: Die App spielt sonst während der ganzen Aufnahme ihre Musik.
+  const browser: Browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--mute-audio'] });
   try {
     return await baueSitzung(browser, o, basisUrl);
   } catch (f) {

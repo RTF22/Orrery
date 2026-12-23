@@ -50,8 +50,8 @@ export interface BodenAngaben {
   blick: Blickpunkt[];
   /** Die Kamera steht still und blickt dorthin, wo die Sonne zu dieser Zeit steht (ohne Angabe folgt sie ihr). */
   festJd?: number;
-  /** Laufende Uhr im Bild: Ortsname und Stunden vor UTC. */
-  uhr?: { name: Record<Sprache, string>; stunden: number };
+  /** Laufende Uhr im Bild: Ortsname und Stunden vor UTC; `bis` blendet sie nach so vielen Sekunden aus. */
+  uhr?: { name: Record<Sprache, string>; stunden: number; bis?: number };
 }
 
 export interface Einstellung {
