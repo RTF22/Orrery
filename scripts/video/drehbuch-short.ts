@@ -8,6 +8,8 @@
 import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 
 const JD_START = 2461375.0;
+/** Tag der Opposition; das Schlussbild zeigt ihn und nennt sein Datum. */
+const JD_OPPOSITION = JD_START + 81;
 /** Dauer der zweigeteilten Fassung: Stimme (englisch 32,16 s) plus je 0,5 s Vor- und Nachlauf, auf 0,5 s aufgerundet. */
 const DAUER_B = 33.5;
 const QUELLE = ['gymnasium/szene-marsschleife.md'];
@@ -68,7 +70,7 @@ export const SHORT_A: Drehbuch = {
     himmel('himmel', 24, 6.75, TEXT_HIMMEL, AUSSPRACHE_HIMMEL, [FRAGE]),
     draufsicht('draufsicht', 8, 162 / 8, JD_START, 1.05e9, TEXT_DRAUFSICHT, AUSSPRACHE_DRAUFSICHT),
     {
-      id: 'schluss', dauer: 4, art: 'kamera', jdStart: JD_START + 162, tageJeSekunde: 0, preset: 'realistisch',
+      id: 'schluss', dauer: 4, art: 'kamera', jdStart: JD_OPPOSITION, tageJeSekunde: 0, preset: 'realistisch',
       anzeige: { ...ANZEIGE_DRAUFSICHT },
       punkte: [
         { t: 0, ziel: 'sun', distanzKm: 1.05e9, azGrad: 0, elGrad: 85, bezug: 'absolut' },
@@ -76,7 +78,7 @@ export const SHORT_A: Drehbuch = {
       ],
       sprechtext: { de: 'Sehen Sie selbst.', en: 'See for yourself.' },
       bildtexte: [
-        { von: 0, bis: 4, ort: 'mitte', text: { de: '19.02.2027', en: '19.02.2027' } },
+        { von: 0, bis: 4, ort: 'oben', text: { de: '19.02.2027', en: '19.02.2027' } },
         { von: 0, bis: 4, ort: 'unten', text: { de: 'orrery3d.de', en: 'orrery3d.de' } },
       ],
       quellen: QUELLE,

@@ -351,6 +351,11 @@ describe('Drehbücher: Shorts', () => {
       expect(d.einblendung).toBe('sichtlinie');
     }
   });
+  it('Schlussbild zeigt den Tag, der darübersteht: die Opposition, mit stehender Uhr', () => {
+    const s = a.einstellungen.at(-1)!;
+    expect(s.tageJeSekunde).toBe(0);
+    expect(Math.abs(s.jdStart - opposition)).toBeLessThan(1);
+  });
   it('Schlussbild: 4 s mit Datum und Adresse', () => {
     const s = a.einstellungen[2]!;
     expect(s.dauer).toBe(4);
