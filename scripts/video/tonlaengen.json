@@ -1,58 +1,58 @@
 {
   "lang/leitsatz": {
-    "de": 5.6,
-    "en": 7.52
+    "de": 6.56,
+    "en": 5.84
   },
   "lang/station-merkur": {
-    "de": 14.4,
-    "en": 13.2
+    "de": 15.2,
+    "en": 12.08
   },
   "lang/station-venus": {
-    "de": 13.44,
-    "en": 15.68
+    "de": 14.72,
+    "en": 13.44
   },
   "lang/station-erde-mond": {
-    "de": 13.2,
-    "en": 15.6
+    "de": 14.08,
+    "en": 13.12
   },
   "lang/station-mars": {
-    "de": 11.52,
-    "en": 11.76
+    "de": 12.4,
+    "en": 10.8
   },
   "lang/station-ceres": {
-    "de": 12.4,
-    "en": 11.44
+    "de": 13.36,
+    "en": 9.36
   },
   "lang/station-jupiter": {
-    "de": 12.48,
-    "en": 16.48
+    "de": 13.84,
+    "en": 13.84
   },
   "lang/station-saturn": {
-    "de": 14.24,
-    "en": 13.52
+    "de": 15.2,
+    "en": 12.32
   },
   "lang/station-uranus": {
-    "de": 11.52,
-    "en": 13.04
+    "de": 12.32,
+    "en": 10.72
   },
   "lang/station-neptun": {
-    "de": 12.56,
-    "en": 12.48
+    "de": 12.8,
+    "en": 10.72
   },
   "lang/station-pluto": {
-    "de": 11.92,
-    "en": 11.6
+    "de": 12.96,
+    "en": 9.76
   },
   "lang/schluss": {
-    "de": 6.16,
-    "en": 9.2
+    "de": 6.56,
+    "en": 6.96
   },
   "short-b/himmel": {
-    "de": 30.16,
-    "en": 32.16
+    "de": 32.16,
+    "en": 26.72
   },
   "short-b/schluss": {
-    "de": 2.24,
-    "en": 1.36
+    "de": 1.36,
+    "en": 1.12
   }
 }

@@ -143,7 +143,7 @@ const AUSSPRACHE: Record<string, NonNullable<Einstellung['aussprache']>> = {
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in two thousand and seven New Horizons gained about fourteen thousand kilometres per hour.',
   },
   'station-saturn': {
-    de: 'Saaturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte zweitausendsiebzehn zweiundzwanzigmal durch den zweitausend Kilometer breiten Spalt zwischen Ring und Planet.',
+    de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte zweitausendsiebzehn zweiundzwanzigmal durch den zweitausend Kilometer breiten Spalt zwischen Ring und Planet.',
     en: 'Ring particles collide at only millimetres to centimetres per second. In twenty seventeen Cassini dived twenty-two times through the two-thousand-kilometre-wide gap between ring and planet.',
   },
   'station-uranus': {
@@ -202,7 +202,7 @@ const einstellungen: Einstellung[] = [
   kameraStation('merkur', 'mercury', 4.5, [50, 80], 8, 2, ['szene-merkurjagd'], {
     de: 'Merkur, der schnellste Planet, rast mit durchschnittlich 47 km/s um die Sonne. Seine Bahn ist die exzentrischste aller Planeten; im sonnennächsten Punkt ist er 46 Millionen km entfernt.',
     en: 'Mercury, the fastest planet, averages 47 km/s. Its orbit is the most eccentric of all; at its closest it is 46 million km from the Sun.',
-  }, { dauer: 16.5 }),
+  }, { dauer: 17.5 }),
   {
     id: 'station-venus', dauer: 18, art: 'kamera', jdStart: JD_VEROEFFENTLICHUNG, tageJeSekunde: 1, preset: 'schaubild',
     anzeige: { ...RUHIG },
@@ -231,7 +231,7 @@ const einstellungen: Einstellung[] = [
   kameraStation('ceres', 'ceres', 4.5, [40, 60], 12, 0.02, ['szene-ceres-guertel'], {
     de: 'Zwischen Mars und Jupiter liegt der Asteroidengürtel, kein dichter Schwarm wie im Film. Alle Asteroiden zusammen haben wenige Prozent der Mondmasse, rund ein Drittel davon steckt in Ceres.',
     en: 'Between Mars and Jupiter the belt is no dense swarm; asteroids together have a few percent of the Moon’s mass, a third of that in Ceres.',
-  }, { oberflaeche: { bis: 4 } }),
+  }, { dauer: 15.5, oberflaeche: { bis: 4 } }),
   szenenStation('jupiter', 'jupiter-vorbeiflug', 0.3, ['szene-jupiter-vorbeiflug'], {
     de: 'Jupiter dreht sich in knapp zehn Stunden einmal um sich selbst, schneller als jeder andere Planet. Seine Schwerkraft beschleunigte 2007 New Horizons um rund 14 000 km/h.',
     en: 'Jupiter turns once in just under ten hours, faster than any other planet. Its gravity redirects spacecraft: here in 2007 New Horizons gained about 14,000 km/h.',
@@ -239,7 +239,7 @@ const einstellungen: Einstellung[] = [
   szenenStation('saturn', 'ringdurchflug', 0.05, ['szene-ringdurchflug'], {
     de: 'Saturns Ringe: Die Teilchen stoßen nur mit Millimetern bis Zentimetern je Sekunde aneinander. Cassini tauchte 2017 zweiundzwanzigmal durch den 2 000 km breiten Spalt zwischen Ring und Planet.',
     en: 'Ring particles collide at only millimetres to centimetres per second. In 2017 Cassini dived 22 times through the 2,000 km wide gap between ring and planet.',
-  }, { dauer: 16.5, oberflaeche: { bis: 4 } }),
+  }, { dauer: 17.5, oberflaeche: { bis: 4 } }),
   szenenStation('uranus', 'uranus-gekippt', 0.3, ['szene-uranus-gekippt'], {
     de: 'Uranus liegt auf der Seite: Seine Achse ist um 98° geneigt. Auf seiner 84-jährigen Bahn zeigt jeder Pol rund 42 Jahre lang mehr oder weniger zur Sonne.',
     en: 'Uranus lies on its side, tilted by 98°. In its 84-year orbit each pole faces the Sun, more or less, for about 42 years.',
@@ -251,7 +251,7 @@ const einstellungen: Einstellung[] = [
   kameraStation('pluto', 'pluto', 30, [30, 45], 35, 0.3, ['szene-pluto-charon'], {
     de: 'Am Rand liegt Pluto. Sein Mond Charon ist gut halb so groß, im Verhältnis zu seinem Mutterkörper der größte Mond im Sonnensystem. New Horizons flog 2015 vorbei.',
     en: 'Charon is a good half Pluto’s size, the largest moon in the Solar System relative to its parent body. New Horizons flew past in 2015.',
-  }),
+  }, { dauer: 15.5 }),
   schlussEinstellung('B'),
 ];
 

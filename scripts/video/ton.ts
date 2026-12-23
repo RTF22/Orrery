@@ -11,9 +11,9 @@ import type { Drehbuch, Sprache } from './drehbuch.ts';
 import { sprechfassung, sprechzeit, startzeiten } from './drehbuch.ts';
 import { SRT_MAX_ZEICHEN, haeppchen, teileInSaetze, zeitstempelSrt } from './untertitel.ts';
 
-export const STIMMEN: Record<Sprache, { stimme: string; modell: 'eleven_v3'; stability: number }> = {
-  de: { stimme: 'JBFqnCBsd6RMkjVDRZzb', modell: 'eleven_v3', stability: 0.5 }, // George
-  en: { stimme: 'pqHfZKP75CvOlQylNhV4', modell: 'eleven_v3', stability: 0.5 }, // Bill
+export const STIMMEN: Record<Sprache, { stimme: string; modell: 'eleven_v4'; stability: number }> = {
+  de: { stimme: 'NBqeXKdZHweef6y0B67V', modell: 'eleven_v4', stability: 0.5 }, // Christian
+  en: { stimme: 'me4hfvMdsVIdVDhOoFHJ', modell: 'eleven_v4', stability: 0.5 }, // Nicholas
 };
 
 /** Zeichenzeiten aus `alignment` der Antwort (Sekunden). */
@@ -35,6 +35,41 @@ export function anfrageFuer(text: string, sprache: Sprache): { url: string; body
 export function cacheSchluessel(text: string, sprache: Sprache): string {
   const s = STIMMEN[sprache];
   return createHash('sha256').update(JSON.stringify([s.stimme, s.modell, s.stability, text])).digest('hex').slice(0, 16);
+}
+
+/** Ein gesprochenes Wort samt Satzzeichen mit seinen Zeiten (Sekunden). */
+export interface WortZeit { text: string; start: number; end: number }
+
+/**
+ * Zeichenzeiten aus Wortzeiten: Jedes Wort verteilt seine Dauer gleichmäßig auf
+ * seine Zeichen, Leerraum füllt die Lücke bis zum nächsten Wort. Wirft, wenn die
+ * Wörter nicht der Reihe nach den ganzen Text ergeben.
+ */
+export function ausrichtungAusWoertern(text: string, woerter: WortZeit[]): Ausrichtung {
+  const teile = text.match(/\S+|\s+/g) ?? [];
+  const a: Ausrichtung = { zeichen: [], von: [], bis: [] };
+  const fuege = (teil: string, von: number, bis: number): void => {
+    const z = Array.from(teil);
+    const schritt = (bis - von) / z.length;
+    z.forEach((c, i) => {
+      a.zeichen.push(c);
+      a.von.push(von + i * schritt);
+      a.bis.push(i === z.length - 1 ? bis : von + (i + 1) * schritt);
+    });
+  };
+  let k = 0;
+  for (const teil of teile) {
+    if (teil.trim() === '') {
+      const von = a.bis.at(-1) ?? 0;
+      fuege(teil, von, Math.max(von, woerter[k]?.start ?? von));
+      continue;
+    }
+    const w = woerter[k++];
+    if (w?.text !== teil) throw new Error(`Wortzeiten passen nicht zum Text: erwartet „${teil}“, bekommen „${w?.text ?? '–'}“.`);
+    fuege(teil, w.start, w.end);
+  }
+  if (k !== woerter.length) throw new Error(`Wortzeiten passen nicht zum Text: ${woerter.length - k} Wörter zu viel.`);
+  return a;
 }
 
 /** Erstes und letztes Zeichen, das kein Leerraum ist. */
@@ -319,4 +354,23 @@ export function alsMessung(j: Record<string, string>): LoudnormMessung {
 /** ffmpeg-Argumente: Bild unverändert kopieren, Ton als AAC 320k, 48 kHz, Index vorn. */
 export function argsMux(video: string, ton: string, aus: string): string[] {
   return ['-y', '-i', video, '-i', ton, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', aus];
+}
+
+/** Lautheit der Hintergrundmusik in LUFS; die Stimme liegt bei −14. */
+export const MUSIK_LUFS = -32;
+const MUSIK_EIN_S = 2;
+const MUSIK_AUS_S = 3;
+
+/**
+ * Legt Hintergrundmusik unter die fertige Stimmspur: fester Pegel, weich ein-
+ * und ausgeblendet, auf `gesamt` Sekunden geschnitten. Die Stimme bleibt
+ * unverändert; der Begrenzer hält die Spitzen unter −1,5 dB.
+ */
+export function argsMusik(stimme: string, musik: string, gesamt: number, aus: string, lufs = MUSIK_LUFS): string[] {
+  const filter = [
+    `[1:a]atrim=0:${gesamt},loudnorm=I=${lufs}:TP=-6:LRA=11,aresample=48000,afade=t=in:d=${MUSIK_EIN_S},afade=t=out:st=${gesamt - MUSIK_AUS_S}:d=${MUSIK_AUS_S}[m]`,
+    '[0:a]aformat=channel_layouts=stereo[s]',
+    '[s][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=disabled[out]',
+  ].join(';');
+  return ['-y', '-i', stimme, '-i', musik, '-filter_complex', filter, '-map', '[out]', '-ar', '48000', aus];
 }

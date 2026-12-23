@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Drehbuch, Einstellung } from './drehbuch';
 import { SRT_MAX_ZEICHEN } from './untertitel';
-import { TON_VORLAUF, alsMessung, anfrageFuer, argsMux, argsTonspur, argsTonspurMessung, loudnormJson, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, tonplan, vertone } from './ton';
+import { TON_VORLAUF, alsMessung, anfrageFuer, ausrichtungAusWoertern, argsMusik, argsMux, argsTonspur, argsTonspurMessung, loudnormJson, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, tonplan, vertone } from './ton';
 import type { Ausrichtung, TonEintrag, Vertonung } from './ton';
 
 const SCHLUESSEL = 'test-schluessel-123';
@@ -54,15 +54,15 @@ function aufbau(maxZeichen = 10000, status = 200): { v: Vertonung; aufrufe: stri
 }
 
 describe('anfrageFuer und cacheSchluessel', () => {
-  it('George für Deutsch, v3 und Stabilität 0,5', () => {
+  it('Christian für Deutsch, v4 und Stabilität 0,5', () => {
     const a = anfrageFuer('Hallo', 'de');
-    expect(a.url).toContain('JBFqnCBsd6RMkjVDRZzb');
+    expect(a.url).toContain('NBqeXKdZHweef6y0B67V');
     expect(a.url).toContain('with-timestamps');
     expect(a.url).toContain('output_format=mp3_44100_128');
-    expect(JSON.parse(a.body)).toEqual({ text: 'Hallo', model_id: 'eleven_v3', voice_settings: { stability: 0.5 } });
+    expect(JSON.parse(a.body)).toEqual({ text: 'Hallo', model_id: 'eleven_v4', voice_settings: { stability: 0.5 } });
   });
-  it('Bill für Englisch', () => {
-    expect(anfrageFuer('Hello', 'en').url).toContain('pqHfZKP75CvOlQylNhV4');
+  it('Nicholas für Englisch', () => {
+    expect(anfrageFuer('Hello', 'en').url).toContain('me4hfvMdsVIdVDhOoFHJ');
   });
   it('Schlüssel ändert sich mit Text oder Sprache, sonst gleich', () => {
     expect(cacheSchluessel('a', 'de')).toBe(cacheSchluessel('a', 'de'));
@@ -89,6 +89,23 @@ describe('Zeichenzeiten', () => {
   });
   it('satzZeiten wirft bei fehlendem Satz', () => {
     expect(() => satzZeiten(ausrichtungFuer('Eins.'), ['Zwei.'])).toThrow(/Satz nicht/);
+  });
+});
+
+describe('ausrichtungAusWoertern', () => {
+  const woerter = [{ text: 'Eins.', start: 0.1, end: 0.6 }, { text: 'Zwei', start: 1, end: 1.4 }];
+  it('verteilt Wortzeiten auf Zeichen, Leerraum füllt die Lücke', () => {
+    const a = ausrichtungAusWoertern('Eins. Zwei', woerter);
+    expect(a.zeichen.join('')).toBe('Eins. Zwei');
+    expect(sprechIntervall(a)).toEqual({ von: 0.1, bis: 1.4 });
+    expect(a.von[5]).toBeCloseTo(0.6);
+    expect(a.bis[5]).toBeCloseTo(1);
+    expect(satzZeiten(a, ['Eins.', 'Zwei'])).toEqual([{ von: 0.1, bis: 0.6 }, { von: 1, bis: 1.4 }]);
+  });
+  it('wirft bei anderem, fehlendem und überzähligem Wort', () => {
+    expect(() => ausrichtungAusWoertern('Eins. Drei', woerter)).toThrow(/Drei/);
+    expect(() => ausrichtungAusWoertern('Eins. Zwei Drei', woerter)).toThrow(/Drei/);
+    expect(() => ausrichtungAusWoertern('Eins.', woerter)).toThrow(/1 Wörter zu viel/);
   });
 });
 
@@ -361,5 +378,17 @@ describe('Lautheitsziel', () => {
   it('lufs verschiebt das Ziel im zweiten Durchgang', () => {
     const m = { input_i: '-20', input_tp: '-3', input_lra: '5', input_thresh: '-30', target_offset: '0' };
     expect(argsTonspur([{ einstellung: 'a', datei: 'a.mp3', start: 0, laenge: 1 }], 5, 'x.wav', m, -13.4).join(' ')).toContain('loudnorm=I=-13.4:TP=-1.5');
+  });
+});
+
+describe('argsMusik', () => {
+  it('Musik mit festem Pegel, geschnitten und geblendet; Stimme ohne Pegeländerung', () => {
+    const a = argsMusik('stimme.wav', 'musik.mp3', 20, 'aus.wav');
+    const s = a.join(' ');
+    expect(s).toContain('[1:a]atrim=0:20,loudnorm=I=-32');
+    expect(s).toContain('afade=t=in:d=2,afade=t=out:st=17:d=3');
+    expect(s).toContain('[0:a]aformat=channel_layouts=stereo[s]');
+    expect(s).toContain('duration=first:normalize=0');
+    expect(a.at(-1)).toBe('aus.wav');
   });
 });

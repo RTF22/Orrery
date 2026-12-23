@@ -10,7 +10,7 @@ import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
 const JD_START = 2461375.0;
 /** Tag der Opposition; das Schlussbild zeigt ihn und nennt sein Datum. */
 const JD_OPPOSITION = JD_START + 81;
-/** Dauer der zweigeteilten Fassung: Stimme (englisch 32,16 s) plus je 0,5 s Vor- und Nachlauf, auf 0,5 s aufgerundet. */
+/** Dauer der zweigeteilten Fassung: Stimme (deutsch 32,16 s) plus je 0,5 s Vor- und Nachlauf, auf 0,5 s aufgerundet. */
 const DAUER_B = 33.5;
 const QUELLE = ['gymnasium/szene-marsschleife.md'];
 /** Gleiche Anzeige für Himmel und Draufsicht: Spuren und Ekliptik kommen in der Himmelssicht automatisch. */
