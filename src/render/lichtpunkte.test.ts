@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
   lichtpunktFuer, zeigtLichtpunkt, scheibenUebergang, createLichtpunkte,
-  LICHTPUNKT_MIN_PX, LICHTPUNKT_MAX_PX, MOND_GRENZHELLIGKEIT,
+  fernrohrGewinn, FERNROHR_GEWINN, LICHTPUNKT_MIN_PX, LICHTPUNKT_MAX_PX, MOND_GRENZHELLIGKEIT,
 } from './lichtpunkte';
 import type { LichtpunktEintrag } from './lichtpunkte';
 import { MARKER_MIN_PIXEL } from './labels';
@@ -88,5 +88,14 @@ describe('createLichtpunkte', () => {
     const p = punkteIn(szene)[0]!;
     const pos = p.geometry.getAttribute('position');
     expect([pos.getX(0), pos.getY(0), pos.getZ(0)]).toEqual([10, -20, -3e5]);
+  });
+});
+
+describe('fernrohrGewinn', () => {
+  it('lässt die Himmelsansicht von Hand unverändert und wächst im Fernrohr stetig', () => {
+    expect(fernrohrGewinn(55)).toBe(0);
+    expect(fernrohrGewinn(1)).toBe(0);
+    expect(fernrohrGewinn(0.85)).toBeCloseTo(FERNROHR_GEWINN / 2, 6);
+    expect(fernrohrGewinn(0.2)).toBe(FERNROHR_GEWINN);
   });
 });

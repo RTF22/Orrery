@@ -86,7 +86,7 @@ der Planeten.
 - Zeitsteuerung vom 1. Januar des Jahres 1 bis zum 31. Dezember 9999: Pause, Tempo,
   Rückwärtslauf, Datumssprung.
 - Getrennte Maßstabsregler für Größe und Abstand.
-- Kino-Modus: Vollbild, automatische Kamerafahrten durch 23 kuratierte Szenen, auch zu Himmelsereignissen 2027.
+- Kino-Modus: Vollbild, automatische Kamerafahrten durch 24 kuratierte Szenen, auch zu Himmelsereignissen 2027 und zu Galileis Entdeckung der Jupitermonde.
 - Demo: direkt nach dem Start und nach zwei Minuten ohne Eingabe läuft eine Kamerafahrt ohne Oberfläche;
   Klick, Tippen oder Taste geben die Steuerung zurück.
 - Installierbare Web-App; läuft auf dem Handy, mit Tastatur, Maus und Controller.

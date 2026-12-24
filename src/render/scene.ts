@@ -11,7 +11,7 @@ import type { Systemradien } from './bahnverlauf';
 import { createStarfield, sternfeldPixeldichte } from './starfield';
 import { msaaProbenFuer } from './postfx';
 import { createHimmelsLinien } from './himmelslinien';
-import { createLichtpunkte, zeigtLichtpunkt } from './lichtpunkte';
+import { createLichtpunkte, fernrohrGewinn, zeigtLichtpunkt } from './lichtpunkte';
 import { createSonnenschein } from './sonnenschein';
 import { scheinbareHelligkeit } from '../sim/helligkeit';
 import { szeneFreigeben } from './freigeben';
@@ -324,7 +324,7 @@ export function buildScene(
             sichtbar: mesh.visible,
           }];
         })
-        : []);
+        : [], fernrohrGewinn(ctx.camera.fov));
       for (const e of eintraege) {
         const px = punkte.get(e.id);
         if (px !== undefined) e.lichtpunktPx = px;

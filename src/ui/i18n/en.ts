@@ -224,6 +224,7 @@ export const en: Record<Key, string> = {
   'scene.marsschleife': 'Mars retrograde loop',
   'scene.jupiterMars': 'Jupiter and Mars at opposition',
   'scene.saturnFernrohr': 'Saturn through a telescope',
+  'scene.galilei': 'Galileo discovers Jupiter’s moons',
   'scene.venusMars': 'Venus meets Mars',
   'model.outOfRange': 'Outside the valid time window — positions are inaccurate.',
   'shortcuts.language': 'Switch language',

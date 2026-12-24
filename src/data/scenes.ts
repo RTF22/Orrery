@@ -725,6 +725,23 @@ export const SCENES: readonly Scene[] = [
     textVon: { art: 'objekt', kennung: 'venus' },
     variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
+  {
+    // Galileis Entdeckung der Jupitermonde, 7. bis 13. Januar 1610, jeweils zur ersten Nachtstunde in Padua.
+    // Kallisto stand bis zu 27 Jupiterradien entfernt, das sind 0,17°; 0,36° zeigen beide Seiten. Ist der
+    // Blick nach 12 s eng, beginnt der 7. Januar.
+    id: 'galilei-1610',
+    titleKey: 'scene.galilei',
+    targetId: 'jupiter',
+    path: 'himmel',
+    distanceBasis: 'bodyRadius',
+    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    durationSec: 45,
+    timeRateDaysPerSec: 0.28,
+    himmel: { fovDeg: 0.2, querDeg: 0.36, fernrohr: { vonFovDeg: 25, zoomSec: 12 } },
+    termin: ['1610-01-07T17:30', '1610-01-13T17:30'],
+    textVon: { art: 'objekt', kennung: 'jupiter' },
+    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
+  },
 ];
 
 /** Mitte des Ereignisses einer Szene mit `termin` in ms seit 1970 (UTC), sonst `null`. */

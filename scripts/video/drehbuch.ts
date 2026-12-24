@@ -54,6 +54,9 @@ export interface BodenAngaben {
   uhr?: { name: Record<Sprache, string>; stunden: number; bis?: number };
 }
 
+/** Zeichnung über dem Bild: Sichtlinie Erde → Mars, Erdachse, Namen aller Galileischen Monde oder nur Kallisto. */
+export type Einblendung = 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto';
+
 export interface Einstellung {
   id: string;
   dauer: number;
@@ -74,7 +77,7 @@ export interface Einstellung {
   boden?: BodenAngaben;
   /** Art `schluss`; die Variante wertet erst das Zusammensetzen aus. */
   schluss?: { variante: 'A' | 'B' };
-  einblendung?: 'sichtlinie';
+  einblendung?: Einblendung;
   /** Übergang ZU dieser Einstellung. */
   uebergang?: 'schnitt' | 'blende';
   sprechtext: Record<Sprache, string>;

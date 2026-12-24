@@ -226,6 +226,7 @@ export const de = {
   'scene.marsschleife': 'Marsschleife',
   'scene.jupiterMars': 'Jupiter und Mars in Opposition',
   'scene.saturnFernrohr': 'Saturn im Fernrohr',
+  'scene.galilei': 'Galilei entdeckt die Jupitermonde',
   'scene.venusMars': 'Venus begegnet Mars',
   'model.outOfRange': 'Außerhalb des Gültigkeitsfensters — Positionen ungenau.',
   'shortcuts.language': 'Sprache umschalten',

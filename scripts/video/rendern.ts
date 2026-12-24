@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
-import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
+import type { Drehbuch, Einblendung, Einstellung, Sprache } from './drehbuch.ts';
 import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts';
 import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
 import { formatFuer } from './format.ts';
@@ -236,8 +236,8 @@ async function rendereEinstellungen(
     const setze = (index: number, lokal: number): Promise<void> => setzeZustand(sitzung.seite, schluessel, index, lokal);
 
     // Einblendung nach `schritt`, vor `bild`; ohne Einblendung wird die Ebene geleert.
-    const blendeEin = (art: 'sichtlinie' | null): Promise<void> => sitzung.seite.evaluate((a) => {
-      (window as unknown as { __einblend: { aktualisiereEinblendung(x: 'sichtlinie' | null): void } }).__einblend.aktualisiereEinblendung(a);
+    const blendeEin = (art: Einblendung | null): Promise<void> => sitzung.seite.evaluate((a) => {
+      (window as unknown as { __einblend: { aktualisiereEinblendung(x: Einblendung | null): void } }).__einblend.aktualisiereEinblendung(a);
     }, art);
 
     const zielFuer = (e: Einstellung): Promise<string | undefined> => sitzung.seite.evaluate((ein) => {

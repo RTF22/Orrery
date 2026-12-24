@@ -6,11 +6,15 @@
  */
 import * as THREE from 'three';
 import { bodyIndex } from '../../src/data/index';
-import { scaledPositionAt } from '../../src/sim/scale';
+import { scaledPositionAt, scaledRadius } from '../../src/sim/scale';
+import { erdAchsenEkliptik } from '../../src/sim/erde';
+import type { Vec3 } from '../../src/sim/types';
+import { t } from '../../src/ui/i18n';
 import { worldToRender } from '../../src/render/units';
 import { dargestellterMassstab } from '../../src/store/himmelsansicht';
 import { useStore } from '../../src/store/index';
 import { letztePose } from '../../src/render/camera/controller';
+import type { Einblendung } from './drehbuch';
 
 export interface Punkt { x: number; y: number }
 
@@ -36,13 +40,16 @@ export function verlaengereBisRand(a: Punkt, b: Punkt, breite: number, hoehe: nu
   return { x: a.x + dx * t, y: a.y + dy * t };
 }
 
-/** Bildschirmpunkt (Pixel) des Körpers im gezeigten Bild; null hinter der Kamera. */
-export function bildschirmPunkt(id: string): Punkt | null {
+/** Bildschirmpunkt (Pixel) des Körpers im gezeigten Bild, um `versatz` dargestellte Radien verschoben; null hinter der Kamera. */
+export function bildschirmPunkt(id: string, versatz?: Vec3): Punkt | null {
   const w = window as unknown as { kamera?: THREE.PerspectiveCamera };
   const pose = letztePose();
   if (!w.kamera || !pose) return null;
   const massstab = dargestellterMassstab(useStore.getState());
-  const weltKm = scaledPositionAt(id, bodyIndex, pose.jd, massstab);
+  const mitte = scaledPositionAt(id, bodyIndex, pose.jd, massstab);
+  const radius = versatz === undefined ? 0 : scaledRadius(bodyIndex[id]!, massstab);
+  const v0 = versatz ?? { x: 0, y: 0, z: 0 };
+  const weltKm = { x: mitte.x + radius * v0.x, y: mitte.y + radius * v0.y, z: mitte.z + radius * v0.z };
   const r = worldToRender(weltKm, pose.positionKm);
   const v = new THREE.Vector3(r.x, r.y, r.z).project(w.kamera);
   if (v.z > 1) return null;
@@ -65,6 +72,63 @@ export function zeichneSichtlinie(
   ctx.restore();
 }
 
+/** Die Erdachse ragt an beiden Polen aus der Kugel, der Nordpol trägt ein N. */
+function zeichneErdachse(ctx: CanvasRenderingContext2D): void {
+  const jd = letztePose()?.jd;
+  if (jd === undefined) return;
+  const { nordpol } = erdAchsenEkliptik(jd);
+  const bei = (r: number): Punkt | null => bildschirmPunkt('earth', { x: nordpol.x * r, y: nordpol.y * r, z: nordpol.z * r });
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 214, 102, 0.95)';
+  ctx.fillStyle = 'rgba(255, 214, 102, 1)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const s of [1, -1]) {
+    const [a, b] = [bei(s), bei(1.3 * s)];
+    if (!a || !b) continue;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  const n = bei(1.42);
+  if (n) {
+    ctx.font = '700 22px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', n.x, n.y);
+  }
+  ctx.restore();
+}
+
+/** Namen unter den Monden, rechts neben einer feinen Linie zum Punkt; in einer Gruppe steht der rechte Name am höchsten, so kreuzt keine Linie einen Namen. */
+function zeichneMonde(ctx: CanvasRenderingContext2D, ids: readonly string[], breite: number): void {
+  const monde = ids.flatMap((id) => {
+    const p = bildschirmPunkt(id);
+    return p === null ? [] : [{ p, name: t(bodyIndex[id]!.info.nameKey) }];
+  }).sort((a, b) => b.p.x - a.p.x);
+  ctx.save();
+  ctx.font = '600 20px "Segoe UI", sans-serif';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 1;
+  let stufe = 0;
+  monde.forEach(({ p, name }, i) => {
+    const rechts = monde[i - 1];
+    stufe = rechts !== undefined && rechts.p.x - p.x < 70 ? stufe + 1 : 0;
+    const y = p.y + 58 + 30 * stufe;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y + 9);
+    ctx.lineTo(p.x, y);
+    ctx.stroke();
+    ctx.fillText(name, Math.min(breite - 12 - ctx.measureText(name).width, p.x + 6), y - 20);
+  });
+  ctx.restore();
+}
+
+const GALILEISCHE_MONDE = ['io', 'europa', 'ganymede', 'callisto'] as const;
+
 function ebene(): HTMLCanvasElement {
   let c = document.getElementById(EBENE_ID) as HTMLCanvasElement | null;
   if (!c) {
@@ -73,22 +137,30 @@ function ebene(): HTMLCanvasElement {
     c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483647;';
     document.body.appendChild(c);
   }
-  if (c.width !== window.innerWidth || c.height !== window.innerHeight) {
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
+  // In Gerätepixeln, damit Linien und Schrift auch in der Endfassung scharf sind.
+  const breite = Math.round(window.innerWidth * window.devicePixelRatio);
+  const hoehe = Math.round(window.innerHeight * window.devicePixelRatio);
+  if (c.width !== breite || c.height !== hoehe) {
+    c.width = breite;
+    c.height = hoehe;
   }
   return c;
 }
 
 /** Leert die Ebene und zeichnet, was `art` verlangt (null: nichts). */
-export function aktualisiereEinblendung(art: 'sichtlinie' | null): void {
+export function aktualisiereEinblendung(art: Einblendung | null): void {
   const c = ebene();
   const ctx = c.getContext('2d');
   if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, c.width, c.height);
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  if (art === 'erdachse') zeichneErdachse(ctx);
+  if (art === 'monde') zeichneMonde(ctx, GALILEISCHE_MONDE, window.innerWidth);
+  if (art === 'kallisto') zeichneMonde(ctx, ['callisto'], window.innerWidth);
   if (art !== 'sichtlinie') return;
   const erde = bildschirmPunkt('earth');
   const mars = bildschirmPunkt('mars');
   if (!erde || !mars) return;
-  zeichneSichtlinie(ctx, erde, mars, c.width, c.height);
+  zeichneSichtlinie(ctx, erde, mars, window.innerWidth, window.innerHeight);
 }

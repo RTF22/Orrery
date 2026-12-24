@@ -34,6 +34,18 @@ export function scheibenUebergang(radiusPixel: number): number {
   return begrenze((MARKER_MIN_PIXEL - radiusPixel) / (MARKER_MIN_PIXEL - 2), 0, 1);
 }
 
+/** So viele Größenklassen heller erscheinen Punkte im engen Fernrohrbild. */
+export const FERNROHR_GEWINN = 5;
+
+/**
+ * Gewinn des Fernrohrs in Größenklassen: Es sammelt mehr Licht als das Auge, Jupiters
+ * Monde sind darin helle Punkte. Beginnt erst unter dem engsten Bildwinkel der
+ * Himmelsansicht von Hand (1°) und ist bei 0,7° voll, damit beim Zoomen nichts springt.
+ */
+export function fernrohrGewinn(fovDeg: number): number {
+  return FERNROHR_GEWINN * begrenze((1 - fovDeg) / 0.3, 0, 1);
+}
+
 export interface LichtpunktEintrag {
   id: string; kind: Body['kind']; renderPos: Vec3; farbe: string;
   radiusPixel: number; m: number | null; sichtbar: boolean;
@@ -61,7 +73,8 @@ function weicheScheibe(): THREE.DataTexture {
 }
 
 export function createLichtpunkte(scene: THREE.Scene): {
-  update(an: boolean, eintraege: readonly LichtpunktEintrag[]): ReadonlyMap<string, number>;
+  /** `gewinn`: Größenklassen, um die die Punkte heller gezeigt werden (`fernrohrGewinn`). */
+  update(an: boolean, eintraege: readonly LichtpunktEintrag[], gewinn?: number): ReadonlyMap<string, number>;
 } {
   const textur = weicheScheibe();
   const punkte = new Map<string, THREE.Points>();
@@ -86,7 +99,7 @@ export function createLichtpunkte(scene: THREE.Scene): {
   };
 
   return {
-    update(an, eintraege) {
+    update(an, eintraege, gewinn = 0) {
       groessen.clear();
       for (const p of punkte.values()) p.visible = false;
       if (!an) return groessen;
@@ -94,7 +107,7 @@ export function createLichtpunkte(scene: THREE.Scene): {
         if (!e.sichtbar || !zeigtLichtpunkt(e.id, e.kind, e.m)) continue;
         const uebergang = scheibenUebergang(e.radiusPixel);
         if (uebergang <= 0) continue;
-        const { durchmesserPx, deckkraft } = lichtpunktFuer(e.m!);
+        const { durchmesserPx, deckkraft } = lichtpunktFuer(e.m! - gewinn);
         const p = hole(e);
         const pos = p.geometry.getAttribute('position') as THREE.BufferAttribute;
         pos.setXYZ(0, e.renderPos.x, e.renderPos.y, e.renderPos.z);
