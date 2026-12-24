@@ -70,6 +70,11 @@ export interface Einstellung {
   oberflaeche?: true | { bis: number };
   /** Art `kamera` und `schluss`. */
   punkte?: Kamerapunkt[];
+  /**
+   * Pixelfaktor der 3D-Leinwand in der Endfassung (ohne Angabe die volle Überabtastung). Bahnlinien sind
+   * immer einen Leinwandpixel breit und verblassen sonst; ein kleinerer Faktor macht sie breiter.
+   */
+  leinwand?: number;
   /** `zoom` vergrößert das Bild der Szene nur im Video, vom ersten zum zweiten Faktor (ohne Angabe 1). */
   szene?: { id: string; seed: number; startSek: number; zoom?: readonly [number, number] };
   /** `lupe` = Größenüberhöhung der Himmelssicht (ohne Angabe 1). */

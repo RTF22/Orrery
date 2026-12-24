@@ -27,6 +27,8 @@ export interface Sitzung {
   warteAufTexturen(ziel: string): Promise<number>;
   /** `lupeErlaubt`: der Lupenhinweis „Größen überhöht (n×)“ ist dann kein Befund. */
   pruefeOberflaeche(erlaubt: boolean, lupeErlaubt?: boolean): Promise<void>;
+  /** Pixelfaktor der 3D-Leinwand; ohne Angabe wieder der volle Gerätefaktor. Im Entwurf ohne Wirkung. */
+  setzeLeinwand(faktor?: number): Promise<void>;
   bild(pfad: string): Promise<void>;
   schliessen(): Promise<void>;
 }
@@ -113,7 +115,10 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
   const faktor = o.geraetefaktor ?? 1;
   // Der Pixeldeckel der Stufe „high“ (2,0) würde die Leinwand begrenzen: anheben, dann die Stufe
   // aus- und einschalten, damit die Schleife in `main.tsx` den Deckel neu setzt.
-  if (o.geraet !== 'a55' && faktor > 2) {
+  let leinwand = 0;
+  const setzeLeinwand = async (wunsch: number = faktor): Promise<void> => {
+    const neu = Math.min(wunsch, faktor);
+    if (o.geraet === 'a55' || faktor <= 2 || neu === leinwand) return;
     await seite.evaluate(async ({ basis, f }) => {
       const q = await import(/* @vite-ignore */ `${basis}src/app/quality.ts`) as { QUALITY_SETTINGS: Record<string, { pixelRatioCap: number }> };
       q.QUALITY_SETTINGS['high']!.pixelRatioCap = f;
@@ -123,11 +128,13 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
       st.setState({ quality: { tier: 'high' } });
       (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
       (window as unknown as { __aufnahme: { schritt(x: number): number } }).__aufnahme.schritt(34);
-    }, { basis: basisPfad(basisUrl), f: faktor });
-    const soll = Math.round(o.breite * faktor);
+    }, { basis: basisPfad(basisUrl), f: neu });
+    const soll = Math.round(o.breite * neu);
     const ist = await seite.evaluate(() => document.querySelector('canvas')?.width ?? 0);
-    if (ist !== soll) throw new Error(`Pixeldeckel nicht angehoben (Leinwand ${ist}, erwartet ${soll})`);
-  }
+    if (ist !== soll) throw new Error(`Pixeldeckel nicht gesetzt (Leinwand ${ist}, erwartet ${soll})`);
+    leinwand = neu;
+  };
+  await setzeLeinwand();
   if (o.sprache) {
     await seite.evaluate((l) => {
       (window as unknown as { store: { getState(): { setUi(p: unknown): void } } }).store.getState().setUi({ language: l });
@@ -148,6 +155,7 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
   };
 
   return {
+    setzeLeinwand,
     seite,
     basis: basisPfad(basisUrl),
     schritt,

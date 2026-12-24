@@ -267,6 +267,7 @@ async function rendereEinstellungen(
         console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder (Schlussbild)`);
         continue;
       }
+      await sitzung.setzeLeinwand(e.leinwand);
       await setze(index, 0);
       await blendeEin(null);
       // Der Shader der Bodenansicht wird in echter Zeit übersetzt.

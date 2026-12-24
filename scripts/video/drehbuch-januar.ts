@@ -51,7 +51,7 @@ export const SONNENNAEHE: Drehbuch = {
       bildtexte: [titel(0, 7, '3. Januar 2027', '3 January 2027'), zweite(zeile(0, 7, 'Erde in Sonnennähe', 'Earth closest to the Sun'))],
     }),
     kamera({
-      id: 'bahn', dauer: 12, jdStart: JD_PERIHEL, tageJeSekunde: (JD_APHEL - JD_PERIHEL) / 12, preset: 'realistisch',
+      id: 'bahn', dauer: 12, jdStart: JD_PERIHEL, tageJeSekunde: (JD_APHEL - JD_PERIHEL) / 12, preset: 'realistisch', leinwand: 2,
       anzeige: { orbits: true, markers: true, labels: true },
       von: DRAUFSICHT, nach: DRAUFSICHT,
       sprechtext: {
