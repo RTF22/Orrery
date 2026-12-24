@@ -106,5 +106,53 @@
   "sofi-total/schluss": {
     "de": 1.92,
     "en": 2.4
+  },
+  "sonnennaehe/auftakt": {
+    "de": 4.48,
+    "en": 3.92
+  },
+  "sonnennaehe/bahn": {
+    "de": 10.8,
+    "en": 10.64
+  },
+  "sonnennaehe/achse": {
+    "de": 6.96,
+    "en": 6.96
+  },
+  "sonnennaehe/sommer": {
+    "de": 6.4,
+    "en": 5.84
+  },
+  "sonnennaehe/schluss": {
+    "de": 4.16,
+    "en": 3.84
+  },
+  "galilei/auftakt": {
+    "de": 7.76,
+    "en": 7.28
+  },
+  "galilei/nacht-7": {
+    "de": 6,
+    "en": 6.16
+  },
+  "galilei/nacht-8": {
+    "de": 5.68,
+    "en": 5.28
+  },
+  "galilei/nacht-10": {
+    "de": 4.16,
+    "en": 3.68
+  },
+  "galilei/umlauf": {
+    "de": 5.12,
+    "en": 4.96
+  },
+  "galilei/nacht-13": {
+    "de": 7.12,
+    "en": 7.52
+  },
+  "galilei/schluss": {
+    "de": 3.52,
+    "en": 3.68
   }
 }

@@ -26,7 +26,7 @@ async function main(): Promise<void> {
   if (dateien.length === 0) throw new Error('Aufruf: node scripts/video/einlesen.ts <ergebnis.json> …');
   const medien = dateien.flatMap((p) => (JSON.parse(readFileSync(p, 'utf8')) as { media?: Medium[] }).media ?? []);
   let fehlend = 0;
-  for (const buch of [DREHBUECHER['lang']!, shortBGesamt(), DREHBUECHER['sofi-ring']!, DREHBUECHER['sofi-total']!]) {
+  for (const buch of [DREHBUECHER['lang']!, shortBGesamt(), DREHBUECHER['sofi-ring']!, DREHBUECHER['sofi-total']!, DREHBUECHER['sonnennaehe']!, DREHBUECHER['galilei']!]) {
     for (const sprache of ['de', 'en'] as const) {
       const s = STIMMEN[sprache];
       for (const x of mitZwischenspeicher(buch, sprache, TON_ORDNER)) {

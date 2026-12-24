@@ -6,6 +6,7 @@ import { AU_KM, positionAt } from '../../src/sim/orbit';
 import { dateToJd } from '../../src/sim/time';
 import { gesamtdauer } from './drehbuch';
 import type { Einstellung } from './drehbuch';
+import { zustandFuer } from './regie';
 import { GALILEI, JD_APHEL, JD_GALILEI, JD_PERIHEL, SONNENNAEHE } from './drehbuch-januar';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
@@ -89,6 +90,15 @@ describe('Short Galilei: Stellungen wie im Sidereus Nuncius', () => {
     const [auftakt, ...rest] = GALILEI.einstellungen as [Einstellung, ...Einstellung[]];
     expect(auftakt.szene!.startSek + auftakt.dauer).toBeGreaterThanOrEqual(zoom);
     for (const e of rest) expect(e.szene!.startSek, e.id).toBeGreaterThanOrEqual(zoom);
+  });
+  it('auch vergrößert bleiben alle vier Monde im Bild', () => {
+    for (const e of GALILEI.einstellungen.slice(1)) {
+      for (let t = 0; t <= e.dauer; t += 0.25) {
+        const { zoom, time } = zustandFuer(e, t);
+        // Jupiterradius im Entwurf: 9,2 px bei Zoom 1; 270 px bis zum Rand.
+        for (const x of Object.values(alle(time.jd - JD_GALILEI))) expect(Math.abs(x) * 9.2 * zoom, `${e.id} ${t}`).toBeLessThan(258);
+      }
+    }
   });
   it('dauert höchstens 60 s', () => expect(gesamtdauer(GALILEI)).toBeLessThanOrEqual(60));
 });

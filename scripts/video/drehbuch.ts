@@ -70,7 +70,8 @@ export interface Einstellung {
   oberflaeche?: true | { bis: number };
   /** Art `kamera` und `schluss`. */
   punkte?: Kamerapunkt[];
-  szene?: { id: string; seed: number; startSek: number };
+  /** `zoom` vergrößert das Bild der Szene nur im Video, vom ersten zum zweiten Faktor (ohne Angabe 1). */
+  szene?: { id: string; seed: number; startSek: number; zoom?: readonly [number, number] };
   /** `lupe` = Größenüberhöhung der Himmelssicht (ohne Angabe 1). */
   himmel?: { ziel: string; fovGrad: number; lupe?: number };
   /** Art `boden`: Sonnenfinsternis vom Boden; Uhrzeit und Blick stehen hier, nicht in `jdStart`. */

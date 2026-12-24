@@ -46,7 +46,7 @@ export const SONNENNAEHE: Drehbuch = {
       nach: { ziel: 'earth', radien: 5, azGrad: 120, elGrad: 12, bezug: 'sonne' },
       sprechtext: {
         de: 'Mitten im Winter ist uns die Sonne so nah wie sonst nie im Jahr.',
-        en: 'In midwinter, the Sun is as close as it ever gets.',
+        en: 'In midwinter, the Sun is at its closest all year.',
       },
       bildtexte: [titel(0, 7, '3. Januar 2027', '3 January 2027'), zweite(zeile(0, 7, 'Erde in Sonnennähe', 'Earth closest to the Sun'))],
     }),
@@ -106,13 +106,15 @@ interface NachtAngaben {
   id: string; dauer: number;
   /** Tage seit dem 7. Januar 1610 und Tage je Sekunde. */
   tag: number; rate?: number; startSek?: number; einblendung?: Einblendung;
+  /** Vergrößerung am Anfang und am Ende. */
+  zoom?: readonly [number, number];
   sprechtext: Text; aussprache?: Partial<Text>; bildtexte: Bildtext[];
 }
 
-function nacht({ tag, rate = 0, startSek = ENG_SEK, ...rest }: NachtAngaben): Einstellung {
+function nacht({ tag, rate = 0, startSek = ENG_SEK, zoom = [1, 1], ...rest }: NachtAngaben): Einstellung {
   return {
     ...rest, art: 'szene', jdStart: JD_GALILEI + tag, tageJeSekunde: rate, preset: 'realistisch',
-    anzeige: { labels: false, markers: true }, szene: { id: 'galilei-1610', seed: 1, startSek }, quellen: [],
+    anzeige: { labels: false, markers: true }, szene: { id: 'galilei-1610', seed: 1, startSek, zoom }, quellen: [],
   };
 }
 
@@ -154,17 +156,17 @@ export const GALILEI: Drehbuch = {
       bildtexte: [titel(0, 8, '8. Januar 1610', '8 January 1610'), ...notiz(8, '○  ✶  ✶  ✶')],
     }),
     nacht({
-      id: 'nacht-10', dauer: 6.5, tag: 3,
+      id: 'nacht-10', dauer: 6.5, tag: 3, zoom: [1.25, 1.25],
       sprechtext: { de: 'Zwei Nächte später sind es nur noch zwei, beide links.', en: 'Two nights later there are only two, both on the left.' },
       bildtexte: [titel(0, 6.5, '10. Januar 1610', '10 January 1610'), ...notiz(6.5, '✶   ✶  ○')],
     }),
     nacht({
-      id: 'umlauf', dauer: 7, tag: 3, rate: 3 / 7,
+      id: 'umlauf', dauer: 7, tag: 3, rate: 3 / 7, zoom: [1.25, 3],
       sprechtext: { de: 'Da begreift er: Das sind keine Sterne. Sie kreisen um den Jupiter.', en: 'Then he understands: these are not stars. They orbit Jupiter.' },
       bildtexte: [],
     }),
     nacht({
-      id: 'nacht-13', dauer: 9, tag: 6, einblendung: 'monde',
+      id: 'nacht-13', dauer: 9, tag: 6, zoom: [3, 3], einblendung: 'monde',
       sprechtext: {
         de: 'Am 13. Januar sieht er erstmals alle vier: Io, Europa, Ganymed und Kallisto.',
         en: 'On 13 January he sees all four for the first time: Io, Europa, Ganymede and Callisto.',
@@ -176,7 +178,7 @@ export const GALILEI: Drehbuch = {
       bildtexte: [titel(0, 9, '13. Januar 1610', '13 January 1610'), ...notiz(9, '✶  ○  ✶ ✶ ✶')],
     }),
     nacht({
-      id: 'schluss', dauer: 6.5, tag: 6, rate: 0.28,
+      id: 'schluss', dauer: 6.5, tag: 6, rate: 0.1, zoom: [3, 1.8],
       sprechtext: { de: 'Nicht alles dreht sich um die Erde. Sehen Sie selbst.', en: 'Not everything revolves around Earth. See for yourself.' },
       bildtexte: [titel(0, 6.5, 'Nicht alles dreht\nsich um die Erde', 'Not everything\norbits Earth'), zeile(0, 6.5, 'orrery3d.de', 'orrery3d.de', 'unten')],
     }),

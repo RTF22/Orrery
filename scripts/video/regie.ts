@@ -25,6 +25,8 @@ export interface BildZustand {
   cinema: Record<string, unknown>;
   /** Faktor für die Albedo der Gürtelpunkte (nur im Video gedämpft). */
   guertelFaktor: number;
+  /** Vergrößerung des Kamerabilds (Art `szene`), sonst 1. */
+  zoom: number;
   /** Art `boden`: Bodenansicht der Sonnenfinsternis samt Ort. */
   boden?: { ort: BodenAngaben['ort']; ereignis: EreignisZustand; glut: number };
 }
@@ -229,6 +231,7 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     ui: { hidden: !oberflaecheSichtbar(e, lokal) },
     cinema: { running: false, shuffle: false },
     guertelFaktor: GUERTEL_FAKTOR,
+    zoom: 1,
   };
 
   if (e.art === 'boden') {
@@ -242,6 +245,7 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     if (nummer < 0) throw new Error(`Unbekannte Szene: ${e.szene.id}`);
     z.camera = { mode: 'cinema' };
     z.cinema = { running: false, shuffle: false, seed: e.szene.seed, nummer, elapsedSec: e.szene.startSek + lokal };
+    if (e.szene.zoom) z.zoom = geometrisch(e.szene.zoom[0], e.szene.zoom[1], glatt(lokal / e.dauer));
   } else if (e.art === 'himmel') {
     if (!e.himmel) throw new Error(`Einstellung ${e.id}: Himmel fehlt`);
     const mitte = e.jdStart + e.tageJeSekunde * e.dauer / 2;
@@ -266,6 +270,11 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
 
 /** Schreibt den Bildzustand in den Store. */
 export function wendeAn(z: BildZustand): void {
+  const kamera = (globalThis as { kamera?: { zoom: number; updateProjectionMatrix(): void } }).kamera;
+  if (kamera && kamera.zoom !== z.zoom) {
+    kamera.zoom = z.zoom;
+    kamera.updateProjectionMatrix();
+  }
   const st = useStore.getState();
   st.setCinema(z.cinema as never);
   st.setTime(z.time);
