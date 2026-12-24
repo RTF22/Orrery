@@ -20,7 +20,7 @@ import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts
 import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
 import { formatFuer } from './format.ts';
 import type { Fassung, Format } from './format.ts';
-import { ausgabeName, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer as wurzelNach } from './hilfen.ts';
+import { ausgabeName, mitSprache, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer as wurzelNach } from './hilfen.ts';
 import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
@@ -209,14 +209,15 @@ interface Ergebnis { clips: ClipInfo[]; bilder: number; renderMs: number; warnun
 
 /**
  * Rendert die Einstellungen von `buch` (Ausschnitt des Drehbuchs `schluessel` aus
- * DREHBUECHER) in einer eigenen Browsersitzung zu Clips unter `wurzel/<ordner>/`.
+ * DREHBUECHER) in einer eigenen Browsersitzung zu Clips unter `wurzel/<ordnerName>[-<sprache>]/`.
  */
 async function rendereEinstellungen(
-  schluessel: string, ordner: string, buch: Drehbuch, versatz: number, bis: number | undefined, wurzel: string,
+  schluessel: string, ordnerName: string, buch: Drehbuch, versatz: number, bis: number | undefined, wurzel: string,
   fmt: Format, sprache: Sprache = 'de',
 ): Promise<Ergebnis> {
   const original = DREHBUECHER[schluessel]!;
   const starts = startzeiten(buch);
+  const ordner = mitSprache(ordnerName, sprache);
   const bilderOrdner = join(wurzel, ordner);
   rmSync(bilderOrdner, { recursive: true, force: true });
   mkdirSync(join(bilderOrdner, 'clips'), { recursive: true });
@@ -354,13 +355,14 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   const teil = async (schluessel: string, buch: Drehbuch, f: Format): Promise<string> => {
     const r = await rendereEinstellungen(schluessel, schluessel, { ...buch, einstellungen: buch.einstellungen.map((e, i) => (i === 0 ? { ...e, uebergang: 'schnitt' as const } : e)) }, 0, undefined, wurzel, f, o.sprache);
     bilder += r.bilder; renderMs += r.renderMs; warnungen.push(...r.warnungen);
-    const datei = `${schluessel}.mp4`;
+    const datei = `${mitSprache(schluessel, o.sprache)}.mp4`;
     await fuehreFfmpegAus(argsVerbinden({ clips: r.clips, aus: datei, fps: f.fps, fassung: o.fassung === 'ende' ? 'ende' : undefined }), wurzel);
     return datei;
   };
+  const dateiGestapelt = `${mitSprache('short-b-gestapelt', o.sprache)}.mp4`;
   const dateiOben = await teil('short-b-oben', oben, fOben);
   const dateiUnten = await teil('short-b-unten', unten, fUnten);
-  await fuehreFfmpegAus(argsStapeln(dateiOben, dateiUnten, 'short-b-gestapelt.mp4', o.fassung), wurzel);
+  await fuehreFfmpegAus(argsStapeln(dateiOben, dateiUnten, dateiGestapelt, o.fassung), wurzel);
 
   // Schluss in 540×960 aus der Einstellung von short-a (eigene Sitzung in voller Höhe).
   const rs = await rendereEinstellungen('short-a', 'short-b-schluss', { ...a, einstellungen: [{ ...schluss, uebergang: 'schnitt' }] }, 0, undefined, wurzel, fSchluss, o.sprache);
@@ -371,7 +373,7 @@ async function rendereGestapelt(o: Optionen): Promise<void> {
   const assDatei = schreibeTexte(wurzel, 'short-b', gesamt, o.sprache, fGesamt);
   const ausDatei = ausgabeName('short-b', o.sprache);
   const clips: ClipInfo[] = [
-    { datei: 'short-b-gestapelt.mp4', dauer: oben.einstellungen.reduce((s, e) => s + e.dauer, 0), uebergang: 'schnitt' },
+    { datei: dateiGestapelt, dauer: oben.einstellungen.reduce((s, e) => s + e.dauer, 0), uebergang: 'schnitt' },
     ...rs.clips,
   ];
   await fuehreFfmpegAus(argsVerbinden({ clips, ass: assDatei, aus: ausDatei, fps: fGesamt.fps, fassung: o.fassung }), wurzel);

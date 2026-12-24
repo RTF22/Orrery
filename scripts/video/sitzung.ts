@@ -55,6 +55,12 @@ const MELDUNGEN = '[aria-live], [role=status], [role=alert]';
 /** Anfang des Lupenhinweises (`himmel.groessenUeberhoeht` in de.ts und en.ts). */
 const LUPENHINWEIS = ['Größen überhöht (', 'Sizes exaggerated ('];
 
+/**
+ * Lage der Chrome-Fenster: linker Monitor, die Sprachen nebeneinander. Fehlt dort ein Monitor, holt
+ * Chrome das Fenster selbst ins Bild. Andere Lage über ORRERY_FENSTER, z. B. `40,40`.
+ */
+const fensterLage = (sprache?: Sprache): string => process.env['ORRERY_FENSTER'] ?? (sprache === 'en' ? '-1800,40' : '-2500,40');
+
 export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
   const basisUrl = o.basisUrl ?? STANDARD_BASIS_URL;
   try {
@@ -63,7 +69,7 @@ export async function oeffneSitzung(o: SitzungsOptionen): Promise<Sitzung> {
     throw new Error(`Entwicklungsserver unter ${basisUrl} nicht erreichbar – bitte \`npm run dev\` starten.`);
   }
   // Stumm: Die App spielt sonst während der ganzen Aufnahme ihre Musik.
-  const browser: Browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--mute-audio'] });
+  const browser: Browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--mute-audio', `--window-position=${fensterLage(o.sprache)}`] });
   try {
     return await baueSitzung(browser, o, basisUrl);
   } catch (f) {

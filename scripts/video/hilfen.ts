@@ -53,6 +53,14 @@ export function pruefePlatz(freiBytes: number, noetigBytes: number): void {
   throw new Error(`Zu wenig Platz auf dem Laufwerk: frei ${gb(freiBytes)}, nötig ${gb(noetigBytes)}.`);
 }
 
+/**
+ * Name einer Zwischendatei oder eines Zwischenordners je Sprache. Ohne die Trennung überschreiben sich
+ * zwei Läufe desselben Drehbuchs in verschiedenen Sprachen gegenseitig die Einzelbilder.
+ */
+export function mitSprache(name: string, sprache: string): string {
+  return sprache === 'de' ? name : `${name}-${sprache}`;
+}
+
 /** Zielordner der Videos: Endfassung `.video/ende`, sonst `.video/runde-<N>`. */
 export function wurzelFuer(fassung: 'entwurf' | 'ende', runde: number): string {
   return join('.video', fassung === 'ende' ? 'ende' : `runde-${runde}`);

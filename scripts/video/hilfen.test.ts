@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { basisPfad, ausgabeName, pruefePlatz, pruefeProjektstamm, pruefeVideoLaenge, uebersetzeStartFehler, wurzelFuer } from './hilfen.ts';
+import { basisPfad, ausgabeName, mitSprache, pruefePlatz, pruefeProjektstamm, pruefeVideoLaenge, uebersetzeStartFehler, wurzelFuer } from './hilfen.ts';
 
 describe('ausgabeName', () => {
   it('Deutsch ohne Bereich bleibt <name>.mp4', () => {
@@ -15,6 +15,13 @@ describe('ausgabeName', () => {
   it('fehlende Grenzen werden Anfang und Ende', () => {
     expect(ausgabeName('x', 'de', undefined, 4)).toBe('x-teil-0-4.mp4');
     expect(ausgabeName('x', 'de', 3, undefined)).toBe('x-teil-3-ende.mp4');
+  });
+});
+
+describe('mitSprache', () => {
+  it('trennt die Zwischenordner der Sprachen', () => {
+    expect(mitSprache('galilei', 'de')).toBe('galilei');
+    expect(mitSprache('galilei', 'en')).toBe('galilei-en');
   });
 });
 
