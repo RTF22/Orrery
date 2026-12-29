@@ -36,11 +36,11 @@ const FAELLE: readonly (readonly [string, string])[] = [
   ['zwischen etwa 430 °C am Tag und −180 °C in der Nacht.',
     'zwischen etwa vierhundertdreißig Grad Celsius am Tag und minus hundertachtzig Grad Celsius in der Nacht.'],
   ['beträgt sie 23,4°.', 'beträgt sie dreiundzwanzig Komma vier Grad.'],
-  ['99,86 % davon', 'neunundneunzig Komma acht sechs Prozent davon.'],
+  ['99,86 % davon', 'Neunundneunzig Komma acht sechs Prozent davon.'],
   ['nur etwa 5 800 K heiß.', 'nur etwa fünftausendachthundert Kelvin heiß.'],
   ['dauert 24 h 37 min,', 'dauert vierundzwanzig Stunden siebenunddreißig Minuten,'],
   ['rund 69 s, das Modell', 'rund neunundsechzig Sekunden, das Modell.'],
-  ['(1674–1731).', '(sechzehnhundertvierundsiebzig bis siebzehnhunderteinunddreißig).'],
+  ['(1674–1731).', '(Sechzehnhundertvierundsiebzig bis siebzehnhunderteinunddreißig).'],
   ['Finsternisse 2026–2035;', 'Finsternisse zweitausendsechsundzwanzig bis zweitausendfünfunddreißig;'],
   ['gut 1000 Kilometer groß', 'gut tausend Kilometer groß.'],
   ['Am 14. Januar 2005 und am 1. Januar 1801.', 'Am vierzehnten Januar zweitausendfünf und am ersten Januar achtzehnhunderteins.'],
@@ -50,17 +50,37 @@ const FAELLE: readonly (readonly [string, string])[] = [
   ['400-mal so groß, 84-jährigen, das 2,6-Fache', 'vierhundertmal so groß, vierundachtzigjährigen, das zwei Komma sechsfache.'],
   ['nur 1/81 ihrer Masse.', 'nur ein Einundachtzigstel ihrer Masse.'],
   ['den 2030er Jahren', 'den zweitausenddreißiger Jahren.'],
-  ['L4 und L5, Epoche J2000, Klasse G2), Voyager-2-Bildern', 'L vier und L fünf, Epoche J zweitausend, Klasse G zwei), Voyager-Zwei-Bildern.'],
+  ['L4 und L5, Epoche J2000, Klasse G2), Voyager-2-Bildern', 'El vier und El fünf, Epoche Jott zweitausend, Klasse Geh zwei), Voyager-Zwei-Bildern.'],
   ['(VSOP87, Meeus, Kapitel 47);', '(V S O P siebenundachtzig, Meeus, Kapitel siebenundvierzig);'],
-  ['nach E = mc² in Strahlung', 'nach E gleich m c Quadrat in Strahlung.'],
-  ['T² ∝ a³,', 'T Quadrat ist proportional zu a hoch drei,'],
-  ['M = E − e · sin E mit e ≈ 0,21', 'M gleich E minus e mal Sinus E mit e ungefähr null Komma zwei eins.'],
-  ['M = L − ϖ und Ω', 'M gleich L minus Varpi und Omega.'],
-  ['(IAU), JPL, NSSDC, UTC, TT, NASA, ESA', '(I A U), J P L, N S S D C, U T C, T T, NASA, ESA.'],
+  ['nach E = mc² in Strahlung', 'nach Eh gleich em zeh Quadrat in Strahlung.'],
+  ['T² ∝ a³,', 'Te Quadrat ist proportional zu Ah hoch drei,'],
+  ['M = E − e · sin E mit e ≈ 0,21', 'Em gleich groß Eh minus die Exzentrizität mal Sinus von groß Eh mit Exzentrizität ungefähr null Komma zwei eins.'],
+  ['M = L − ϖ und Ω', 'Em gleich El minus die Länge des Perihels und Omega.'],
+  ['(IAU), JPL, NSSDC, UTC, TT, NASA, ESA', '(Ih Ah Uh), J P L, N S S D C, Uh Te Zeh, Te Te, NASA, ESA.'],
   ['z. B. bzw. d. h. ca.', 'zum Beispiel beziehungsweise das heißt circa.'],
   ['als der Poldurchmesser.', 'als der Pol-Durchmesser.'],
   ['Ole Rømer, Hiʻiaka, die Sonde MESSENGER', 'Ole Römer, Hiiaka, die Sonde Messenger.'],
+  ['aus genaueren Reihen (Grenzen des Modells).', 'aus genaueren Reihen.'],
+  ['in London (Sammlungsobjekt). Er heißt Tellurium (Wikipedia).', 'in London. Er heißt Tellurium.'],
+  ['eine Achsneigung von 0° (Grenzen des Modells). Überblick', 'eine Achsneigung von null Grad. Überblick.'],
+  ['Länge des Perihels ϖ: die Richtung', 'Länge des Perihels, geschwungenes Pi: die Richtung.'],
+  ['nach der exzentrischen Anomalie E auf.', 'nach der exzentrischen Anomalie groß Eh auf.'],
+  ['Exzentrizität e: wie, Inklination i: die, Halbachse a: die, Länge L: wo',
+    'Exzentrizität Eh: wie, Inklination Ih: die, Halbachse Ah: die, Länge El: wo.'],
+  ['Pluto mit i ≈ 17°.', 'Pluto mit Neigung ungefähr siebzehn Grad.'],
+  ['Unterschied 2026 rund 69 s,', 'Unterschied im Jahr zweitausendsechsundzwanzig rund neunundsechzig Sekunden,'],
+  ['Zu Ende. 2005 entdeckte Cassini', 'Zu Ende. Zweitausendfünf entdeckte Cassini.'],
+  ['1676 schloss er', 'Sechzehnhundertsechsundsiebzig schloss er.'],
+  ['Wie genau ist Orrery? Rowleys Orrery, der Earl of Orrery.',
+    'Wie genau ist Orrerie? Rowleys Orrerie, der Earl of Orrery.'],
+  ['Urbain Le Verrier und Le Verrier, die Polrichtung',
+    'Ürbän Lö Werrjeh und Lö Werrjeh, die Pol-Richtung.'],
+  ['„Ereignisse“ (Taste K) oder Taste G.', '„Ereignisse“ (Taste Ka) oder Taste Geh.'],
+  ['Rand des B-Rings, der F-Ring und der E-Ring.', 'Rand des Be-Rings, der Eff-Ring und der Eh-Ring.'],
 ];
+
+/** Was die Sprechfassung als Verweis weglässt; alles andere bleibt hörbar. */
+const WEGGELASSEN = ['(Grenzen des Modells)', '(Sammlungsobjekt)', '(Wikipedia)'];
 
 describe('Sprechfassung', () => {
   it.each(FAELLE)('%s', (text, gesprochen) => expect(sprechfassung(text)).toBe(gesprochen));
@@ -92,12 +112,13 @@ describe('alle deutschen Wissensseiten', () => {
 
   it('behält jedes Wort, das keine Regel berührt, in seiner Reihenfolge', () => {
     // Wörter, die eine Regel ersetzt oder umschreibt.
-    const beruehrt = /^(km|cm|m|h|min|s|K|g|AE|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|sin|mc|a|T|C|mal|Ω|ϖ|jährigen|Fache|er|J|G|L|[Pp]ol\p{L}+)$/u;
+    const beruehrt = /^(km|cm|m|h|min|s|K|g|AE|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|sin|mc|a|e|i|E|M|L|T|B|F|C|Orrery|Urbain|Le|Verrier|mal|Ω|ϖ|jährigen|Fache|er|J|G|L|[Pp]ol\p{L}+)$/u;
     for (const { name, bloecke } of seiten) {
       for (const { text } of bloecke) {
         const gesprochen = sprechfassung(text).toLowerCase().match(/\p{L}+/gu)!;
+        const zuHoeren = WEGGELASSEN.reduce((rest, verweis) => rest.replaceAll(verweis, ''), text);
         let stelle = 0;
-        for (const wort of text.match(/\p{L}+/gu) ?? []) {
+        for (const wort of zuHoeren.match(/\p{L}+/gu) ?? []) {
           if (beruehrt.test(wort)) continue;
           stelle = gesprochen.indexOf(wort.toLowerCase(), stelle) + 1;
           expect(stelle, `${name}: „${wort}“ in ${text}`).toBeGreaterThan(0);

@@ -6,6 +6,17 @@
 import type { Sprache } from '../doku-bauen.ts';
 import { dezimal, jahreszahl, ordnungszahlEn, zahlwort } from './zahlwort.ts';
 
+/** Deutsche Lautnamen, damit die Stimme einzelne Buchstaben nicht englisch spricht. */
+const LAUTNAMEN: Readonly<Record<string, string>> = {
+  A: 'Ah', B: 'Be', C: 'Zeh', D: 'De', E: 'Eh', F: 'Eff', G: 'Geh', H: 'Ha', I: 'Ih', J: 'Jott', K: 'Ka', L: 'El',
+  M: 'Em', N: 'En', O: 'Oh', P: 'Pe', Q: 'Ku', R: 'Err', S: 'Ess', T: 'Te', U: 'Uh', V: 'Vau', W: 'We', X: 'Ix',
+  Y: 'Ypsilon', Z: 'Zett',
+};
+const lautname = (buchstabe: string): string => LAUTNAMEN[buchstabe.toUpperCase()]!;
+
+/** Verweise in Klammern sind auf der Seite Links; beim Hören nützen sie nichts. */
+const VERWEISE = / ?\((?:Grenzen des Modells|Sammlungsobjekt|Wikipedia)\)/g;
+
 /** Schreibweisen, die die Stimme richtig spricht. Reihenfolge zählt. */
 export const AUSSPRACHE: readonly (readonly [RegExp, string])[] = [
   // Ohne Bindestrich spricht die Stimme das o in „Pol“ kurz.
@@ -14,6 +25,13 @@ export const AUSSPRACHE: readonly (readonly [RegExp, string])[] = [
   [/\bPolkappe/g, 'Pol-Kappe'],
   [/\bPolbewegung/g, 'Pol-Bewegung'],
   [/\bpolnah/g, 'pol-nah'],
+  [/\bPolrichtung/g, 'Pol-Richtung'],
+  // Im Titel des Earls bleibt der Name englisch.
+  [/(?<!Earl of )\bOrrery\b/g, 'Orrerie'],
+  [/\bUrbain Le Verrier\b/g, 'Ürbän Lö Werrjeh'],
+  [/\bLe Verrier\b/g, 'Lö Werrjeh'],
+  // Sonst verschmelzen Jahreszahl und Sekundenwert.
+  [/\bUnterschied (?=\d{4} rund)/g, 'Unterschied im Jahr '],
   [/\bRømer\b/g, 'Römer'],
   [/Hiʻiaka/g, 'Hiiaka'],
   [/\bMESSENGER\b/g, 'Messenger'],
@@ -24,8 +42,11 @@ const ABKUERZUNGEN: readonly (readonly [RegExp, string])[] = [
   [/\bd\. ?h\./g, 'das heißt'],
   [/\bbzw\./g, 'beziehungsweise'],
   [/\bca\./g, 'circa'],
-  // Buchstabennamen einzeln; NASA und ESA sind Wörter und bleiben.
-  [/\b(IAU|JPL|NSSDC|PDS|UTC|TT)\b/g, '$&'],
+  // Englische Eigennamen klingen englisch; NASA und ESA sind Wörter und bleiben.
+  [/\b(JPL|NSSDC|PDS)\b/g, '$&'],
+  [/\bIAU\b/g, 'Ih Ah Uh'],
+  [/\bUTC\b/g, 'Uh Te Zeh'],
+  [/\bTT\b/g, 'Te Te'],
 ];
 
 const buchstabieren = (wort: string): string => [...wort].join(' ');
@@ -33,19 +54,33 @@ const buchstabieren = (wort: string): string => [...wort].join(' ');
 /** Formelzeichen aus den Bahnelementen und der Sonnenseite. */
 const FORMELN: readonly (readonly [RegExp, string])[] = [
   [/\bVSOP(?=\d)/g, 'V S O P '],
-  [/\bmc²/g, 'm c Quadrat'],
+  [/\bmc²/g, 'em zeh Quadrat'],
   [/²/g, ' Quadrat'],
   [/\ba³/g, 'a hoch drei'],
   [/∝/g, 'ist proportional zu'],
+  // Groß und klein E klingen gleich; die Keplergleichung nennt deshalb, was gemeint ist.
+  [/= E − e · sin E\b/g, '= groß E − die Exzentrizität · sin von groß E'],
+  [/\bAnomalie E\b/g, 'Anomalie groß E'],
+  [/\be ≈/g, 'Exzentrizität ungefähr'],
+  [/\bi ≈/g, 'Neigung ungefähr'],
   [/≈/g, 'ungefähr'],
   [/=/g, 'gleich'],
   [/·/g, 'mal'],
   [/×/g, 'mal'],
   [/\bsin\b/g, 'Sinus'],
-  [/ϖ/g, 'Varpi'],
+  [/\bLänge des Perihels ϖ/g, 'Länge des Perihels, geschwungenes Pi'],
+  [/ϖ/g, 'die Länge des Perihels'],
   [/Ω/g, 'Omega'],
   [/ − /g, ' minus '],
   [/−(?=\d)/g, 'minus '],
+];
+
+/** Einzelne Buchstaben: Tasten, Saturnringe und Formelzeichen („m“ und „s“ sind Einheiten). */
+const BUCHSTABEN: readonly (readonly [RegExp, (treffer: string, buchstabe: string) => string])[] = [
+  [/\bTaste ([A-Z])(?![\p{L}\d])/gu, (_a, b) => `Taste ${lautname(b)}`],
+  [/\b([A-Z])(?=-Ring)/g, (_a, b) => lautname(b)],
+  // Nicht in buchstabierten Abkürzungen („J P L“).
+  [/(?<![\p{L}\d]|\b\p{Lu} )([EMLTaei])(?![\p{L}\d])/gu, (_a, b) => lautname(b)],
 ];
 
 /** Eine Zahl, wie sie im Text steht: Tausender mit Leerzeichen, Nachkommastellen mit Komma. */
@@ -129,7 +164,7 @@ function verbindungen(text: string): string {
       (s === undefined ? `${gross(zahlwort(Number(g)))}fache` : `${dezimal(Number(g), s)}fache`))
     .replace(/\bVoyager-(\d)-/g, (_a, n: string) => `Voyager-${gross(zahlwort(Number(n)))}-`)
     .replace(/\b(\d{4})er\b/g, (_a, n: string) => `${jahreszahl(Number(n))}er`)
-    .replace(/\b([JGL])(\d+)\b/g, (_a, b: string, n: string) => `${b} ${zahlwort(Number(n))}`)
+    .replace(/\b([JGL])(\d+)\b/g, (_a, b: string, n: string) => `${lautname(b)} ${zahlwort(Number(n))}`)
     .replace(/\b1\/(\d+)\b/g, (_a, n: string) => `ein ${gross(zahlwort(Number(n)))}${Number(n) < 20 ? 'tel' : 'stel'}`)
     .replace(new RegExp(`\\b(\\d{1,2})\\. (?=(?:${MONATE})\\b)`, 'g'), (_a, n: string) => `${ordnungszahlEn(Number(n))} `)
     .replace(/(\d) ?– ?(?=\d)/g, '$1 bis ');
@@ -141,11 +176,12 @@ function zahlen(text: string): string {
     new RegExp(ZAHL, 'g'),
     (z: string, stelle: number, ganz: string) => {
       const [g, s] = z.split(',') as [string, string?];
-      if (s !== undefined) return dezimal(ganzzahl(g), s);
-      const n = ganzzahl(z);
+      const n = ganzzahl(g);
       const mass = /^ (?:(?:bis|und) \d[\d ]* )?(?:Kilometern?|Zentimetern?|Metern?|Jahren?|Tagen?)(?!\p{L})/u
         .test(ganz.slice(stelle + z.length));
-      return /^\d{4}$/.test(z) && !mass ? jahreszahl(n) : zahlwort(n);
+      const wort = s !== undefined ? dezimal(n, s) : /^\d{4}$/.test(z) && !mass ? jahreszahl(n) : zahlwort(n);
+      // Am Satzanfang groß; nur dort trennt auch satzTeile.
+      return /(?:^|[.!?][“”")]? )[„(]?$/.test(ganz.slice(0, stelle)) ? gross(wort) : wort;
     },
   );
 }
@@ -153,11 +189,12 @@ function zahlen(text: string): string {
 /** Bisher gibt es nur die deutschen Regeln. */
 export function sprechfassung(text: string, sprache: Sprache = 'de'): string {
   if (sprache !== 'de') throw new Error('Die englische Sprechfassung gibt es noch nicht.');
-  let t = text.replace(/\s+/g, ' ').trim();
+  let t = text.replace(/\s+/g, ' ').trim().replace(VERWEISE, '');
   for (const [muster, ersatz] of [...AUSSPRACHE, ...ABKUERZUNGEN]) {
     t = ersatz === '$&' ? t.replace(muster, buchstabieren) : t.replace(muster, ersatz);
   }
   for (const [muster, ersatz] of FORMELN) t = t.replace(muster, ersatz);
+  for (const [muster, ersatz] of BUCHSTABEN) t = t.replace(muster, ersatz);
   t = zahlen(verbindungen(einheiten(t)));
   // Ein gerades Zeichen als Schlusszeichen kommt in den Texten vor.
   t = t.replace(/"/g, '“').replace(/ {2,}/g, ' ');
