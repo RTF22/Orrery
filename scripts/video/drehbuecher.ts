@@ -3,12 +3,15 @@
  * Langfassung einzeln.
  */
 import type { Drehbuch } from './drehbuch.ts';
+import { FRAGE_SHORTS } from './drehbuch-fragen.ts';
 import { LANG, SCHLUSS_B } from './drehbuch-lang.ts';
 import { GALILEI, SONNENNAEHE } from './drehbuch-januar.ts';
 import { SOFI_RING, SOFI_TOTAL } from './drehbuch-sofi.ts';
 import { SHORT_A, SHORT_B_OBEN, SHORT_B_UNTEN } from './drehbuch-short.ts';
+import { WISSEN } from './drehbuch-wissen.ts';
 
 export const DREHBUECHER: Record<string, Drehbuch> = {
+  ...FRAGE_SHORTS,
   'galilei': GALILEI,
   'lang': LANG,
   'schluss-b': SCHLUSS_B,
@@ -18,6 +21,7 @@ export const DREHBUECHER: Record<string, Drehbuch> = {
   'sofi-ring': SOFI_RING,
   'sofi-total': SOFI_TOTAL,
   'sonnennaehe': SONNENNAEHE,
+  'wissen': WISSEN,
 };
 
 /** Short B als ein Drehbuch für Texte und Ton: Einstellungen von `short-b-oben`, dann der Schluss aus `short-a`; 540×960. */

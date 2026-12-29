@@ -74,6 +74,10 @@ describe('deeplinkFuer', () => {
     expect(link).toBe(`https://orrery3d.de/#scene=${e.szene!.id}&lang=de`);
     expect(fragment(link)!.szeneId).toBe(e.szene!.id);
   });
+  it('Webseite: Adresse der Wissensseite', () => {
+    const e: Einstellung = { ...eins('station-venus'), art: 'webseite', webseite: { pfad: { de: 'de/mond/', en: 'en/moon/' }, breite: 1280, weg: [] } };
+    expect(deeplinkFuer(e, 'en')).toBe('https://orrery3d.de/wissen/en/moon/');
+  });
   it('Schluss: kein Link', () => {
     expect(deeplinkFuer(eins('schluss'), 'de')).toBeNull();
   });

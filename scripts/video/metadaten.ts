@@ -46,9 +46,10 @@ export function kapitelAus(d: Drehbuch, sprache: Sprache): string {
   return zeilen.join('\n');
 }
 
-/** Link auf die Szene: Kamera und Himmel über Datum und Körper, Szene über ihre Kennung, Schluss ohne Link. */
+/** Link auf die Szene: Kamera und Himmel über Datum und Körper, Szene über ihre Kennung, Webseite über ihre Adresse, Schluss ohne Link. */
 export function deeplinkFuer(e: Einstellung, sprache: Sprache): string | null {
   if (e.art === 'schluss') return null;
+  if (e.art === 'webseite') return e.webseite ? `${ADRESSE}wissen/${e.webseite.pfad[sprache]}` : null;
   if (e.art === 'szene') return e.szene ? `${ADRESSE}#scene=${e.szene.id}&lang=${sprache}` : null;
   const ziel = e.art === 'himmel' ? e.himmel?.ziel : e.punkte?.[0]?.ziel;
   if (!ziel) return null;

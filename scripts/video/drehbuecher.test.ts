@@ -22,8 +22,10 @@ const JD_SUCHE_OPPOSITION = 2461336.0;
 /** Bildtexte, die Daten der Einstellung selbst nennen und keine Quelle brauchen. */
 const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d.de'];
 
+/** Videos zu den Wissensseiten: Texte und Dauern prüft drehbuch-fragen.test.ts an den Wissensseiten und Aufnahmen. */
+const FRAGEN = ['frage-mond', 'frage-io', 'frage-jahreszeiten', 'frage-ringe', 'frage-pluto'];
 /** Hochformat-Shorts, deren Zahlen drehbuch-sofi.test.ts und drehbuch-januar.test.ts mit der Simulation nachrechnen. */
-const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe'];
+const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', ...FRAGEN];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
@@ -66,7 +68,7 @@ function ziel(e: Einstellung): string {
 
 describe('Drehbücher: Schlüssel', () => {
   it('enthält alle Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual(['galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe']);
+    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, 'wissen', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
   });
   it('Schlussbild: eine Einstellung mit Oberfläche, Variante B, Versatz wandert um 10°', () => {
     const e = DREHBUECHER['schluss-b']!.einstellungen;
@@ -91,7 +93,7 @@ describe('Drehbücher: Sprechtext', () => {
     it(`Zahlen (${sprache}) stehen in den Quellen`, () => {
       const fehler: string[] = [];
       for (const [id, d] of alle()) {
-        if (EIGENE_PRUEFUNG.includes(id)) continue;
+        if (EIGENE_PRUEFUNG.includes(id) || id === 'wissen') continue;
         for (const e of d.einstellungen) {
           const quelle = quelltext(e, sprache);
           for (const z of zahlen(e.sprechtext[sprache])) if (!kommtVor(z, quelle)) fehler.push(`${id}/${e.id}: ${z}`);
@@ -119,6 +121,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht für den Sprechtext', () => {
     for (const [id, d] of alle()) {
+      if (FRAGEN.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         for (const s of SPRACHEN) expect(sprechzeit(d, i), `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
       }
@@ -127,6 +130,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
     for (const [id, d] of alle()) {
+      if (FRAGEN.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         expect(sprechzeit(d, i), `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
         expect(sprechzeit(d, i), `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
@@ -372,7 +376,8 @@ describe('Drehbücher: Sprechfassung für die Stimme', () => {
     for (const sprache of SPRACHEN) {
       for (const e of buch.einstellungen.filter((x) => x.sprechtext[sprache] !== '')) {
         const name = `${schluessel}/${e.id}/${sprache}`;
-        it(`${name}: Zahlen und Einheiten ausgeschrieben`, () => {
+        // Die Stimme von den Wissensseiten schreibt Zahlen selbst aus (scripts/vorlesen/sprechfassung.ts).
+        if (!e.seite) it(`${name}: Zahlen und Einheiten ausgeschrieben`, () => {
           const t = sprechfassung(e, sprache);
           expect(t).not.toMatch(/\d/);
           expect(t).not.toMatch(/[°/]/);
@@ -401,9 +406,9 @@ describe('Drehbücher: Sprechfassung für die Stimme', () => {
     expect(lang.einstellungen.find((e) => e.id === 'leitsatz')!.kapitel).toBeUndefined();
   });
 
-  it('nur die Langfassung hat Kapitel', () => {
+  it('nur Langfassung und Hauptvideo zu den Wissensseiten haben Kapitel', () => {
     for (const [schluessel, buch] of alle()) {
-      if (schluessel === 'lang') continue;
+      if (schluessel === 'lang' || schluessel === 'wissen') continue;
       expect(buch.einstellungen.every((e) => e.kapitel === undefined)).toBe(true);
     }
   });

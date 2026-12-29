@@ -154,5 +154,223 @@
   "galilei/schluss": {
     "de": 3.52,
     "en": 3.68
+  },
+  "frage-mond/mond-frage": {
+    "de": 2.7,
+    "en": 2.68
+  },
+  "frage-mond/mond-umlauf": {
+    "de": 8.43,
+    "en": 7
+  },
+  "frage-mond/mond-bremse": {
+    "de": 7.07,
+    "en": 6.11
+  },
+  "frage-mond/mond-andere": {
+    "de": 5.95,
+    "en": 5.98
+  },
+  "frage-io/io-frage": {
+    "de": 3.33,
+    "en": 3.41
+  },
+  "frage-io/io-vulkane": {
+    "de": 11.02,
+    "en": 9.32
+  },
+  "frage-io/io-pizza": {
+    "de": 4.03,
+    "en": 4.03
+  },
+  "frage-io/io-jupiter": {
+    "de": 7.48,
+    "en": 6.4
+  },
+  "frage-jahreszeiten/jahreszeiten-frage": {
+    "de": 2.71,
+    "en": 2.68
+  },
+  "frage-jahreszeiten/jahreszeiten-achse": {
+    "de": 7.69,
+    "en": 6.43
+  },
+  "frage-jahreszeiten/jahreszeiten-juni": {
+    "de": 4.71,
+    "en": 5.12
+  },
+  "frage-jahreszeiten/jahreszeiten-dezember": {
+    "de": 1.22,
+    "en": 1.19
+  },
+  "frage-ringe/ringe-frage": {
+    "de": 3.4,
+    "en": 2.45
+  },
+  "frage-ringe/ringe-brocken": {
+    "de": 5.66,
+    "en": 5.76
+  },
+  "frage-ringe/ringe-saturn": {
+    "de": 9.79,
+    "en": 11.05
+  },
+  "frage-ringe/ringe-andere": {
+    "de": 3.71,
+    "en": 4.17
+  },
+  "frage-ringe/ringe-flug": {
+    "de": 3.24,
+    "en": 3.27
+  },
+  "frage-pluto/pluto-frage": {
+    "de": 1.97,
+    "en": 2.11
+  },
+  "frage-pluto/pluto-rund": {
+    "de": 5.16,
+    "en": 4.62
+  },
+  "frage-pluto/pluto-brocken": {
+    "de": 4.8,
+    "en": 4.35
+  },
+  "frage-pluto/pluto-fuenf": {
+    "de": 6.92,
+    "en": 7.29
+  },
+  "frage-pluto/pluto-seit": {
+    "de": 5.37,
+    "en": 4.74
+  },
+  "fuenf-fragen/mond-frage": {
+    "de": 2.7
+  },
+  "fuenf-fragen/mond-umlauf": {
+    "de": 8.43
+  },
+  "fuenf-fragen/mond-bremse": {
+    "de": 7.07
+  },
+  "fuenf-fragen/mond-andere": {
+    "de": 5.95
+  },
+  "fuenf-fragen/io-frage": {
+    "de": 3.33
+  },
+  "fuenf-fragen/io-vulkane": {
+    "de": 11.02
+  },
+  "fuenf-fragen/io-pizza": {
+    "de": 4.03
+  },
+  "fuenf-fragen/io-jupiter": {
+    "de": 7.48
+  },
+  "fuenf-fragen/jahreszeiten-frage": {
+    "de": 2.71
+  },
+  "fuenf-fragen/jahreszeiten-achse": {
+    "de": 7.69
+  },
+  "fuenf-fragen/jahreszeiten-juni": {
+    "de": 4.71
+  },
+  "fuenf-fragen/jahreszeiten-dezember": {
+    "de": 1.22
+  },
+  "fuenf-fragen/ringe-frage": {
+    "de": 3.4
+  },
+  "fuenf-fragen/ringe-brocken": {
+    "de": 5.66
+  },
+  "fuenf-fragen/ringe-saturn": {
+    "de": 9.79
+  },
+  "fuenf-fragen/ringe-andere": {
+    "de": 3.71
+  },
+  "fuenf-fragen/ringe-flug": {
+    "de": 3.24
+  },
+  "fuenf-fragen/pluto-frage": {
+    "de": 1.97
+  },
+  "fuenf-fragen/pluto-rund": {
+    "de": 5.16
+  },
+  "fuenf-fragen/pluto-brocken": {
+    "de": 4.8
+  },
+  "fuenf-fragen/pluto-fuenf": {
+    "de": 6.92
+  },
+  "fuenf-fragen/pluto-seit": {
+    "de": 5.37
+  },
+  "frage-mond/schluss": {
+    "de": 7.46,
+    "en": 6.74
+  },
+  "frage-io/schluss": {
+    "de": 7.46,
+    "en": 6.74
+  },
+  "frage-jahreszeiten/jahreszeiten-uranus": {
+    "de": 4.2,
+    "en": 5.16
+  },
+  "frage-jahreszeiten/schluss": {
+    "de": 7.46,
+    "en": 6.74
+  },
+  "frage-ringe/schluss": {
+    "de": 7.46,
+    "en": 6.74
+  },
+  "frage-pluto/schluss": {
+    "de": 7.46,
+    "en": 6.74
+  },
+  "wissen/mond-frage": {
+    "de": 2.7,
+    "en": 2.68
+  },
+  "wissen/pluto-frage": {
+    "de": 1.97,
+    "en": 2.11
+  },
+  "wissen/uebersicht": {
+    "de": 7.95,
+    "en": 7.52
+  },
+  "wissen/antwort": {
+    "de": 6.7,
+    "en": 6.19
+  },
+  "wissen/anhoeren": {
+    "de": 2.69,
+    "en": 3.15
+  },
+  "wissen/vorlesen": {
+    "de": 8.43,
+    "en": 7
+  },
+  "wissen/sprung": {
+    "de": 3.18,
+    "en": 3.15
+  },
+  "wissen/flug": {
+    "de": 2.7,
+    "en": 2.48
+  },
+  "wissen/sprachen": {
+    "de": 5.03,
+    "en": 4.05
+  },
+  "wissen/einladung": {
+    "de": 4.43,
+    "en": 4.74
   }
 }

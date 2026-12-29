@@ -54,13 +54,32 @@ export interface BodenAngaben {
   uhr?: { name: Record<Sprache, string>; stunden: number; bis?: number };
 }
 
-/** Zeichnung über dem Bild: Sichtlinie Erde → Mars, Erdachse, Namen aller Galileischen Monde oder nur Kallisto. */
-export type Einblendung = 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto';
+/** Zeichnung über dem Bild: Sichtlinie Erde → Mars, Erdachse, Namen aller Galileischen Monde oder nur Kallisto, erdzugewandte Seite des Mondes. */
+export type Einblendung = 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto' | 'mondseite';
+
+/** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
+export interface WebseitenAngaben {
+  /** Adresse unter `wissen/`, z. B. `de/io/`. */
+  pfad: Record<Sprache, string>;
+  /** Breite des Fensters in CSS-Pixeln; unter 600 wie auf dem Handy. */
+  breite: number;
+  /** Die Oberkante des Fensters liegt `versatz` CSS-Pixel unter dem Element `sel` (leer: Seitenanfang). */
+  weg: { t: number; sel: string; versatz: number }[];
+  /** Mauszeiger; `dx`/`dy` sind Anteile des Elements, bei leerem `sel` des Fensters. */
+  zeiger?: { t: number; sel: string; dx: number; dy: number }[];
+  klicks?: { t: number; sel: string }[];
+  /** Vor der Aufnahme geklickt, damit eine Einstellung mitten in der Bedienung beginnt. */
+  vorab?: string[];
+  /** Die Seite liest gerade diesen Abschnitt vor; er beginnt, wenn im Film die Stimme einsetzt. */
+  vorlesenAb?: 2;
+  /** So lange laufen die Animationen der Seite schon, wenn die Einstellung beginnt. */
+  vorlaufSek?: number;
+}
 
 export interface Einstellung {
   id: string;
   dauer: number;
-  art: 'kamera' | 'szene' | 'himmel' | 'schluss' | 'boden';
+  art: 'kamera' | 'szene' | 'himmel' | 'schluss' | 'boden' | 'webseite';
   jdStart: number;
   tageJeSekunde: number;
   preset: 'schaubild' | 'realistisch';
@@ -83,12 +102,16 @@ export interface Einstellung {
   boden?: BodenAngaben;
   /** Art `schluss`; die Variante wertet erst das Zusammensetzen aus. */
   schluss?: { variante: 'A' | 'B' };
+  /** Art `webseite`: Aufnahme einer gebauten Wissensseite (`seitenaufnahme.ts`). */
+  webseite?: WebseitenAngaben;
   einblendung?: Einblendung;
   /** Übergang ZU dieser Einstellung. */
   uebergang?: 'schnitt' | 'blende';
   sprechtext: Record<Sprache, string>;
   /** Text für die Stimme: dieselben Sätze, Zahlen ausgeschrieben; ohne Angabe gilt `sprechtext`. */
   aussprache?: Partial<Record<Sprache, string>>;
+  /** Die Stimme kommt aus der Vorlese-Aufnahme dieser Wissensseite (`seitenton.ts`); `abschnitt` 0 ist die Überschrift, 2 der erste Absatz. */
+  seite?: { name: Record<Sprache, string>; abschnitt: 0 | 2 };
   /** Beginnt hier ein Kapitel der Beschreibung? Titel je Sprache. */
   kapitel?: Record<Sprache, string>;
   bildtexte?: Bildtext[];

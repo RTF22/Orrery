@@ -9,7 +9,7 @@
  * der Sprechtext als Untertiteldatei .video/runde-<N>/<name>-untertitel-<sprache>.srt (nicht im Bild).
  * Sonderfall `short-b`: rendert `short-b-oben` und `short-b-unten`, stapelt sie
  * (540×960) und hängt den Schluss aus `short-a` an; `--von`/`--bis` entfallen dort.
- * Voraussetzung: Entwicklungsserver auf Port 5173 läuft.
+ * Voraussetzung: Entwicklungsserver auf Port 5173 läuft, für Einstellungen der Art `webseite` die Vorschau auf Port 4173.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
 import { formatFuer } from './format.ts';
 import type { Fassung, Format } from './format.ts';
 import { ausgabeName, mitSprache, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer as wurzelNach } from './hilfen.ts';
+import { oeffneSeite } from './seitenaufnahme.ts';
 import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
@@ -265,6 +266,24 @@ async function rendereEinstellungen(
         bilderGesamt += bilder;
         clips.push({ datei: dateiClip, dauer: bilder / fps, uebergang: e.uebergang ?? 'schnitt' });
         console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder (Schlussbild)`);
+        continue;
+      }
+      if (e.art === 'webseite') {
+        // Die Seite passt mit ihrer eigenen Fensterbreite ins Bild; Schrift ist ohne Überabtastung scharf.
+        const breite = e.webseite!.breite;
+        const s = await oeffneSeite(e, sprache, Math.round(breite * fmt.ausgabe.hoehe / fmt.ausgabe.breite), fmt.ausgabe.breite / breite, fmt.aufnahme);
+        const t0 = Date.now();
+        try {
+          for (let i = 0; i < bilder; i++) await s.bild(i / fps, 1000 / fps, join(bilderDir, `${pad(i + 1)}.${ext}`));
+        } finally {
+          await s.schliessen();
+        }
+        renderMs += Date.now() - t0;
+        bilderGesamt += bilder;
+        await fuehreFfmpegAus(argsClip({ bilder: join(ordner, e.id, `%05d.${ext}`), fps, aus: dateiClip, ausgabe: fmt.ausgabe }), wurzel);
+        if (fmt.fassung === 'ende') rmSync(bilderDir, { recursive: true, force: true });
+        clips.push({ datei: dateiClip, dauer: bilder / fps, uebergang: e.uebergang ?? 'schnitt' });
+        console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder (Wissensseite)`);
         continue;
       }
       await sitzung.setzeLeinwand(e.leinwand);

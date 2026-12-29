@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { bodyIndex } from '../../src/data/index';
 import { scaledPositionAt, scaledRadius } from '../../src/sim/scale';
 import { erdAchsenEkliptik } from '../../src/sim/erde';
+import { rotationAt } from '../../src/sim/orbit';
 import type { Vec3 } from '../../src/sim/types';
 import { t } from '../../src/ui/i18n';
 import { worldToRender } from '../../src/render/units';
@@ -127,6 +128,61 @@ function zeichneMonde(ctx: CanvasRenderingContext2D, ids: readonly string[], bre
   ctx.restore();
 }
 
+/** 22.01.2027, 12:14 UTC: Vollmond nahe dem erdnächsten Punkt, die Mitte der Vorderseite zeigt fast genau zur Erde. */
+const JD_MONDSEITE = 2461428.01;
+
+/** Richtung (ekliptikal, Bogenmaß) der Mitte der Mondvorderseite: ab `JD_MONDSEITE` dreht sie sich mit dem Mond der Simulation. */
+export function mondseiteRichtung(jd: number): number {
+  const massstab = dargestellterMassstab(useStore.getState());
+  const mond = scaledPositionAt('moon', bodyIndex, JD_MONDSEITE, massstab);
+  const erde = scaledPositionAt('earth', bodyIndex, JD_MONDSEITE, massstab);
+  const drehung = rotationAt(bodyIndex['moon']!, jd) - rotationAt(bodyIndex['moon']!, JD_MONDSEITE);
+  return Math.atan2(erde.y - mond.y, erde.x - mond.x) + drehung;
+}
+
+/** Mond als Scheibe, halb hell: die goldene Hälfte ist die Seite, die der Simulation nach zur Erde zeigt. */
+function zeichneMondseite(ctx: CanvasRenderingContext2D): void {
+  const jd = letztePose()?.jd;
+  const erde = bildschirmPunkt('earth');
+  const mond = bildschirmPunkt('moon');
+  if (jd === undefined || !erde || !mond) return;
+  const w = mondseiteRichtung(jd);
+  // Weit vor dem Mond gemessen: Nahe Punkte fielen bei diesem Abstand auf dasselbe Pixel.
+  const vorn = bildschirmPunkt('moon', { x: Math.cos(w) * 40, y: Math.sin(w) * 40, z: 0 });
+  if (!vorn) return;
+  const winkel = Math.atan2(vorn.y - mond.y, vorn.x - mond.x);
+  const r = 17;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 214, 102, 0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 6]);
+  ctx.beginPath();
+  ctx.moveTo(mond.x + Math.cos(winkel) * r, mond.y + Math.sin(winkel) * r);
+  ctx.lineTo(erde.x, erde.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(mond.x, mond.y, r, 0, 2 * Math.PI);
+  ctx.fillStyle = '#4a4f5c';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(mond.x, mond.y, r, winkel - Math.PI / 2, winkel + Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = 'rgb(255, 214, 102)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(mond.x, mond.y, r, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.font = '600 20px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(t(bodyIndex['earth']!.info.nameKey), erde.x, erde.y + 14);
+  ctx.restore();
+}
+
 const GALILEISCHE_MONDE = ['io', 'europa', 'ganymede', 'callisto'] as const;
 
 function ebene(): HTMLCanvasElement {
@@ -156,6 +212,7 @@ export function aktualisiereEinblendung(art: Einblendung | null): void {
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
   if (art === 'erdachse') zeichneErdachse(ctx);
+  if (art === 'mondseite') zeichneMondseite(ctx);
   if (art === 'monde') zeichneMonde(ctx, GALILEISCHE_MONDE, window.innerWidth);
   if (art === 'kallisto') zeichneMonde(ctx, ['callisto'], window.innerWidth);
   if (art !== 'sichtlinie') return;
