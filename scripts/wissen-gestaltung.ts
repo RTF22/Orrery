@@ -321,8 +321,8 @@ const HELL_SCHMAL: readonly Regel[] = [
   ['.ansicht', 'inset: 3.9rem 1rem auto; width: auto; height: calc(var(--r) * 1.74 - 1.6rem);'],
   ['.buehne:has(.ansicht) .buehne-text h1', 'margin-top: calc(var(--r) * 1.74 + 1rem);'],
   // Dunkle Schrift braucht ruhigen Grund: Der Titel beginnt unter dem Körper, der Schleier erst dort.
-  [`.buehne:has(${EINZELKOERPER}) .buehne-text h1`, 'margin-top: calc(var(--r) * 2 + .5rem);'],
-  [`.buehne:has(${EINZELKOERPER}) .buehne-bild::after`, 'background: linear-gradient(transparent calc(var(--r) * 2 + 2.6rem), rgb(var(--grund-rgb) / .78) calc(var(--r) * 2 + 4.5rem));'],
+  [`.buehne:has(${EINZELKOERPER}) .buehne-text h1`, 'margin-top: calc(var(--r) * 2 + .5rem + var(--ab));'],
+  [`.buehne:has(${EINZELKOERPER}) .buehne-bild::after`, 'background: linear-gradient(transparent calc(var(--r) * 2 + 2.6rem + var(--ab)), rgb(var(--grund-rgb) / .78) calc(var(--r) * 2 + 4.5rem + var(--ab)));'],
   // Der Ring des Uranus steht fast senkrecht und reicht weiter hinab.
   ['.buehne:has(.kugel[src*="kugel-uranus-"]) .buehne-text h1', 'margin-top: calc(var(--r) * 2.8);'],
   ['.brotkrumen', 'background: var(--grund);'],
@@ -612,10 +612,13 @@ body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1r
 
 @media (max-width: 899px) {
   body.wissen { --r: min(37vw, 26vh); }
-  .buehne-bild::after { background: linear-gradient(transparent calc(var(--r) * 1.2), rgb(var(--grund-rgb) / .72) calc(var(--r) * 2.6)); }
-  .system { --x: 66%; --y: calc(var(--r) + 3.2rem); position: absolute; inset: 0; height: auto; }
+  .buehne-bild::after { background: linear-gradient(transparent calc(var(--r) * 1.2 + var(--ab)), rgb(var(--grund-rgb) / .72) calc(var(--r) * 2.6 + var(--ab))); }
+  /* Ein Begleiter links oben läge unter dem Seitenpfad: Bild und Titel rücken tiefer. */
+  .buehne { --ab: 0rem; }
+  .buehne:has(.mit-begleiter) { --ab: 1.6rem; }
+  .system { --x: 66%; --y: calc(var(--r) + 3.2rem + var(--ab)); position: absolute; inset: 0; height: auto; }
   .buehne-text { min-height: 0; padding-top: 1rem; padding-bottom: 2.5rem; }
-  .buehne-text h1 { margin-top: calc(var(--r) * 1.74); text-shadow: 0 0 18px var(--grund), 0 0 4px var(--grund); }
+  .buehne-text h1 { margin-top: calc(var(--r) * 1.74 + var(--ab)); text-shadow: 0 0 18px var(--grund), 0 0 4px var(--grund); }
   .ansicht { inset: 0 0 auto; width: 100%; height: calc(var(--r) * 2.7); }
   .ansicht img { -webkit-mask: linear-gradient(0deg, transparent, #000 45%); mask: linear-gradient(0deg, transparent, #000 45%); }
   /* Die Gruppe ist höher als ein einzelner Körper: Titel und Verlauf beginnen tiefer. */
