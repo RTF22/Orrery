@@ -276,11 +276,14 @@ function ansichtText({ parameter, wert }: Ansicht, sprache: Sprache): string {
   return `${uebersetzt(`ereignis.art.${e.art}`, sprache)}, ${zeitText(e, sprache).split(',')[0]!}`;
 }
 
-/** Kein `<p>`: Das Vorlesen soll beim Text bleiben (BLOECKE in doku-vorlesen.ts). */
+/**
+ * `data-stumm` an diesem und weiteren Elementen: gehört nicht zum Vorlesetext
+ * (scripts/vorlesen/texte.ts). Kein `<p>`, damit auch die Browserstimme es auslässt.
+ */
 function ansehenHtml(seite: Pick<WissenSeite, 'ansicht' | 'nebenansicht'>, sprache: Sprache, wurzel = WURZEL): string {
   const text = ansichtText(seite.ansicht, sprache);
   const neben = seite.nebenansicht;
-  return `<div class="ansehen">
+  return `<div class="ansehen" data-stumm>
 <a class="ansehen-knopf" href="${maskieren(appLink(seite.ansicht, sprache, wurzel))}">${WOERTER[sprache].ansehen}</a>
 ${text === '' ? '' : `<span class="ansehen-text">${maskieren(text)}</span>\n`}${
   neben === undefined ? '' : `<a href="${maskieren(appLink(neben.ansicht, sprache, wurzel))}">${maskieren(neben.text[sprache])}</a>\n`
@@ -296,7 +299,7 @@ function quellenHtml(seite: WissenSeite, sprache: Sprache): string {
     return `<li><a href="${maskieren(q.url)}" hreflang="${q.sprache}">${maskieren(q.titel[sprache])}</a>${herausgeber}${andere}</li>`;
   });
   if (eintraege.length === 0) return '';
-  return `\n<section class="quellen">\n<h2 id="quellen">${w.quellen}</h2>\n<ul>\n${eintraege.join('\n')}\n</ul>\n</section>`;
+  return `\n<section class="quellen" data-stumm>\n<h2 id="quellen">${w.quellen}</h2>\n<ul>\n${eintraege.join('\n')}\n</ul>\n</section>`;
 }
 
 /** Ein Schritt im Pfad: `href` relativ für den sichtbaren Link, `adresse` absolut für die strukturierten Daten. */
@@ -307,7 +310,7 @@ function brotkrumenHtml(schritte: readonly Schritt[], sprache: Sprache): string 
   const glieder = schritte.map((s, i) => (i === schritte.length - 1
     ? `<span aria-current="page">${maskieren(s.name)}</span>`
     : `<a href="${s.href}">${maskieren(s.name)}</a>`));
-  return `<nav class="brotkrumen" aria-label="${WOERTER[sprache].brotkrumen}">${glieder.join(' › ')}</nav>`;
+  return `<nav class="brotkrumen" data-stumm aria-label="${WOERTER[sprache].brotkrumen}">${glieder.join(' › ')}</nav>`;
 }
 
 function brotkrumenLd(schritte: readonly Schritt[]): object {
@@ -423,7 +426,7 @@ ${bild}
 </div>
 <div class="buehne-text">
 ${text}
-</div>${notiz === '' ? '' : `\n<div class="bildnotiz">${maskieren(notiz)}</div>`}
+</div>${notiz === '' ? '' : `\n<div class="bildnotiz" data-stumm>${maskieren(notiz)}</div>`}
 </div>`;
 }
 
@@ -453,7 +456,7 @@ function leisteHtml(seite: WissenSeite, sprache: Sprache): string {
     const aktuell = s === seite ? ' aria-current="page"' : '';
     return `<li><a href="../${s.slug[sprache]}/"${aktuell}>${bild}${maskieren(kurzname(s, sprache))}</a></li>`;
   });
-  return `<nav class="leiste${istKoerper(seite) ? '' : ' worte'}" aria-label="${WOERTER[sprache].nachbarn}">\n<ul>\n${punkte.join('\n')}\n</ul>\n</nav>\n${LEISTE_SKRIPT}`;
+  return `<nav data-stumm class="leiste${istKoerper(seite) ? '' : ' worte'}" aria-label="${WOERTER[sprache].nachbarn}">\n<ul>\n${punkte.join('\n')}\n</ul>\n</nav>\n${LEISTE_SKRIPT}`;
 }
 
 /** Bildkarte zu einer Wissensseite. `pfad` führt von der Seite zu `wissen/<sprache>/`. */
@@ -473,7 +476,7 @@ function szenenBild(id: string, sprache: Sprache): string {
   const w = WOERTER[sprache];
   const name = uebersetzt(SCENES.find((s) => s.id === id)!.titleKey, sprache);
   const quelle = (b: number): string => `../../bilder/ansicht-${id}-${b}.webp`;
-  return `\n<figure class="szene"><a href="${maskieren(appLink({ parameter: 'scene', wert: id }, sprache))}"><img src="${quelle(1280)}" srcset="${quelle(640)} 640w, ${quelle(1280)} 1280w" sizes="(min-width: 900px) 58rem, 100vw" width="1280" height="720" alt="${maskieren(w.szene(name))}" loading="lazy"><span class="unterschrift"><b>${maskieren(name)}</b> · ${w.szeneAnsehen}</span></a></figure>`;
+  return `\n<figure class="szene" data-stumm><a href="${maskieren(appLink({ parameter: 'scene', wert: id }, sprache))}"><img src="${quelle(1280)}" srcset="${quelle(640)} 640w, ${quelle(1280)} 1280w" sizes="(min-width: 900px) 58rem, 100vw" width="1280" height="720" alt="${maskieren(w.szene(name))}" loading="lazy"><span class="unterschrift"><b>${maskieren(name)}</b> · ${w.szeneAnsehen}</span></a></figure>`;
 }
 
 /** Karten der Seiten, auf die der Text verweist, dazu eigene Monde und der Mutterkörper. */
@@ -486,7 +489,7 @@ function weiterHtml(seite: WissenSeite, sprache: Sprache, verweise: readonly str
   // Erst die Themen, dann die Körper: Die Bildformate mischen sich nicht.
   const karten = [...seiten.filter((s) => !istKoerper(s)), ...seiten.filter(istKoerper)].map((s) => karteHtml(s, sprache, '../'));
   if (karten.length === 0) return '';
-  return `\n<nav class="karten" aria-labelledby="weiter">\n<h2 id="weiter">${WOERTER[sprache].weiter}</h2>\n<ul>\n${karten.join('\n')}\n</ul>\n</nav>`;
+  return `\n<nav class="karten" data-stumm aria-labelledby="weiter">\n<h2 id="weiter">${WOERTER[sprache].weiter}</h2>\n<ul>\n${karten.join('\n')}\n</ul>\n</nav>`;
 }
 
 /** Klasse, Hauch der Körperfarbe im Himmel und Sternenhintergrund. */
@@ -512,9 +515,9 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
   const genauer = quelltext(seite, sprache, 'gymnasium');
   const bloecke = { kurz: parseMarkdown(kurz), genauer: parseMarkdown(genauer) };
   const appWoerter = [...new Set(`${kurz}\n${genauer}`.match(APP_BEZUG) ?? [])];
-  const hinweis = appWoerter.length === 0 ? '' : `\n<p class="hinweis">${maskieren(w.hinweis(appWoerter))}</p>`;
+  const hinweis = appWoerter.length === 0 ? '' : `\n<p class="hinweis" data-stumm>${maskieren(w.hinweis(appWoerter))}</p>`;
   const liste = seite.kennung === 'thema:finsternis'
-    ? `\n<p><a href="${WURZEL}ereignisse/${sprache}/">${w.finsternisListe}</a></p>`
+    ? `\n<p data-stumm><a href="${WURZEL}ereignisse/${sprache}/">${w.finsternisListe}</a></p>`
     : '';
   const { bild, notiz } = buehneHtml(seite, sprache, '../../bilder/');
   const gezeigt = new Set<string>();
@@ -563,7 +566,7 @@ export function uebersichtHtml(sprache: Sprache): string {
     { name: 'Orrery', href: WURZEL_UEBERSICHT, adresse: `${SEITEN_STAMM}/` },
     { name: w.wissen, href: '', adresse: wissenAdresse(sprache) },
   ];
-  const gruppen = WISSEN_GRUPPEN.map((g, i) => `<nav class="karten${i === 0 ? ' themen' : g.seiten.length === 9 ? '' : ' hoch'}" aria-labelledby="gruppe-${i + 1}">
+  const gruppen = WISSEN_GRUPPEN.map((g, i) => `<nav class="karten${i === 0 ? ' themen' : g.seiten.length === 9 ? '' : ' hoch'}" data-stumm aria-labelledby="gruppe-${i + 1}">
 <h2 id="gruppe-${i + 1}">${maskieren(g.titel[sprache])}</h2>
 <ul${i === 0 ? '' : ` style="--n:${SPALTEN[g.seiten.length] ?? g.seiten.length}"`}>
 ${g.seiten.map((s) => karteHtml(s, sprache, '')).join('\n')}
@@ -591,7 +594,7 @@ ${g.seiten.map((s) => karteHtml(s, sprache, '')).join('\n')}
 <p>${maskieren(u.text)}</p>
 ${ansehenHtml({ ansicht: ANSICHT_UEBERSICHT }, sprache, WURZEL_UEBERSICHT)}`)}
 ${gruppen.join('\n')}
-<nav class="karten" aria-labelledby="termine">
+<nav class="karten" data-stumm aria-labelledby="termine">
 <h2 id="termine">${w.termine}</h2>
 <ul>
 <li><a class="karte weit" href="${WURZEL_UEBERSICHT}ereignisse/${sprache}/"><img class="breit" src="../bilder/ansicht-mondfinsternis-640.webp" width="640" height="360" alt="" loading="lazy"><span><b>${w.finsternisListe}</b></span></a></li>

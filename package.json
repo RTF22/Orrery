@@ -14,6 +14,7 @@
     "milchstrasse": "node scripts/milchstrasse-bauen.ts",
     "erdkarten": "node scripts/erdkarten-bauen.ts",
     "wissensbilder": "node scripts/wissen-bilder.ts",
+    "vorlesen": "node scripts/vorlesen/aufnehmen.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
