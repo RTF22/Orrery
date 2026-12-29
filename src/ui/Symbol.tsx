@@ -42,6 +42,7 @@ const FORMEN = {
   ),
   schliessen: <path d="M6 6l12 12M18 6 6 18" />,
   teilen: <path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
+  buch: <path d="M12 6.5C10 5 7 4.5 3 5v13.5c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5V20" />,
   abspielen: <path d="M8 5v14l11-7z" fill="currentColor" />,
   anhalten: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
   vorwaerts: <path d="m6 6 6 6-6 6M13 6l6 6-6 6" />,

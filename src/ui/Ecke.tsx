@@ -5,6 +5,7 @@ import { useInfoKarte, startReiter } from './infokarte/zustand';
 import { grobJetzt, laeuftAlsApp } from './infokarte/geraet';
 import { musikKippen, sollSpielen, useMusikStand } from './musikStand';
 import { useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
+import { wissenAdresse } from './wissen';
 
 const KNOPF = 'grid min-h-8 min-w-9.5 place-items-center rounded-full px-2.5 hover:bg-white/10 hover:text-schrift';
 
@@ -32,7 +33,7 @@ function Musikknopf(): React.JSX.Element | null {
   );
 }
 
-/** Ecke oben rechts: Musik, Sprache, „Teilen und speichern“, Info und Hilfe. */
+/** Ecke oben rechts: Musik, Sprache, „Teilen und speichern“, Wissen, Info und Hilfe. */
 export function Ecke(): React.JSX.Element {
   const language = useStore((s) => s.ui.language);
   const setUi = useStore((s) => s.setUi);
@@ -65,6 +66,16 @@ export function Ecke(): React.JSX.Element {
       >
         <Symbol name="teilen" />
       </button>
+      <a
+        href={wissenAdresse(language)}
+        target="_blank"
+        rel="noopener"
+        aria-label={t('wissen.knopf')}
+        title={t('wissen.knopf')}
+        className={KNOPF}
+      >
+        <Symbol name="buch" />
+      </a>
       <button
         type="button"
         aria-label={t('infokarte.knopf')}

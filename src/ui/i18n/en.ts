@@ -16,6 +16,7 @@ export const en: Record<Key, string> = {
   'werkzeug.kamera': 'Camera',
   'werkzeug.darstellung': 'Display',
   'werkzeug.teilen': 'Share and save',
+  'wissen.knopf': 'Knowledge',
   'werkzeug.feineinstellung': 'Fine tuning',
   'camera.modus': 'Camera mode',
   'camera.blickwinkel': 'Viewpoint',

@@ -518,6 +518,7 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
     min-height: 44px;
     min-width: 44px;
   }
+  .ecke a { min-height: 44px; min-width: 44px; }
   .ui-ebene input[type="range"] { min-height: 44px; }
   .tempo { height: 44px; }
   /* 16 px: Darunter vergrößert Safari die Seite beim Antippen. */

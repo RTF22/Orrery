@@ -15,6 +15,7 @@ export const de = {
   'werkzeug.kamera': 'Kamera',
   'werkzeug.darstellung': 'Darstellung',
   'werkzeug.teilen': 'Teilen und speichern',
+  'wissen.knopf': 'Wissen',
   'werkzeug.feineinstellung': 'Feineinstellung',
   'camera.modus': 'Kameraführung',
   'camera.blickwinkel': 'Blickwinkel',

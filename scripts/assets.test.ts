@@ -195,6 +195,12 @@ describe('Linkvorschau der App', () => {
     expect(kopf).toContain(`<p class="sr-only">${de['app.beschreibung']}</p>`);
   });
 
+  it('verlinkt vor dem Start der App die Wissensseiten beider Sprachen', () => {
+    const wurzel = kopf.match(/<div id="root">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(wurzel).toContain('<a href="wissen/de/">Wissen: Planeten, Monde und Himmelsmechanik</a>');
+    expect(wurzel).toContain('<a href="wissen/en/" lang="en">Knowledge: planets, moons and celestial mechanics</a>');
+  });
+
   it('liefert als Vorschaubild dieselbe Datei wie das Repository', () => {
     expect(readFileSync('public/vorschau.png').equals(readFileSync('docs/bilder/social-preview.png'))).toBe(true);
   });
@@ -217,6 +223,11 @@ describe('Hinweis ohne JavaScript', () => {
       RECHTSSEITEN.en.impressum, RECHTSSEITEN.en.datenschutz,
       'doku/making-of/de/', 'doku/making-of/en/',
     ]) expect(hinweis).toContain(`href="${ziel}"`);
+  });
+
+  it('nennt in beiden Sprachen die Wissensseiten als ersten Link', () => {
+    const ersteLinks = [...hinweis.matchAll(/class="ohne-js-links"><a href="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
+    expect(ersteLinks).toEqual([['wissen/de/', 'Wissen'], ['wissen/en/', 'Knowledge']]);
   });
 
   it('lädt nur eigene Dateien mit relativem Pfad', () => {

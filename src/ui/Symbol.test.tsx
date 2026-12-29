@@ -6,9 +6,9 @@ import { Symbol, SYMBOL_NAMEN } from './Symbol';
 afterEach(cleanup);
 
 describe('Symbol', () => {
-  it('kennt alle siebzehn Namen', () => {
+  it('kennt alle achtzehn Namen', () => {
     expect([...SYMBOL_NAMEN].sort()).toEqual([
-      'abspielen', 'anhalten', 'auge', 'augeZu', 'darstellung', 'ereignisse', 'kamera', 'kino', 'koerper',
+      'abspielen', 'anhalten', 'auge', 'augeZu', 'buch', 'darstellung', 'ereignisse', 'kamera', 'kino', 'koerper',
       'rueckwaerts', 'schliessen', 'suche', 'teilen', 'text', 'ton', 'tonAus', 'vorwaerts',
     ]);
   });

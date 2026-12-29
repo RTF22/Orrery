@@ -53,6 +53,19 @@ describe('Ecke', () => {
     expect(useInfoKarte.getState()).toMatchObject({ offen: true, reiter: 'bedienung' });
   });
 
+  it('führt neben „?“ in einem neuen Tab zu den Wissensseiten der Sprache', () => {
+    render(<Probe />);
+    const link = screen.getByRole('link', { name: 'Wissen' });
+    expect(link.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/de/`);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(link.title).toBe('Wissen');
+    expect(link.nextElementSibling?.textContent).toBe('?');
+    act(() => { useStore.getState().setUi({ language: 'en' }); });
+    const englisch = screen.getByRole('link', { name: 'Knowledge' });
+    expect(englisch.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/en/`);
+  });
+
   it('kippt das Menü „Teilen“', () => {
     render(<Probe />);
     const knopf = screen.getByRole('button', { name: 'Teilen und speichern' });
