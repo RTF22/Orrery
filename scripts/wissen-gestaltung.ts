@@ -438,7 +438,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   z-index: 1;
   box-sizing: border-box;
   width: min(100%, 78rem);
-  min-height: min(calc(100vh - 60px - 7.5rem - var(--vl-oben, 0px)), 50rem);
+  min-height: min(calc(100vh - 60px - var(--leiste, 7.5rem) - var(--vl-oben, 0px)), 50rem);
   margin: 0 auto;
   padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 4vw, 3rem) 3.5rem;
 }
@@ -517,7 +517,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .liest { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1rem; background: var(--grund); border-radius: 999px; color: var(--akzent); font-size: .875rem; }
 .anhoeren-platz.laeuft > .anhoeren, .anhoeren-platz:not(.laeuft) > .liest { visibility: hidden; }
 
-/* Leiste der Nachbarn, wie die Zeitleiste der App am Fuß der Bühne */
+/* Leiste der Nachbarn, wie die Zeitleiste der App fest am unteren Rand; in sehr flachen Fenstern unter der Bühne */
 .leiste {
   position: relative;
   z-index: 2;
@@ -555,6 +555,29 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .leiste.worte li::before { display: none; }
 .leiste.worte a { min-width: 0; min-height: 44px; align-content: center; padding: 0 .8rem; }
 .leiste.worte a[aria-current] { box-shadow: inset 0 -2px var(--akzent); border-radius: 0; }
+@media (min-height: 501px) {
+  html:has(.leiste) { --leiste: 5.4rem; scroll-padding-bottom: calc(var(--leiste) + var(--vl-unten, 0px)); }
+  html:has(.leiste.worte) { --leiste: 3.6rem; }
+  body.wissen:has(.leiste) { padding-bottom: calc(var(--leiste) + var(--vl-unten, 0px) + env(safe-area-inset-bottom, 0px)); }
+  .leiste {
+    position: fixed;
+    z-index: 18;
+    inset: auto 0 0;
+    box-sizing: border-box;
+    height: calc(var(--leiste) + env(safe-area-inset-bottom, 0px));
+    background: rgb(var(--flaeche-rgb) / .97);
+    border-bottom: 0;
+    overflow-y: hidden;
+    backdrop-filter: blur(16px) saturate(1.25);
+  }
+  .leiste ul { padding-block: .3rem; }
+  /* Der Abstand gewöhnlicher Listenpunkte gölte sonst auch hier. */
+  body.wissen .leiste li { margin-block: 0; }
+  .leiste li::before { top: calc(.2rem + 22px); }
+  .leiste a { gap: .15rem; padding-block: .2rem; }
+  .leiste img { width: 44px; height: 44px; margin-bottom: 5px; }
+  .leiste a:hover img { scale: 1.1; }
+}
 
 /* Leseblatt */
 .blatt {
@@ -665,6 +688,20 @@ body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1r
   .szene .unterschrift { position: static; padding: .7rem .9rem .8rem; background: #0b101c; }
   .leiste ul { justify-content: flex-start; }
 }
+/* Hier passen die Themen nicht nebeneinander: Platz für den Rollbalken. */
+@media (min-width: 900px) and (max-width: 1250px) and (min-height: 501px) {
+  html:has(.leiste.worte) { --leiste: 4.2rem; }
+}
+@media (max-width: 899px) and (min-height: 501px) {
+  html:has(.leiste) { --leiste: 4.5rem; }
+  html:has(.leiste.worte) { --leiste: 3.5rem; }
+  .leiste li { flex-basis: 4.2rem; }
+  .leiste li::before { top: calc(.2rem + 16px); }
+  .leiste a { min-width: 4.2rem; font-size: .75rem; }
+  .leiste img { width: 32px; height: 32px; }
+  /* Am Handy liegt auch die Vorlese-Leiste unten: Sie schwebt darüber. */
+  body.wissen:has(.leiste) .vorlesen-leiste { bottom: calc(var(--leiste) + env(safe-area-inset-bottom, 0px)); padding-bottom: .4rem; }
+}
 @media (min-width: 900px) {
   .system { --r: min(21cqw, 37vh, 42cqh); }
   /* Der Begleiter links oben darf nicht in die Textspalte reichen. */
@@ -708,6 +745,7 @@ ${nurHell(HELL_SCHMAL, '(max-width: 899px)')}
   html:has(body.wissen), body.wissen, body.wissen :is(.kopf, .fuss, .blatt, .brotkrumen) { background: #fff; }
   body.wissen, body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} --bg: #fff; --blatt: #fff; box-shadow: none; }
   body.wissen { color: var(--text); }
+  body.wissen:has(.leiste) { padding-bottom: 0; }
   body.wissen .kopf { position: static; backdrop-filter: none; }
   body.wissen * { text-shadow: none; animation: none !important; }
   body.wissen .buehne-text { min-height: 0; padding-block: 1rem 0; }

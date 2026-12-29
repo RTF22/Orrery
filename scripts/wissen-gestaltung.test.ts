@@ -173,4 +173,13 @@ describe('Stylesheet', () => {
     const ruhe = WISSEN_CSS.slice(WISSEN_CSS.indexOf('prefers-reduced-motion: reduce'));
     expect(ruhe).toContain('.himmel::before, .laeufer { animation-play-state: paused; }');
   });
+
+  it('hält die Leiste der Nachbarn am unteren Rand fest und lässt ihr am Seitenende Platz', () => {
+    const fest = WISSEN_CSS.slice(WISSEN_CSS.indexOf('@media (min-height: 501px)'));
+    expect(fest).toMatch(/\n {2}\.leiste \{\s*position: fixed;[^}]*inset: auto 0 0;/);
+    expect(fest).toMatch(/body\.wissen:has\(\.leiste\) \{ padding-bottom: calc\(var\(--leiste\)/);
+    // Am Handy schwebt die Vorlese-Leiste darüber, statt sie zu verdecken.
+    expect(WISSEN_CSS).toMatch(/body\.wissen:has\(\.leiste\) \.vorlesen-leiste \{ bottom: calc\(var\(--leiste\)/);
+    expect(WISSEN_CSS).not.toMatch(/vorlesen-laeuft[^{}]*\.leiste \{ display: none/);
+  });
 });

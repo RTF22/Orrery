@@ -382,6 +382,13 @@ export const VORLESEN_SKRIPT = String.raw`<script>
   /** Ab 900 px ist die Leiste ein Streifen oben, darunter liegt sie unten (wie im Stylesheet). */
   function breit() { return !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); }
 
+  /** Was am unteren Rand verdeckt ist: die feste Leiste der Nachbarn (Wissensseiten), am Handy dazu diese hier. */
+  function unterkante() {
+    var nachbarn = document.querySelector('nav.leiste');
+    var fest = nachbarn && window.getComputedStyle(nachbarn).position === 'fixed' ? nachbarn.offsetHeight : 0;
+    return fest + (breit() ? 0 : leiste.offsetHeight || 80);
+  }
+
   /** Höhe der Leiste für das Stylesheet: Bühne, Inhaltsverzeichnis, Sprungziele und Seitenende weichen ihr aus. */
   function raumMelden() {
     var h = leiste.hidden ? 0 : leiste.offsetHeight;
@@ -401,7 +408,7 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     var r = el.getBoundingClientRect();
     var h = leiste.offsetHeight;
     var oben = KOPF_HOEHE + (breit() ? h : 0);
-    var unten = window.innerHeight - (breit() ? 0 : h);
+    var unten = window.innerHeight - unterkante();
     var weg = 0;
     if (r.top < oben) weg = r.top - oben - RAND;
     else if (r.bottom > unten && r.height < unten - oben - 2 * RAND) weg = r.bottom - unten + RAND;
@@ -449,7 +456,7 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     if (!r.height) return;
     var h = leiste.offsetHeight || 80;
     var oben = KOPF_HOEHE + (breit() ? h : 0) + RAND;
-    var unten = window.innerHeight - (breit() ? 0 : h) - RAND;
+    var unten = window.innerHeight - unterkante() - RAND;
     if (r.top >= oben && r.bottom <= unten) return;
     var ziel = r.height > unten - oben ? oben : oben + (unten - oben - r.height) / 2;
     var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
