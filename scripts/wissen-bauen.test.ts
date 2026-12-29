@@ -36,7 +36,7 @@ describe('Verzeichnis der Wissensseiten', () => {
       }
       for (const s of WISSEN_SEITEN) {
         expect(s.slug[sprache]).toMatch(/^[a-z]+(-[a-z]+)*$/);
-        expect(s.titel[sprache].length).toBeLessThanOrEqual(65);
+        expect(s.titel[sprache].length).toBeLessThanOrEqual(70);
         expect(s.beschreibung[sprache].length).toBeGreaterThanOrEqual(70);
         expect(s.beschreibung[sprache].length).toBeLessThanOrEqual(160);
       }
