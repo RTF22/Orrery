@@ -43,6 +43,12 @@ describe.each(DATEIEN)('%s', (datei) => {
     expect(assets).toContain('himmel.svg');
   });
 
+  it('nennt Modell, Lizenz und Referenztöne der Aufnahmen zum Vorlesen', () => {
+    for (const teil of ['public/wissen/ton/', 'Qwen3-TTS', 'Apache License 2.0', 'scripts/vorlesen/stimmen/']) {
+      expect(assets).toContain(teil);
+    }
+  });
+
   it('stellt klar, dass Orrery keine Musik mitliefert', () => {
     expect(assets).toMatch(new RegExp(`^${musikUeberschrift}$`, 'm'));
     expect(assets).toContain('public/musik/');

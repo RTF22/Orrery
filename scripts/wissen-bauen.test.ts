@@ -132,7 +132,7 @@ describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
     const abschnitt = (id: string): string => {
       let text = '';
       // Szenenbilder stehen zwischen den Absätzen, gehören aber nicht zum Text.
-      for (let el = doc.getElementById(id)?.nextElementSibling; el && /^(P|UL|OL|FIGURE)$/.test(el.tagName); el = el.nextElementSibling) {
+      for (let el = doc.getElementById(id)?.parentElement?.nextElementSibling; el && /^(P|UL|OL|FIGURE)$/.test(el.tagName); el = el.nextElementSibling) {
         if (el.tagName !== 'FIGURE') text += ` ${el.textContent}`;
       }
       return text.replace(/\s+/g, ' ').trim();

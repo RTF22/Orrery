@@ -56,6 +56,8 @@ import {
 import { pruefeVerweise } from './doku-bauen.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
+import { einbinden, tonAufraeumen } from './vorlesen/einbinden.ts';
+import type { Stand } from './vorlesen/einbinden.ts';
 import { ANSICHTEN, BILDHINWEISE, MOTIVE, THEMENBUEHNEN, THEMENKARTEN } from './wissen-bilder-daten.ts';
 import {
   BLATT_HELL, ERDJAHR_SEKUNDEN, NACHT, WISSEN_CSS, ansichtBuehne, gruppenBuehne, himmelSvg, koerperBuehne, planetarium,
@@ -545,11 +547,11 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
     inhalt: `${buehne(bild, notiz, `${brotkrumenHtml(pfad, sprache)}
 <h1>${titel}</h1>
 ${ansehenHtml(seite, sprache)}
-<h2 id="kurz">${w.kurz}</h2>
+<div class="teil-kopf"><h2 id="kurz">${w.kurz}</h2></div>
 ${textHtml(bloecke.kurz, sprache)}`)}
 ${leisteHtml(seite, sprache)}
 <div class="blatt">
-<h2 id="genauer">${w.genauer}</h2>
+<div class="teil-kopf"><h2 id="genauer">${w.genauer}</h2></div>
 ${textHtml(bloecke.genauer, sprache, szenen)}${liste}${hinweis}${quellenHtml(seite, sprache)}
 </div>${weiterHtml(seite, sprache, verweise)}`,
   });
@@ -606,14 +608,26 @@ ${gruppen.join('\n')}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const wurzel = 'dist/wissen';
+    const tonQuelle = 'public/wissen/ton';
+    const benutzt = new Set<string>();
     for (const sprache of ['de', 'en'] as Sprache[]) {
-      for (const seite of WISSEN_SEITEN) {
-        const ordner = join(wurzel, sprache, seite.slug[sprache]);
+      const staende: Record<Stand, string[]> = { mit: [], ohne: [], veraltet: [] };
+      const schreiben = (ordner: string, name: string, html: string, tonAdresse: string): void => {
+        const e = einbinden(html, name, sprache, tonQuelle, tonAdresse);
+        staende[e.stand].push(name);
+        if (e.ton !== undefined) benutzt.add(e.ton);
         mkdirSync(ordner, { recursive: true });
-        writeFileSync(join(ordner, 'index.html'), wissenSeiteHtml(seite, sprache), 'utf8');
+        writeFileSync(join(ordner, 'index.html'), e.html, 'utf8');
+      };
+      for (const seite of WISSEN_SEITEN) {
+        const name = seite.slug[sprache];
+        schreiben(join(wurzel, sprache, name), name, wissenSeiteHtml(seite, sprache), '../../ton');
       }
-      writeFileSync(join(wurzel, sprache, 'index.html'), uebersichtHtml(sprache), 'utf8');
+      schreiben(join(wurzel, sprache), 'uebersicht', uebersichtHtml(sprache), '../ton');
+      console.log(`Vorlesen (${sprache}): ${staende.mit.length} Seiten mit Aufnahme, ${staende.ohne.length} ohne, ${
+        staende.veraltet.length} mit veralteter${staende.veraltet.length > 0 ? ` (${staende.veraltet.join(', ')})` : ''}`);
     }
+    tonAufraeumen(tonQuelle, join(wurzel, 'ton'), benutzt);
     writeFileSync(join(wurzel, 'index.html'), sprachwahlSeite('Orrery · Wissen · Knowledge'), 'utf8');
     writeFileSync(join(wurzel, 'wissen.css'), WISSEN_CSS, 'utf8');
     writeFileSync(join(wurzel, 'himmel.svg'), himmelSvg(), 'utf8');

@@ -263,6 +263,39 @@ Aufnahmen aus, weil ihre Karte unter CC BY-NC steht (siehe `ASSETS.de.md`).
 Bündel in `assets/`. Eine umbenannte Seite bliebe unter der alten Adresse
 liegen und wäre doppelt vorhanden.
 
+### Vorlesen und Aufnahmen
+
+Die Wissensseiten lesen Titel, „Kurz erklärt“ und „Genauer erklärt“ vor; beide
+Teile lassen sich an ihrer Überschrift getrennt starten, und nach „Kurz erklärt“
+hält die Wiedergabe an (`scripts/doku-vorlesen.ts`, geteilt mit Making-of- und
+Ereignisseiten). Elemente mit `data-stumm` werden nie gelesen. Lautstärke und Tempo
+merkt sich der Browser unter `orrery.vorlesen.v1`.
+
+Aufnahmen mit natürlicher Stimme entstehen vorab auf dem eigenen Rechner:
+
+```
+npm run vorlesen -- --sprache de                 # alle Seiten
+npm run vorlesen -- --sprache de --nur saturn    # nur diese Seiten
+```
+
+Voraussetzungen stehen im Kopf von `scripts/vorlesen/aufnehmen.ts`. Das Ergebnis
+liegt je Seite als MP3 (mono, 64 kbit/s) und JSON-Datei mit Text und Zeiten der
+Abschnitte unter `public/wissen/ton/<sprache>/` (git-ignoriert); Referenzton und
+Wortlaut der Stimmen liegen in `scripts/vorlesen/stimmen/`.
+
+**Einbinden:** `scripts/wissen-bauen.ts` übernimmt eine Aufnahme nur, wenn alle
+Abschnitte wortgleich zur Seite passen (`scripts/vorlesen/einbinden.ts`), und
+meldet je Sprache die Zahl der Seiten mit, ohne und mit veralteter Aufnahme. In
+`dist/wissen/ton/` bleiben nur die benutzten MP3-Dateien. Ein Deploy löscht auf
+dem Server keine früher hochgeladenen Aufnahmen.
+
+**Nach einer Textänderung** den Befehl für die betroffene Seite erneut laufen
+lassen; neu gesprochen wird nur der geänderte Abschnitt. Danach neu bauen.
+
+**Ohne Aufnahmen** (frischer Klon, veraltete Aufnahme, Ladefehler) liest die
+lokale Stimme des Browsers. Gibt es auch keine, erscheinen ohne Aufnahme keine
+Knöpfe zum Vorlesen.
+
 ## Einbettung
 
 Die Anwendung erkennt beim Start, ob sie in einem fremden iframe läuft

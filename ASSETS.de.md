@@ -450,6 +450,15 @@ Der Sternenhimmel hinter den Seiten (`himmel.svg`, helle Fassung `himmel-hell.sv
 `src/data/stars/hyg.json` (Astronexus, CC BY-SA 4.0): Sterne bis 5,2 mag zwischen
 −65° und +65° Deklination, als Punkte in fünf Größen und vier Farben gezeichnet.
 
+## Aufnahmen zum Vorlesen
+
+Die Aufnahmen der Wissensseiten unter `public/wissen/ton/` sind mit Qwen3-TTS
+(Modell Qwen3-TTS-12Hz-1.7B, Apache License 2.0) auf dem eigenen Rechner erzeugt. Die
+Stimmen sind eigens entworfene Kunststimmen und ahmen keine Person nach. Ihre
+Referenztöne samt Wortlaut liegen im Repository unter `scripts/vorlesen/stimmen/`.
+Gesprochen werden die eigenen Texte (CC BY-SA 4.0, `LICENSE-TEXTE.md`); für die
+Aufnahmen gilt dieselbe Lizenz. Die Aufnahmen selbst sind git-ignoriert.
+
 ## Musik
 
 Orrery liefert keine Musik aus. Wer die Seite betreibt, kann eigene MP3-Dateien

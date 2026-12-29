@@ -447,6 +447,16 @@ The starry sky behind the pages (`himmel.svg`, light version `himmel-hell.svg`) 
 `src/data/stars/hyg.json` (Astronexus, CC BY-SA 4.0): stars down to magnitude 5.2 between
 −65° and +65° declination, drawn as dots in five sizes and four colours.
 
+## Read-aloud recordings
+
+The recordings of the knowledge pages in `public/wissen/ton/` are generated on the
+project's own computer with Qwen3-TTS (model Qwen3-TTS-12Hz-1.7B, Apache License 2.0). The
+voices are purpose-designed artificial voices and do not imitate any person. Their
+reference clips and the words spoken in them are in the repository under
+`scripts/vorlesen/stimmen/`. What is spoken are the project's own texts (CC BY-SA 4.0,
+`LICENSE-TEXTE.md`); the same licence applies to the recordings. The recordings
+themselves are git-ignored.
+
 ## Music
 
 Orrery ships no music. Whoever operates the site can place their own MP3

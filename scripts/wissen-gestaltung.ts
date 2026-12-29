@@ -443,7 +443,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 4vw, 3rem) 3.5rem;
 }
 .buehne-text > * { max-width: 35rem; }
-.buehne-text > :is(.brotkrumen, h1, .ansehen, h2, p) { animation: aufsteigen .9s cubic-bezier(.16, .8, .3, 1) both; }
+.buehne-text > :is(.brotkrumen, h1, .ansehen, .teil-kopf, p) { animation: aufsteigen .9s cubic-bezier(.16, .8, .3, 1) both; }
 .buehne-text > h1 { animation-delay: .1s; }
 .buehne-text > .ansehen { animation-delay: .22s; }
 .buehne-text > .ansehen ~ * { animation-delay: .34s; }
@@ -455,9 +455,10 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .brotkrumen a:hover { color: var(--akzent); text-decoration: underline; }
 .brotkrumen [aria-current] { color: var(--akzent); }
 
-.buehne-text h2, .blatt > h2 { display: flex; align-items: center; gap: 1rem; font-size: 1.5rem; line-height: 1.25; }
-.buehne-text h2 { margin: 2.6rem 0 1rem; }
-.buehne-text h2::after, .blatt > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--akzent), transparent); opacity: .6; }
+.teil-kopf > h2 { display: flex; flex: 1 1 auto; align-items: center; gap: 1rem; margin: 0; font-size: 1.5rem; line-height: 1.25; }
+.teil-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 1.25rem 0 1rem; }
+.buehne-text .teil-kopf { margin: 2.6rem 0 1rem; }
+.teil-kopf > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--akzent), transparent); opacity: .6; }
 
 .ansehen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
 .ansehen-knopf {
@@ -488,6 +489,27 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .ansehen-knopf:hover::before { rotate: 360deg; }
 .ansehen-text { color: var(--text-gedaempft); font-size: 0.9rem; }
 .bildnotiz { position: absolute; z-index: 1; right: 1rem; bottom: .6rem; max-width: 30rem; padding: .2rem .6rem; border-radius: 8px; background: rgb(var(--grund-rgb) / .8); color: var(--text-gedaempft); font-size: 0.75rem; line-height: 1.45; text-align: right; }
+
+/* Vorlesen ab der Überschrift (scripts/doku-vorlesen.ts setzt den Knopf ein); zurückhaltender als „In Orrery ansehen“. */
+.anhoeren {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  background: var(--grund);
+  color: var(--text-gedaempft);
+  border: 1px solid var(--rand);
+  border-radius: 999px;
+  font: inherit;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.anhoeren[hidden] { display: none; }
+.anhoeren svg { width: 1.05em; height: 1.05em; }
+.anhoeren:hover, .anhoeren.laeuft { color: var(--akzent); border-color: var(--akzent); }
 
 /* Leiste der Nachbarn, wie die Zeitleiste der App am Fuß der Bühne */
 .leiste {
@@ -543,8 +565,9 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   box-shadow: var(--schatten-blatt);
 }
 .blatt > :is(p, ul, ol) { font-size: 1.0625rem; }
-.blatt > h2:first-child { margin-top: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
-.blatt > h2:first-child + p::first-letter {
+.blatt > .teil-kopf:first-child { margin-top: 0; }
+.blatt > .teil-kopf:first-child > h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
+.blatt > .teil-kopf:first-child + p::first-letter {
   float: left;
   padding: .09em .1em 0 0;
   color: var(--akzent);
@@ -675,7 +698,7 @@ ${nurHell(HELL_SCHMAL, '(max-width: 899px)')}
 }
 /* Druck: dunkle Schrift auf Weiß, auch im dunklen Farbschema und mit gedruckten Hintergründen. */
 @media print {
-  .himmel, .buehne-bild, .bildnotiz, .leiste, .karten, .ansehen, .szene, body.wissen .kopf-rechts { display: none; }
+  .himmel, .buehne-bild, .bildnotiz, .leiste, .karten, .ansehen, .szene, .anhoeren, body.wissen .kopf-rechts { display: none; }
   html:has(body.wissen), body.wissen, body.wissen :is(.kopf, .fuss, .blatt, .brotkrumen) { background: #fff; }
   body.wissen, body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} --bg: #fff; --blatt: #fff; box-shadow: none; }
   body.wissen { color: var(--text); }
