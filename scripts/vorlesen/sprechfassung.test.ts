@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { satzTeile, sprechfassung } from './sprechfassung.ts';
 import { abschnitte, seitenHtml, seitenNamen } from './texte.ts';
 import type { Abschnitt } from './texte.ts';
+import { cardinal, decade, ordinal, year } from './zahlwort-en.ts';
 import { jahreszahl, zahlwort } from './zahlwort.ts';
 
 describe('Zahlwörter', () => {
@@ -85,10 +86,6 @@ const WEGGELASSEN = ['(Grenzen des Modells)', '(Sammlungsobjekt)', '(Wikipedia)'
 describe('Sprechfassung', () => {
   it.each(FAELLE)('%s', (text, gesprochen) => expect(sprechfassung(text)).toBe(gesprochen));
 
-  it('gibt es bisher nur deutsch', () => {
-    expect(() => sprechfassung('One moon.', 'en')).toThrow('englische Sprechfassung');
-  });
-
   it('zerlegt lange Texte nur an Satzgrenzen', () => {
     const text = 'Erster Satz. Zweiter Satz? Dritter Satz! Vierter.';
     expect(satzTeile(text, 30)).toEqual(['Erster Satz. Zweiter Satz?', 'Dritter Satz! Vierter.']);
@@ -117,6 +114,119 @@ describe('alle deutschen Wissensseiten', () => {
       for (const { text } of bloecke) {
         const gesprochen = sprechfassung(text).toLowerCase().match(/\p{L}+/gu)!;
         const zuHoeren = WEGGELASSEN.reduce((rest, verweis) => rest.replaceAll(verweis, ''), text);
+        let stelle = 0;
+        for (const wort of zuHoeren.match(/\p{L}+/gu) ?? []) {
+          if (beruehrt.test(wort)) continue;
+          stelle = gesprochen.indexOf(wort.toLowerCase(), stelle) + 1;
+          expect(stelle, `${name}: „${wort}“ in ${text}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+});
+
+describe('englische Zahlwörter', () => {
+  it.each([
+    [0, 'zero'], [21, 'twenty-one'], [100, 'one hundred'], [177, 'one hundred seventy-seven'],
+    [5800, 'five thousand eight hundred'], [384400, 'three hundred eighty-four thousand four hundred'],
+  ])('%i', (n, wort) => expect(cardinal(n)).toBe(wort));
+
+  it.each([
+    [1676, 'sixteen seventy-six'], [1800, 'eighteen hundred'], [1801, 'eighteen oh one'],
+    [1979, 'nineteen seventy-nine'], [2000, 'two thousand'], [2006, 'two thousand six'],
+    [2027, 'twenty twenty-seven'], [2257, 'twenty-two fifty-seven'],
+  ])('Jahr %i', (n, wort) => expect(year(n)).toBe(wort));
+
+  it.each([[1, 'first'], [12, 'twelfth'], [14, 'fourteenth'], [20, 'twentieth'], [81, 'eighty-first']])(
+    'Ordnungszahl %i', (n, wort) => expect(ordinal(n)).toBe(wort));
+
+  it('bildet Jahrzehnte', () => expect(decade(2030)).toBe('twenty thirties'));
+});
+
+/** Stellen aus den englischen Texten samt erwarteter Sprechweise. */
+const FAELLE_EN: readonly (readonly [string, string])[] = [
+  ['about 4.6 billion years ago', 'about four point six billion years ago.'],
+  ['today holds 99.86 % of it;', 'today holds ninety-nine point eight six percent of it;'],
+  ['Neptune orbits the Sun at 30 AU;', 'Neptune orbits the Sun at thirty astronomical units;'],
+  ['of 0.69 g/cm³ it is', 'of zero point six nine grams per cubic centimeter it is.'],
+  ['just under 1 g/cm³ it consists', 'just under one gram per cubic centimeter it consists.'],
+  ['more than 270,000 km across,', 'more than two hundred seventy thousand kilometers across,'],
+  ['Jupiter at 1.07 million km in 7.15 days', 'Jupiter at one point zero seven million kilometers in seven point one five days.'],
+  ['about 27 × 22 × 18 km.', 'about twenty-seven by twenty-two by eighteen kilometers.'],
+  ['as much as 900 m deep', 'as much as nine hundred meters deep.'],
+  ['by 3.8 cm a year.', 'by three point eight centimeters a year.'],
+  ['about 2,000 km/h, the', 'about two thousand kilometers per hour, the.'],
+  ['from about 430 °C by day to −180 °C at night.',
+    'from about four hundred thirty degrees Celsius by day to minus one hundred eighty degrees Celsius at night.'],
+  ['(less than 0.1°), the', '(less than zero point one degrees), the.'],
+  ['only about 5,800 K.', 'only about five thousand eight hundred kelvin.'],
+  ['takes 24 h 37 min,', 'takes twenty-four hours thirty-seven minutes,'],
+  ['about 69 s, the model uses 75.5 s).', 'about sixty-nine seconds, the model uses seventy-five point five seconds).'],
+  ['(1674–1731).', '(Sixteen seventy-four to seventeen thirty-one).'],
+  ['eclipses 2026–2035;', 'eclipses twenty twenty-six to twenty thirty-five;'],
+  ['between 1800 and 2050', 'between eighteen hundred and twenty fifty.'],
+  ['On 14 January 2005 the European probe', 'On January fourteenth, two thousand five, the European probe.'],
+  ['on 1 January 1801. After', 'on January first, eighteen oh one. After.'],
+  ['in the 2030s.', 'in the twenty thirties.'],
+  ['the 2:1 resonance with', 'the two-to-one resonance with.'],
+  ['a 1:2:4 orbital resonance:', 'a one-to-two-to-four orbital resonance:'],
+  ['only 1/81 of its mass.', 'only one eighty-first of its mass.'],
+  ['its 84-year orbit', 'its eighty-four-year orbit.'],
+  ['L4 and L5, epoch J2000, class G2), Voyager 2 images',
+    'L four and L five, epoch J two thousand, class G two), Voyager two images.'],
+  ['(VSOP87, Meeus, chapter 47);', '(V S O P eighty-seven, Meeus, chapter forty-seven);'],
+  ['according to E = mc².', 'according to E equals m c squared.'],
+  ['third law, T² ∝ a³,', 'third law, T squared is proportional to A cubed,'],
+  ['M = L − ϖ and then', 'M equals L minus the longitude of perihelion and then.'],
+  ['M = E − e · sin E for', 'M equals E minus the eccentricity times the sine of E for.'],
+  ['Mercury with e ≈ 0.21 and Pluto with i ≈ 17°.',
+    'Mercury with eccentricity approximately zero point two one and Pluto with inclination approximately seventeen degrees.'],
+  ['Semi-major axis a: the', 'Semi-major axis A: the.'],
+  ['Eccentricity e: how, Inclination i: the', 'Eccentricity E: how, Inclination I: the.'],
+  ['node Ω: the direction', 'node Omega: the direction.'],
+  ['Longitude of perihelion ϖ: the', 'Longitude of perihelion, curly pi: the.'],
+  ['(IAU), JPL, NSSDC, PDS, UTC, TT, NASA, ESA', '(I A U), J P L, N S S D C, P D S, U T C, T T, NASA, ESA.'],
+  ['Ole Rømer, Hiʻiaka, the MESSENGER spacecraft', 'Ole Roemer, Hee-ee-aka, the Messenger spacecraft.'],
+  ['today (collection object); a tellurium (Wikipedia). Hardly', 'today; a tellurium. Hardly.'],
+  ['series (Limits of the model). The axes (limits of the model); tidal (tidal locking).',
+    'series. The axes; tidal (tidal locking).'],
+  ['setting "Diagram"; unlike', 'setting “Diagram”; unlike.'],
+  ['Zu Ende. 2005 the', 'Zu Ende. Two thousand five the.'],
+  ['the K key (key K), the B ring', 'the K key (key K), the B ring.'],
+];
+
+describe('englische Sprechfassung', () => {
+  it.each(FAELLE_EN)('%s', (text, gesprochen) => expect(sprechfassung(text, 'en')).toBe(gesprochen));
+
+  it('zerlegt an Satzgrenzen', () => {
+    expect(satzTeile('One moon. Two rings? Three.', 12)).toEqual(['One moon.', 'Two rings?', 'Three.']);
+  });
+});
+
+describe('alle englischen Wissensseiten', () => {
+  const seiten: { name: string; bloecke: Abschnitt[] }[] = [];
+  beforeAll(() => {
+    for (const name of seitenNamen('en')) seiten.push({ name, bloecke: abschnitte(seitenHtml(name, 'en')) });
+  }, 60_000);
+
+  it('behält im Sprechtext keine Ziffer und kein Sonderzeichen', () => {
+    for (const { name, bloecke } of seiten) {
+      expect(bloecke.length, name).toBeGreaterThan(0);
+      for (const { text } of bloecke) {
+        const gesprochen = sprechfassung(text, 'en');
+        expect(gesprochen, `${name}: ${text}`).toMatch(/\p{L}/u);
+        expect(gesprochen.replace(/[\p{L} .,;:!?()“”'’-]/gu, ''), `${name}: ${text}`).toBe('');
+      }
+    }
+  });
+
+  it('behält jedes Wort, das keine Regel berührt, in seiner Reihenfolge', () => {
+    // Wörter, die eine Regel ersetzt oder umschreibt.
+    const beruehrt = /^(km|cm|m|h|min|s|K|g|AU|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|sin|mc|a|e|i|Ω|ϖ|C|January)$/u;
+    for (const { name, bloecke } of seiten) {
+      for (const { text } of bloecke) {
+        const gesprochen = sprechfassung(text, 'en').toLowerCase().match(/\p{L}+/gu)!;
+        const zuHoeren = text.replace(/\((?:limits of the model|collection object|wikipedia)\)/gi, '');
         let stelle = 0;
         for (const wort of zuHoeren.match(/\p{L}+/gu) ?? []) {
           if (beruehrt.test(wort)) continue;

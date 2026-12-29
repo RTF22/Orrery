@@ -3,13 +3,13 @@
  *
  *   npm run vorlesen -- --sprache de [--nur saturn,mond]
  *
- * Für `--sprache en` liegt die Stimme bereit, die englische Sprechfassung fehlt noch.
+ * Englisch ebenso mit `--sprache en`.
  *
  * Ablauf: Abschnitte je Seite (texte.ts) → Sprechtext (sprechfassung.ts) → je Abschnitt eine
  * Aufnahme (sprechen.py) → Rückschrift (pruefen.py), Auffälliges mit anderem Startwert bis zu
  * dreimal neu → je Seite eine MP3 und eine JSON-Datei unter public/wissen/ton/<sprache>/.
  * Vorhandene Aufnahmen unter .video/vorlesen/bloecke/ werden wiederverwendet. Außerdem
- * entstehen .video/vorlesen/bericht-<sprache>.txt und die Hörseite .video/vorlesen/index.html.
+ * entstehen .video/vorlesen/bericht-<sprache>.txt und die Hörseite .video/vorlesen/index-<sprache>.html.
  *
  * Voraussetzungen: ffmpeg, die Umgebung aus scripts/vorlesen/requirements.txt unter
  * .cache/werkzeuge/qwen-tts/.venv und ein Python mit faster-whisper und num2words
@@ -46,7 +46,6 @@ function argumente(argv: string[]): { sprache: Sprache; namen: string[] } {
   const wert = (flag: string): string | undefined => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
   const sprache = wert('--sprache');
   if (sprache !== 'de' && sprache !== 'en') throw new Error('Aufruf: npm run vorlesen -- --sprache de|en [--nur saturn,mond]');
-  if (sprache === 'en') throw new Error('Englisch geht noch nicht: Die Stimme liegt bereit, die englische Sprechfassung fehlt.');
   const alle = seitenNamen(sprache);
   const namen = wert('--nur')?.split(',') ?? alle;
   const fremd = namen.filter((n) => !alle.includes(n));
@@ -161,8 +160,9 @@ function main(): void {
   });
   const bericht = join(ARBEIT, `bericht-${sprache}.txt`);
   writeFileSync(bericht, [`${seiten.length} Seiten, ${meldungen.length} Abschnitte über der Grenze`, ...meldungen].join('\n\n') + '\n', 'utf8');
-  writeFileSync(join(ARBEIT, 'index.html'), hoerseite(hoeren, `../../public/wissen/ton/${sprache}`), 'utf8');
-  console.log(`Bericht: ${bericht} (${meldungen.length} Meldungen), Hörseite: ${join(ARBEIT, 'index.html')}`);
+  const seite = join(ARBEIT, `index-${sprache}.html`);
+  writeFileSync(seite, hoerseite(hoeren, `../../public/wissen/ton/${sprache}`), 'utf8');
+  console.log(`Bericht: ${bericht} (${meldungen.length} Meldungen), Hörseite: ${seite}`);
 }
 
 try {

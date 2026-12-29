@@ -276,9 +276,11 @@ Aufnahmen mit natürlicher Stimme entstehen vorab auf dem eigenen Rechner:
 ```
 npm run vorlesen -- --sprache de                 # alle Seiten
 npm run vorlesen -- --sprache de --nur saturn    # nur diese Seiten
+npm run vorlesen -- --sprache en                 # englische Seiten
 ```
 
-Voraussetzungen stehen im Kopf von `scripts/vorlesen/aufnehmen.ts`. Das Ergebnis
+Voraussetzungen stehen im Kopf von `scripts/vorlesen/aufnehmen.ts`, die Regeln für
+den gesprochenen Text in `scripts/vorlesen/sprechfassung-<sprache>.ts`. Das Ergebnis
 liegt je Seite als MP3 (mono, 64 kbit/s) und JSON-Datei mit Text und Zeiten der
 Abschnitte unter `public/wissen/ton/<sprache>/` (git-ignoriert); Referenzton und
 Wortlaut der Stimmen liegen in `scripts/vorlesen/stimmen/`.
