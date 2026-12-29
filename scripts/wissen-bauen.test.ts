@@ -1,0 +1,248 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { JSDOM } from 'jsdom';
+import { existsSync } from 'node:fs';
+import { bodyIndex } from '../src/data/index.ts';
+import { ereignisZuKennung } from '../src/data/ereignisse.ts';
+import { QUELLEN, quelleFinden, quellenFuer } from '../src/data/quellen.ts';
+import { SCENES } from '../src/data/scenes.ts';
+import { THEMEN } from '../src/data/themen.ts';
+import { verweisAufloesen } from '../src/data/verweise.ts';
+import { fragmentAuswerten } from '../src/store/deeplink.ts';
+import { parseMarkdown } from '../src/ui/info/markdownParser.ts';
+import { ereignisSeite } from './ereignisse-bauen.ts';
+import { WISSEN_CSS, appLink, kurzname, quelltext, textHtml, verweisZiel, wissenSeiteHtml } from './wissen-bauen.ts';
+import { WISSEN_SEITEN, wissenAdresse, wissenSeite } from './wissen-daten.ts';
+
+const SPRACHEN = ['de', 'en'] as const;
+const FAELLE = WISSEN_SEITEN.flatMap((seite) => SPRACHEN.map((sprache) => ({ seite, sprache, name: `${sprache}/${seite.slug[sprache]}` })));
+
+/** Leserlicher Text einer Quelldatei ohne deren Überschrift, unabhängig vom Parser der App gewonnen. */
+function klartext(markdown: string): string {
+  return markdown
+    .replace(/^# .*$/m, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*/g, '')
+    .replace(/^- /gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+describe('Verzeichnis der Wissensseiten', () => {
+  it('führt Titel, Beschreibung und Slug je Sprache nur einmal und in brauchbarer Länge', () => {
+    for (const sprache of SPRACHEN) {
+      for (const feld of ['titel', 'beschreibung', 'slug'] as const) {
+        const werte = WISSEN_SEITEN.map((s) => s[feld][sprache]);
+        expect(new Set(werte).size).toBe(werte.length);
+      }
+      for (const s of WISSEN_SEITEN) {
+        expect(s.slug[sprache]).toMatch(/^[a-z]+(-[a-z]+)*$/);
+        expect(s.titel[sprache].length).toBeLessThanOrEqual(65);
+        expect(s.beschreibung[sprache].length).toBeGreaterThanOrEqual(70);
+        expect(s.beschreibung[sprache].length).toBeLessThanOrEqual(160);
+      }
+    }
+    expect(new Set(WISSEN_SEITEN.map((s) => s.kennung)).size).toBe(WISSEN_SEITEN.length);
+  });
+
+  it('nennt nur Texte, die es in beiden Sprachen und beiden Stufen gibt', () => {
+    for (const { seite, sprache } of FAELLE) {
+      for (const stufe of ['grundschule', 'gymnasium'] as const) expect(quelltext(seite, sprache, stufe)).toMatch(/^# /);
+    }
+  });
+
+  it('führt nur zu Ansichten, die die App kennt', () => {
+    for (const { seite, sprache } of FAELLE) {
+      for (const ansicht of [seite.ansicht, seite.nebenansicht?.ansicht]) {
+        if (ansicht === undefined) continue;
+        const ergebnis = fragmentAuswerten(appLink(ansicht, sprache).replace(/^[^#]*/, ''));
+        expect(ergebnis?.patch?.ui?.language).toBe(sprache);
+        if (ansicht.parameter === 'event') expect(ergebnis?.ereignisId).toBe(ansicht.wert);
+        if (ansicht.parameter === 'scene') expect(ergebnis?.szeneId).toBe(ansicht.wert);
+        if (ansicht.parameter === 'body') expect(ergebnis?.patch?.camera?.targetId).toBe(ansicht.wert);
+      }
+    }
+  });
+});
+
+describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
+  let html = '';
+  let doc: Document;
+  beforeAll(() => {
+    html = wissenSeiteHtml(seite, sprache);
+    doc = new JSDOM(html).window.document;
+  });
+
+  it('trägt Sprache, genau ein h1, Titel und Beschreibung', () => {
+    expect(doc.documentElement.lang).toBe(sprache);
+    expect([...doc.querySelectorAll('h1')].map((h) => h.textContent)).toEqual([seite.titel[sprache]]);
+    expect(doc.title).toBe(`${seite.titel[sprache]} · Orrery`);
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(seite.beschreibung[sprache]);
+    expect(doc.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('nennt Canonical, og:url und wechselseitiges hreflang absolut', () => {
+    const eigen = wissenAdresse(sprache, seite);
+    const andere = sprache === 'de' ? 'en' : 'de';
+    const hreflang = (d: Document, wert: string): string | null | undefined =>
+      d.querySelector(`link[rel="alternate"][hreflang="${wert}"]`)?.getAttribute('href');
+    expect(eigen).toBe(`https://orrery3d.de/wissen/${sprache}/${seite.slug[sprache]}/`);
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(eigen);
+    expect(doc.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(eigen);
+    const gegenueber = new JSDOM(wissenSeiteHtml(seite, andere)).window.document;
+    for (const d of [doc, gegenueber]) {
+      expect(hreflang(d, 'de')).toBe(wissenAdresse('de', seite));
+      expect(hreflang(d, 'en')).toBe(wissenAdresse('en', seite));
+    }
+    expect(doc.querySelector('nav.sprachwahl a')?.getAttribute('href')).toBe(`../../${andere}/${seite.slug[andere]}/`);
+  });
+
+  it('führt mit „In Orrery ansehen“ in die App, in der Sprache der Seite', () => {
+    const knopf = doc.querySelector('.ansehen-knopf');
+    expect(knopf?.textContent).toBe(sprache === 'de' ? 'In Orrery ansehen' : 'View in Orrery');
+    expect(knopf?.getAttribute('href')).toBe(`../../../#${seite.ansicht.parameter}=${seite.ansicht.wert}&lang=${sprache}`);
+  });
+
+  it('übernimmt beide Texte wortgleich', () => {
+    const abschnitt = (id: string): string => {
+      let text = '';
+      for (let el = doc.getElementById(id)?.nextElementSibling; el && /^(P|UL|OL)$/.test(el.tagName); el = el.nextElementSibling) {
+        text += ` ${el.textContent}`;
+      }
+      return text.replace(/\s+/g, ' ').trim();
+    };
+    expect(abschnitt('kurz')).toBe(klartext(quelltext(seite, sprache, 'grundschule')));
+    // Hinter dem zweiten Text können die Zusätze der Seite stehen (Ereignisliste, Hinweis).
+    expect(abschnitt('genauer').startsWith(klartext(quelltext(seite, sprache, 'gymnasium')))).toBe(true);
+  });
+
+  it('lässt keinen internen Verweis unaufgelöst', () => {
+    const quellen = [quelltext(seite, sprache, 'grundschule'), quelltext(seite, sprache, 'gymnasium')].join('\n');
+    const erwartet = [...quellen.matchAll(/\]\(([^)]+)\)/g)].map((m) => verweisZiel(m[1]!, sprache));
+    const vorhanden = [...doc.querySelectorAll('main a')].map((a) => a.getAttribute('href'));
+    for (const ziel of erwartet) expect(vorhanden).toContain(ziel);
+    expect(html).not.toMatch(/(?:objekt|thema|szene|quelle|literatur):[a-z]/);
+    expect(doc.querySelector('main')?.textContent).not.toMatch(/\]\(|\*\*/);
+  });
+
+  it('trägt lesbare strukturierte Daten mit Autor, Sprache, Lizenz und Brotkrumen', () => {
+    const daten = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent) as {
+      '@graph': Record<string, unknown>[];
+    };
+    const [artikel, pfad] = daten['@graph'];
+    expect(artikel).toEqual({
+      '@type': 'Article',
+      headline: seite.titel[sprache],
+      description: seite.beschreibung[sprache],
+      inLanguage: sprache,
+      url: wissenAdresse(sprache, seite),
+      mainEntityOfPage: wissenAdresse(sprache, seite),
+      author: { '@type': 'Person', name: 'Jens Fricke' },
+      license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    });
+    expect(pfad?.['@type']).toBe('BreadcrumbList');
+    const sichtbar = [...doc.querySelectorAll('.brotkrumen > *')].map((el) => el.textContent);
+    expect((pfad?.['itemListElement'] as { name: string }[]).map((e) => e.name)).toEqual(sichtbar);
+    expect(sichtbar.at(-1)).toBe(kurzname(seite, sprache));
+  });
+
+  it('bleibt ohne Skript lesbar und lädt nichts von fremden Servern', () => {
+    expect(html).not.toMatch(/<script[^>]*\ssrc=/);
+    expect(html).not.toMatch(/<(?:img|iframe|source)\b/);
+    for (const el of doc.querySelectorAll('link[rel="stylesheet"], link[rel="icon"]')) {
+      expect(el.getAttribute('href')).toMatch(/^\.\.\//);
+    }
+    expect(doc.querySelector('footer')?.textContent).toContain('CC BY-SA 4.0');
+  });
+});
+
+describe('verweisZiel', () => {
+  it('kennt dieselben Körper, Themen, Szenen und Quellen wie die App', () => {
+    const ziele = [
+      ...Object.keys(bodyIndex).map((id) => `objekt:${id}`),
+      ...THEMEN.map((t) => `thema:${t.id}`),
+      ...SCENES.map((s) => `szene:${s.id}`),
+      ...QUELLEN.map((q) => `quelle:${q.id}`),
+    ];
+    for (const ziel of ziele) {
+      expect(verweisAufloesen(ziel)).not.toBeNull();
+      expect(() => verweisZiel(ziel, 'de')).not.toThrow();
+    }
+    for (const ziel of ['objekt:vulcan', 'thema:vulcan', 'szene:vulcan', 'quelle:vulcan', 'literatur:vulcan', 'vulcan', '']) {
+      expect(verweisAufloesen(ziel)).toBeNull();
+      expect(() => verweisZiel(ziel, 'de')).toThrow('Unbekannt');
+    }
+  });
+
+  it('führt zur Wissensseite, sonst in die App, und bei Quellen nach außen', () => {
+    expect(verweisZiel('thema:finsternis', 'de')).toBe('../finsternisse/');
+    expect(verweisZiel('thema:finsternis', 'en')).toBe('../eclipses/');
+    // Reines Hochschulthema ohne eigene Seite; die App hat dafür keinen Linkparameter.
+    expect(wissenSeite('thema:gezeiten')).toBeUndefined();
+    expect(verweisZiel('thema:gezeiten', 'en')).toBe('../../../#lang=en');
+    expect(verweisZiel('szene:mondfinsternis', 'de')).toBe('../../../#scene=mondfinsternis&lang=de');
+    expect(verweisZiel('quelle:nasa-eclipse', 'de')).toBe(quelleFinden('nasa-eclipse')!.url);
+    expect(appLink({ parameter: 'body', wert: 'moon' }, 'en')).toBe('../../../#body=moon&lang=en');
+  });
+});
+
+describe('textHtml', () => {
+  it('maskiert Text und setzt Listen und Auszeichnungen um', () => {
+    expect(textHtml(parseMarkdown('# T\n\na < b & **c**\n\n- eins\n- *zwei*\n'), 'de')).toBe(
+      '<p>a &lt; b &amp; <strong>c</strong></p>\n<ul>\n<li>eins</li>\n<li><em>zwei</em></li>\n</ul>',
+    );
+  });
+
+  it('bricht bei Formeln und Tabellen ab, statt sie wegzulassen', () => {
+    expect(() => textHtml(parseMarkdown('# T\n\nMit $a^2$.\n'), 'de')).toThrow('nicht vorgesehen');
+    expect(() => textHtml(parseMarkdown('# T\n\n| a | b |\n|---|---|\n| 1 | 2 |\n'), 'de')).toThrow('nicht vorgesehen');
+  });
+});
+
+describe('Quellenliste', () => {
+  it('führt dieselben Quellen wie die App, mit Hinweis auf die andere Sprache', () => {
+    for (const { seite, sprache } of FAELLE) {
+      const doc = new JSDOM(wissenSeiteHtml(seite, sprache)).window.document;
+      const links = [...doc.querySelectorAll('.quellen a')].map((a) => a.getAttribute('href'));
+      expect(links).toEqual(quellenFuer(seite.kennung, sprache).map((q) => q.url));
+      for (const li of doc.querySelectorAll('.quellen li')) {
+        const fremd = li.querySelector('a')?.getAttribute('hreflang') !== sprache;
+        expect(/ · (?:englisch|in German)$/.test(li.textContent)).toBe(fremd);
+      }
+    }
+  });
+});
+
+describe('Finsternisseite und Ereignisliste', () => {
+  const seite = wissenSeite('thema:finsternis')!;
+
+  it('verlinken einander in beiden Sprachen', () => {
+    for (const sprache of SPRACHEN) {
+      expect(wissenSeiteHtml(seite, sprache)).toContain(`href="../../../ereignisse/${sprache}/"`);
+      expect(ereignisSeite(sprache)).toContain(`href="../../wissen/${sprache}/${seite.slug[sprache]}/"`);
+    }
+  });
+
+  it('nennt neben dem Link das Ereignis mit Datum', () => {
+    expect(ereignisZuKennung('sofi-2027-08-02')?.art).toBe('sonne-total');
+    expect(wissenSeiteHtml(seite, 'de')).toContain('>Totale Sonnenfinsternis, 02.08.2027</span>');
+    expect(wissenSeiteHtml(seite, 'en')).toContain('>Total solar eclipse, 2 Aug 2027</span>');
+  });
+
+  it('erklärt „Taste K“ als Bedienung der Simulation', () => {
+    expect(wissenSeiteHtml(seite, 'de')).toContain('Angaben wie „Taste K“ beziehen sich auf deren Bedienung.');
+    expect(wissenSeiteHtml(seite, 'en')).toContain('Mentions such as “key K” refer to its controls.');
+  });
+});
+
+describe('Bau', () => {
+  it('liegt in der Baukette hinter den Bereichen, deren Verweise er mitprüft', async () => {
+    const { default: paket } = await import('../package.json');
+    const schritte = paket.scripts.build.split(' && ');
+    for (const vorher of ['node scripts/doku-bauen.ts', 'node scripts/ereignisse-bauen.ts']) {
+      expect(schritte.indexOf(vorher)).toBeGreaterThanOrEqual(0);
+      expect(schritte.indexOf(vorher)).toBeLessThan(schritte.indexOf('node scripts/wissen-bauen.ts'));
+    }
+    expect(existsSync('scripts/wissen-bauen.ts')).toBe(true);
+    expect(WISSEN_CSS).toContain('.ansehen-knopf');
+  });
+});

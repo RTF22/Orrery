@@ -29,6 +29,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -437,8 +438,8 @@ export function baue(quelle: string, ziel: string, seite: (d: SeitenDaten) => st
 
 /**
  * Prüft jede `.html`-Datei unter `wurzel`: Jeder relative `href`/`src` muss auf
- * eine vorhandene Datei zeigen, jede `#marke` als `id="marke"` in der Zieldatei
- * vorkommen. Liefert eine leere Liste, wenn alles gut ist.
+ * eine vorhandene Datei zeigen (ein Ordner auf seine `index.html`), jede `#marke`
+ * als `id="marke"` in der Zieldatei vorkommen. Liefert eine leere Liste, wenn alles gut ist.
  *
  * Die Seitenvorlage verlinkt bewusst aus `dist/doku/` hinaus (die Simulation
  * unter `../../../index.html`, das Symbol unter `../../../symbole/…`) — solche
@@ -488,6 +489,8 @@ export function pruefeVerweise(wurzel: string, stamm: string = wurzel): string[]
       if (pfadTeil !== '') {
         zielDatei = resolve(ordner, pfadTeil);
         const zulaessig = innerhalb(zielDatei, wurzelAbs) || innerhalb(zielDatei, stammAbs);
+        // Ein Ordner wird als seine index.html ausgeliefert; ohne sie antwortet der Server mit einem Fehler.
+        if (zulaessig && existsSync(zielDatei) && statSync(zielDatei).isDirectory()) zielDatei = join(zielDatei, 'index.html');
         if (!zulaessig || !existsSync(zielDatei)) {
           befunde.push(`${relative(wurzelAbs, datei).split(sep).join('/')} → ${verweis}`);
           continue;

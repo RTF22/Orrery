@@ -261,6 +261,19 @@ describe('pruefeVerweise mit stamm (die Seitenvorlage verlinkt bewusst aus dist/
   });
 });
 
+describe('pruefeVerweise und Ordnerziele', () => {
+  it('verlangt im Zielordner eine index.html und sucht Marken dort', () => {
+    const stamm = mkdtempSync(join(tmpdir(), 'ordner-'));
+    for (const ordner of ['voll', 'leer', 'seite']) mkdirSync(join(stamm, ordner));
+    writeFileSync(join(stamm, 'voll', 'index.html'), '<h2 id="da">x</h2>');
+    writeFileSync(
+      join(stamm, 'seite', 'index.html'),
+      '<a href="../voll/">a</a><a href="../voll/#da">b</a><a href="../voll/#fehlt">c</a><a href="../leer/">d</a>',
+    );
+    expect(pruefeVerweise(join(stamm, 'seite'), stamm)).toEqual(['index.html → ../voll/#fehlt', 'index.html → ../leer/']);
+  });
+});
+
 describe('pruefeVerweise und App-Fragmente', () => {
   it('behandelt ein Fragment mit Parametern (Deep Link) nicht als Seitenanker', () => {
     const basis = mkdtempSync(join(tmpdir(), 'frag-'));

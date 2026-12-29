@@ -14,6 +14,7 @@
  *
  * Aufruf aus dem Projektstamm, nach `node scripts/doku-bauen.ts`:
  *   node scripts/ereignisse-bauen.ts
+ * Die Verweise prüft anschließend wissen-bauen.ts, weil diese Seite auf eine Wissensseite zeigt.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -22,11 +23,11 @@ import { EREIGNISSE, ereignisFragment, maximumUtcMs } from '../src/data/ereignis
 import type { Ereignis } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
-import { DOKU_CSS, ereignisAdresse, fussZeile, maskieren, seitenKopf, sprachLabel, sprachwahlLinks, stylesheetKennung } from './doku-vorlage.ts';
-import { FARBSCHEMA_SKRIPT, farbschemaKnopf } from './doku-farbschema.ts';
-import { VORLESEN_SKRIPT, vorlesenKnopf, vorlesenLeiste } from './doku-vorlesen.ts';
-import { pruefeVerweise } from './doku-bauen.ts';
+import {
+  DOKU_CSS, OHNE_NAV_CSS, einspaltigeSeite, ereignisAdresse, maskieren, sprachwahlLinks, stylesheetKennung,
+} from './doku-vorlage.ts';
 import type { Sprache } from './doku-bauen.ts';
+import { wissenSeite } from './wissen-daten.ts';
 
 const TEXTE = { de, en } as const;
 
@@ -35,6 +36,7 @@ interface Woerter {
   beschreibung: string;
   einleitung: string;
   ansehen: string;
+  hintergrund: string;
   quelle: (sonne: string, mond: string) => string;
 }
 
@@ -55,6 +57,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       'erlebt man vom Boden aus am besten Ort; auf Wunsch zeigt der Blick aus dem All den Schatten auf der Erde. Bei einer ' +
       'Mondfinsternis zieht der Erdschatten über den Mond. Angegeben ist der Zeitpunkt der größten Finsternis in Weltzeit (UTC).',
     ansehen: 'In Orrery ansehen',
+    hintergrund: 'Hintergrund',
     quelle: (sonne, mond) =>
       `Quelle: „${NAMENSNENNUNG}“ — Dekadentabellen der ${sonne} und der ${mond}. ` +
       'Die Sichtbarkeitssätze sind eine eigene Zusammenfassung der dortigen Regionenangaben.',
@@ -69,6 +72,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       'from the ground at the best location; a view from space shows the shadow on the Earth. In a lunar eclipse ' +
       'the Earth’s shadow crosses the Moon. The time given is that of greatest eclipse in Universal Time (UTC).',
     ansehen: 'View in Orrery',
+    hintergrund: 'Background',
     quelle: (sonne, mond) =>
       `Source: “${NAMENSNENNUNG}” — decade tables for ${sonne} and ${mond}. ` +
       'The visibility sentences are our own summary of the regions given there.',
@@ -130,43 +134,27 @@ export function ereignisSeite(sprache: Sprache): string {
       ? `Mondfinsternisse (<a href="${KATALOG_MOND}">2021–2030</a>, <a href="${KATALOG_MOND_2}">2031–2040</a>)`
       : `lunar eclipses (<a href="${KATALOG_MOND}">2021–2030</a>, <a href="${KATALOG_MOND_2}">2031–2040</a>)`;
   const quelle = w.quelle(sonne, mond);
+  const erklaerung = wissenSeite('thema:finsternis')!;
 
-  return `<!doctype html>
-<html lang="${sprache}">
-${seitenKopf({
-  titelSeite,
-  beschreibung: maskieren(w.beschreibung),
-  adresseEigen: ereignisAdresse(sprache),
-  adresseDe: ereignisAdresse('de'),
-  adresseEn: ereignisAdresse('en'),
-  wurzel: '../../',
-  stylesheet: `../ereignisse.css?v=${stylesheetKennung(EREIGNISSE_CSS)}`,
-})}
-<body class="ohne-nav">
-<header class="kopf">
-<div class="kopf-links">
-<a class="orrery-link" href="../../index.html">Orrery</a>
-<span class="kopf-titel">${titel}</span>
-</div>
-<div class="kopf-rechts">
-${farbschemaKnopf(sprache)}
-${vorlesenKnopf(sprache)}
-<nav class="sprachwahl" aria-label="${sprachLabel(sprache)}">${sprachwahlLinks(sprache, 'index.html')}</nav>
-</div>
-</header>
-<main class="inhalt">
-<h1>${titel}</h1>
+  return einspaltigeSeite({
+    sprache,
+    kopf: {
+      titelSeite,
+      beschreibung: maskieren(w.beschreibung),
+      adresseEigen: ereignisAdresse(sprache),
+      adresseDe: ereignisAdresse('de'),
+      adresseEn: ereignisAdresse('en'),
+      wurzel: '../../',
+      stylesheet: `../ereignisse.css?v=${stylesheetKennung(EREIGNISSE_CSS)}`,
+    },
+    kopfTitel: titel,
+    sprachwahl: sprachwahlLinks(sprache, 'index.html'),
+    inhalt: `<h1>${titel}</h1>
 <p>${maskieren(w.einleitung)}</p>
+<p>${w.hintergrund}: <a href="../../wissen/${sprache}/${erklaerung.slug[sprache]}/">${maskieren(erklaerung.titel[sprache])}</a></p>
 ${abschnitte}
-<p class="quelle">${quelle}</p>
-</main>
-${fussZeile(sprache)}
-${FARBSCHEMA_SKRIPT}
-${vorlesenLeiste(sprache)}
-${VORLESEN_SKRIPT}
-</body>
-</html>
-`;
+<p class="quelle">${quelle}</p>`,
+  });
 }
 
 /** Sprachwahlseite `ereignisse/index.html`: leitet per Skript nach der Browsersprache auf `de/` oder `en/` weiter. */
@@ -192,9 +180,7 @@ location.replace((navigator.languages?.[0] ?? navigator.language ?? 'en').toLowe
 
 /** Stylesheet: das der Making-of-Seiten, dazu die Liste; ohne Navigationsspalte ist der Inhalt zentriert. */
 export const EREIGNISSE_CSS = `${DOKU_CSS}
-@media (min-width: 900px) { body.ohne-nav { display: block; } }
-body.ohne-nav main.inhalt { margin: 0 auto; }
-ul.ereignisse { list-style: none; margin: 0; padding: 0; }
+${OHNE_NAV_CSS}ul.ereignisse { list-style: none; margin: 0; padding: 0; }
 li.ereignis { margin: 0 0 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--rand); border-radius: 0.4rem; scroll-margin-top: 4.5rem; }
 li.ereignis p { margin: 0.2rem 0; }
 li.ereignis .ereignis-kopf { color: var(--text-gedaempft); }
@@ -211,12 +197,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     writeFileSync(join(wurzel, 'index.html'), ereignisSprachwahl(), 'utf8');
     writeFileSync(join(wurzel, 'ereignisse.css'), EREIGNISSE_CSS, 'utf8');
-    const befunde = pruefeVerweise(wurzel, 'dist');
-    if (befunde.length > 0) {
-      console.error('Kaputte Verweise:');
-      for (const zeile of befunde) console.error(`  ${zeile}`);
-      process.exitCode = 1;
-    }
   } catch (fehler) {
     console.error(fehler instanceof Error ? fehler.message : fehler);
     process.exitCode = 1;

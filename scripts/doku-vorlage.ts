@@ -147,9 +147,14 @@ export function fussZeile(sprache: Sprache): string {
  */
 export function sprachwahlLinks(sprache: Sprache, datei: string): string {
   const ziel = datei === 'index.html' ? '' : datei;
+  return sprachUmschalter(sprache, `../${sprache === 'de' ? 'en' : 'de'}/${ziel}`);
+}
+
+/** Sprachumschalter mit freiem Ziel, für Seiten, deren Pfad je Sprache anders heißt. */
+export function sprachUmschalter(sprache: Sprache, zielAndereSprache: string): string {
   return sprache === 'de'
-    ? `<span aria-current="true">DE</span> | <a href="../en/${ziel}">EN</a>`
-    : `<a href="../de/${ziel}">DE</a> | <span aria-current="true">EN</span>`;
+    ? `<span aria-current="true">DE</span> | <a href="${zielAndereSprache}">EN</a>`
+    : `<a href="${zielAndereSprache}">DE</a> | <span aria-current="true">EN</span>`;
 }
 
 /** Beschriftung des Sprachumschalters (aria-label). */
@@ -354,6 +359,46 @@ ${VORLESEN_SKRIPT}
 `;
 }
 
+export interface EinspaltigeSeite {
+  sprache: Sprache;
+  kopf: KopfDaten;
+  /** Bereits maskierter Text neben „Orrery“ in der Kopfzeile. */
+  kopfTitel: string;
+  /** Inhalt des Sprachumschalters (`sprachwahlLinks` oder `sprachUmschalter`). */
+  sprachwahl: string;
+  /** Inhalt von `<main>`, beginnt mit dem h1 oder einer Brotkrumenzeile. */
+  inhalt: string;
+}
+
+/** Rahmen der Seiten ohne Navigationsspalte (Ereignisse, Wissen); gehört zu `OHNE_NAV_CSS`. */
+export function einspaltigeSeite(d: EinspaltigeSeite): string {
+  return `<!doctype html>
+<html lang="${d.sprache}">
+${seitenKopf(d.kopf)}
+<body class="ohne-nav">
+<header class="kopf">
+<div class="kopf-links">
+<a class="orrery-link" href="${d.kopf.wurzel}index.html">Orrery</a>
+<span class="kopf-titel">${d.kopfTitel}</span>
+</div>
+<div class="kopf-rechts">
+${farbschemaKnopf(d.sprache)}
+${vorlesenKnopf(d.sprache)}
+<nav class="sprachwahl" aria-label="${sprachLabel(d.sprache)}">${d.sprachwahl}</nav>
+</div>
+</header>
+<main class="inhalt">
+${d.inhalt}
+</main>
+${fussZeile(d.sprache)}
+${FARBSCHEMA_SKRIPT}
+${vorlesenLeiste(d.sprache)}
+${VORLESEN_SKRIPT}
+</body>
+</html>
+`;
+}
+
 /**
  * Sprachwahlseite `making-of/index.html`: leitet per Skript auf `de/` oder
  * `en/` weiter (Browsersprache, sonst Englisch), darunter beide Links sichtbar
@@ -399,7 +444,7 @@ export function dokuWurzelSeite(): string {
  * Kennung des Stylesheets aus seinem Inhalt (8 Hex-Zeichen), angehängt als `doku.css?v=…`.
  * `doku.css` hat keinen eigenen Cache-Header; Firefox nahm nach dem Deploy vom 10.10.2026
  * das alte Stylesheet aus dem Cache (Farbschalter ohne Wirkung). Neuer Inhalt ergibt eine
- * neue Adresse, die Seiten selbst werden nicht gecacht. Ebenso für `ereignisse.css`.
+ * neue Adresse, die Seiten selbst werden nicht gecacht. Ebenso für `ereignisse.css` und `wissen.css`.
  */
 export function stylesheetKennung(inhalt: string): string {
   return createHash('sha256').update(inhalt).digest('hex').slice(0, 8);
@@ -561,3 +606,8 @@ main.inhalt code { font-family: ui-monospace, "Cascadia Code", monospace; }
 }
 .fuss a { color: var(--text-gedaempft); }
 ${VORLESEN_CSS}`;
+
+/** Zusatz zu `DOKU_CSS` für `einspaltigeSeite()`: ohne Navigationsspalte ist der Inhalt zentriert. */
+export const OHNE_NAV_CSS = `@media (min-width: 900px) { body.ohne-nav { display: block; } }
+body.ohne-nav main.inhalt { margin: 0 auto; }
+`;
