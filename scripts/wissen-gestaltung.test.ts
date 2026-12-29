@@ -4,7 +4,7 @@ import { bodies, bodyIndex } from '../src/data/index.ts';
 import { SCALE_PRESETS, scaledPositionAt } from '../src/sim/scale.ts';
 import { bahnlagen } from './wissen-bahnlage.ts';
 import { BAHNLAGEN, JD_KUGELN, KUGELN } from './wissen-bilder-daten.ts';
-import { BLATT_HELL, NACHT, WISSEN_CSS, bahnlage, himmelSvg, koerperBuehne, planetarium } from './wissen-gestaltung.ts';
+import { BLATT_FLAECHE, BLATT_HELL, NACHT, WISSEN_CSS, bahnlage, himmelSvg, koerperBuehne, planetarium } from './wissen-gestaltung.ts';
 
 /** Kontrastverhältnis zweier Farben nach WCAG. */
 function kontrast(a: string, b: string): number {
@@ -20,10 +20,19 @@ function kontrast(a: string, b: string): number {
 }
 
 describe('Farben', () => {
-  it.each([['Nacht', NACHT], ['helles Leseblatt', BLATT_HELL]] as const)('%s: Text ≥ 7:1, Nebentext und Links ≥ 4,5:1', (_, p) => {
-    expect(kontrast(p.text, p.bg)).toBeGreaterThanOrEqual(7);
-    expect(kontrast(p.textGedaempft, p.bg)).toBeGreaterThanOrEqual(4.5);
-    expect(kontrast(p.akzent, p.bg)).toBeGreaterThanOrEqual(4.5);
+  it.each([
+    ['Nacht', NACHT, NACHT.bg],
+    ['Papier', BLATT_HELL, BLATT_HELL.bg],
+    ['helles Leseblatt', BLATT_HELL, BLATT_FLAECHE],
+  ] as const)('%s: Text ≥ 7:1, Nebentext und Links ≥ 4,5:1', (_, p, grund) => {
+    expect(kontrast(p.text, grund)).toBeGreaterThanOrEqual(7);
+    expect(kontrast(p.textGedaempft, grund)).toBeGreaterThanOrEqual(4.5);
+    expect(kontrast(p.akzent, grund)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('geben der Schrift auf dem Knopf „In Orrery ansehen“ in Ruhe und beim Überfahren ≥ 4,5:1', () => {
+    for (const flaeche of [BLATT_HELL.akzent, BLATT_HELL.akzentStark]) expect(kontrast(BLATT_FLAECHE, flaeche)).toBeGreaterThanOrEqual(4.5);
+    for (const flaeche of [NACHT.akzent, NACHT.akzentStark]) expect(kontrast(NACHT.bg, flaeche)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -38,6 +47,42 @@ describe('Himmel', () => {
     }
     // Sirius: Rektaszension 101,3°, Deklination −16,7°, der hellste Stern.
     expect(svg).toMatch(/stroke-width="4\.2"[^>]*M?[^>]*2587 817h0/);
+  });
+});
+
+describe('Heller Himmel', () => {
+  const orte = (svg: string): string[] => [...svg.matchAll(/M\d+ \d+h0/g)].map((m) => m[0]).sort();
+
+  it('zeigt dieselben Sterne wie der dunkle in dunkleren Farben', () => {
+    const [dunkel, hell] = [himmelSvg(), himmelSvg('hell')];
+    expect(orte(hell)).toEqual(orte(dunkel));
+    const farben = [...hell.matchAll(/stroke="(#[0-9a-f]{6})"/g)].map((m) => m[1]!);
+    expect(farben.length).toBeGreaterThan(0);
+    for (const farbe of farben) expect(kontrast(farbe, BLATT_HELL.bg), farbe).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('Umschaltung Hell/Dunkel', () => {
+  /** Regelzeilen eines Zweigs ohne die vorangestellte Bedingung am Wurzelelement. */
+  const zeilen = (wurzel: string): string[] => WISSEN_CSS.slice(WISSEN_CSS.indexOf('/* Hell: gedruckter Sternatlas. */'))
+    .split('\n').filter((z) => z.startsWith(wurzel)).map((z) => z.replaceAll(wurzel, ':hell'));
+
+  it('setzt für Systemvorgabe und eigene Wahl dieselben hellen Regeln, nur am Bildschirm', () => {
+    const system = zeilen(':root:not([data-theme="dark"])');
+    expect(system.length).toBeGreaterThan(10);
+    expect(zeilen(':root[data-theme="light"]')).toEqual(system);
+    const hell = WISSEN_CSS.slice(WISSEN_CSS.indexOf('/* Hell:'), WISSEN_CSS.indexOf('/* Beim Rollen'));
+    for (const bedingung of hell.match(/@media[^{]+/g)!) expect(bedingung).toContain('screen');
+  });
+
+  it('hat keine festen Nachtfarben außerhalb der Variablen und der Fotos', () => {
+    const rest = WISSEN_CSS.slice(WISSEN_CSS.indexOf(':root { --grund'))
+      .split('\n')
+      // Variablen, Szenenbilder und Karten mit Foto sind die vorgesehenen Stellen.
+      .filter((z) => !/^(:root \{ --| {2}--|\.szene|\.karte\.weit)/.test(z) && !z.includes('.szene .unterschrift'))
+      .join('\n');
+    expect(rest).not.toMatch(/rgb\((5 7 13|11 16 28|255 195 107|200 214 245)/);
+    for (const farbe of [NACHT.bg, NACHT.text, NACHT.akzent, '#0b101c', '#f4f1ea']) expect(rest, farbe).not.toContain(farbe);
   });
 });
 
@@ -123,7 +168,7 @@ describe('Bahnen', () => {
 
 describe('Stylesheet', () => {
   it('lädt nichts Fremdes und hält Bewegung bei reduzierter Bewegung an', () => {
-    expect([...WISSEN_CSS.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1])).toEqual(['himmel.svg']);
+    expect([...new Set([...WISSEN_CSS.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]))]).toEqual(['himmel.svg', 'himmel-hell.svg']);
     expect(WISSEN_CSS).not.toMatch(/@import|https?:/);
     const ruhe = WISSEN_CSS.slice(WISSEN_CSS.indexOf('prefers-reduced-motion: reduce'));
     expect(ruhe).toContain('.himmel::before, .laeufer { animation-play-state: paused; }');

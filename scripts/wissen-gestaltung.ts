@@ -19,20 +19,28 @@ const zahl = (x: number): string => String(Math.round(x * 10) / 10);
 const HIMMEL_BREITE = 3600;
 const HIMMEL_HOEHE = 1300;
 
+/** Sternfarben nach Farbindex: am Nachthimmel als Licht, auf Papier als Tinte. */
+const STERNFARBEN: Record<'dunkel' | 'hell', [grenze: number, farbe: string][]> = {
+  dunkel: [[0.1, '#c4d4ff'], [0.6, '#f2f4ff'], [1.1, '#ffe9cc'], [9, '#ffcf9e']],
+  hell: [[0.1, '#2b4274'], [0.6, '#3b3a45'], [1.1, '#6e4a12'], [9, '#8c3f16']],
+};
+
 /**
  * Sterne bis 5,2 mag aus dem Katalog der App als Kachel: Rektaszension waagerecht (nach links
  * steigend wie am Himmel), Deklination ±65° senkrecht. Sie schließt sich nach 24 h nahtlos.
+ * Die helle Fassung zeichnet dieselben Sterne zurückhaltender, wie im gedruckten Atlas.
  */
-export function himmelSvg(): string {
+export function himmelSvg(schema: 'dunkel' | 'hell' = 'dunkel'): string {
   const sterne = JSON.parse(readFileSync('src/data/stars/hyg.json', 'utf8')) as { ra: number; dec: number; mag: number; ci: number }[];
-  const farben: [grenze: number, farbe: string][] = [[0.1, '#c4d4ff'], [0.6, '#f2f4ff'], [1.1, '#ffe9cc'], [9, '#ffcf9e']];
+  const farben = STERNFARBEN[schema];
+  const staerke = schema === 'hell' ? 0.6 : 1;
   const stufen: [grenze: number, breite: number, deckung: number][] = [[1, 4.2, 1], [2.2, 3.2, 1], [3.4, 2.4, 0.9], [4.4, 1.8, 0.75], [5.2, 1.3, 0.6]];
   const gruppen = new Map<string, string>();
   for (const s of sterne) {
     const stufe = stufen.find(([g]) => s.mag <= g);
     if (stufe === undefined || Math.abs(s.dec) > 65) continue;
-    const farbe = farben.find(([g]) => s.ci <= g)?.[1] ?? '#ffcf9e';
-    const schluessel = `stroke="${farbe}" stroke-width="${stufe[1]}" opacity="${stufe[2]}"`;
+    const farbe = (farben.find(([g]) => s.ci <= g) ?? farben.at(-1)!)[1];
+    const schluessel = `stroke="${farbe}" stroke-width="${stufe[1]}" opacity="${Math.round(stufe[2] * staerke * 100) / 100}"`;
     const punkt = `M${Math.round((1 - s.ra / 360) * HIMMEL_BREITE)} ${Math.round(HIMMEL_HOEHE / 2 - s.dec * 10)}h0`;
     gruppen.set(schluessel, (gruppen.get(schluessel) ?? '') + punkt);
   }
@@ -254,18 +262,79 @@ ${laeuferfeld(`<g transform="rotate(-16)">\n${bahnen.map((b) => b.planet).join('
 
 // ---------------------------------------------------------------- Farben und Stylesheet
 
-/** Helles Leseblatt; Kontraste in wissen-gestaltung.test.ts. */
+/** Helle Fassung (gedruckter Sternatlas): `bg` ist das Papier; Kontraste in wissen-gestaltung.test.ts. */
 export const BLATT_HELL = { bg: '#f3efe6', text: '#1c2230', textGedaempft: '#565f70', akzent: '#7a4a00', akzentStark: '#a86400', rand: 'rgb(60 50 30 / .2)' };
+/** Das etwas hellere Leseblatt auf dem Papier. */
+export const BLATT_FLAECHE = '#fffdf8';
 export const NACHT = { bg: '#05070d', text: '#e9edf6', textGedaempft: '#a3aec4', akzent: '#ffc36b', akzentStark: '#ffd591', rand: 'rgb(150 175 225 / .18)' };
 
 const variablen = (p: typeof NACHT, schema: 'dark' | 'light'): string =>
-  `--bg: ${p.bg}; --text: ${p.text}; --text-gedaempft: ${p.textGedaempft}; --akzent: ${p.akzent}; --akzent-stark: ${p.akzentStark}; --rand: ${p.rand}; --blatt: ${schema === 'dark' ? 'rgb(9 13 23 / .92)' : p.bg}; color-scheme: ${schema};`;
+  `--bg: ${p.bg}; --text: ${p.text}; --text-gedaempft: ${p.textGedaempft}; --akzent: ${p.akzent}; --akzent-stark: ${p.akzentStark}; --rand: ${p.rand}; --blatt: ${schema === 'dark' ? 'rgb(9 13 23 / .92)' : BLATT_FLAECHE}; color-scheme: ${schema};`;
+
+/**
+ * Farben der Flächen und Zeichnungen. Die `-rgb`-Werte sind Farbanteile für `rgb(var(--…) / a)`:
+ * Grund (Kopfzeile, Schleier, Fußzeile), Fläche (Leiste, Karten) und Gold.
+ */
+const FLAECHEN_NACHT = `--grund: ${NACHT.bg}; --grund-rgb: 5 7 13; --flaeche-rgb: 11 16 28; --gold-rgb: 255 195 107; --karte-hover: rgb(18 25 42 / .9); --knopf-schrift: ${NACHT.bg}; --hauch: 24%; --schatten-blatt: 0 30px 80px rgb(0 0 0 / .5); --bahn: rgb(200 214 245 / .34); --mond: #f4f1ea; --guertel: rgb(200 190 170 / .5); --rollbalken: rgb(150 175 225 / .3);`;
+const FLAECHEN_PAPIER = `--grund: ${BLATT_HELL.bg}; --grund-rgb: 243 239 230; --flaeche-rgb: 255 253 248; --gold-rgb: 122 74 0; --karte-hover: #fff; --knopf-schrift: ${BLATT_FLAECHE}; --hauch: 13%; --schatten-blatt: 0 18px 50px rgb(80 60 25 / .14), 0 2px 8px rgb(80 60 25 / .08); --bahn: rgb(62 52 34 / .42); --mond: #4a3f30; --guertel: rgb(92 72 40 / .6); --rollbalken: rgb(92 72 40 / .35);`;
+
+/** Ringe sind halbdurchsichtig: Ein Schatten ohne Versatz unterlegt sie auf Papier braun, die Kugel bleibt. */
+const RING = 'drop-shadow(0 0 0 #6b4c1e) drop-shadow(0 0 0 #6b4c1e)';
+const RINGBILDER = ['saturn', 'uranus'].flatMap((k) => [`[src*="kugel-${k}-"]`, `[href*="kugel-${k}-"]`]);
+const SCHWEBEN = 'drop-shadow(0 calc(var(--r) * .07) calc(var(--r) * .14) color-mix(in srgb, var(--ton) 30%, rgb(70 52 20 / .34)))';
+
+/** Regeln der hellen Fassung; die leere Auswahl meint das Wurzelelement. */
+type Regel = readonly [auswahl: string, angaben: string];
+
+/**
+ * Setzt die hellen Regeln in beide Zweige der Umschaltung ein: Systemvorgabe ohne eigene Wahl und
+ * eigene Wahl „hell“. Sie gelten nur am Bildschirm, der Druck bleibt unberührt.
+ */
+function nurHell(regeln: readonly Regel[], breite?: string): string {
+  const schirm = breite === undefined ? 'screen' : `screen and ${breite}`;
+  const zweig = (wurzel: string): string =>
+    regeln.map(([auswahl, angaben]) => `${auswahl === '' ? wurzel : auswahl.split(', ').map((a) => `${wurzel} ${a}`).join(', ')} { ${angaben} }`).join('\n');
+  return `@media ${schirm} and (prefers-color-scheme: light) {\n${zweig(':root:not([data-theme="dark"])')}\n}\n@media ${schirm} {\n${zweig(':root[data-theme="light"]')}\n}`;
+}
+
+const HELL: readonly Regel[] = [
+  ['', FLAECHEN_PAPIER],
+  ['body.wissen', variablen(BLATT_HELL, 'light')],
+  ['.himmel::before', 'background-image: url("himmel-hell.svg");'],
+  ['.system .kugel', `filter: ${SCHWEBEN};`],
+  [['saturn', 'uranus'].map((k) => `.system .kugel[src*="kugel-${k}-"]`).join(', '), `filter: ${RING} ${SCHWEBEN};`],
+  [RINGBILDER.filter((r) => r.startsWith('[href')).map((r) => `.system image${r}`).join(', '), `filter: ${RING};`],
+  [RINGBILDER.filter((r) => r.startsWith('[src')).map((r) => `:is(.leiste, .karte) img${r}`).join(', '), `filter: ${RING};`],
+  ['.karte, .szene a', 'box-shadow: 0 8px 24px rgb(80 60 25 / .14);'],
+  // Bilder mit schwarzem Grund stehen als gerahmte Tafel im Papier.
+  ['.buehne:has(.ansicht) .buehne-bild::after', 'display: none;'],
+  ['.ansicht img', 'box-sizing: border-box; -webkit-mask: none; mask: none; border: 1px solid var(--rand); border-radius: 14px; background: #000; box-shadow: 0 18px 44px rgb(80 60 25 / .24);'],
+];
+/** Bühne mit einem großen Körper (nicht Gruppe oder Planetarium). */
+const EINZELKOERPER = '.system:not(.gruppe, .planetarium)';
+/** Tafel rechts der Textspalte. */
+const HELL_BREIT: readonly Regel[] = [
+  ['.ansicht', 'inset: 50% auto auto calc(var(--textkante) + 1.5rem); translate: 0 -50%; width: min(52rem, 100% - var(--textkante) - 3rem);'],
+];
+/** Tafel zwischen Brotkrumen und Titel. */
+const HELL_SCHMAL: readonly Regel[] = [
+  ['.ansicht', 'inset: 3.9rem 1rem auto; width: auto; height: calc(var(--r) * 1.74 - 1.6rem);'],
+  ['.buehne:has(.ansicht) .buehne-text h1', 'margin-top: calc(var(--r) * 1.74 + 1rem);'],
+  // Dunkle Schrift braucht ruhigen Grund: Der Titel beginnt unter dem Körper, der Schleier erst dort.
+  [`.buehne:has(${EINZELKOERPER}) .buehne-text h1`, 'margin-top: calc(var(--r) * 2 + .5rem);'],
+  [`.buehne:has(${EINZELKOERPER}) .buehne-bild::after`, 'background: linear-gradient(transparent calc(var(--r) * 2 + 2.6rem), rgb(var(--grund-rgb) / .78) calc(var(--r) * 2 + 4.5rem));'],
+  // Der Ring des Uranus steht fast senkrecht und reicht weiter hinab.
+  ['.buehne:has(.kugel[src*="kugel-uranus-"]) .buehne-text h1', 'margin-top: calc(var(--r) * 2.8);'],
+  ['.brotkrumen', 'background: var(--grund);'],
+];
 
 export const WISSEN_CSS = `${DOKU_CSS}
 ${OHNE_NAV_CSS}
-/* Farben, Glas und Marke wie in der App (src/index.css). Die Bühne ist immer Nacht; nur das
-   Leseblatt folgt dem Farbschema. */
-html:has(body.wissen) { background: ${NACHT.bg}; }
+/* Farben, Glas und Marke wie in der App (src/index.css). Die ganze Seite folgt dem Farbschema:
+   dunkel als Sternenhimmel, hell als gedruckter Sternatlas (Regeln am Ende). Nur die Fotos aus
+   der Simulation bleiben in beiden Fassungen dunkel. */
+:root { ${FLAECHEN_NACHT} }
+html:has(body.wissen) { background: var(--grund); }
 body.wissen {
   ${variablen(NACHT, 'dark')}
   --zier: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", "URW Palladio L", "Noto Serif", Georgia, serif;
@@ -276,13 +345,8 @@ body.wissen {
   overflow-x: clip;
   line-height: 1.7;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} }
-}
-:root[data-theme="light"] body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} }
-
 /* Himmel: Kachel mit den Sternen der App, zieht in einer halben Stunde einmal durch. */
-.himmel { position: fixed; z-index: -1; inset: 0; overflow: hidden; background: ${NACHT.bg}; }
+.himmel { position: fixed; z-index: -1; inset: 0; overflow: hidden; background: var(--grund); }
 .himmel::before {
   content: "";
   position: absolute;
@@ -295,14 +359,14 @@ body.wissen {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60vmax 44vmax at 82% 24%, color-mix(in srgb, var(--ton, #44618f) 24%, transparent), transparent 70%),
-    radial-gradient(46vmax 36vmax at 4% 100%, rgb(255 195 107 / .07), transparent 70%);
+    radial-gradient(60vmax 44vmax at 82% 24%, color-mix(in srgb, var(--ton, #44618f) var(--hauch), transparent), transparent 70%),
+    radial-gradient(46vmax 36vmax at 4% 100%, rgb(var(--gold-rgb) / .07), transparent 70%);
 }
 @keyframes himmelsdrehung { to { transform: translateX(-${HIMMEL_BREITE}px); } }
 
 body.wissen .kopf {
   align-items: center;
-  background: rgb(5 7 13 / .72);
+  background: rgb(var(--grund-rgb) / .72);
   backdrop-filter: blur(16px) saturate(1.25);
 }
 body.wissen .kopf-links { align-items: center; gap: 1rem; }
@@ -322,7 +386,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(5 7 13 / .8) 0, rgb(5 7 13 / .62) 34%, transparent 58%);
+  background: linear-gradient(90deg, rgb(var(--grund-rgb) / .8) 0, rgb(var(--grund-rgb) / .62) 34%, transparent 58%);
 }
 /* Die Bühne ist ein Größencontainer: cqw und cqh in --r, --x, --y meinen sie, nicht das Fenster. */
 .system {
@@ -343,15 +407,15 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   max-width: none;
   filter: drop-shadow(0 0 calc(var(--r) * .28) color-mix(in srgb, var(--ton) 34%, transparent));
 }
-.bahn { fill: none; stroke: rgb(200 214 245 / .34); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.mond { fill: #f4f1ea; }
+.bahn { fill: none; stroke: var(--bahn); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mond { fill: var(--mond); }
 .achse path { fill: none; stroke: var(--akzent); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .achse .aequator { opacity: .7; stroke-dasharray: 3 5; }
 .laeufer { offset-rotate: 0deg; offset-anchor: 0 0; animation: umlauf linear infinite; }
 .gruppe text { fill: var(--text-gedaempft); font: 9px system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; }
-.guertel { fill: none; stroke: rgb(200 190 170 / .5); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: .1 5; }
+.guertel { fill: none; stroke: var(--guertel); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: .1 5; }
 .guertel:nth-of-type(2) { stroke-dasharray: .1 7; stroke-width: 1.8; }
-.erdbahn { stroke: rgb(255 195 107 / .75); }
+.erdbahn { stroke: rgb(var(--gold-rgb) / .75); }
 .planetarium .bahn { vector-effect: none; stroke-width: .5; stroke-dasharray: 1; animation: zeichnen 1.8s ease-out calc(var(--i) * .11s) backwards; }
 @keyframes umlauf { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes zeichnen { from { stroke-dashoffset: 1; } }
@@ -385,8 +449,8 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .buehne-text > .ansehen ~ * { animation-delay: .34s; }
 .buehne-text h1 { max-width: 33rem; margin: 1.2rem 0 1.6rem; font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1.1; letter-spacing: -0.01em; }
 .buehne-text p, .buehne-text li { font-size: 1.125rem; }
-.buehne-text p { text-shadow: 0 0 12px ${NACHT.bg}, 0 0 3px ${NACHT.bg}; }
-.brotkrumen { width: fit-content; margin-left: -.7rem; padding: .2rem .7rem; border-radius: 99px; background: rgb(5 7 13 / .8); color: var(--text-gedaempft); font-size: 0.8rem; letter-spacing: 0.08em; }
+.buehne-text p { text-shadow: 0 0 12px var(--grund), 0 0 3px var(--grund); }
+.brotkrumen { width: fit-content; margin-left: -.7rem; padding: .2rem .7rem; border-radius: 99px; background: rgb(var(--grund-rgb) / .8); color: var(--text-gedaempft); font-size: 0.8rem; letter-spacing: 0.08em; }
 .brotkrumen a { color: inherit; text-decoration: none; }
 .brotkrumen a:hover { color: var(--akzent); text-decoration: underline; }
 .brotkrumen [aria-current] { color: var(--akzent); }
@@ -403,11 +467,11 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   min-height: 48px;
   padding: 0.4rem 1.4rem 0.4rem 1.1rem;
   background: var(--akzent);
-  color: ${NACHT.bg};
+  color: var(--knopf-schrift);
   border-radius: 999px;
   font-weight: 650;
   text-decoration: none;
-  box-shadow: 0 0 0 0 rgb(255 195 107 / .5), 0 6px 30px rgb(255 195 107 / .22);
+  box-shadow: 0 0 0 0 rgb(var(--gold-rgb) / .5), 0 6px 30px rgb(var(--gold-rgb) / .22);
   transition: box-shadow .35s, background .2s;
 }
 /* Kleiner Planet auf seiner Bahn als Zeichen der Simulation. */
@@ -420,20 +484,20 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   background: radial-gradient(circle at 50% 50%, currentColor 3.4px, transparent 4px), radial-gradient(circle at 85% 15%, currentColor 2.6px, transparent 3.2px);
   transition: rotate .9s cubic-bezier(.3, .7, .2, 1);
 }
-.ansehen-knopf:hover { background: var(--akzent-stark); box-shadow: 0 0 0 6px rgb(255 195 107 / .16), 0 6px 40px rgb(255 195 107 / .4); }
+.ansehen-knopf:hover { background: var(--akzent-stark); box-shadow: 0 0 0 6px rgb(var(--gold-rgb) / .16), 0 6px 40px rgb(var(--gold-rgb) / .4); }
 .ansehen-knopf:hover::before { rotate: 360deg; }
 .ansehen-text { color: var(--text-gedaempft); font-size: 0.9rem; }
-.bildnotiz { position: absolute; z-index: 1; right: 1rem; bottom: .6rem; max-width: 30rem; padding: .2rem .6rem; border-radius: 8px; background: rgb(5 7 13 / .8); color: var(--text-gedaempft); font-size: 0.75rem; line-height: 1.45; text-align: right; }
+.bildnotiz { position: absolute; z-index: 1; right: 1rem; bottom: .6rem; max-width: 30rem; padding: .2rem .6rem; border-radius: 8px; background: rgb(var(--grund-rgb) / .8); color: var(--text-gedaempft); font-size: 0.75rem; line-height: 1.45; text-align: right; }
 
 /* Leiste der Nachbarn, wie die Zeitleiste der App am Fuß der Bühne */
 .leiste {
   position: relative;
   z-index: 2;
   overflow-x: auto;
-  background: rgb(11 16 28 / .8);
+  background: rgb(var(--flaeche-rgb) / .8);
   border-block: 1px solid var(--rand);
   scrollbar-width: thin;
-  scrollbar-color: rgb(150 175 225 / .3) transparent;
+  scrollbar-color: var(--rollbalken) transparent;
 }
 .leiste ul { display: flex; gap: .2rem; width: max-content; min-width: min(100%, 78rem); margin: 0 auto; padding: .55rem clamp(.5rem, 3vw, 2.5rem); list-style: none; justify-content: center; }
 .leiste li { position: relative; flex: 1 1 5rem; max-width: 11rem; margin: 0; scroll-initial-target: nearest; }
@@ -457,7 +521,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .leiste a:hover { color: var(--text); }
 .leiste a:hover img { scale: 1.16; }
 .leiste a[aria-current] { color: var(--akzent); }
-.leiste a[aria-current] img { border-radius: 50%; box-shadow: 0 0 0 3px ${NACHT.bg}, 0 0 0 4.5px var(--akzent), 0 0 22px rgb(255 195 107 / .4); }
+.leiste a[aria-current] img { border-radius: 50%; box-shadow: 0 0 0 3px var(--grund), 0 0 0 4.5px var(--akzent), 0 0 22px rgb(var(--gold-rgb) / .4); }
 .leiste.worte li { flex: none; max-width: none; }
 .leiste.worte ul { justify-content: space-between; }
 .leiste.worte li::before { display: none; }
@@ -476,7 +540,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   color: var(--text);
   border: 1px solid var(--rand);
   border-radius: 14px;
-  box-shadow: 0 30px 80px rgb(0 0 0 / .5);
+  box-shadow: var(--schatten-blatt);
 }
 .blatt > :is(p, ul, ol) { font-size: 1.0625rem; }
 .blatt > h2:first-child { margin-top: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
@@ -515,7 +579,7 @@ main.inhalt li { margin: 0.35rem 0; }
   min-height: 7.5rem;
   padding: 1rem 1.1rem;
   overflow: hidden;
-  background: rgb(11 16 28 / .78);
+  background: rgb(var(--flaeche-rgb) / .78);
   border: 1px solid var(--rand);
   border-radius: 14px;
   color: var(--text);
@@ -523,12 +587,13 @@ main.inhalt li { margin: 0.35rem 0; }
   text-decoration: none;
   transition: border-color .3s, background .3s, transform .3s;
 }
-.karte:hover { border-color: rgb(255 195 107 / .6); background: rgb(18 25 42 / .9); transform: translateY(-3px); }
+.karte:hover { border-color: rgb(var(--gold-rgb) / .6); background: var(--karte-hover); transform: translateY(-3px); }
 .karte b { display: block; color: var(--akzent); font: 400 1.25rem/1.25 var(--zier); }
 .karte .frage { display: block; margin-top: .2rem; color: var(--text-gedaempft); font-size: .9rem; }
 .karte .rund { flex: none; width: 92px; height: 92px; object-fit: contain; transition: scale .6s cubic-bezier(.2, .8, .2, 1), rotate 1.2s; }
 .karte:hover .rund { scale: 1.12; rotate: 8deg; }
-.karte.weit { align-items: flex-end; min-height: 13rem; }
+/* Karten mit Foto bleiben Nacht: helle Schrift auf dunklem Verlauf. */
+.karte.weit { align-items: flex-end; min-height: 13rem; --text: ${NACHT.text}; --akzent: ${NACHT.akzent}; color: var(--text); }
 .karte.weit .breit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
 .karte.weit::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(5 7 13 / .05) 20%, rgb(5 7 13 / .92) 84%); }
 .karte.weit > span { position: relative; z-index: 1; }
@@ -543,14 +608,14 @@ main.inhalt li { margin: 0.35rem 0; }
   .themen li:first-child .frage { font-size: 1.05rem; }
 }
 
-body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1rem, (100% - 72rem) / 2) 3rem; background: rgb(5 7 13 / .8); }
+body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1rem, (100% - 72rem) / 2) 3rem; background: rgb(var(--grund-rgb) / .8); }
 
 @media (max-width: 899px) {
   body.wissen { --r: min(37vw, 26vh); }
-  .buehne-bild::after { background: linear-gradient(transparent calc(var(--r) * 1.2), rgb(5 7 13 / .72) calc(var(--r) * 2.6)); }
+  .buehne-bild::after { background: linear-gradient(transparent calc(var(--r) * 1.2), rgb(var(--grund-rgb) / .72) calc(var(--r) * 2.6)); }
   .system { --x: 66%; --y: calc(var(--r) + 3.2rem); position: absolute; inset: 0; height: auto; }
   .buehne-text { min-height: 0; padding-top: 1rem; padding-bottom: 2.5rem; }
-  .buehne-text h1 { margin-top: calc(var(--r) * 1.74); text-shadow: 0 0 18px ${NACHT.bg}, 0 0 4px ${NACHT.bg}; }
+  .buehne-text h1 { margin-top: calc(var(--r) * 1.74); text-shadow: 0 0 18px var(--grund), 0 0 4px var(--grund); }
   .ansicht { inset: 0 0 auto; width: 100%; height: calc(var(--r) * 2.7); }
   .ansicht img { -webkit-mask: linear-gradient(0deg, transparent, #000 45%); mask: linear-gradient(0deg, transparent, #000 45%); }
   /* Die Gruppe ist höher als ein einzelner Körper: Titel und Verlauf beginnen tiefer. */
@@ -562,7 +627,7 @@ body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1r
   }
   .gruppe text { font-size: 15px; }
   .buehne:has(.gruppe) .buehne-text h1 { margin-top: var(--zone); }
-  .buehne:has(.gruppe) .buehne-bild::after { background: linear-gradient(transparent calc(var(--zone) + 3rem), rgb(5 7 13 / .72) calc(var(--zone) * 1.5)); }
+  .buehne:has(.gruppe) .buehne-bild::after { background: linear-gradient(transparent calc(var(--zone) + 3rem), rgb(var(--grund-rgb) / .72) calc(var(--zone) * 1.5)); }
   .planetarium { --r: min(46vw, 34vh); --x: 50%; --y: calc(var(--r) * .86); }
   .bildnotiz { position: relative; right: auto; bottom: auto; padding: 0 1rem 1rem; text-align: left; }
   .szene .unterschrift { position: static; padding: .7rem .9rem .8rem; background: #0b101c; }
@@ -588,6 +653,11 @@ body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1r
     mask-clip: no-clip;
   }
 }
+
+/* Hell: gedruckter Sternatlas. */
+${nurHell(HELL)}
+${nurHell(HELL_BREIT, '(min-width: 900px)')}
+${nurHell(HELL_SCHMAL, '(max-width: 899px)')}
 
 /* Beim Rollen steigen Karten und Bilder auf, wo der Browser das ohne Skript kann. */
 @media (prefers-reduced-motion: no-preference) {

@@ -4,7 +4,8 @@
  *   wissen/index.html                    (Sprachwahl nach Browsersprache, noindex)
  *   wissen/<sprache>/index.html          Übersicht mit allen Seiten
  *   wissen/<sprache>/<slug>/index.html   eine Seite je Eintrag in wissen-daten.ts
- *   wissen/wissen.css, himmel.svg        Stylesheet und Sternenhimmel (wissen-gestaltung.ts)
+ *   wissen/wissen.css, himmel.svg,       Stylesheet und Sternenhimmel dunkel und hell
+ *   wissen/himmel-hell.svg               (wissen-gestaltung.ts)
  *   wissen/bilder/                       aus public/, aufgenommen von wissen-bilder.ts
  *
  * Jede Seite vereint die Texte der Stufen Grundschule („Kurz erklärt“) und Gymnasium („Genauer
@@ -57,7 +58,7 @@ import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
 import { ANSICHTEN, BILDHINWEISE, MOTIVE, THEMENBUEHNEN, THEMENKARTEN } from './wissen-bilder-daten.ts';
 import {
-  ERDJAHR_SEKUNDEN, NACHT, WISSEN_CSS, ansichtBuehne, gruppenBuehne, himmelSvg, koerperBuehne, planetarium,
+  BLATT_HELL, ERDJAHR_SEKUNDEN, NACHT, WISSEN_CSS, ansichtBuehne, gruppenBuehne, himmelSvg, koerperBuehne, planetarium,
 } from './wissen-gestaltung.ts';
 import { WISSEN_GRUPPEN, WISSEN_SEITEN, WISSEN_UEBERSICHT, wissenAdresse, wissenSeite } from './wissen-daten.ts';
 import type { Ansicht, WissenSeite } from './wissen-daten.ts';
@@ -493,7 +494,7 @@ const gestaltung = (farbe: string): { klasse: string; stil: string; hintergrund:
   ({ klasse: 'wissen', stil: `--ton:${farbe}`, hintergrund: '<div class="himmel" aria-hidden="true"></div>' });
 /** Farbton der Themenseiten und der Übersicht. */
 const TON = '#5b78b8';
-const THEMENFARBEN = { dunkel: NACHT.bg, hell: NACHT.bg };
+const THEMENFARBEN = { dunkel: NACHT.bg, hell: BLATT_HELL.bg };
 
 // ---------------------------------------------------------------- Seiten
 
@@ -613,6 +614,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(join(wurzel, 'index.html'), sprachwahlSeite('Orrery · Wissen · Knowledge'), 'utf8');
     writeFileSync(join(wurzel, 'wissen.css'), WISSEN_CSS, 'utf8');
     writeFileSync(join(wurzel, 'himmel.svg'), himmelSvg(), 'utf8');
+    writeFileSync(join(wurzel, 'himmel-hell.svg'), himmelSvg('hell'), 'utf8');
     const befunde = ['dist/doku', 'dist/ereignisse', wurzel]
       .flatMap((bereich) => pruefeVerweise(bereich, 'dist').map((zeile) => `${bereich}: ${zeile}`));
     if (befunde.length > 0) {

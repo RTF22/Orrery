@@ -443,7 +443,7 @@ Processing: lit and captured in the application, celestial bodies cut out, scale
 saved as WebP. Bodies without an image file (section “Gaps”) appear in a single colour; the
 page says so below the image.
 
-The starry sky behind the pages (`himmel.svg`) is generated at build time from
+The starry sky behind the pages (`himmel.svg`, light version `himmel-hell.svg`) is generated at build time from
 `src/data/stars/hyg.json` (Astronexus, CC BY-SA 4.0): stars down to magnitude 5.2 between
 −65° and +65° declination, drawn as dots in five sizes and four colours.
 

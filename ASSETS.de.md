@@ -446,7 +446,7 @@ Bearbeitung: in der Anwendung beleuchtet und fotografiert, Himmelskörper freige
 verkleinert, als WebP gespeichert. Körper ohne Bilddatei (Abschnitt „Lücken“) erscheinen
 einfarbig; die Seite nennt das unter dem Bild.
 
-Der Sternenhimmel hinter den Seiten (`himmel.svg`) entsteht beim Build aus
+Der Sternenhimmel hinter den Seiten (`himmel.svg`, helle Fassung `himmel-hell.svg`) entsteht beim Build aus
 `src/data/stars/hyg.json` (Astronexus, CC BY-SA 4.0): Sterne bis 5,2 mag zwischen
 −65° und +65° Deklination, als Punkte in fünf Größen und vier Farben gezeichnet.
 
