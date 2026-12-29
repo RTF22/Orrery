@@ -43,9 +43,9 @@ Deutsch und Englisch. Stufe und Sprache lassen sich in der App jederzeit umschal
 
 | Stufe | Art der Texte | Daten daneben | Texte |
 |---|---|---|---|
-| Grundschule | Kurze Texte in einfacher Sprache | Durchmesser, Umlaufzeit, Abstand zur Sonne jetzt | 63 |
-| Gymnasium | Zahlen, physikalische Zusammenhänge, Verweise auf verwandte Themen | Dazu Masse, Rotationsperiode, Achsneigung, Exzentrizität, Bahngeschwindigkeit | 63 |
-| Hochschule | Gesamte wissenschaftliche Grundlage: Formeln, Tabellen mit Unsicherheiten, Streitfragen mit beiden Seiten, Zitate | Dazu Bahnelemente zur Epoche J2000 samt Raten, Polrichtung, geometrische Albedo | 69 |
+| Grundschule | Kurze Texte in einfacher Sprache | Durchmesser, Umlaufzeit, Abstand zur Sonne jetzt | 64 |
+| Gymnasium | Zahlen, physikalische Zusammenhänge, Verweise auf verwandte Themen | Dazu Masse, Rotationsperiode, Achsneigung, Exzentrizität, Bahngeschwindigkeit | 64 |
+| Hochschule | Gesamte wissenschaftliche Grundlage: Formeln, Tabellen mit Unsicherheiten, Streitfragen mit beiden Seiten, Zitate | Dazu Bahnelemente zur Epoche J2000 samt Raten, Polrichtung, geometrische Albedo | 70 |
 
 Die Texte behandeln 35 Körper (Sonne, acht Planeten, fünf Zwergplaneten, 21 Monde), 20
 Kinoszenen und 9 übergreifende Themen wie Finsternisse, Ringsysteme, Achsneigung und
@@ -55,7 +55,8 @@ Sonnensystems.
 
 Die Texte der Stufen Grundschule und Gymnasium zu den 35 Körpern und 9 übergreifenden Themen
 lassen sich auch ohne Simulation lesen, auf statischen Seiten mit Links in die passende Ansicht:
-<https://orrery3d.de/wissen/de/>.
+<https://orrery3d.de/wissen/de/>. Dort lassen sie sich auch anhören, gesprochen von einer
+Computerstimme. Ein Video von einer Minute stellt die Seiten vor: <https://youtu.be/_EeWsmE-mjs>.
 
 Ein eigenes Thema, *Grenzen des Modells*, benennt, was Orrery vereinfacht, und beziffert die
 Fehler, die daraus folgen, etwa bei der Zeitskala der Bahnrechnung oder den Rotationsmodellen
@@ -69,7 +70,7 @@ der Planeten.
 - **763 Fachpublikationen** bilden den Literaturkatalog der Hochschultexte, 737 davon mit DOI.
   Jeder Eintrag wird automatisch gegen Crossref oder arXiv geprüft
   (`npm run literatur:pruefen`).
-- **69 Belegdateien** in [`docs/belege/hochschule/`](docs/belege/hochschule/) halten für jeden
+- **70 Belegdateien** in [`docs/belege/hochschule/`](docs/belege/hochschule/) halten für jeden
   Hochschultext jede Aussage mit Wert, Beleg, Fundstelle und Prüfung fest.
 
 ## Funktionen

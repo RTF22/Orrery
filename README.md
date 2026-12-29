@@ -43,9 +43,9 @@ German and English. Level and language can be switched in the app at any time.
 
 | Level | Style | Data shown alongside | Texts |
 |---|---|---|---|
-| Primary school | Short texts in plain language | Diameter, orbital period, current distance from the Sun | 63 |
-| Secondary school | Figures, physical relationships, links to related topics | Also mass, rotation period, axial tilt, eccentricity, orbital velocity | 63 |
-| University | Full scientific basis: formulas, tables with uncertainties, open questions with both sides, citations | Also orbital elements at J2000 with rates, pole direction, geometric albedo | 69 |
+| Primary school | Short texts in plain language | Diameter, orbital period, current distance from the Sun | 64 |
+| Secondary school | Figures, physical relationships, links to related topics | Also mass, rotation period, axial tilt, eccentricity, orbital velocity | 64 |
+| University | Full scientific basis: formulas, tables with uncertainties, open questions with both sides, citations | Also orbital elements at J2000 with rates, pole direction, geometric albedo | 70 |
 
 The texts cover 35 bodies (the Sun, eight planets, five dwarf planets, 21 moons), 20 cinema
 scenes and 9 general topics such as eclipses, ring systems, axial tilt and Kirkwood gaps. The
@@ -54,7 +54,8 @@ time scales, interior structure, photometry, and the formation of the solar syst
 
 The primary and secondary school texts on the 35 bodies and 9 general topics can also be read
 without the simulation, on static pages that link to the matching view:
-<https://orrery3d.de/wissen/en/>.
+<https://orrery3d.de/wissen/en/>. There you can also listen to them, read by a computer voice.
+A one-minute video introduces the pages: <https://youtu.be/IcZSTHiKfh4>.
 
 A dedicated topic, *Limits of the model*, lists what Orrery simplifies and quantifies the
 resulting errors, for example the time scale used for orbits or the rotation models of the
@@ -67,7 +68,7 @@ planets.
 - **763 publications** form the literature catalogue of the university texts, 737 of them
   with a DOI. Each entry is checked automatically against Crossref or arXiv
   (`npm run literatur:pruefen`).
-- **69 evidence files** in [`docs/belege/hochschule/`](docs/belege/hochschule/) record, for
+- **70 evidence files** in [`docs/belege/hochschule/`](docs/belege/hochschule/) record, for
   every university text, each claim with its value, source, location in the source and
   verification.
 
