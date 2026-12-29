@@ -433,6 +433,23 @@ Copyright 2019–2026 Binomial LLC.
 Zeichnungen (Sonne mit zwei Bahnen), erzeugt mit `scripts/app-symbol.py`
 (Pillow); keine fremden Urheber.
 
+## Bilder der Wissensseiten
+
+Die Bilder unter `public/wissen/bilder/` sind eigene Aufnahmen aus Orrery, erzeugt mit
+`npm run wissensbilder` (`scripts/wissen-bilder.ts`). Sie zeigen die oben genannten
+Texturen von Solar System Scope (CC BY 4.0) sowie von NASA und USGS (gemeinfrei) und in
+den Szenenbildern Sterne der HYG-Datenbank (CC BY-SA 4.0). Die Milchstraßenkarte ist
+abgeschaltet, ihre Lizenz CC BY-NC gilt für diese Bilder also nicht. Lizenz der
+Aufnahmen: CC BY-SA 4.0 wie die eigenen Texte und Bilder (`LICENSE-TEXTE.md`).
+
+Bearbeitung: in der Anwendung beleuchtet und fotografiert, Himmelskörper freigestellt,
+verkleinert, als WebP gespeichert. Körper ohne Bilddatei (Abschnitt „Lücken“) erscheinen
+einfarbig; die Seite nennt das unter dem Bild.
+
+Der Sternenhimmel hinter den Seiten (`himmel.svg`) entsteht beim Build aus
+`src/data/stars/hyg.json` (Astronexus, CC BY-SA 4.0): Sterne bis 5,2 mag zwischen
+−65° und +65° Deklination, als Punkte in fünf Größen und vier Farben gezeichnet.
+
 ## Musik
 
 Orrery liefert keine Musik aus. Wer die Seite betreibt, kann eigene MP3-Dateien

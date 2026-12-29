@@ -430,6 +430,23 @@ Copyright 2019–2026 Binomial LLC.
 original drawings (a sun with two orbits), generated with
 `scripts/app-symbol.py` (Pillow); no third-party authors.
 
+## Images of the knowledge pages
+
+The images in `public/wissen/bilder/` are original captures from Orrery, generated with
+`npm run wissensbilder` (`scripts/wissen-bilder.ts`). They show the textures listed above
+from Solar System Scope (CC BY 4.0) and from NASA and USGS (public domain); the scene
+images also show stars from the HYG database (CC BY-SA 4.0). The Milky Way map is switched
+off, so its CC BY-NC licence does not apply to these images. Licence of the captures:
+CC BY-SA 4.0, like the project's own texts and images (`LICENSE-TEXTE.md`).
+
+Processing: lit and captured in the application, celestial bodies cut out, scaled down and
+saved as WebP. Bodies without an image file (section “Gaps”) appear in a single colour; the
+page says so below the image.
+
+The starry sky behind the pages (`himmel.svg`) is generated at build time from
+`src/data/stars/hyg.json` (Astronexus, CC BY-SA 4.0): stars down to magnitude 5.2 between
+−65° and +65° declination, drawn as dots in five sizes and four colours.
+
 ## Music
 
 Orrery ships no music. Whoever operates the site can place their own MP3

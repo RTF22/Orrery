@@ -119,6 +119,20 @@ Alle deutschen Texte gelesen, von den englischen die Themen und einzelne Körper
 
 Die Datenschutzerklärung nennt Farbschema-Speicher und Vorlesen nur „auf den Doku-Seiten“. Die Wissensseiten nutzen beides ebenfalls. Der Wortlaut sollte vor dem Deploy im Domains-Projekt ergänzt werden. Die Baseline dort bleibt unverändert, sie prüft die neuen Adressen nicht.
 
+## Nachtrag „Gestaltung“ (29.12.2026)
+
+Jens nach der ersten Ansicht aller Seiten: „Die Seiten sehen optisch nach wenig aus.“ Gewünscht ist ein Layout passend zum Sonnensystem und zur App, mit Hintergrund, Bildern zum Text und Effekten.
+
+**Aufbau:** Bühne mit Titel, Knopf und Kurztext links, Himmelskörper groß rechts → Leiste der Nachbarn (bei Themen die übrigen Themen) → Leseblatt mit „Genauer erklärt“, Szenenbildern und Quellen → Bildkarten „Weiterlesen“. Die Übersicht zeigt ein laufendes Schaubild der acht Planeten und je Seite eine Bildkarte.
+
+- **Hintergrund:** Sternenhimmel aus dem Sternkatalog der App (`himmel.svg`, beim Build erzeugt), zieht langsam; dazu ein Hauch in der Farbe des Körpers. Die Bühne ist immer dunkel, nur das Leseblatt folgt dem Schalter Hell/Dunkel.
+- **Bilder:** Aufnahmen aus der App (`npm run wissensbilder`): 35 Himmelskörper freigestellt, 23 Ansichten. Die Milchstraße ist darin aus, weil ihre Karte unter CC BY-NC steht. Im Text genannte Szenen erscheinen als Bild und führen in die App.
+- **Bewegung:** Monde laufen vor und hinter ihrem Planeten vorbei, ihre Umlaufzeiten stehen im richtigen Verhältnis; Bahnlagen aus der App. Größen und Abstände sind nicht maßstäblich, das steht unter dem Bild. Bei „weniger Bewegung“ im Betriebssystem steht alles still.
+- **Technik:** nur SVG und CSS. Ohne JavaScript fehlt nichts außer den beiden Schaltern für Farbschema und Vorlesen; ein kleines Skript rollt am Handy die Leiste zum eigenen Eintrag. Keine fremden Schriften oder Anfragen.
+- **Text:** unverändert. Neu sind nur Bildunterschriften, Hinweise zum Maßstab und zu Körpern ohne echte Oberflächenkarte.
+
+Making-of-Seiten und `/ereignisse/` behalten ihr Aussehen.
+
 ## Entscheidungen (29.12.2026)
 
 Mit der Freigabe gelten die Empfehlungen des Entwurfs:

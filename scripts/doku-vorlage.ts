@@ -183,6 +183,8 @@ export interface KopfDaten {
   stylesheet: string;
   /** Zusätzliches Markup unmittelbar vor `</head>`. */
   extra?: string;
+  /** Eigene `theme-color`-Werte; ohne Angabe die Hintergründe der beiden Paletten. */
+  themenfarben?: { dunkel: string; hell: string };
 }
 
 /** Gemeinsamer `<head>`: Canonical, hreflang, og:*, Symbol, Stylesheet. */
@@ -201,7 +203,7 @@ export function seitenKopf(k: KopfDaten): string {
 <meta property="og:description" content="${k.beschreibung}">
 <meta property="og:url" content="${k.adresseEigen}">
 <meta property="og:image" content="${SEITEN_STAMM}/doku/making-of/bilder/orrery-saturn.jpg">
-${farbschemaKopf()}
+${farbschemaKopf(k.themenfarben)}
 <link rel="icon" type="image/png" href="${k.wurzel}symbole/orrery-192.png">
 <link rel="stylesheet" href="${k.stylesheet}">
 ${k.extra ?? ''}</head>`;
@@ -375,14 +377,20 @@ export interface EinspaltigeSeite {
   sprachwahl: string;
   /** Inhalt von `<main>`, beginnt mit dem h1 oder einer Brotkrumenzeile. */
   inhalt: string;
+  /** Eigenes Erscheinungsbild: Klasse und Stil am `<body>`, dazu Markup hinter allem Inhalt. */
+  gestaltung?: { klasse: string; stil: string; hintergrund: string };
 }
 
 /** Rahmen der Seiten ohne Navigationsspalte (Ereignisse, Wissen); gehört zu `OHNE_NAV_CSS`. */
 export function einspaltigeSeite(d: EinspaltigeSeite): string {
+  const g = d.gestaltung;
+  const koerper = g === undefined
+    ? '<body class="ohne-nav">'
+    : `<body class="ohne-nav ${g.klasse}" style="${g.stil}">\n${g.hintergrund}`;
   return `<!doctype html>
 <html lang="${d.sprache}">
 ${seitenKopf(d.kopf)}
-<body class="ohne-nav">
+${koerper}
 <header class="kopf">
 <div class="kopf-links">
 <a class="orrery-link" href="${d.kopf.wurzel}index.html">Orrery</a>

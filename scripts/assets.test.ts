@@ -38,6 +38,11 @@ describe.each(DATEIEN)('%s', (datei) => {
     expect(assets).toContain('Apache License 2.0');
   });
 
+  it('nennt Herkunft und Lizenz der Bilder der Wissensseiten', () => {
+    expect(assets).toContain('public/wissen/bilder/');
+    expect(assets).toContain('himmel.svg');
+  });
+
   it('stellt klar, dass Orrery keine Musik mitliefert', () => {
     expect(assets).toMatch(new RegExp(`^${musikUeberschrift}$`, 'm'));
     expect(assets).toContain('public/musik/');
@@ -90,6 +95,7 @@ describe('public/', () => {
     // Die google….html weist den Besitz der Domain für die Google Search Console nach.
     // BingSiteAuth.xml leistet dasselbe für die Bing Webmaster Tools.
     // saturn-ohne-js.webp ist das Hintergrundbild des Hinweises ohne JavaScript (index.html).
+    // wissen/bilder/ gehört zu den Wissensseiten (scripts/wissen-bilder.ts).
     const erlaubt = new Set([
       '.htaccess',
       'basis',
@@ -103,6 +109,7 @@ describe('public/', () => {
       'BingSiteAuth.xml',
       'vorschau.png',
       'saturn-ohne-js.webp',
+      'wissen',
     ]);
     expect(readdirSync('public').filter((name) => !erlaubt.has(name))).toEqual([]);
   });

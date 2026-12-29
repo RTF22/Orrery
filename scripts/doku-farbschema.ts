@@ -93,9 +93,9 @@ export function farbschemaKnopf(sprache: Sprache): string {
  * schon vor dem ersten Zeichnen (der Kopf steht vor dem Stylesheet); bei eigener Wahl passt
  * das Schalterskript beide Angaben an.
  */
-export function farbschemaKopf(): string {
-  return `<meta name="theme-color" content="${PALETTE_DUNKEL.bg}" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="${PALETTE_HELL.bg}" media="(prefers-color-scheme: light)">
+export function farbschemaKopf(farben = { dunkel: PALETTE_DUNKEL.bg, hell: PALETTE_HELL.bg }): string {
+  return `<meta name="theme-color" content="${farben.dunkel}" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="${farben.hell}" media="(prefers-color-scheme: light)">
 <script>
 try {
   var farbschema = localStorage.getItem('${FARBSCHEMA_SCHLUESSEL}');
@@ -113,12 +113,13 @@ export const FARBSCHEMA_SKRIPT = `<script>
   if (!knopf) return;
   var SCHLUESSEL = '${FARBSCHEMA_SCHLUESSEL}';
   var ZEICHEN = { auto: '\u25D0', hell: '\u2600\uFE0E', dunkel: '\u263E\uFE0E' };
-  var FARBE = { hell: '${PALETTE_HELL.bg}', dunkel: '${PALETTE_DUNKEL.bg}' };
   var FOLGE = { auto: 'hell', hell: 'dunkel', dunkel: 'auto' };
   var metas = Array.prototype.slice.call(document.querySelectorAll('meta[name="theme-color"]'));
   var urspruenglich = metas.map(function (m) {
     return { content: m.getAttribute('content'), media: m.getAttribute('media') };
   });
+  // Reihenfolge wie in farbschemaKopf(): dunkel, hell.
+  var FARBE = { dunkel: metas[0] && urspruenglich[0].content, hell: metas[1] && urspruenglich[1].content };
   var wahl = 'auto';
 
   function lesen() {

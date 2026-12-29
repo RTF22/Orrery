@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { bodies, bodyIndex } from '../src/data/index.ts';
 import { ereignisZuKennung } from '../src/data/ereignisse.ts';
 import { QUELLEN, quelleFinden, quellenFuer } from '../src/data/quellen.ts';
@@ -12,8 +12,10 @@ import { parseMarkdown } from '../src/ui/info/markdownParser.ts';
 import { sprachwahlSeite } from './doku-vorlage.ts';
 import { ereignisSeite } from './ereignisse-bauen.ts';
 import {
-  WISSEN_CSS, appLink, kurzname, quelltext, textHtml, uebersichtHtml, verweisZiel, wissenSeiteHtml,
+  KOERPER, appLink, kurzname, quelltext, textHtml, uebersichtHtml, verweisZiel, wissenSeiteHtml,
 } from './wissen-bauen.ts';
+import { ANSICHTEN, ANSICHT_BREITEN, KUGELN, KUGEL_BREITEN } from './wissen-bilder-daten.ts';
+import { WISSEN_CSS } from './wissen-gestaltung.ts';
 import { WISSEN_GRUPPEN, WISSEN_SEITEN, WISSEN_UEBERSICHT, wissenAdresse, wissenSeite } from './wissen-daten.ts';
 
 const SPRACHEN = ['de', 'en'] as const;
@@ -129,8 +131,9 @@ describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
   it('übernimmt beide Texte wortgleich', () => {
     const abschnitt = (id: string): string => {
       let text = '';
-      for (let el = doc.getElementById(id)?.nextElementSibling; el && /^(P|UL|OL)$/.test(el.tagName); el = el.nextElementSibling) {
-        text += ` ${el.textContent}`;
+      // Szenenbilder stehen zwischen den Absätzen, gehören aber nicht zum Text.
+      for (let el = doc.getElementById(id)?.nextElementSibling; el && /^(P|UL|OL|FIGURE)$/.test(el.tagName); el = el.nextElementSibling) {
+        if (el.tagName !== 'FIGURE') text += ` ${el.textContent}`;
       }
       return text.replace(/\s+/g, ' ').trim();
     };
@@ -160,6 +163,7 @@ describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
       inLanguage: sprache,
       url: wissenAdresse(sprache, seite),
       mainEntityOfPage: wissenAdresse(sprache, seite),
+      image: expect.stringMatching(/^https:\/\/orrery3d\.de\/wissen\/bilder\/(?:kugel|ansicht)-[a-z-]+-\d+\.webp$/),
       author: { '@type': 'Person', name: 'Jens Fricke' },
       license: 'https://creativecommons.org/licenses/by-sa/4.0/',
     });
@@ -172,11 +176,60 @@ describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
 
   it('bleibt ohne Skript lesbar und lädt nichts von fremden Servern', () => {
     expect(html).not.toMatch(/<script[^>]*\ssrc=/);
-    expect(html).not.toMatch(/<(?:img|iframe|source)\b/);
+    expect(html).not.toMatch(/<(?:iframe|source|video|object|embed)\b/);
     for (const el of doc.querySelectorAll('link[rel="stylesheet"], link[rel="icon"]')) {
       expect(el.getAttribute('href')).toMatch(/^\.\.\//);
     }
     expect(doc.querySelector('footer')?.textContent).toContain('CC BY-SA 4.0');
+  });
+
+  it('bindet nur eigene, vorhandene Bilder mit Maßen und Alternativtext ein', () => {
+    const bilder = [...doc.querySelectorAll('img')];
+    const adressen = [
+      ...bilder.flatMap((b) => [b.getAttribute('src')!, ...(b.getAttribute('srcset') ?? '').split(', ').filter(Boolean).map((x) => x.split(' ')[0]!)]),
+      ...[...doc.querySelectorAll('image')].map((b) => b.getAttribute('href')!),
+      (JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent) as { '@graph': { image: string }[] })['@graph'][0]!
+        .image.replace('https://orrery3d.de/wissen/', '../../'),
+    ];
+    expect(adressen.length).toBeGreaterThan(2);
+    for (const a of adressen) {
+      expect(a).toMatch(/^\.\.\/\.\.\/bilder\/[a-z-]+-\d+\.webp$/);
+      expect(existsSync(a.replace('../../', 'public/wissen/')), a).toBe(true);
+    }
+    for (const b of bilder) {
+      expect(b.hasAttribute('alt')).toBe(true);
+      expect(b.getAttribute('width')).toMatch(/^\d+$/);
+      expect(b.getAttribute('height')).toMatch(/^\d+$/);
+    }
+    // Das Bild der Bühne ist für Vorleseprogramme beschrieben, ob als Bild oder als Schaubild.
+    const buehne = doc.querySelector('.buehne-bild img, .buehne-bild [role="img"]');
+    expect(buehne?.getAttribute('alt') ?? buehne?.getAttribute('aria-label')).toMatch(/Orrery|Planeten|planets/);
+  });
+
+  it('zeigt zu jeder Szene im zweiten Text einmal das Bild und verlinkt es in die App', () => {
+    const szenen = [...quelltext(seite, sprache, 'gymnasium').matchAll(/\]\(szene:([^)]+)\)/g)].map((m) => m[1]!);
+    const links = [...doc.querySelectorAll('.szene a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual([...new Set(szenen)].map((id) => `../../../#scene=${id}&lang=${sprache}`));
+  });
+
+  it('markiert sich in der Leiste der Nachbarn', () => {
+    expect([...doc.querySelectorAll('.leiste [aria-current="page"]')].map((a) => a.getAttribute('href'))).toEqual([`../${seite.slug[sprache]}/`]);
+  });
+});
+
+describe('Bilder', () => {
+  it('kennt dieselben Körper wie die App und zu jedem ein Bild', () => {
+    expect(KOERPER.map((k) => k.id).sort()).toEqual(Object.keys(bodyIndex).sort());
+    expect(Object.keys(KUGELN).sort()).toEqual(Object.keys(bodyIndex).sort());
+    for (const k of KOERPER) expect(k).toBe(bodyIndex[k.id]);
+  });
+
+  it('liegt vollständig und ohne Reste im Bilderordner', () => {
+    const erwartet = [
+      ...Object.keys(KUGELN).flatMap((k) => KUGEL_BREITEN.map((b) => `kugel-${k}-${b}.webp`)),
+      ...Object.keys(ANSICHTEN).flatMap((a) => ANSICHT_BREITEN.map((b) => `ansicht-${a}-${b}.webp`)),
+    ];
+    expect(readdirSync('public/wissen/bilder').sort()).toEqual(erwartet.sort());
   });
 });
 

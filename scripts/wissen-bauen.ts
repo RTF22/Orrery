@@ -4,7 +4,8 @@
  *   wissen/index.html                    (Sprachwahl nach Browsersprache, noindex)
  *   wissen/<sprache>/index.html          Übersicht mit allen Seiten
  *   wissen/<sprache>/<slug>/index.html   eine Seite je Eintrag in wissen-daten.ts
- *   wissen/wissen.css                    (Stylesheet der Making-of-Seiten plus Ergänzungen)
+ *   wissen/wissen.css, himmel.svg        Stylesheet und Sternenhimmel (wissen-gestaltung.ts)
+ *   wissen/bilder/                       aus public/, aufgenommen von wissen-bilder.ts
  *
  * Jede Seite vereint die Texte der Stufen Grundschule („Kurz erklärt“) und Gymnasium („Genauer
  * erklärt“) wortgleich aus src/data/texte/. Zerlegt werden sie vom Parser der App
@@ -24,6 +25,23 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ereignisFragment, ereignisZuKennung } from '../src/data/ereignisse.ts';
 import { quelleFinden, quellenFuer } from '../src/data/quellen.ts';
+import { earth } from '../src/data/bodies/earth.ts';
+import { jupiter } from '../src/data/bodies/jupiter.ts';
+import { jupiterMonde } from '../src/data/bodies/jupiter-monde.ts';
+import { mars } from '../src/data/bodies/mars.ts';
+import { marsMonde } from '../src/data/bodies/mars-monde.ts';
+import { mercury } from '../src/data/bodies/mercury.ts';
+import { moon } from '../src/data/bodies/moon.ts';
+import { neptune } from '../src/data/bodies/neptune.ts';
+import { neptunMonde } from '../src/data/bodies/neptun-monde.ts';
+import { plutoSystem } from '../src/data/bodies/pluto-system.ts';
+import { saturn } from '../src/data/bodies/saturn.ts';
+import { saturnMonde } from '../src/data/bodies/saturn-monde.ts';
+import { sun } from '../src/data/bodies/sun.ts';
+import { uranus } from '../src/data/bodies/uranus.ts';
+import { uranusMonde } from '../src/data/bodies/uranus-monde.ts';
+import { venus } from '../src/data/bodies/venus.ts';
+import { zwergplaneten } from '../src/data/bodies/zwergplaneten.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { istThema } from '../src/data/themen.ts';
 import { de } from '../src/ui/i18n/de.ts';
@@ -31,12 +49,16 @@ import { en } from '../src/ui/i18n/en.ts';
 import { parseMarkdown } from '../src/ui/info/markdownParser.ts';
 import type { Block, Inline } from '../src/ui/info/markdownParser.ts';
 import {
-  DOKU_CSS, OHNE_NAV_CSS, SEITEN_STAMM, einspaltigeSeite, maskieren, sprachUmschalter, sprachwahlLinks,
+  SEITEN_STAMM, einspaltigeSeite, maskieren, sprachUmschalter, sprachwahlLinks,
   sprachwahlSeite, stylesheetKennung,
 } from './doku-vorlage.ts';
 import { pruefeVerweise } from './doku-bauen.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
+import { ANSICHTEN, BILDHINWEISE, THEMENBUEHNEN, THEMENKARTEN } from './wissen-bilder-daten.ts';
+import {
+  ERDJAHR_SEKUNDEN, NACHT, WISSEN_CSS, ansichtBuehne, gruppenBuehne, himmelSvg, koerperBuehne, planetarium,
+} from './wissen-gestaltung.ts';
 import { WISSEN_GRUPPEN, WISSEN_SEITEN, WISSEN_UEBERSICHT, wissenAdresse, wissenSeite } from './wissen-daten.ts';
 import type { Ansicht, WissenSeite } from './wissen-daten.ts';
 
@@ -48,6 +70,16 @@ const WURZEL = '../../../';
 const WURZEL_UEBERSICHT = '../../';
 /** Die Übersicht führt zum Blick auf das ganze System. */
 const ANSICHT_UEBERSICHT: Ansicht = { parameter: 'scene', wert: 'systemblick' };
+/** Dieselben Körper wie src/data/index.ts, das Node wegen endungsloser Importe nicht lädt (Test vergleicht). */
+export const KOERPER = [
+  sun, mercury, venus, earth, mars, jupiter, saturn, uranus, neptune, moon,
+  ...marsMonde, ...jupiterMonde, ...saturnMonde, ...uranusMonde, ...neptunMonde, ...plutoSystem, ...zwergplaneten,
+];
+const koerper = (id: string): (typeof KOERPER)[number] => {
+  const k = KOERPER.find((b) => b.id === id);
+  if (k === undefined) throw new Error(`Unbekannter Körper „${id}“`);
+  return k;
+};
 const LIZENZ = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 type Stufe = 'grundschule' | 'gymnasium';
@@ -65,6 +97,17 @@ interface Woerter {
   andereSprache: string;
   finsternisListe: string;
   termine: string;
+  bild: (name: string) => string;
+  szene: (name: string) => string;
+  szeneAnsehen: string;
+  nachbarn: string;
+  weiter: string;
+  /** Hinweise zur Bühne: was am Bild Schema ist. */
+  monde: (anzahl: number) => string;
+  begleiter: string;
+  gruppe: string;
+  planetarium: string;
+  planetariumBild: string;
 }
 
 const WOERTER: Record<Sprache, Woerter> = {
@@ -80,6 +123,18 @@ const WOERTER: Record<Sprache, Woerter> = {
     andereSprache: 'englisch',
     finsternisListe: 'Alle Finsternisse 2026–2035 mit Zeitpunkt und Sichtbarkeit',
     termine: 'Termine',
+    bild: (name) => `${name}, dargestellt in der Simulation Orrery`,
+    szene: (name) => `Szene „${name}“ aus der Simulation Orrery`,
+    szeneAnsehen: 'in Orrery ansehen',
+    nachbarn: 'Nachbarn',
+    weiter: 'Weiterlesen',
+    monde: (anzahl) => (anzahl === 1
+      ? 'Bahn des Mondes: Lage wie in der Simulation, Abstand und Größe nicht maßstäblich.'
+      : 'Umlaufzeiten zueinander im richtigen Verhältnis, Abstände und Größen nicht maßstäblich.'),
+    begleiter: 'Abstände und Größen im Bild sind nicht maßstäblich.',
+    gruppe: 'Größen zueinander im richtigen Verhältnis, Abstände nicht maßstäblich.',
+    planetarium: `Ein Erdjahr dauert in diesem Schaubild ${ERDJAHR_SEKUNDEN} Sekunden, die anderen Umläufe entsprechend. Abstände und Größen sind nicht maßstäblich.`,
+    planetariumBild: 'Schaubild der acht Planeten auf ihren Bahnen um die Sonne',
   },
   en: {
     wissen: 'Knowledge',
@@ -93,6 +148,18 @@ const WOERTER: Record<Sprache, Woerter> = {
     andereSprache: 'in German',
     finsternisListe: 'All eclipses 2026–2035 with time and visibility',
     termine: 'Dates',
+    bild: (name) => `${name}, rendered in the Orrery simulation`,
+    szene: (name) => `Scene “${name}” from the Orrery simulation`,
+    szeneAnsehen: 'view in Orrery',
+    nachbarn: 'Neighbours',
+    weiter: 'Read on',
+    monde: (anzahl) => (anzahl === 1
+      ? 'Orbit of the moon: orientation as in the simulation, distance and size not to scale.'
+      : 'Orbital periods in the correct ratio to each other, distances and sizes not to scale.'),
+    begleiter: 'Distances and sizes in the image are not to scale.',
+    gruppe: 'Sizes in the correct ratio to each other, distances not to scale.',
+    planetarium: `One Earth year lasts ${ERDJAHR_SEKUNDEN} seconds in this diagram, the other orbits accordingly. Distances and sizes are not to scale.`,
+    planetariumBild: 'Diagram of the eight planets on their orbits around the Sun',
   },
 };
 
@@ -175,17 +242,23 @@ function inlineHtml(kinder: readonly Inline[], sprache: Sprache): string {
     .join('');
 }
 
-/** HTML eines Textes ohne dessen eigene Überschrift. */
-export function textHtml(bloecke: readonly Block[], sprache: Sprache): string {
+/** Alle Verweisziele in Leserichtung. */
+function ziele(kinder: readonly Inline[]): string[] {
+  return kinder.flatMap((k) => (k.typ === 'link' ? [k.ziel] : k.typ === 'fett' || k.typ === 'kursiv' ? ziele(k.kinder) : []));
+}
+const blockZiele = (b: Block): string[] => (b.typ === 'absatz' ? ziele(b.kinder) : b.typ === 'liste' ? b.punkte.flatMap(ziele) : []);
+
+/** HTML eines Textes ohne dessen eigene Überschrift; `danach` liefert Markup hinter einem Block. */
+export function textHtml(bloecke: readonly Block[], sprache: Sprache, danach: (verweise: string[]) => string = () => ''): string {
   const ohneTitel = bloecke[0]?.typ === 'ueberschrift' && bloecke[0].ebene === 1 ? bloecke.slice(1) : bloecke;
   return ohneTitel
     .map((b) => {
       switch (b.typ) {
-        case 'absatz': return `<p>${inlineHtml(b.kinder, sprache)}</p>`;
+        case 'absatz': return `<p>${inlineHtml(b.kinder, sprache)}</p>${danach(blockZiele(b))}`;
         case 'liste': {
           const punkte = b.punkte.map((p) => `<li>${inlineHtml(p, sprache)}</li>`).join('\n');
           const marke = b.geordnet ? 'ol' : 'ul';
-          return `<${marke}>\n${punkte}\n</${marke}>`;
+          return `<${marke}>\n${punkte}\n</${marke}>${danach(blockZiele(b))}`;
         }
         default: throw new Error(`Block „${b.typ}“ ist auf Wissensseiten nicht vorgesehen`);
       }
@@ -259,10 +332,156 @@ function artikelLd(seite: WissenSeite, sprache: Sprache): object {
     inLanguage: sprache,
     url: adresse,
     mainEntityOfPage: adresse,
+    image: `${SEITEN_STAMM}/wissen/bilder/${bilddatei(seite)}`,
     author: { '@type': 'Person', name: 'Jens Fricke' },
     license: LIZENZ,
   };
 }
+
+// ---------------------------------------------------------------- Bilder und Nachbarn
+
+const idVon = (seite: WissenSeite): string => seite.kennung.slice(seite.kennung.indexOf(':') + 1);
+const istKoerper = (seite: WissenSeite): boolean => seite.kennung.startsWith('objekt:');
+const mondeVon = (id: string): { id: string; radiusKm: number }[] =>
+  KOERPER.filter((k) => k.parent === id && k.kind === (id === 'sun' ? 'planet' : 'moon')).map((k) => ({ id: k.id, radiusKm: k.physical.radiusKm }));
+
+/** Ansicht auf der Karte eines Themas. */
+function kartenAnsicht(id: string): string {
+  const b = THEMENBUEHNEN[id];
+  const name = b?.art === 'ansicht' ? b.ansicht : THEMENKARTEN[id];
+  if (name === undefined || ANSICHTEN[name] === undefined) throw new Error(`Kein Bild zum Thema „${id}“`);
+  return name;
+}
+
+/** Größte Bilddatei einer Seite, für die strukturierten Daten. */
+const bilddatei = (seite: WissenSeite): string =>
+  (istKoerper(seite) ? `kugel-${idVon(seite)}-1080.webp` : `ansicht-${kartenAnsicht(idVon(seite))}-1280.webp`);
+
+/** Radius des Begleiters im Bild: die Sonne schrumpft mit der Entfernung, Mutterplaneten bleiben gleich groß. */
+function begleiterFuer(id: string): { koerper: string; radius: number } | undefined {
+  const { parent } = koerper(id);
+  if (parent === null || mondeVon(id).length > 0) return undefined;
+  if (parent !== 'sun') return { koerper: parent, radius: parent === 'saturn' ? 21 : 26 };
+  return { koerper: 'sun', radius: { mercury: 17, venus: 11, ceres: 6 }[id] ?? 3.5 };
+}
+
+/** Bild und Hinweis der Bühne einer Seite. */
+function buehneHtml(seite: WissenSeite, sprache: Sprache, bilder: string): { bild: string; notiz: string } {
+  const w = WOERTER[sprache];
+  const id = idVon(seite);
+  const alt = (k: string): string => maskieren(w.bild(uebersetzt(`body.${k}.name`, sprache)));
+  const b = istKoerper(seite) ? { art: 'koerper' as const, koerper: id } : THEMENBUEHNEN[id];
+  switch (b?.art) {
+    case 'koerper': {
+      const thema = !istKoerper(seite);
+      const begleiter = thema ? undefined : begleiterFuer(id);
+      const vorgabe = 'begleiter' in b && b.begleiter !== undefined ? { koerper: b.begleiter, radius: 30 } : begleiter;
+      const achse = 'achse' in b && b.achse === true;
+      const monde = achse || vorgabe !== undefined ? [] : mondeVon(b.koerper);
+      const notiz = [
+        BILDHINWEISE[b.koerper]?.[sprache] ?? '',
+        monde.length > 0 ? w.monde(monde.length) : vorgabe !== undefined ? w.begleiter : '',
+      ].filter((x) => x !== '').join(' ');
+      return {
+        bild: koerperBuehne({ koerper: b.koerper, alt: alt(b.koerper), bilder, monde, achse, ...(vorgabe === undefined ? {} : { begleiter: vorgabe }) }),
+        notiz,
+      };
+    }
+    case 'gruppe': {
+      const gruppe = b.koerper.map((k) => ({ id: k, radiusKm: koerper(k).physical.radiusKm, name: maskieren(uebersetzt(`body.${k}.name`, sprache)) }));
+      return { bild: gruppenBuehne(gruppe, maskieren(w.bild(gruppe.map((g) => g.name).join(', '))), bilder), notiz: w.gruppe };
+    }
+    case 'planetarium':
+      return { bild: planetarium(mondeVon('sun'), maskieren(w.planetariumBild), bilder), notiz: w.planetarium };
+    case 'ansicht':
+      return { bild: ansichtBuehne(b.ansicht, maskieren(w.bild(kurzname(seite, sprache))), bilder), notiz: '' };
+    default:
+      throw new Error(`Keine Bühne zu „${seite.kennung}“`);
+  }
+}
+
+function buehne(bild: string, notiz: string, text: string): string {
+  // `<div>` statt `<p>`: Der Bildhinweis gehört nicht zum Vorlesetext.
+  return `<div class="buehne">
+<div class="buehne-bild">
+${bild}
+</div>
+<div class="buehne-text">
+${text}
+</div>${notiz === '' ? '' : `\n<div class="bildnotiz">${maskieren(notiz)}</div>`}
+</div>`;
+}
+
+/** Rollt die Leiste am Handy zum eigenen Eintrag; ohne Skript beginnt sie links. */
+const LEISTE_SKRIPT = `<script>
+(function () {
+  var leiste = document.querySelector('.leiste');
+  var eintrag = leiste && leiste.querySelector('[aria-current]');
+  if (!eintrag) return;
+  var a = eintrag.getBoundingClientRect(), b = leiste.getBoundingClientRect();
+  leiste.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;
+})();
+</script>`;
+
+/** Leiste unter der Bühne: Körper derselben Familie, bei Themen die übrigen Themen. */
+function leisteHtml(seite: WissenSeite, sprache: Sprache): string {
+  const gruppe = WISSEN_GRUPPEN.find((g) => g.seiten.includes(seite))!;
+  const id = idVon(seite);
+  let seiten: readonly WissenSeite[] = gruppe.seiten;
+  if (istKoerper(seite) && koerper(id).kind === 'moon') {
+    const { parent } = koerper(id);
+    const familie = [parent!, ...mondeVon(parent!).map((m) => m.id)];
+    seiten = familie.map((k) => wissenSeite(`objekt:${k}`)!);
+  }
+  const punkte = seiten.map((s) => {
+    const bild = istKoerper(s) ? `<img src="../../bilder/kugel-${idVon(s)}-160.webp" width="160" height="160" alt="" loading="lazy">` : '';
+    const aktuell = s === seite ? ' aria-current="page"' : '';
+    return `<li><a href="../${s.slug[sprache]}/"${aktuell}>${bild}${maskieren(kurzname(s, sprache))}</a></li>`;
+  });
+  return `<nav class="leiste${istKoerper(seite) ? '' : ' worte'}" aria-label="${WOERTER[sprache].nachbarn}">\n<ul>\n${punkte.join('\n')}\n</ul>\n</nav>\n${LEISTE_SKRIPT}`;
+}
+
+/** Bildkarte zu einer Wissensseite. `pfad` führt von der Seite zu `wissen/<sprache>/`. */
+function karteHtml(seite: WissenSeite, sprache: Sprache, pfad: string): string {
+  const id = idVon(seite);
+  const bilder = `${pfad}../bilder/`;
+  const bild = istKoerper(seite)
+    ? `<img class="rund" src="${bilder}kugel-${id}-160.webp" width="160" height="160" alt="" loading="lazy">`
+    : `<img class="breit" src="${bilder}ansicht-${kartenAnsicht(id)}-640.webp" width="640" height="360" alt="" loading="lazy">`;
+  return `<li><a class="karte${istKoerper(seite) ? '' : ' weit'}" href="${pfad}${seite.slug[sprache]}/">${bild}<span><b>${
+    maskieren(kurzname(seite, sprache))}</b> <span class="frage">${maskieren(seite.titel[sprache])}</span></span></a></li>`;
+}
+
+/** Bild einer im Text genannten Kinoszene, verlinkt in die App. */
+function szenenBild(id: string, sprache: Sprache): string {
+  if (ANSICHTEN[id] === undefined) throw new Error(`Kein Bild zur Szene „${id}“`);
+  const w = WOERTER[sprache];
+  const name = uebersetzt(SCENES.find((s) => s.id === id)!.titleKey, sprache);
+  const quelle = (b: number): string => `../../bilder/ansicht-${id}-${b}.webp`;
+  return `\n<figure class="szene"><a href="${maskieren(appLink({ parameter: 'scene', wert: id }, sprache))}"><img src="${quelle(1280)}" srcset="${quelle(640)} 640w, ${quelle(1280)} 1280w" sizes="(min-width: 900px) 58rem, 100vw" width="1280" height="720" alt="${maskieren(w.szene(name))}" loading="lazy"><figcaption><b>${maskieren(name)}</b> · ${w.szeneAnsehen}</figcaption></a></figure>`;
+}
+
+/** Karten der Seiten, auf die der Text verweist, dazu eigene Monde und der Mutterkörper. */
+function weiterHtml(seite: WissenSeite, sprache: Sprache, verweise: readonly string[]): string {
+  const id = idVon(seite);
+  const familie = istKoerper(seite) ? [...mondeVon(id).map((m) => m.id), koerper(id).parent ?? ''] : [];
+  const kennungen = new Set([...verweise, ...familie.map((k) => `objekt:${k}`)]);
+  kennungen.delete(seite.kennung);
+  const seiten = [...kennungen].map((k) => wissenSeite(k)).filter((s) => s !== undefined);
+  // Erst die Themen, dann die Körper: Die Bildformate mischen sich nicht.
+  const karten = [...seiten.filter((s) => !istKoerper(s)), ...seiten.filter(istKoerper)].map((s) => karteHtml(s, sprache, '../'));
+  if (karten.length === 0) return '';
+  return `\n<nav class="karten" aria-labelledby="weiter">\n<h2 id="weiter">${WOERTER[sprache].weiter}</h2>\n<ul>\n${karten.join('\n')}\n</ul>\n</nav>`;
+}
+
+/** Klasse, Hauch der Körperfarbe im Himmel und Sternenhintergrund. */
+const gestaltung = (farbe: string): { klasse: string; stil: string; hintergrund: string } =>
+  ({ klasse: 'wissen', stil: `--ton:${farbe}`, hintergrund: '<div class="himmel" aria-hidden="true"></div>' });
+/** Farbton der Themenseiten und der Übersicht. */
+const TON = '#5b78b8';
+const THEMENFARBEN = { dunkel: NACHT.bg, hell: NACHT.bg };
+
+// ---------------------------------------------------------------- Seiten
 
 /** Eine Wissensseite als vollständiges HTML-Dokument. */
 export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
@@ -276,11 +495,19 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
   ];
   const kurz = quelltext(seite, sprache, 'grundschule');
   const genauer = quelltext(seite, sprache, 'gymnasium');
+  const bloecke = { kurz: parseMarkdown(kurz), genauer: parseMarkdown(genauer) };
   const appWoerter = [...new Set(`${kurz}\n${genauer}`.match(APP_BEZUG) ?? [])];
   const hinweis = appWoerter.length === 0 ? '' : `\n<p class="hinweis">${maskieren(w.hinweis(appWoerter))}</p>`;
   const liste = seite.kennung === 'thema:finsternis'
     ? `\n<p><a href="${WURZEL}ereignisse/${sprache}/">${w.finsternisListe}</a></p>`
     : '';
+  const { bild, notiz } = buehneHtml(seite, sprache, '../../bilder/');
+  const gezeigt = new Set<string>();
+  const szenen = (verweise: string[]): string => verweise
+    .filter((z) => z.startsWith('szene:') && !gezeigt.has(z))
+    .map((z) => { gezeigt.add(z); return szenenBild(z.slice('szene:'.length), sprache); })
+    .join('');
+  const verweise = [...bloecke.kurz, ...bloecke.genauer].flatMap(blockZiele);
   return einspaltigeSeite({
     sprache,
     kopf: {
@@ -292,18 +519,26 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
       wurzel: WURZEL,
       stylesheet: `../../wissen.css?v=${stylesheetKennung(WISSEN_CSS)}`,
       extra: jsonLd([artikelLd(seite, sprache), brotkrumenLd(pfad)]),
+      themenfarben: THEMENFARBEN,
     },
-    kopfTitel: w.wissen,
+    kopfTitel: `<a href="../">${w.wissen}</a>`,
     sprachwahl: sprachUmschalter(sprache, `../../${andere}/${seite.slug[andere]}/`),
-    inhalt: `${brotkrumenHtml(pfad, sprache)}
+    gestaltung: gestaltung(istKoerper(seite) ? koerper(idVon(seite)).appearance.color : TON),
+    inhalt: `${buehne(bild, notiz, `${brotkrumenHtml(pfad, sprache)}
 <h1>${titel}</h1>
 ${ansehenHtml(seite, sprache)}
 <h2 id="kurz">${w.kurz}</h2>
-${textHtml(parseMarkdown(kurz), sprache)}
+${textHtml(bloecke.kurz, sprache)}`)}
+${leisteHtml(seite, sprache)}
+<div class="blatt">
 <h2 id="genauer">${w.genauer}</h2>
-${textHtml(parseMarkdown(genauer), sprache)}${liste}${hinweis}${quellenHtml(seite, sprache)}`,
+${textHtml(bloecke.genauer, sprache, szenen)}${liste}${hinweis}${quellenHtml(seite, sprache)}
+</div>${weiterHtml(seite, sprache, verweise)}`,
   });
 }
+
+/** Spalten einer Gruppe am großen Bildschirm, damit keine Karte allein in der letzten Reihe steht. */
+const SPALTEN: Record<number, number> = { 7: 4, 9: 3 };
 
 /** Übersicht aller Wissensseiten einer Sprache. */
 export function uebersichtHtml(sprache: Sprache): string {
@@ -313,10 +548,13 @@ export function uebersichtHtml(sprache: Sprache): string {
     { name: 'Orrery', href: WURZEL_UEBERSICHT, adresse: `${SEITEN_STAMM}/` },
     { name: w.wissen, href: '', adresse: wissenAdresse(sprache) },
   ];
-  const gruppen = WISSEN_GRUPPEN.map((g) => {
-    const eintraege = g.seiten.map((s) => `<li><a href="${s.slug[sprache]}/">${maskieren(s.titel[sprache])}</a></li>`);
-    return `<h2>${maskieren(g.titel[sprache])}</h2>\n<ul class="seitenliste">\n${eintraege.join('\n')}\n</ul>`;
-  });
+  const gruppen = WISSEN_GRUPPEN.map((g, i) => `<nav class="karten${i === 0 ? ' themen' : g.seiten.length === 9 ? '' : ' hoch'}" aria-labelledby="gruppe-${i + 1}">
+<h2 id="gruppe-${i + 1}">${maskieren(g.titel[sprache])}</h2>
+<ul${i === 0 ? '' : ` style="--n:${SPALTEN[g.seiten.length] ?? g.seiten.length}"`}>
+${g.seiten.map((s) => karteHtml(s, sprache, '')).join('\n')}
+</ul>
+</nav>`);
+  const bild = planetarium(mondeVon('sun'), maskieren(w.planetariumBild), '../bilder/');
   return einspaltigeSeite({
     sprache,
     kopf: {
@@ -328,45 +566,24 @@ export function uebersichtHtml(sprache: Sprache): string {
       wurzel: WURZEL_UEBERSICHT,
       stylesheet: `../wissen.css?v=${stylesheetKennung(WISSEN_CSS)}`,
       extra: jsonLd([brotkrumenLd(pfad)]),
+      themenfarben: THEMENFARBEN,
     },
     kopfTitel: w.wissen,
     sprachwahl: sprachwahlLinks(sprache, 'index.html'),
-    inhalt: `${brotkrumenHtml(pfad, sprache)}
+    gestaltung: gestaltung(TON),
+    inhalt: `${buehne(bild, w.planetarium, `${brotkrumenHtml(pfad, sprache)}
 <h1>${maskieren(u.titel)}</h1>
 <p>${maskieren(u.text)}</p>
-${ansehenHtml({ ansicht: ANSICHT_UEBERSICHT }, sprache, WURZEL_UEBERSICHT)}
+${ansehenHtml({ ansicht: ANSICHT_UEBERSICHT }, sprache, WURZEL_UEBERSICHT)}`)}
 ${gruppen.join('\n')}
-<h2>${w.termine}</h2>
-<ul class="seitenliste">
-<li><a href="${WURZEL_UEBERSICHT}ereignisse/${sprache}/">${w.finsternisListe}</a></li>
-</ul>`,
+<nav class="karten" aria-labelledby="termine">
+<h2 id="termine">${w.termine}</h2>
+<ul>
+<li><a class="karte weit" href="${WURZEL_UEBERSICHT}ereignisse/${sprache}/"><img class="breit" src="../bilder/ansicht-mondfinsternis-640.webp" width="640" height="360" alt="" loading="lazy"><span><b>${w.finsternisListe}</b></span></a></li>
+</ul>
+</nav>`,
   });
 }
-
-export const WISSEN_CSS = `${DOKU_CSS}
-${OHNE_NAV_CSS}.brotkrumen { color: var(--text-gedaempft); font-size: 0.875rem; }
-.brotkrumen + h1 { margin-top: 0.75rem; }
-.ansehen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1.25rem 0; }
-.ansehen-knopf {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.4rem 1.1rem;
-  background: var(--akzent);
-  color: var(--bg);
-  border-radius: 0.5rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-.ansehen-knopf:hover { text-decoration: underline; }
-.ansehen-text, .hinweis, .quellen { color: var(--text-gedaempft); font-size: 0.875rem; }
-.quellen { margin-top: 2rem; border-top: 1px solid var(--rand); }
-.quellen h2 { font-size: 1rem; }
-.quellen ul { padding-left: 1.2rem; }
-main.inhalt li { margin: 0.35rem 0; }
-ul.seitenliste { list-style: none; padding: 0; }
-ul.seitenliste a { display: inline-block; padding: 0.25rem 0; }
-`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
@@ -381,6 +598,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     writeFileSync(join(wurzel, 'index.html'), sprachwahlSeite('Orrery · Wissen · Knowledge'), 'utf8');
     writeFileSync(join(wurzel, 'wissen.css'), WISSEN_CSS, 'utf8');
+    writeFileSync(join(wurzel, 'himmel.svg'), himmelSvg(), 'utf8');
     const befunde = ['dist/doku', 'dist/ereignisse', wurzel]
       .flatMap((bereich) => pruefeVerweise(bereich, 'dist').map((zeile) => `${bereich}: ${zeile}`));
     if (befunde.length > 0) {

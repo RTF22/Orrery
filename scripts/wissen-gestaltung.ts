@@ -1,0 +1,556 @@
+/**
+ * Erscheinungsbild der Wissensseiten (Nachtrag „Gestaltung“ im Entwurf 2026-12-29): Sternenhimmel,
+ * Bühne mit Körper und laufenden Monden, Planetarium und Stylesheet. Alles ist SVG und CSS, ohne
+ * JavaScript und ohne fremde Dateien; Bewegung ruht bei `prefers-reduced-motion`.
+ *
+ * Maße der Bühne: Der Planetenradius ist 100 Einheiten, der Ursprung seine Mitte. Die SVG-Ebenen
+ * reichen von -400 bis 400, das Bild des Körpers liegt zwischen der hinteren und der vorderen.
+ */
+import { readFileSync } from 'node:fs';
+import { DOKU_CSS, OHNE_NAV_CSS } from './doku-vorlage.ts';
+import { BAHNLAGEN, ERDACHSE, KUGELN, KUGEL_ANTEIL } from './wissen-bilder-daten.ts';
+import type { Bahnlage } from './wissen-bilder-daten.ts';
+
+const GRAD = Math.PI / 180;
+const zahl = (x: number): string => String(Math.round(x * 10) / 10);
+
+// ---------------------------------------------------------------- Sternenhimmel
+
+const HIMMEL_BREITE = 3600;
+const HIMMEL_HOEHE = 1300;
+
+/**
+ * Sterne bis 5,2 mag aus dem Katalog der App als Kachel: Rektaszension waagerecht (nach links
+ * steigend wie am Himmel), Deklination ±65° senkrecht. Sie schließt sich nach 24 h nahtlos.
+ */
+export function himmelSvg(): string {
+  const sterne = JSON.parse(readFileSync('src/data/stars/hyg.json', 'utf8')) as { ra: number; dec: number; mag: number; ci: number }[];
+  const farben: [grenze: number, farbe: string][] = [[0.1, '#c4d4ff'], [0.6, '#f2f4ff'], [1.1, '#ffe9cc'], [9, '#ffcf9e']];
+  const stufen: [grenze: number, breite: number, deckung: number][] = [[1, 4.2, 1], [2.2, 3.2, 1], [3.4, 2.4, 0.9], [4.4, 1.8, 0.75], [5.2, 1.3, 0.6]];
+  const gruppen = new Map<string, string>();
+  for (const s of sterne) {
+    const stufe = stufen.find(([g]) => s.mag <= g);
+    if (stufe === undefined || Math.abs(s.dec) > 65) continue;
+    const farbe = farben.find(([g]) => s.ci <= g)?.[1] ?? '#ffcf9e';
+    const schluessel = `stroke="${farbe}" stroke-width="${stufe[1]}" opacity="${stufe[2]}"`;
+    const punkt = `M${Math.round((1 - s.ra / 360) * HIMMEL_BREITE)} ${Math.round(HIMMEL_HOEHE / 2 - s.dec * 10)}h0`;
+    gruppen.set(schluessel, (gruppen.get(schluessel) ?? '') + punkt);
+  }
+  const pfade = [...gruppen].map(([stil, d]) => `<path ${stil} d="${d}"/>`).join('\n');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${HIMMEL_BREITE}" height="${HIMMEL_HOEHE}" viewBox="0 0 ${HIMMEL_BREITE} ${HIMMEL_HOEHE}" fill="none" stroke-linecap="round">\n${pfade}\n</svg>\n`;
+}
+
+// ---------------------------------------------------------------- Bahnen
+
+/** Abstand der Kamera bei den Kugelbildern in Körperradien (wissen-bilder.ts). */
+const KAMERA = 5;
+
+type Punkt = readonly [number, number];
+
+/** Geschlossener Pfad durch Punkte einer Kurve `p(t)`, t von 0 bis 2π, als kubische Bögen. */
+function pfad(p: (t: number) => Punkt, bogen = 12): string {
+  const dt = (2 * Math.PI) / bogen;
+  const steigung = (t: number): Punkt => {
+    const [a, b] = [p(t - 1e-3), p(t + 1e-3)];
+    return [(b[0] - a[0]) / 2e-3, (b[1] - a[1]) / 2e-3];
+  };
+  let d = `M${p(0).map(zahl).join(' ')}`;
+  for (let i = 0; i < bogen; i++) {
+    const [t0, t1] = [i * dt, (i + 1) * dt];
+    const [p0, p1, s0, s1] = [p(t0), p(t1), steigung(t0), steigung(t1)];
+    const f = dt / 3;
+    d += `C${[p0[0] + s0[0] * f, p0[1] + s0[1] * f, p1[0] - s1[0] * f, p1[1] - s1[1] * f, p1[0], p1[1]].map(zahl).join(' ')}`;
+  }
+  return `${d}Z`;
+}
+
+/**
+ * Bahn eines Mondes im Bild seines Planeten, perspektivisch wie das Bild selbst, im gedrehten
+ * System mit der nahen Hälfte unten. `radius` in Einheiten, `planet` = Radius des Planeten.
+ */
+function mondbahn(b: Bahnlage, radius: number, planet: number): string {
+  const tiefe = Math.sqrt(1 - b.verhaeltnis ** 2);
+  const naehe = Math.sqrt(1 - 1 / KAMERA ** 2);
+  const sinn = b.vonOben ? -1 : 1;
+  return pfad((t) => {
+    // Von links aus: gegen den Uhrzeigersinn zuerst durch die nahe (untere) Hälfte.
+    const [x, y] = [-Math.cos(t), -Math.sin(t) * sinn];
+    const k = (radius * naehe * KAMERA) / (KAMERA - (radius / planet) * y * tiefe);
+    return [x * k, y * k * b.verhaeltnis];
+  });
+}
+
+/** Sekunden je Umlauf: Der schnellste Umlauf dauert `kuerzeste`, alle anderen im richtigen Verhältnis. */
+const sekunden = (tage: number, schnellste: number, kuerzeste: number): string => `${zahl((tage / schnellste) * kuerzeste)}s`;
+
+/** Startstelle eines Umlaufs, gleichmäßig verstreut (goldener Schnitt). */
+const start = (i: number): number => (0.18 + i * 0.618) % 1;
+
+function laeufer(d: string, dauer: string, stelle: number, inhalt: string): string {
+  return `<g class="laeufer" style="offset-path:path('${d}');animation-duration:${dauer};animation-delay:calc(${dauer} * ${zahl(-stelle * 100)} / 100)">${inhalt}</g>`;
+}
+
+// ---------------------------------------------------------------- Bühne
+
+export interface Mond { id: string; radiusKm: number }
+
+/** Radius der Scheibe in Einheiten; Ringe brauchen Platz. */
+export const SCHEIBE: Record<string, number> = { saturn: 68, uranus: 80, sun: 84 };
+
+const EBENE = 'viewBox="-400 -400 800 800" aria-hidden="true" focusable="false"';
+
+/** Anteil der Scheibe an der Bildbreite eines Körpers. */
+export const bildAnteil = (koerper: string): number => KUGELN[koerper]?.anteil ?? KUGEL_ANTEIL;
+
+/** Hintere und vordere Ebene mit den Mondbahnen eines Körpers. */
+function mondEbenen(koerper: string, monde: readonly Mond[]): [hinten: string, vorn: string] {
+  const planet = SCHEIBE[koerper] ?? 100;
+  const innen = koerper === 'saturn' ? 2.55 : koerper === 'uranus' ? 2.15 : 1.42;
+  const schritt = koerper === 'sun' ? 0.38 : 0.27;
+  const lagen = monde.map((m) => BAHNLAGEN[m.id]!);
+  const schnellste = Math.min(...lagen.map((l) => l.tage));
+  const kuerzeste = monde.length === 1 ? 40 : 11;
+  const groesste = Math.max(...monde.map((m) => m.radiusKm));
+  const bau = (vorn: boolean): string => monde.map((m, i) => {
+    const b = lagen[i]!;
+    const d = mondbahn(b, planet * (innen + i * schritt), planet);
+    const r = zahl(Math.max(1.3, 3.2 * Math.sqrt(m.radiusKm / groesste)));
+    return `<g transform="rotate(${zahl(b.polGrad + (b.vonOben ? 0 : 180))})"><g clip-path="url(#${vorn ? 'nah' : 'fern'})">
+<path class="bahn" d="${d}"/>
+${laeufer(d, sekunden(b.tage, schnellste, kuerzeste), start(i), `<circle class="mond" r="${r}"/>`)}
+</g></g>`;
+  }).join('\n');
+  return [
+    `<defs><clipPath id="fern"><path d="M-900-900H900V0H-900Z"/></clipPath></defs>\n${bau(false)}`,
+    `<defs><clipPath id="nah"><path d="M-900 0H900V900H-900Z"/></clipPath></defs>\n${bau(true)}`,
+  ];
+}
+
+const BEGLEITER_ORT: Punkt = [-138, -88];
+
+/** Bahn um den Begleiter links oben, die durch den Körper im Ursprung läuft. */
+function begleiterBahn(): string {
+  const [cx, cy] = BEGLEITER_ORT;
+  const drehung = 27;
+  const q = 0.3;
+  const [c, s] = [Math.cos(drehung * GRAD), Math.sin(drehung * GRAD)];
+  const [x, y] = [-cx * c - cy * s, cx * s - cy * c];
+  const a = Math.hypot(x, y / q);
+  const ellipse = (f: number): string => `<ellipse class="bahn" rx="${zahl(a * f)}" ry="${zahl(a * q * f)}"/>`;
+  return `<g transform="translate(${cx} ${cy}) rotate(${drehung})">${ellipse(1)}${ellipse(0.62)}${ellipse(1.42)}</g>`;
+}
+
+function kugelBild(koerper: string, x: number, y: number, r: number, bilder: string, breite: 160 | 480): string {
+  const b = (2 * r) / bildAnteil(koerper);
+  return `<image href="${bilder}kugel-${koerper}-${breite}.webp" x="${zahl(x - b / 2)}" y="${zahl(y - b / 2)}" width="${zahl(b)}" height="${zahl(b)}"/>`;
+}
+
+export interface BuehnenBild {
+  koerper: string;
+  alt: string;
+  /** Pfad zum Bilderordner, relativ zur Seite. */
+  bilder: string;
+  monde: readonly Mond[];
+  begleiter?: { koerper: string; radius: number };
+  achse?: boolean;
+}
+
+/** Großer Körper mit Bahnen dahinter und davor. */
+export function koerperBuehne(d: BuehnenBild): string {
+  const [hinten, vorn] = d.monde.length === 0 ? ['', ''] : mondEbenen(d.koerper, d.monde);
+  const scheibe = SCHEIBE[d.koerper] ?? 100;
+  const breite = (2 * scheibe) / bildAnteil(d.koerper);
+  const begleiter = d.begleiter === undefined ? '' : `${begleiterBahn()}\n${kugelBild(d.begleiter.koerper, ...BEGLEITER_ORT, d.begleiter.radius, d.bilder, 480)}\n`;
+  const achse = d.achse !== true ? '' : `<g class="achse" transform="rotate(${ERDACHSE.polGrad})"><path d="M0-142V-101M0 101V142"/></g>\n`;
+  const aequator = d.achse !== true ? '' : `<g class="achse" transform="rotate(${ERDACHSE.polGrad})"><path class="aequator" d="M-100 0A100 ${zahl(100 * ERDACHSE.verhaeltnis)} 0 0 0 100 0"/></g>\n`;
+  const quelle = (b: number): string => `${d.bilder}kugel-${d.koerper}-${b}.webp`;
+  return `<div class="system" style="--b:${zahl(breite)}">
+<svg class="ebene" ${EBENE}>
+${begleiter}${hinten}${achse}</svg>
+<img class="kugel" src="${quelle(1080)}" srcset="${quelle(480)} 480w, ${quelle(1080)} 1080w" sizes="(min-width: 900px) ${Math.round(breite * 0.22)}vw, ${Math.round(breite * 0.37)}vw" width="1080" height="1080" alt="${d.alt}" fetchpriority="high">
+<svg class="ebene" ${EBENE}>
+${vorn}${aequator}</svg>
+</div>`;
+}
+
+/** Mehrere Körper nebeneinander, Größen im richtigen Verhältnis. */
+export function gruppenBuehne(koerper: readonly { id: string; radiusKm: number; name: string }[], alt: string, bilder: string): string {
+  const orte: Punkt[] = [[14, -52], [-96, 62], [96, 88], [-112, -88], [-4, 142]];
+  const groesster = Math.max(...koerper.map((k) => k.radiusKm));
+  const kugeln = koerper.map((k, i) => {
+    const [x, y] = orte[i]!;
+    const r = 74 * (k.radiusKm / groesster);
+    return `${kugelBild(k.id, x, y, r, bilder, 480)}\n<text x="${x}" y="${zahl(y + r + 13)}">${k.name}</text>`;
+  });
+  return `<div class="system gruppe">
+<svg class="ebene" viewBox="-400 -400 800 800" role="img" aria-label="${alt}">
+<g transform="rotate(-24)"><ellipse class="bahn" rx="330" ry="120"/><ellipse class="bahn" rx="230" ry="84"/><ellipse class="bahn" rx="450" ry="164"/></g>
+${kugeln.join('\n')}
+</svg>
+</div>`;
+}
+
+/** Ansicht aus der Simulation, die links und unten in den Himmel ausläuft. */
+export function ansichtBuehne(ansicht: string, alt: string, bilder: string): string {
+  const quelle = (b: number): string => `${bilder}ansicht-${ansicht}-${b}.webp`;
+  return `<div class="ansicht ansicht-${ansicht}"><img src="${quelle(1280)}" srcset="${quelle(640)} 640w, ${quelle(1280)} 1280w" sizes="(min-width: 900px) 72vw, 130vw" width="1280" height="720" alt="${alt}" fetchpriority="high"></div>`;
+}
+
+/** Sekunden, die ein Erdjahr im Planetarium dauert; steht auch im Hinweis darunter. */
+export const ERDJAHR_SEKUNDEN = 24;
+
+/** Beginn der acht Umläufe (0 = links, 0,25 = vorn, 0,5 = rechts); die trägen äußeren Planeten starten neben dem Text. */
+const STARTSTELLEN = [0.8, 0.42, 0.12, 0.7, 0.34, 0.6, 0.47, 0.4];
+
+/** Laufendes Schaubild der acht Planeten; Bahnen in gleichen Schritten, Umlaufzeiten im richtigen Verhältnis. */
+export function planetarium(planeten: readonly { id: string; radiusKm: number }[], alt: string, bilder: string): string {
+  const bahnen = planeten.map((p, i) => {
+    // Zwischen Mars und Jupiter bleibt Platz für den Asteroidengürtel.
+    const a = 58 + i * 34 + (i > 3 ? 30 : 0);
+    const d = pfad((t) => [-Math.cos(t) * a, Math.sin(t) * a * 0.4]);
+    const r = 3.5 + 2.6 * Math.log2(p.radiusKm / 2400);
+    const dauer = `${zahl((BAHNLAGEN[p.id]!.tage / 365.25) * ERDJAHR_SEKUNDEN)}s`;
+    const stil = p.id === 'earth' ? 'bahn erdbahn' : 'bahn';
+    return `<path class="${stil}" d="${d}" pathLength="1" style="--i:${i}"/>\n${laeufer(d, dauer, STARTSTELLEN[i]!, `<g transform="rotate(16)">${kugelBild(p.id, 0, 0, r, bilder, 160)}</g>`)}`;
+  });
+  return `<div class="system planetarium">
+<svg class="ebene" viewBox="-400 -400 800 800" role="img" aria-label="${alt}">
+<g transform="rotate(-16)">
+<ellipse class="guertel" rx="184" ry="73.6"/><ellipse class="guertel" rx="191" ry="76.4"/><ellipse class="guertel" rx="198" ry="79.2"/>
+${kugelBild('sun', 0, 0, 19, bilder, 160)}
+${bahnen.join('\n')}
+</g>
+</svg>
+</div>`;
+}
+
+// ---------------------------------------------------------------- Farben und Stylesheet
+
+/** Helles Leseblatt; Kontraste in wissen-gestaltung.test.ts. */
+export const BLATT_HELL = { bg: '#f3efe6', text: '#1c2230', textGedaempft: '#565f70', akzent: '#7a4a00', akzentStark: '#a86400', rand: 'rgb(60 50 30 / .2)' };
+export const NACHT = { bg: '#05070d', text: '#e9edf6', textGedaempft: '#a3aec4', akzent: '#ffc36b', akzentStark: '#ffd591', rand: 'rgb(150 175 225 / .18)' };
+
+const variablen = (p: typeof NACHT, schema: 'dark' | 'light'): string =>
+  `--bg: ${p.bg}; --text: ${p.text}; --text-gedaempft: ${p.textGedaempft}; --akzent: ${p.akzent}; --akzent-stark: ${p.akzentStark}; --rand: ${p.rand}; --blatt: ${schema === 'dark' ? 'rgb(9 13 23 / .92)' : p.bg}; color-scheme: ${schema};`;
+
+export const WISSEN_CSS = `${DOKU_CSS}
+${OHNE_NAV_CSS}
+/* Farben, Glas und Marke wie in der App (src/index.css). Die Bühne ist immer Nacht; nur das
+   Leseblatt folgt dem Farbschema. */
+html:has(body.wissen) { background: ${NACHT.bg}; }
+body.wissen {
+  ${variablen(NACHT, 'dark')}
+  --zier: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", "URW Palladio L", "Noto Serif", Georgia, serif;
+  --r: min(21vw, 37vh);
+  background: none;
+  overflow-x: clip;
+  line-height: 1.7;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} }
+}
+:root[data-theme="light"] body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} }
+
+/* Himmel: Kachel mit den Sternen der App, zieht in einer halben Stunde einmal durch. */
+.himmel { position: fixed; z-index: -1; inset: 0; overflow: hidden; background: ${NACHT.bg}; }
+.himmel::before {
+  content: "";
+  position: absolute;
+  inset: 0 -${HIMMEL_BREITE}px 0 0;
+  background: url("himmel.svg") 0 50% / ${HIMMEL_BREITE}px ${HIMMEL_HOEHE}px repeat-x;
+  animation: himmelsdrehung 1800s linear infinite;
+}
+.himmel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60vmax 44vmax at 82% 24%, color-mix(in srgb, var(--ton, #44618f) 24%, transparent), transparent 70%),
+    radial-gradient(46vmax 36vmax at 4% 100%, rgb(255 195 107 / .07), transparent 70%);
+}
+@keyframes himmelsdrehung { to { transform: translateX(-${HIMMEL_BREITE}px); } }
+
+body.wissen .kopf {
+  align-items: center;
+  background: rgb(5 7 13 / .72);
+  backdrop-filter: blur(16px) saturate(1.25);
+}
+body.wissen .kopf-links { align-items: center; gap: 1rem; }
+body.wissen .orrery-link { font-weight: 300; font-size: 1.15rem; letter-spacing: 0.2em; text-transform: uppercase; }
+body.wissen .kopf-titel { font-size: 0.9rem; }
+body.wissen .kopf-titel a { color: inherit; text-decoration: none; }
+body.wissen .kopf-titel a:hover { color: var(--akzent); }
+body.wissen main.inhalt { max-width: none; padding: 0; }
+body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap: balance; }
+
+/* Bühne */
+.buehne { position: relative; overflow: clip; }
+.buehne-bild { position: absolute; inset: 0; }
+.buehne-bild::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(5 7 13 / .8) 0, rgb(5 7 13 / .62) 34%, transparent 58%);
+}
+.system {
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  max-height: 100%;
+  animation: auftritt 1.6s cubic-bezier(.16, .8, .3, 1) both;
+}
+.system > * {
+  position: absolute;
+  left: calc(100% - var(--r) * .98);
+  top: min(50%, 26rem);
+  translate: -50% -50%;
+}
+.system .ebene { width: calc(var(--r) * 8); height: calc(var(--r) * 8); overflow: visible; max-width: none; }
+.system .kugel {
+  width: calc(var(--r) * var(--b) / 100);
+  max-width: none;
+  filter: drop-shadow(0 0 calc(var(--r) * .28) color-mix(in srgb, var(--ton) 34%, transparent));
+}
+.bahn { fill: none; stroke: rgb(200 214 245 / .34); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mond { fill: #f4f1ea; }
+.achse path { fill: none; stroke: var(--akzent); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.achse .aequator { opacity: .7; stroke-dasharray: 3 5; }
+.laeufer { offset-rotate: 0deg; offset-anchor: 0 0; animation: umlauf linear infinite; }
+.gruppe text { fill: var(--text-gedaempft); font: 8px system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; }
+.guertel { fill: none; stroke: rgb(200 190 170 / .5); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: .1 5; }
+.guertel:nth-of-type(2) { stroke-dasharray: .1 7; stroke-width: 1.8; }
+.erdbahn { stroke: rgb(255 195 107 / .75); }
+.planetarium .bahn { vector-effect: none; stroke-width: .5; stroke-dasharray: 1; animation: zeichnen 1.8s ease-out calc(var(--i) * .11s) backwards; }
+@keyframes umlauf { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes zeichnen { from { stroke-dashoffset: 1; } }
+@keyframes auftritt { from { opacity: 0; transform: translateX(7%) scale(.95); } }
+@keyframes aufsteigen { from { opacity: 0; transform: translateY(1.2rem); } }
+
+.ansicht { position: absolute; inset: 0 0 0 auto; width: 74%; max-height: 60rem; animation: auftritt 1.6s cubic-bezier(.16, .8, .3, 1) both; }
+.ansicht img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 42%), linear-gradient(0deg, transparent, #000 34%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 42%), linear-gradient(0deg, transparent, #000 34%);
+  mask-composite: intersect;
+}
+
+.buehne-text {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(100%, 78rem);
+  min-height: min(calc(100vh - 60px - 7.5rem), 50rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 4vw, 3rem) 3.5rem;
+}
+.buehne-text > * { max-width: 35rem; }
+.buehne-text > :is(.brotkrumen, h1, .ansehen, h2, p) { animation: aufsteigen .9s cubic-bezier(.16, .8, .3, 1) both; }
+.buehne-text > h1 { animation-delay: .1s; }
+.buehne-text > .ansehen { animation-delay: .22s; }
+.buehne-text > .ansehen ~ * { animation-delay: .34s; }
+.buehne-text h1 { max-width: 33rem; margin: 1.2rem 0 1.6rem; font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1.1; letter-spacing: -0.01em; }
+.buehne-text p, .buehne-text li { font-size: 1.125rem; }
+.buehne-text p { text-shadow: 0 0 12px ${NACHT.bg}, 0 0 3px ${NACHT.bg}; }
+.brotkrumen { width: fit-content; margin-left: -.7rem; padding: .2rem .7rem; border-radius: 99px; background: rgb(5 7 13 / .8); color: var(--text-gedaempft); font-size: 0.8rem; letter-spacing: 0.08em; }
+.brotkrumen a { color: inherit; text-decoration: none; }
+.brotkrumen a:hover { color: var(--akzent); text-decoration: underline; }
+.brotkrumen [aria-current] { color: var(--akzent); }
+
+.buehne-text h2, .blatt > h2 { display: flex; align-items: center; gap: 1rem; font-size: 1.5rem; line-height: 1.25; }
+.buehne-text h2 { margin: 2.6rem 0 1rem; }
+.buehne-text h2::after, .blatt > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--akzent), transparent); opacity: .6; }
+
+.ansehen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
+.ansehen-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 48px;
+  padding: 0.4rem 1.4rem 0.4rem 1.1rem;
+  background: var(--akzent);
+  color: ${NACHT.bg};
+  border-radius: 999px;
+  font-weight: 650;
+  text-decoration: none;
+  box-shadow: 0 0 0 0 rgb(255 195 107 / .5), 0 6px 30px rgb(255 195 107 / .22);
+  transition: box-shadow .35s, background .2s;
+}
+/* Kleiner Planet auf seiner Bahn als Zeichen der Simulation. */
+.ansehen-knopf::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, currentColor 3.4px, transparent 4px), radial-gradient(circle at 85% 15%, currentColor 2.6px, transparent 3.2px);
+  transition: rotate .9s cubic-bezier(.3, .7, .2, 1);
+}
+.ansehen-knopf:hover { background: var(--akzent-stark); box-shadow: 0 0 0 6px rgb(255 195 107 / .16), 0 6px 40px rgb(255 195 107 / .4); }
+.ansehen-knopf:hover::before { rotate: 360deg; }
+.ansehen-text { color: var(--text-gedaempft); font-size: 0.9rem; }
+.bildnotiz { position: absolute; z-index: 1; right: 1rem; bottom: .6rem; max-width: 30rem; padding: .2rem .6rem; border-radius: 8px; background: rgb(5 7 13 / .8); color: var(--text-gedaempft); font-size: 0.75rem; line-height: 1.45; text-align: right; }
+
+/* Leiste der Nachbarn, wie die Zeitleiste der App am Fuß der Bühne */
+.leiste {
+  position: relative;
+  z-index: 2;
+  overflow-x: auto;
+  background: rgb(11 16 28 / .8);
+  border-block: 1px solid var(--rand);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(150 175 225 / .3) transparent;
+}
+.leiste ul { display: flex; gap: .2rem; width: max-content; min-width: min(100%, 78rem); margin: 0 auto; padding: .55rem clamp(.5rem, 3vw, 2.5rem); list-style: none; justify-content: center; }
+.leiste li { position: relative; flex: 1 1 5rem; max-width: 11rem; margin: 0; scroll-initial-target: nearest; }
+.leiste li:not(:has([aria-current])) { scroll-initial-target: none; }
+/* Die Bahn, auf der die Nachbarn sitzen */
+.leiste li::before { content: ""; position: absolute; left: -.2rem; right: 0; top: 2.35rem; height: 1px; background: var(--rand); }
+.leiste a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  min-width: 5rem;
+  padding: .35rem .5rem;
+  color: var(--text-gedaempft);
+  font-size: .8rem;
+  line-height: 1.3;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.leiste img { width: 52px; height: 52px; margin-bottom: 6px; object-fit: contain; transition: scale .35s cubic-bezier(.2, .9, .3, 1.4); }
+.leiste a:hover { color: var(--text); }
+.leiste a:hover img { scale: 1.16; }
+.leiste a[aria-current] { color: var(--akzent); }
+.leiste a[aria-current] img { border-radius: 50%; box-shadow: 0 0 0 3px ${NACHT.bg}, 0 0 0 4.5px var(--akzent), 0 0 22px rgb(255 195 107 / .4); }
+.leiste.worte li { flex: none; max-width: none; }
+.leiste.worte ul { justify-content: space-between; }
+.leiste.worte li::before { display: none; }
+.leiste.worte a { min-width: 0; min-height: 44px; align-content: center; padding: 0 .8rem; }
+.leiste.worte a[aria-current] { box-shadow: inset 0 -2px var(--akzent); border-radius: 0; }
+
+/* Leseblatt */
+.blatt {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(100% - 1.5rem, 62rem);
+  margin: clamp(2rem, 7vh, 5rem) auto 0;
+  padding: clamp(1.4rem, 5vw, 4rem) clamp(1.1rem, 7vw, 7rem) clamp(1.8rem, 5vw, 3.5rem);
+  background: var(--blatt);
+  color: var(--text);
+  border: 1px solid var(--rand);
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / .5);
+}
+.blatt > :is(p, ul, ol) { font-size: 1.0625rem; }
+.blatt > h2:first-child { margin-top: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
+.blatt > h2:first-child + p::first-letter {
+  float: left;
+  padding: .09em .1em 0 0;
+  color: var(--akzent);
+  font: 400 3.5em/.78 var(--zier);
+}
+main.inhalt li { margin: 0.35rem 0; }
+.szene { margin: 2rem calc(clamp(1.1rem, 7vw, 7rem) * -.55); }
+.szene a { display: block; position: relative; overflow: hidden; border-radius: 10px; background: #000; color: #e9edf6; text-decoration: none; outline-offset: 3px; }
+.szene img { display: block; width: 100%; transition: scale 1.4s cubic-bezier(.2, .7, .2, 1); }
+.szene a:hover img { scale: 1.045; }
+.szene figcaption { position: absolute; inset: auto 0 0; padding: 3rem 1.1rem .8rem; background: linear-gradient(transparent, rgb(0 0 0 / .82)); font-size: .9rem; line-height: 1.4; }
+.szene figcaption b { color: ${NACHT.akzent}; font-weight: 600; }
+.hinweis, .quellen { color: var(--text-gedaempft); }
+.blatt > p.hinweis, .quellen { font-size: 0.875rem; }
+.quellen { margin-top: 2.5rem; padding-top: .4rem; border-top: 1px solid var(--rand); }
+.quellen h2 { font-size: 1.1rem; }
+.quellen ul { padding-left: 1.2rem; }
+
+/* Bildkarten */
+.karten { box-sizing: border-box; width: min(100%, 78rem); margin: 0 auto; padding: 2.5rem clamp(1rem, 4vw, 3rem) 0; }
+.karten:last-child { padding-bottom: 5rem; }
+.karten h2 { margin: 0 0 1.2rem; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); }
+.karten ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.karten li { margin: 0; }
+.karte {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 7.5rem;
+  padding: 1rem 1.1rem;
+  overflow: hidden;
+  background: rgb(11 16 28 / .78);
+  border: 1px solid var(--rand);
+  border-radius: 14px;
+  color: var(--text);
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color .3s, background .3s, transform .3s;
+}
+.karte:hover { border-color: rgb(255 195 107 / .6); background: rgb(18 25 42 / .9); transform: translateY(-3px); }
+.karte b { display: block; color: var(--akzent); font: 400 1.25rem/1.25 var(--zier); }
+.karte .frage { display: block; margin-top: .2rem; color: var(--text-gedaempft); font-size: .9rem; }
+.karte .rund { flex: none; width: 92px; height: 92px; object-fit: contain; transition: scale .6s cubic-bezier(.2, .8, .2, 1), rotate 1.2s; }
+.karte:hover .rund { scale: 1.12; rotate: 8deg; }
+.karte.weit { align-items: flex-end; min-height: 13rem; }
+.karte.weit .breit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
+.karte.weit::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(5 7 13 / .05) 20%, rgb(5 7 13 / .92) 84%); }
+.karte.weit > span { position: relative; z-index: 1; }
+.karte.weit .frage { color: #d5dbe8; }
+.karte.weit:hover .breit { scale: 1.06; }
+@media (min-width: 900px) {
+  .karten ul[style] { grid-template-columns: repeat(var(--n), 1fr); }
+  .hoch .karte { flex-direction: column; justify-content: flex-start; padding: 1.6rem 1rem 1.3rem; text-align: center; text-wrap: balance; }
+  .hoch .rund { width: 118px; height: 118px; }
+  .themen li:first-child { grid-column: span 2; grid-row: span 2; }
+  .themen li:first-child b { font-size: 2rem; }
+  .themen li:first-child .frage { font-size: 1.05rem; }
+}
+
+body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1rem, (100% - 72rem) / 2) 3rem; background: rgb(5 7 13 / .8); }
+
+@media (max-width: 899px) {
+  body.wissen { --r: min(37vw, 26vh); }
+  .buehne-bild::after { background: linear-gradient(transparent calc(var(--r) * 1.2), rgb(5 7 13 / .72) calc(var(--r) * 2.6)); }
+  .system { position: absolute; inset: 0; height: auto; }
+  .system > * { left: 66%; top: calc(var(--r) + 3.2rem); }
+  .buehne-text { min-height: 0; padding-top: 1rem; padding-bottom: 2.5rem; }
+  .buehne-text h1 { margin-top: calc(var(--r) * 1.74); text-shadow: 0 0 18px ${NACHT.bg}, 0 0 4px ${NACHT.bg}; }
+  .ansicht { inset: 0 0 auto; width: 100%; height: calc(var(--r) * 2.7); }
+  .ansicht img { -webkit-mask: linear-gradient(0deg, transparent, #000 45%); mask: linear-gradient(0deg, transparent, #000 45%); }
+  .gruppe { --r: min(20vw, 15vh); }
+  .gruppe text { font-size: 14px; }
+  .planetarium { --r: min(46vw, 34vh); }
+  .gruppe > * { left: 50%; top: calc(var(--r) * 1.75 + 1.5rem); }
+  .planetarium > * { left: 50%; top: calc(var(--r) * .86); }
+  .bildnotiz { position: static; padding: 0 1rem 1rem; text-align: left; }
+  .szene figcaption { position: static; padding: .7rem .9rem .8rem; background: #0b101c; }
+  .leiste ul { justify-content: flex-start; }
+}
+@media (min-width: 900px) {
+  .planetarium { --r: min(16.5vw, 34vh); }
+  .planetarium > * { left: 71%; }
+  .gruppe { --r: min(14.5vw, 27vh); }
+  .gruppe > * { left: 75%; }
+}
+
+/* Beim Rollen steigen Karten und Bilder auf, wo der Browser das ohne Skript kann. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .karten li, .szene { animation: aufsteigen linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.wissen *, body.wissen *::before { transition: none !important; }
+  .himmel::before, .laeufer { animation-play-state: paused; }
+  .system, .ansicht, .buehne-text > *, .planetarium .bahn { animation: none !important; }
+}
+@media print {
+  .himmel, .buehne-bild, .leiste, .karten, .ansehen, .szene { display: none; }
+  body.wissen, body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} --bg: #fff; box-shadow: none; }
+}
+`;
