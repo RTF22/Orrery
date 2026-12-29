@@ -60,7 +60,7 @@ function einstellungen(f: Frage, lage: Lage): Einstellung[] {
     return {
       id, dauer, art: b.szene ? 'szene' : 'kamera', jdStart: b.jd, tageJeSekunde: b.rate, preset: 'schaubild',
       anzeige: { ...RUHIG, ...b.anzeige }, quellen: [],
-      ...(b.szene ? { szene: { ...b.szene, seed: 1 } } : { punkte: [punkt(0, b.von, lage), punkt(dauer, { ...b.von, ...b.nach }, lage)] }),
+      ...(b.szene ? { szene: { ...b.szene, seed: 2 } } : { punkte: [punkt(0, b.von, lage), punkt(dauer, { ...b.von, ...b.nach }, lage)] }),
       ...(b.einblendung ? { einblendung: b.einblendung } : {}), ...(b.leinwand ? { leinwand: b.leinwand } : {}),
       uebergang: 'schnitt', sprechtext: b.text, ...(b.abschnitt === undefined ? {} : { seite: { name: f.seite, abschnitt: b.abschnitt } }),
       bildtexte: text ? [oben(dauer, lage === 'hoch' ? text : eineZeile(text), lage, i === 0 ? 1.5 : 1.35)] : [],
@@ -95,7 +95,7 @@ const FRAGEN: Frage[] = [
         },
       },
       {
-        id: 'andere', abschnitt: 2, jd: JD_HEUTE, rate: 0.4, von: { ziel: 'pluto', hoch: 52, quer: 34, az: 20, el: 30 }, nach: { az: 40 }, leinwand: 2,
+        id: 'andere', abschnitt: 2, jd: JD_HEUTE, rate: 0.4, von: { ziel: 'pluto', hoch: 70, quer: 34, az: 20, el: 30 }, nach: { az: 40 }, leinwand: 2,
         anzeige: { orbits: true, labels: true },
         schlagwort: { de: 'Pluto und Charon', en: 'Pluto and Charon' },
         text: {
@@ -209,7 +209,7 @@ const FRAGEN: Frage[] = [
         },
       },
       {
-        id: 'flug', abschnitt: 2, jd: JD_HEUTE, rate: 0.05, von: { ziel: 'saturn', hoch: 3, quer: 3, az: 0, el: 0 }, szene: { id: 'ringdurchflug', startSek: 12 },
+        id: 'flug', abschnitt: 2, jd: JD_HEUTE, rate: 0.05, von: { ziel: 'saturn', hoch: 3, quer: 3, az: 0, el: 0 }, szene: { id: 'ringdurchflug', startSek: 11.5 },
         text: {
           de: 'In der Szene Durchflug durch Saturns Ringe fliegst du mitten hindurch.',
           en: 'In the scene Flying through Saturn\'s rings you fly right through them.',
@@ -235,7 +235,7 @@ const FRAGEN: Frage[] = [
       },
       {
         id: 'brocken', abschnitt: 2, jd: JD_HEUTE, rate: 60, leinwand: 2, anzeige: { orbits: true, belts: true },
-        von: { ziel: 'sun', km: true, hoch: 5.2e9, quer: 2.9e9, az: 200, el: 38 }, nach: { az: 212 },
+        von: { ziel: 'sun', km: true, hoch: 5.2e9, quer: 2.9e9, az: 227, el: 38 }, nach: { az: 239 },
         schlagwort: { de: 'Nicht allein\nauf seiner Bahn', en: 'Not alone\non its orbit' },
         text: {
           de: 'Aber er hat seine Bahn nicht für sich allein: In seiner Nähe kreisen noch viele andere Brocken.',
@@ -244,7 +244,8 @@ const FRAGEN: Frage[] = [
       },
       {
         id: 'fuenf', abschnitt: 2, jd: JD_HEUTE, rate: 60, leinwand: 2, anzeige: { orbits: true, labels: true, markers: true },
-        von: { ziel: 'sun', km: true, hoch: 7e9, quer: 4e9, az: 212, el: 42 }, nach: { az: 224 },
+        // In diesem Winkel stehen Haumea und Makemake weit genug auseinander für beide Namen.
+        von: { ziel: 'sun', km: true, hoch: 7.2e9, quer: 4.1e9, az: 239, el: 54 }, nach: { az: 248 },
         schlagwort: { de: 'Fünf Zwergplaneten', en: 'Five dwarf planets' },
         text: {
           de: 'Das gilt für Ceres im Asteroidengürtel und für Pluto, Eris, Haumea und Makemake weit draußen hinter Neptun.',
@@ -252,7 +253,7 @@ const FRAGEN: Frage[] = [
         },
       },
       {
-        id: 'seit', abschnitt: 2, jd: JD_HEUTE, rate: 0.3, von: { ziel: 'pluto', hoch: 52, quer: 32, az: 28, el: 30 }, nach: { az: 44 },
+        id: 'seit', abschnitt: 2, jd: JD_HEUTE, rate: 0.1, von: { ziel: 'pluto', hoch: 5, quer: 3.6, az: 5, el: 10 }, nach: { az: -12, hoch: 8, quer: 6 },
         schlagwort: { de: 'Zwergplanet\nseit 2006', en: 'Dwarf planet\nsince 2006' },
         text: {
           de: 'Seit 2006 zählen die Astronomen Pluto nicht mehr zu den Planeten, sondern zu den Zwergplaneten.',
@@ -282,11 +283,11 @@ function short(f: Frage): Drehbuch {
       id: 'schluss', dauer, art: 'webseite', jdStart: JD_HEUTE, tageJeSekunde: 0, preset: 'schaubild', anzeige: {}, quellen: [],
       webseite: {
         pfad: { de: `de/${f.seite.de}/`, en: `en/${f.seite.en}/` }, breite: 412, vorab: ['.anhoeren-platz button'], vorlesenAb: 2, vorlaufSek: 3,
-        weg: [{ t: 0, sel: '', versatz: 0 }, { t: 1.2, sel: '', versatz: 0 }, { t: dauer - 1, sel: '#kurz', versatz: -440 }, { t: dauer, sel: '#kurz', versatz: -440 }],
+        // Oben, denn unten liegt die Bedienung von YouTube.
+        schild: { text: 'orrery3d.de/wissen', hoehe: 0.16 },
+        weg: [{ t: 0, sel: '', versatz: 0 }, { t: 1.2, sel: '', versatz: 0 }, { t: dauer - 2.5, sel: '#kurz', versatz: -290 }, { t: dauer, sel: '#kurz', versatz: -290 }],
       },
       uebergang: 'schnitt', sprechtext: HINWEIS, aussprache: HINWEIS_STIMME,
-      // Oben, denn unten liegt die Bedienung von YouTube.
-      bildtexte: [{ von: 0, bis: dauer, ort: 'oben', groesse: 1.35, text: { de: 'orrery3d.de/wissen', en: 'orrery3d.de/wissen' } }],
     }],
   };
 }

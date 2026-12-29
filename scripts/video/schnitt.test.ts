@@ -23,6 +23,8 @@ describe('argsClip mit Ausgabegröße', () => {
   it('skaliert per area und schreibt fast verlustfrei', () => {
     const a = argsClip({ bilder: 'a/%05d.jpg', fps: 60, aus: 'a.mp4', ausgabe: { breite: 2560, hoehe: 1440 } });
     expect(a.join(' ')).toContain('-vf scale=2560:1440:flags=area');
+    // Eine Seitenaufnahme kann eine Pixelzeile kürzer sein; ungleiche Pixelverhältnisse lassen sich nicht verbinden.
+    expect(a.join(' ')).toContain('out_range=tv,setsar=1');
     expect(a.join(' ')).toContain('-crf 10');
     expect(a.join(' ')).not.toContain('-crf 23');
   });

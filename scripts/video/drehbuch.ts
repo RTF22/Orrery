@@ -72,6 +72,8 @@ export interface WebseitenAngaben {
   vorab?: string[];
   /** Die Seite liest gerade diesen Abschnitt vor; er beginnt, wenn im Film die Stimme einsetzt. */
   vorlesenAb?: 2;
+  /** Goldenes Schild mittig im Bild; `hoehe` ist der Abstand seiner Mitte vom oberen Rand (0 bis 1). */
+  schild?: { text: string; hoehe: number };
   /** So lange laufen die Animationen der Seite schon, wenn die Einstellung beginnt. */
   vorlaufSek?: number;
 }

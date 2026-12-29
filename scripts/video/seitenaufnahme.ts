@@ -124,6 +124,14 @@ function installiereFilm(win: Window & typeof globalThis): void {
       ring.style.transform = `scale(${0.3 + 0.9 * Math.max(0, v)})`;
       pfeil.style.transform = klick !== null && Math.abs(klick) < 0.12 ? 'scale(.85)' : 'none';
     },
+    schild(o: { text: string; hoehe: number }): void {
+      const e = document.createElement('div');
+      e.textContent = o.text;
+      // Auf dem Handy füllt das Schild fast die Breite, im Querformat gut ein Drittel.
+      e.style.cssText = `position:fixed;left:50%;top:${o.hoehe * 100}%;transform:translate(-50%,-50%);z-index:2147483646;white-space:nowrap;pointer-events:none;`
+        + `font:600 ${win.innerWidth < 600 ? 32 : 46}px/1.2 "Segoe UI",sans-serif;color:#14100a;background:#ffc861;padding:.22em .7em .32em;border-radius:99px;box-shadow:0 6px 30px #000c`;
+      document.body.appendChild(e);
+    },
     klicke(sel: string): void {
       const e = document.querySelector<HTMLElement>(sel);
       if (!e) throw new Error(`Nicht auf der Seite: ${sel}`);
@@ -183,6 +191,7 @@ export async function oeffneSeite(e: Einstellung, sprache: Sprache, hoehe: numbe
     const film = (tu: string, x: unknown): Promise<void> => seite.evaluate(([n, y]) => {
       ((window as unknown as { __film: Record<string, (z: unknown) => void> }).__film)[n as string]!(y);
     }, [tu, x] as const);
+    if (a.schild) await film('schild', a.schild);
     for (const sel of a.vorab ?? []) {
       await film('klicke', sel);
       for (let i = 0; i < 60; i += 1) await film('schritt', 1000 / 30);

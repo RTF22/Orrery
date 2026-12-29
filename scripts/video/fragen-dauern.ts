@@ -31,5 +31,5 @@ export const SPRECHDAUER: Readonly<Record<string, number>> = {
   'sprung': 3.18,
   'flug': 2.7,
   'sprachen': 5.03,
-  'einladung': 4.74,
+  'einladung': 5.68,
 };

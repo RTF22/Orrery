@@ -11,22 +11,20 @@ type Text = Record<Sprache, string>;
 const MOND: Text = { de: 'de/gebundene-rotation/', en: 'en/tidal-locking/' };
 const RINGE: Text = { de: 'de/planetenringe/', en: 'en/planetary-rings/' };
 const HOEREN = '.anhoeren-platz button';
-const ADRESSE: Text = { de: 'orrery3d.de/wissen', en: 'orrery3d.de/wissen' };
 
 interface Angaben {
   id: string; text: Text; stimme?: Text; seite?: Einstellung['seite'];
-  kapitel?: Text; bildtext?: Text; schaetzung: number;
+  kapitel?: Text; schaetzung: number;
   /** Bekommt die Dauer der Einstellung. */
   web: (dauer: number) => Omit<WebseitenAngaben, 'breite'>;
 }
 
-function webseite({ id, text, stimme, seite, kapitel, bildtext, schaetzung, web }: Angaben): Einstellung {
+function webseite({ id, text, stimme, seite, kapitel, schaetzung, web }: Angaben): Einstellung {
   const dauer = dauerFuer(id, schaetzung);
   return {
     id, dauer, art: 'webseite', jdStart: 2461414.92, tageJeSekunde: 0, preset: 'schaubild', anzeige: {}, quellen: [],
     webseite: { breite: 1280, ...web(dauer) }, uebergang: 'schnitt', sprechtext: text,
     ...(stimme ? { aussprache: stimme } : {}), ...(seite ? { seite } : {}), ...(kapitel ? { kapitel } : {}),
-    ...(bildtext ? { bildtexte: [{ von: 0.4, bis: dauer, ort: 'unten' as const, groesse: 1.5, text: bildtext }] } : {}),
   };
 }
 
@@ -89,7 +87,7 @@ export const WISSEN: Drehbuch = {
     }),
     {
       id: 'flug', dauer: Math.max(5, dauerFuer('flug', 3.5)), art: 'szene', jdStart: 2461414.92, tageJeSekunde: 0.05, preset: 'schaubild', quellen: [],
-      anzeige: { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false }, szene: { id: 'ringdurchflug', seed: 1, startSek: 12 },
+      anzeige: { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false }, szene: { id: 'ringdurchflug', seed: 2, startSek: 11.5 },
       uebergang: 'schnitt', sprechtext: { de: 'Hier zum Beispiel mitten durch die Ringe des Saturn.', en: 'Here, for example, right through the rings of Saturn.' },
     },
     webseite({
@@ -101,13 +99,15 @@ export const WISSEN: Drehbuch = {
       // Absichtlich die jeweils andere Sprache.
       web: (d) => ({ pfad: { de: 'en/saturn/', en: 'de/saturn/' }, vorlaufSek: 1, weg: [{ t: 0, sel: '', versatz: 0 }, { t: 2, sel: '', versatz: 0 }, { t: d, sel: '#genauer', versatz: -200 }] }),
     }),
-    webseite({
-      id: 'einladung', schaetzung: 5.5, bildtext: ADRESSE,
+    // Etwas länger als die Stimme: Die Adresse soll stehen bleiben.
+    { ...webseite({
+      id: 'einladung', schaetzung: 5.5,
       text: { de: 'Schauen Sie rein: orrery3d.de. Der Link steht in der Beschreibung.', en: 'Take a look: orrery3d.de. The link is in the description.' },
       stimme: {
-        de: 'Schauen Sie rein: Orrerie drei De Punkt De Eh. Der Link steht in der Beschreibung.', en: 'Take a look: Orrery three D dot D E. The link is in the description.',
+        // Mit Kommas und „Deh“, sonst verschluckt die Stimme „Punkt“ und die Buchstaben.
+        de: 'Schauen Sie rein: Orrerie drei Deh, Punkt, Deh, Eh. Der Link steht in der Beschreibung.', en: 'Take a look: Orrery three D dot D E. The link is in the description.',
       },
-      web: () => ({ pfad: { de: 'de/', en: 'en/' }, vorlaufSek: 4, weg: [{ t: 0, sel: '', versatz: 0 }] }),
-    }),
+      web: () => ({ pfad: { de: 'de/', en: 'en/' }, vorlaufSek: 4, schild: { text: 'orrery3d.de/wissen', hoehe: 0.875 }, weg: [{ t: 0, sel: '', versatz: 0 }] }),
+    }), dauer: 7 },
   ],
 };

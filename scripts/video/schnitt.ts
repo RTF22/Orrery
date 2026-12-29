@@ -14,7 +14,7 @@ import { uebersetzeStartFehler } from './hilfen.ts';
 export function argsClip(o: { bilder: string; fps: number; aus: string; ausgabe?: { breite: number; hoehe: number } }): string[] {
   // JPEG-Bilder sind Vollbereich mit BT.601-Matrix: beim Herunterrechnen nach BT.709 im Fernsehbereich umsetzen.
   const filter = o.ausgabe
-    ? ['-vf', `scale=${o.ausgabe.breite}:${o.ausgabe.hoehe}:flags=area:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv`]
+    ? ['-vf', `scale=${o.ausgabe.breite}:${o.ausgabe.hoehe}:flags=area:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,setsar=1`]
     : [];
   return ['-y', '-framerate', String(o.fps), '-i', o.bilder, ...filter, '-c:v', 'libx264', '-preset', 'fast',
     '-crf', o.ausgabe ? '10' : '23', '-pix_fmt', 'yuv420p', o.aus];
