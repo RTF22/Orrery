@@ -57,6 +57,8 @@ const FAELLE: readonly (readonly [string, string])[] = [
   ['T² ∝ a³,', 'Te Quadrat ist proportional zu Ah hoch drei,'],
   ['M = E − e · sin E mit e ≈ 0,21', 'Em gleich groß Eh minus die Exzentrizität mal Sinus von groß Eh mit Exzentrizität ungefähr null Komma zwei eins.'],
   ['M = L − ϖ und Ω', 'Em gleich El minus die Länge des Perihels und Omega.'],
+  ['Io kreist mit Enceladus, Tethys und Telesto. Io, Phoebe, Charons Pol, Ceres und Haumeas Masse wie bei Io.',
+    'Ie-oh kreist mit Enzehladus, Teetüs und Te-lesto. Ie-oh, Fö-be, Scharons Pol, Zehres und Haume-as Masse wie bei Io.'],
   ['Makemake im Kuipergürtel: Methan und Ethan, Makemakes Masse', 'Mahke-Mahke im Käupergürtel: Methan und Etan, Mahke-Mahkes Masse.'],
   ['(IAU), JPL, NSSDC, UTC, TT, NASA, ESA', '(Ih Ah Uh), J P L, N S S D C, Uh Te Zeh, Te Te, NASA, ESA.'],
   ['z. B. bzw. d. h. ca.', 'zum Beispiel beziehungsweise das heißt circa.'],
@@ -122,7 +124,7 @@ describe('alle deutschen Wissensseiten', () => {
 
   it('behält jedes Wort, das keine Regel berührt, in seiner Reihenfolge', () => {
     // Wörter, die eine Regel ersetzt oder umschreibt.
-    const beruehrt = /^(km|cm|m|h|min|s|K|g|AE|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|Makemakes?|Ethan|Kuipergürtels?|sin|mc|a|e|i|E|M|L|T|B|F|C|Orrery|Urbain|Le|Verrier|mal|Ω|ϖ|jährigen|Fache|er|J|G|L|[Pp]ol\p{L}+)$/u;
+    const beruehrt = /^(km|cm|m|h|min|s|K|g|AE|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|Makemakes?|Ethan|Kuipergürtels?|Enceladus|Tethys|Telesto|Phoebe|Charons?|Ceres|Haumeas|Io|sin|mc|a|e|i|E|M|L|T|B|F|C|Orrery|Urbain|Le|Verrier|mal|Ω|ϖ|jährigen|Fache|er|J|G|L|[Pp]ol\p{L}+)$/u;
     for (const { name, bloecke } of seiten) {
       for (const { text } of bloecke) {
         const gesprochen = sprechfassung(text).toLowerCase().match(/\p{L}+/gu)!;
@@ -158,6 +160,7 @@ describe('englische Zahlwörter', () => {
 
 /** Stellen aus den englischen Texten samt erwarteter Sprechweise. */
 const FAELLE_EN: readonly (readonly [string, string])[] = [
+  ["Makemake in the Kuiper Belt; Makemake's mass", "Mahkay-Mahkay in the Koyper Belt; Mahkay-Mahkay's mass."],
   ['about 4.6 billion years ago', 'about four point six billion years ago.'],
   ['today holds 99.86 % of it;', 'today holds ninety-nine point eight six percent of it;'],
   ['Neptune orbits the Sun at 30 AU;', 'Neptune orbits the Sun at thirty astronomical units;'],
@@ -235,7 +238,7 @@ describe('alle englischen Wissensseiten', () => {
 
   it('behält jedes Wort, das keine Regel berührt, in seiner Reihenfolge', () => {
     // Wörter, die eine Regel ersetzt oder umschreibt.
-    const beruehrt = /^(km|cm|m|h|min|s|K|g|AU|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|sin|mc|a|e|i|Ω|ϖ|C|January)$/u;
+    const beruehrt = /^(km|cm|m|h|min|s|K|g|AU|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|Makemake|Kuiper|sin|mc|a|e|i|Ω|ϖ|C|January)$/u;
     for (const { name, bloecke } of seiten) {
       for (const { text } of bloecke) {
         const gesprochen = sprechfassung(text, 'en').toLowerCase().match(/\p{L}+/gu)!;

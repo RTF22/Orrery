@@ -31,9 +31,18 @@ const AUSSPRACHE: readonly (readonly [RegExp, string])[] = [
   [/\bUnterschied (?=\d{4} rund)/g, 'Unterschied im Jahr '],
   [/\bRømer\b/g, 'Römer'],
   [/Hiʻiaka/g, 'Hiiaka'],
-  // Mal deutsch, mal englisch gesprochen; diese Schreibweisen klingen in jedem Satz gleich.
+  // Namen, die die Stimme mal deutsch, mal englisch spricht; so klingen sie in jedem Satz gleich.
   [/\bMakemake/g, 'Mahke-Mahke'],
   [/\bEthan\b/g, 'Etan'],
+  [/\bEnceladus\b/g, 'Enzehladus'],
+  [/\bTethys\b/g, 'Teetüs'],
+  [/\bTelesto\b/g, 'Te-lesto'],
+  [/\bPhoebe\b/g, 'Fö-be'],
+  [/\bCharon/g, 'Scharon'],
+  [/\bCeres\b/g, 'Zehres'],
+  [/\bHaumeas\b/g, 'Haume-as'],
+  // Nur am Satzanfang klang „Io“ englisch.
+  [/(?:^|(?<=[.!?] ))Io\b/g, 'Ie-oh'],
   // Niederländisch wie „Köiper“, nicht „Küper“.
   [/\bKuiper(?=gürtel)/g, 'Käuper'],
   [/\bMESSENGER\b/g, 'Messenger'],

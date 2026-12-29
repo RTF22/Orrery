@@ -16,6 +16,9 @@ const VERWEISE = / ?\((?:[Ll]imits of the model|collection object|Wikipedia)\)/g
 export const LAUTSCHRIFT_EN: Regeln = [
   [/\bRømer\b/g, 'Roemer'],
   [/Hiʻiaka/g, 'Hee-ee-aka'],
+  [/\bMakemake/g, 'Mahkay-Mahkay'],
+  // Ein niederländischer Name, auch im Englischen so gesprochen.
+  [/\bKuiper\b/g, 'Koyper'],
   [/\bMESSENGER\b/g, 'Messenger'],
   // NASA und ESA sind Wörter und bleiben.
   [/\bVSOP(?=\d)/g, 'V S O P '],
