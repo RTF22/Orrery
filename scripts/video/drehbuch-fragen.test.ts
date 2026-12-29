@@ -33,7 +33,8 @@ describe('Videos zu den Wissensseiten', () => {
           expect(vorlesefassung(text, sprache), e.id).toContain(vorlesefassung(e.sprechtext[sprache], sprache));
         }
       }
-    });
+      // Baut ganze Seiten; unter Last dauert das länger als die üblichen fünf Sekunden.
+    }, 30_000);
 
     it(`Untertitel: gleich viele Sätze in Anzeige und Sprechfassung (${sprache})`, () => {
       for (const d of BUECHER) for (const e of d.einstellungen) {
