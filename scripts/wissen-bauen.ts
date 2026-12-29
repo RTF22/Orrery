@@ -1,6 +1,8 @@
 /**
  * Baut die Erklärtexte der App als statische Seiten unter dist/wissen/ (Entwurf 2026-12-29):
  *
+ *   wissen/index.html                    (Sprachwahl nach Browsersprache, noindex)
+ *   wissen/<sprache>/index.html          Übersicht mit allen Seiten
  *   wissen/<sprache>/<slug>/index.html   eine Seite je Eintrag in wissen-daten.ts
  *   wissen/wissen.css                    (Stylesheet der Making-of-Seiten plus Ergänzungen)
  *
@@ -29,23 +31,29 @@ import { en } from '../src/ui/i18n/en.ts';
 import { parseMarkdown } from '../src/ui/info/markdownParser.ts';
 import type { Block, Inline } from '../src/ui/info/markdownParser.ts';
 import {
-  DOKU_CSS, OHNE_NAV_CSS, SEITEN_STAMM, einspaltigeSeite, maskieren, sprachUmschalter, stylesheetKennung,
+  DOKU_CSS, OHNE_NAV_CSS, SEITEN_STAMM, einspaltigeSeite, maskieren, sprachUmschalter, sprachwahlLinks,
+  sprachwahlSeite, stylesheetKennung,
 } from './doku-vorlage.ts';
 import { pruefeVerweise } from './doku-bauen.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
-import { WISSEN_SEITEN, wissenAdresse, wissenSeite } from './wissen-daten.ts';
+import { WISSEN_GRUPPEN, WISSEN_SEITEN, WISSEN_UEBERSICHT, wissenAdresse, wissenSeite } from './wissen-daten.ts';
 import type { Ansicht, WissenSeite } from './wissen-daten.ts';
 
 const TEXTE: Record<Sprache, Record<string, string>> = { de, en };
 const TEXTORDNER = 'src/data/texte';
 /** Weg von einer Seite `wissen/<sprache>/<slug>/` zur Wurzel des Webauftritts. */
 const WURZEL = '../../../';
+/** Weg von einer Übersicht `wissen/<sprache>/` dorthin. */
+const WURZEL_UEBERSICHT = '../../';
+/** Die Übersicht führt zum Blick auf das ganze System. */
+const ANSICHT_UEBERSICHT: Ansicht = { parameter: 'scene', wert: 'systemblick' };
 const LIZENZ = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 type Stufe = 'grundschule' | 'gymnasium';
 
 interface Woerter {
+  wissen: string;
   ansehen: string;
   brotkrumen: string;
   kurz: string;
@@ -56,10 +64,12 @@ interface Woerter {
   /** Zusatz hinter einer Quelle in der anderen Sprache. */
   andereSprache: string;
   finsternisListe: string;
+  termine: string;
 }
 
 const WOERTER: Record<Sprache, Woerter> = {
   de: {
+    wissen: 'Wissen',
     ansehen: 'In Orrery ansehen',
     brotkrumen: 'Pfad',
     kurz: 'Kurz erklärt',
@@ -69,8 +79,10 @@ const WOERTER: Record<Sprache, Woerter> = {
     quellen: 'Quellen',
     andereSprache: 'englisch',
     finsternisListe: 'Alle Finsternisse 2026–2035 mit Zeitpunkt und Sichtbarkeit',
+    termine: 'Termine',
   },
   en: {
+    wissen: 'Knowledge',
     ansehen: 'View in Orrery',
     brotkrumen: 'Breadcrumb',
     kurz: 'In brief',
@@ -80,11 +92,12 @@ const WOERTER: Record<Sprache, Woerter> = {
     quellen: 'Sources',
     andereSprache: 'in German',
     finsternisListe: 'All eclipses 2026–2035 with time and visibility',
+    termine: 'Dates',
   },
 };
 
 /** Stellen, die nur in der laufenden App einen Sinn ergeben; sie nennt der Hinweissatz. */
-const APP_BEZUG = /Datenblock|data block|Taste [A-Z]\b|\bkey [A-Z]\b/g;
+const APP_BEZUG = /Datenblock|data block|Taste [A-Z]\b|\bkey [A-Z]\b|\bim Kino\b|\bin the cinema\b|\bRegler|\bsliders\b/g;
 
 function uebersetzt(schluessel: string, sprache: Sprache): string {
   const text = TEXTE[sprache][schluessel];
@@ -104,17 +117,17 @@ export function quelltext(seite: WissenSeite, sprache: Sprache, stufe: Stufe): s
 }
 
 /** Relativer Link in die App, mit Seitensprache. Unbekannte Szenen, Ereignisse und Körper sind ein Fehler. */
-export function appLink(ansicht: Ansicht, sprache: Sprache): string {
+export function appLink(ansicht: Ansicht, sprache: Sprache, wurzel = WURZEL): string {
   const { parameter, wert } = ansicht;
   if (parameter === 'event') {
     if (ereignisZuKennung(wert) === undefined) throw new Error(`Unbekanntes Ereignis „${wert}“`);
-    return `${WURZEL}${ereignisFragment(wert, sprache)}`;
+    return `${wurzel}${ereignisFragment(wert, sprache)}`;
   }
   const bekannt = parameter === 'scene'
     ? SCENES.some((s) => s.id === wert)
     : TEXTE.de[`body.${wert}.name`] !== undefined;
   if (!bekannt) throw new Error(`Unbekanntes Ziel „${parameter}=${wert}“`);
-  return `${WURZEL}#${parameter}=${wert}&lang=${sprache}`;
+  return `${wurzel}#${parameter}=${wert}&lang=${sprache}`;
 }
 
 /**
@@ -183,20 +196,20 @@ export function textHtml(bloecke: readonly Block[], sprache: Sprache): string {
 /** Was die Ansicht zeigt, neben „In Orrery ansehen“: Ereignis mit Datum, Szenentitel oder nichts. */
 function ansichtText({ parameter, wert }: Ansicht, sprache: Sprache): string {
   if (parameter === 'body') return '';
-  if (parameter === 'scene') return uebersetzt(`scene.${wert}`, sprache);
+  if (parameter === 'scene') return uebersetzt(SCENES.find((s) => s.id === wert)!.titleKey, sprache);
   const e = ereignisZuKennung(wert);
   if (e === undefined) throw new Error(`Unbekanntes Ereignis „${wert}“`);
   return `${uebersetzt(`ereignis.art.${e.art}`, sprache)}, ${zeitText(e, sprache).split(',')[0]!}`;
 }
 
 /** Kein `<p>`: Das Vorlesen soll beim Text bleiben (BLOECKE in doku-vorlesen.ts). */
-function ansehenHtml(seite: WissenSeite, sprache: Sprache): string {
+function ansehenHtml(seite: Pick<WissenSeite, 'ansicht' | 'nebenansicht'>, sprache: Sprache, wurzel = WURZEL): string {
   const text = ansichtText(seite.ansicht, sprache);
   const neben = seite.nebenansicht;
   return `<div class="ansehen">
-<a class="ansehen-knopf" href="${maskieren(appLink(seite.ansicht, sprache))}">${WOERTER[sprache].ansehen}</a>
+<a class="ansehen-knopf" href="${maskieren(appLink(seite.ansicht, sprache, wurzel))}">${WOERTER[sprache].ansehen}</a>
 ${text === '' ? '' : `<span class="ansehen-text">${maskieren(text)}</span>\n`}${
-  neben === undefined ? '' : `<a href="${maskieren(appLink(neben.ansicht, sprache))}">${maskieren(neben.text[sprache])}</a>\n`
+  neben === undefined ? '' : `<a href="${maskieren(appLink(neben.ansicht, sprache, wurzel))}">${maskieren(neben.text[sprache])}</a>\n`
 }</div>`;
 }
 
@@ -212,33 +225,43 @@ function quellenHtml(seite: WissenSeite, sprache: Sprache): string {
   return `\n<section class="quellen">\n<h2 id="quellen">${w.quellen}</h2>\n<ul>\n${eintraege.join('\n')}\n</ul>\n</section>`;
 }
 
-/** Strukturierte Angaben, nur was belegt ist: kein Datum, keine Bewertung. */
-function jsonLd(seite: WissenSeite, sprache: Sprache): string {
-  const adresse = wissenAdresse(sprache, seite);
-  const daten = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        headline: seite.titel[sprache],
-        description: seite.beschreibung[sprache],
-        inLanguage: sprache,
-        url: adresse,
-        mainEntityOfPage: adresse,
-        author: { '@type': 'Person', name: 'Jens Fricke' },
-        license: LIZENZ,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Orrery', item: `${SEITEN_STAMM}/` },
-          { '@type': 'ListItem', position: 2, name: kurzname(seite, sprache) },
-        ],
-      },
-    ],
+/** Ein Schritt im Pfad: `href` relativ für den sichtbaren Link, `adresse` absolut für die strukturierten Daten. */
+interface Schritt { name: string; href: string; adresse: string }
+
+/** Sichtbarer Pfad; das letzte Glied ist die Seite selbst und kein Link. */
+function brotkrumenHtml(schritte: readonly Schritt[], sprache: Sprache): string {
+  const glieder = schritte.map((s, i) => (i === schritte.length - 1
+    ? `<span aria-current="page">${maskieren(s.name)}</span>`
+    : `<a href="${s.href}">${maskieren(s.name)}</a>`));
+  return `<nav class="brotkrumen" aria-label="${WOERTER[sprache].brotkrumen}">${glieder.join(' › ')}</nav>`;
+}
+
+function brotkrumenLd(schritte: readonly Schritt[]): object {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: schritte.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, item: s.adresse })),
   };
+}
+
+function jsonLd(graph: readonly object[]): string {
   // `<` maskiert, damit kein Text den Skriptblock beenden kann.
-  return `<script type="application/ld+json">\n${JSON.stringify(daten, null, 1).replace(/</g, '\\u003c')}\n</script>\n`;
+  const daten = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 1).replace(/</g, '\\u003c');
+  return `<script type="application/ld+json">\n${daten}\n</script>\n`;
+}
+
+/** Strukturierte Angaben zum Text, nur was belegt ist: kein Datum, keine Bewertung. */
+function artikelLd(seite: WissenSeite, sprache: Sprache): object {
+  const adresse = wissenAdresse(sprache, seite);
+  return {
+    '@type': 'Article',
+    headline: seite.titel[sprache],
+    description: seite.beschreibung[sprache],
+    inLanguage: sprache,
+    url: adresse,
+    mainEntityOfPage: adresse,
+    author: { '@type': 'Person', name: 'Jens Fricke' },
+    license: LIZENZ,
+  };
 }
 
 /** Eine Wissensseite als vollständiges HTML-Dokument. */
@@ -246,7 +269,11 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
   const w = WOERTER[sprache];
   const andere: Sprache = sprache === 'de' ? 'en' : 'de';
   const titel = maskieren(seite.titel[sprache]);
-  const name = maskieren(kurzname(seite, sprache));
+  const pfad: Schritt[] = [
+    { name: 'Orrery', href: WURZEL, adresse: `${SEITEN_STAMM}/` },
+    { name: w.wissen, href: '../', adresse: wissenAdresse(sprache) },
+    { name: kurzname(seite, sprache), href: '', adresse: wissenAdresse(sprache, seite) },
+  ];
   const kurz = quelltext(seite, sprache, 'grundschule');
   const genauer = quelltext(seite, sprache, 'gymnasium');
   const appWoerter = [...new Set(`${kurz}\n${genauer}`.match(APP_BEZUG) ?? [])];
@@ -264,17 +291,55 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
       adresseEn: wissenAdresse('en', seite),
       wurzel: WURZEL,
       stylesheet: `../../wissen.css?v=${stylesheetKennung(WISSEN_CSS)}`,
-      extra: jsonLd(seite, sprache),
+      extra: jsonLd([artikelLd(seite, sprache), brotkrumenLd(pfad)]),
     },
-    kopfTitel: name,
+    kopfTitel: w.wissen,
     sprachwahl: sprachUmschalter(sprache, `../../${andere}/${seite.slug[andere]}/`),
-    inhalt: `<nav class="brotkrumen" aria-label="${w.brotkrumen}"><a href="${WURZEL}">Orrery</a> › <span aria-current="page">${name}</span></nav>
+    inhalt: `${brotkrumenHtml(pfad, sprache)}
 <h1>${titel}</h1>
 ${ansehenHtml(seite, sprache)}
 <h2 id="kurz">${w.kurz}</h2>
 ${textHtml(parseMarkdown(kurz), sprache)}
 <h2 id="genauer">${w.genauer}</h2>
 ${textHtml(parseMarkdown(genauer), sprache)}${liste}${hinweis}${quellenHtml(seite, sprache)}`,
+  });
+}
+
+/** Übersicht aller Wissensseiten einer Sprache. */
+export function uebersichtHtml(sprache: Sprache): string {
+  const w = WOERTER[sprache];
+  const u = WISSEN_UEBERSICHT[sprache];
+  const pfad: Schritt[] = [
+    { name: 'Orrery', href: WURZEL_UEBERSICHT, adresse: `${SEITEN_STAMM}/` },
+    { name: w.wissen, href: '', adresse: wissenAdresse(sprache) },
+  ];
+  const gruppen = WISSEN_GRUPPEN.map((g) => {
+    const eintraege = g.seiten.map((s) => `<li><a href="${s.slug[sprache]}/">${maskieren(s.titel[sprache])}</a></li>`);
+    return `<h2>${maskieren(g.titel[sprache])}</h2>\n<ul class="seitenliste">\n${eintraege.join('\n')}\n</ul>`;
+  });
+  return einspaltigeSeite({
+    sprache,
+    kopf: {
+      titelSeite: `${maskieren(u.titel)} · Orrery`,
+      beschreibung: maskieren(u.beschreibung),
+      adresseEigen: wissenAdresse(sprache),
+      adresseDe: wissenAdresse('de'),
+      adresseEn: wissenAdresse('en'),
+      wurzel: WURZEL_UEBERSICHT,
+      stylesheet: `../wissen.css?v=${stylesheetKennung(WISSEN_CSS)}`,
+      extra: jsonLd([brotkrumenLd(pfad)]),
+    },
+    kopfTitel: w.wissen,
+    sprachwahl: sprachwahlLinks(sprache, 'index.html'),
+    inhalt: `${brotkrumenHtml(pfad, sprache)}
+<h1>${maskieren(u.titel)}</h1>
+<p>${maskieren(u.text)}</p>
+${ansehenHtml({ ansicht: ANSICHT_UEBERSICHT }, sprache, WURZEL_UEBERSICHT)}
+${gruppen.join('\n')}
+<h2>${w.termine}</h2>
+<ul class="seitenliste">
+<li><a href="${WURZEL_UEBERSICHT}ereignisse/${sprache}/">${w.finsternisListe}</a></li>
+</ul>`,
   });
 }
 
@@ -299,18 +364,22 @@ ${OHNE_NAV_CSS}.brotkrumen { color: var(--text-gedaempft); font-size: 0.875rem; 
 .quellen h2 { font-size: 1rem; }
 .quellen ul { padding-left: 1.2rem; }
 main.inhalt li { margin: 0.35rem 0; }
+ul.seitenliste { list-style: none; padding: 0; }
+ul.seitenliste a { display: inline-block; padding: 0.25rem 0; }
 `;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const wurzel = 'dist/wissen';
-    for (const seite of WISSEN_SEITEN) {
-      for (const sprache of ['de', 'en'] as Sprache[]) {
+    for (const sprache of ['de', 'en'] as Sprache[]) {
+      for (const seite of WISSEN_SEITEN) {
         const ordner = join(wurzel, sprache, seite.slug[sprache]);
         mkdirSync(ordner, { recursive: true });
         writeFileSync(join(ordner, 'index.html'), wissenSeiteHtml(seite, sprache), 'utf8');
       }
+      writeFileSync(join(wurzel, sprache, 'index.html'), uebersichtHtml(sprache), 'utf8');
     }
+    writeFileSync(join(wurzel, 'index.html'), sprachwahlSeite('Orrery · Wissen · Knowledge'), 'utf8');
     writeFileSync(join(wurzel, 'wissen.css'), WISSEN_CSS, 'utf8');
     const befunde = ['dist/doku', 'dist/ereignisse', wurzel]
       .flatMap((bereich) => pruefeVerweise(bereich, 'dist').map((zeile) => `${bereich}: ${zeile}`));

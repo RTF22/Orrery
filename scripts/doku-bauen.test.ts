@@ -214,8 +214,8 @@ describe('baue und pruefeVerweise', () => {
 });
 
 describe('sitemap', () => {
-  it('enthält genau die sieben Adressen, App-Wurzel zuerst, Verzeichnisform für index.html', () => {
-    expect(sitemap()).toBe(
+  it('beginnt mit App-Wurzel, Doku- und Ereignisseiten, Verzeichnisform für index.html', () => {
+    expect(sitemap()).toContain(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -226,10 +226,19 @@ describe('sitemap', () => {
         '  <url><loc>https://orrery3d.de/doku/making-of/en/chronik.html</loc></url>',
         '  <url><loc>https://orrery3d.de/ereignisse/de/</loc></url>',
         '  <url><loc>https://orrery3d.de/ereignisse/en/</loc></url>',
-        '</urlset>',
-        '',
+        '  <url><loc>https://orrery3d.de/wissen/de/</loc></url>',
       ].join('\n'),
     );
+  });
+  it('führt jede Wissensseite in beiden Sprachen und keine Adresse doppelt', () => {
+    const adressen = [...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+    expect(new Set(adressen).size).toBe(adressen.length);
+    // 7 bisherige, 44 Seiten × 2 Sprachen, 2 Übersichten; die Sprachwahl /wissen/ ist noindex und fehlt.
+    expect(adressen).toHaveLength(97);
+    expect(adressen).toContain('https://orrery3d.de/wissen/de/erde/');
+    expect(adressen).toContain('https://orrery3d.de/wissen/en/earth/');
+    expect(adressen).not.toContain('https://orrery3d.de/wissen/');
+    expect(sitemap().endsWith('</urlset>\n')).toBe(true);
   });
 });
 

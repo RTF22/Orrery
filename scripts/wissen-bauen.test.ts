@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { existsSync } from 'node:fs';
-import { bodyIndex } from '../src/data/index.ts';
+import { bodies, bodyIndex } from '../src/data/index.ts';
 import { ereignisZuKennung } from '../src/data/ereignisse.ts';
 import { QUELLEN, quelleFinden, quellenFuer } from '../src/data/quellen.ts';
 import { SCENES } from '../src/data/scenes.ts';
@@ -9,9 +9,12 @@ import { THEMEN } from '../src/data/themen.ts';
 import { verweisAufloesen } from '../src/data/verweise.ts';
 import { fragmentAuswerten } from '../src/store/deeplink.ts';
 import { parseMarkdown } from '../src/ui/info/markdownParser.ts';
+import { sprachwahlSeite } from './doku-vorlage.ts';
 import { ereignisSeite } from './ereignisse-bauen.ts';
-import { WISSEN_CSS, appLink, kurzname, quelltext, textHtml, verweisZiel, wissenSeiteHtml } from './wissen-bauen.ts';
-import { WISSEN_SEITEN, wissenAdresse, wissenSeite } from './wissen-daten.ts';
+import {
+  WISSEN_CSS, appLink, kurzname, quelltext, textHtml, uebersichtHtml, verweisZiel, wissenSeiteHtml,
+} from './wissen-bauen.ts';
+import { WISSEN_GRUPPEN, WISSEN_SEITEN, WISSEN_UEBERSICHT, wissenAdresse, wissenSeite } from './wissen-daten.ts';
 
 const SPRACHEN = ['de', 'en'] as const;
 const FAELLE = WISSEN_SEITEN.flatMap((seite) => SPRACHEN.map((sprache) => ({ seite, sprache, name: `${sprache}/${seite.slug[sprache]}` })));
@@ -42,6 +45,27 @@ describe('Verzeichnis der Wissensseiten', () => {
       }
     }
     expect(new Set(WISSEN_SEITEN.map((s) => s.kennung)).size).toBe(WISSEN_SEITEN.length);
+  });
+
+  it('führt jeden Körper der App und jedes Thema außer den reinen Hochschulthemen genau einmal', () => {
+    const erwartet = [
+      ...bodies.map((b) => `objekt:${b.id}`),
+      ...THEMEN.filter((t) => existsSync(`src/data/texte/de/gymnasium/thema-${t.id}.md`)).map((t) => `thema:${t.id}`),
+    ];
+    expect(WISSEN_SEITEN.map((s) => s.kennung).sort()).toEqual(erwartet.sort());
+    expect(WISSEN_SEITEN).toHaveLength(44);
+  });
+
+  it('ordnet jeden Körper in die Gruppe seiner Art, Monde zu ihrem Mutterkörper', () => {
+    const gruppe = (b: { id: string; kind: string; parent: string | null }): string => {
+      if (b.kind === 'dwarf') return 'Dwarf planets';
+      if (b.kind !== 'moon') return 'The Sun and the planets';
+      return WISSEN_GRUPPEN.find((g) => g.titel.en.startsWith('Moons of') && g.titel.en.toLowerCase().includes(b.parent!))!.titel.en;
+    };
+    for (const g of WISSEN_GRUPPEN.slice(1)) {
+      for (const s of g.seiten) expect(gruppe(bodyIndex[s.kennung.slice('objekt:'.length)]!)).toBe(g.titel.en);
+    }
+    expect(WISSEN_GRUPPEN[0]!.seiten.every((s) => s.kennung.startsWith('thema:'))).toBe(true);
   });
 
   it('nennt nur Texte, die es in beiden Sprachen und beiden Stufen gibt', () => {
@@ -141,6 +165,7 @@ describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
     });
     expect(pfad?.['@type']).toBe('BreadcrumbList');
     const sichtbar = [...doc.querySelectorAll('.brotkrumen > *')].map((el) => el.textContent);
+    expect(sichtbar).toHaveLength(3);
     expect((pfad?.['itemListElement'] as { name: string }[]).map((e) => e.name)).toEqual(sichtbar);
     expect(sichtbar.at(-1)).toBe(kurzname(seite, sprache));
   });
@@ -195,6 +220,39 @@ describe('textHtml', () => {
   it('bricht bei Formeln und Tabellen ab, statt sie wegzulassen', () => {
     expect(() => textHtml(parseMarkdown('# T\n\nMit $a^2$.\n'), 'de')).toThrow('nicht vorgesehen');
     expect(() => textHtml(parseMarkdown('# T\n\n| a | b |\n|---|---|\n| 1 | 2 |\n'), 'de')).toThrow('nicht vorgesehen');
+  });
+});
+
+describe.each(SPRACHEN)('Übersicht %s', (sprache) => {
+  const html = uebersichtHtml(sprache);
+  const doc = new JSDOM(html).window.document;
+  const u = WISSEN_UEBERSICHT[sprache];
+
+  it('trägt eigenen Titel, Beschreibung, Canonical und hreflang', () => {
+    expect([...doc.querySelectorAll('h1')].map((h) => h.textContent)).toEqual([u.titel]);
+    expect(WISSEN_SEITEN.map((s) => s.titel[sprache])).not.toContain(u.titel);
+    expect(WISSEN_SEITEN.map((s) => s.beschreibung[sprache])).not.toContain(u.beschreibung);
+    expect(u.beschreibung.length).toBeLessThanOrEqual(160);
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(u.beschreibung);
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://orrery3d.de/wissen/${sprache}/`);
+    for (const s of SPRACHEN) {
+      expect(doc.querySelector(`link[hreflang="${s}"]`)?.getAttribute('href')).toBe(`https://orrery3d.de/wissen/${s}/`);
+    }
+  });
+
+  it('verlinkt jede Seite einmal, dazu die Ereignisliste und die App', () => {
+    const links = [...doc.querySelectorAll('main ul a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual([...WISSEN_SEITEN.map((s) => `${s.slug[sprache]}/`), `../../ereignisse/${sprache}/`]);
+    expect(doc.querySelector('.ansehen-knopf')?.getAttribute('href')).toBe(`../../#scene=systemblick&lang=${sprache}`);
+  });
+});
+
+describe('Sprachwahl /wissen/', () => {
+  it('bleibt aus dem Index und bietet beide Sprachen ohne Skript an', () => {
+    const doc = new JSDOM(sprachwahlSeite('Orrery · Wissen')).window.document;
+    expect(doc.title).toBe('Orrery · Wissen');
+    expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    expect([...doc.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['de/', 'en/']);
   });
 });
 

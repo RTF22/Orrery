@@ -46,6 +46,7 @@ import {
   seitenAdresse,
   sprachwahlSeite,
 } from './doku-vorlage.ts';
+import { WISSEN_SEITEN, wissenAdresse } from './wissen-daten.ts';
 
 export type Sprache = 'de' | 'en';
 export type Dokument = 'entstehung' | 'chronik';
@@ -506,16 +507,18 @@ export function pruefeVerweise(wurzel: string, stamm: string = wurzel): string[]
 }
 
 /**
- * Sitemap für die App-Wurzel, die vier Doku-Seiten und die zwei Ereignisseiten. Die Sprachwahlseiten (`noindex`)
+ * Sitemap für die App-Wurzel, die vier Doku-Seiten, die zwei Ereignisseiten und alle Wissensseiten samt
+ * Übersichten. Die Sprachwahlseiten (`noindex`)
  * und die Weiterleitung `doku/index.html` fehlen bewusst. Die Adressenliste entsteht aus
- * SPRACHEN × DOKUMENTE, denselben Feldern wie in `baue()`, dazu SPRACHEN für die Ereignisseiten —
- * keine zweite, handgeschriebene Liste. `lastmod` entfällt, Namensraum ist sitemaps.org 0.9.
+ * SPRACHEN × DOKUMENTE, denselben Feldern wie in `baue()`, dazu SPRACHEN für die Ereignisseiten
+ * und SPRACHEN × WISSEN_SEITEN — keine zweite, handgeschriebene Liste. `lastmod` entfällt, Namensraum ist sitemaps.org 0.9.
  */
 export function sitemap(): string {
   const adressen = [
     `${SEITEN_STAMM}/`,
     ...SPRACHEN.flatMap((sprache) => DOKUMENTE.map((dokument) => seitenAdresse(sprache, dokument))),
     ...SPRACHEN.map((sprache) => ereignisAdresse(sprache)),
+    ...SPRACHEN.flatMap((sprache) => [undefined, ...WISSEN_SEITEN].map((s) => wissenAdresse(sprache, s))),
   ];
   const orte = adressen.map((adresse) => `  <url><loc>${adresse}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${orte}\n</urlset>\n`;

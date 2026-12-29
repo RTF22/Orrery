@@ -33,6 +33,11 @@ export function ereignisAdresse(sprache: Sprache): string {
   return `${SEITEN_STAMM}/ereignisse/${sprache}/`;
 }
 
+/** Adresse der Übersicht der Wissensseiten in einer Sprache, absolut wie `ereignisAdresse`. */
+export function wissenStartAdresse(sprache: Sprache): string {
+  return `${SEITEN_STAMM}/wissen/${sprache}/`;
+}
+
 export const DATEI_JE_DOKUMENT: Record<Dokument, string> = {
   entstehung: 'index.html',
   chronik: 'chronik.html',
@@ -70,6 +75,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       `© Jens Fricke · Code MIT, Texte CC BY-SA 4.0 · Texturen siehe ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.de.md">ASSETS.de.md</a> · ` +
       `<a href="${GITHUB_STAMM}">Quelltext bei GitHub</a> · ` +
+      `<a href="${wissenStartAdresse('de')}">Wissen</a> · ` +
       `<a href="${ereignisAdresse('de')}">Finsternisse 2026–2035</a> · ` +
       `<a href="${RECHTSSEITEN.de.impressum}">Impressum</a> · ` +
       `<a href="${RECHTSSEITEN.de.datenschutz}">Datenschutz</a>`,
@@ -84,6 +90,7 @@ const WOERTER: Record<Sprache, Woerter> = {
       `© Jens Fricke · code MIT, texts CC BY-SA 4.0 · textures see ` +
       `<a href="${GITHUB_STAMM}/blob/master/ASSETS.md">ASSETS.md</a> · ` +
       `<a href="${GITHUB_STAMM}">source on GitHub</a> · ` +
+      `<a href="${wissenStartAdresse('en')}">Knowledge</a> · ` +
       `<a href="${ereignisAdresse('en')}">Eclipses 2026–2035</a> · ` +
       `<a href="${RECHTSSEITEN.en.impressum}">Legal notice</a> · ` +
       `<a href="${RECHTSSEITEN.en.datenschutz}">Privacy</a>`,
@@ -400,18 +407,18 @@ ${VORLESEN_SKRIPT}
 }
 
 /**
- * Sprachwahlseite `making-of/index.html`: leitet per Skript auf `de/` oder
+ * Sprachwahlseite `making-of/index.html` und, mit eigenem Titel, `wissen/index.html`: leitet per Skript auf `de/` oder
  * `en/` weiter (Browsersprache, sonst Englisch), darunter beide Links sichtbar
  * für den Fall ohne JavaScript.
  */
-export function sprachwahlSeite(): string {
+export function sprachwahlSeite(titel = 'Orrery · Making-of'): string {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Orrery · Making-of</title>
+<title>${titel}</title>
 <script>
 location.replace((navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase().startsWith('de') ? 'de/' : 'en/');
 </script>
