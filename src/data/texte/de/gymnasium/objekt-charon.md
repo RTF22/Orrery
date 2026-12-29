@@ -1,10 +1,10 @@
 # Charon
 
 Charon ist mit 1 212 km Durchmesser gut halb so groß wie [Pluto](objekt:pluto) und hat
-etwa ein Achtel seiner Masse. Kein anderer Mond ist im Verhältnis zu dem Körper, den er
-umläuft, so groß. Der gemeinsame Schwerpunkt liegt deshalb nicht im Inneren Plutos,
-sondern rund 900 km über seiner Oberfläche im freien Raum; streng genommen umkreisen
-beide diesen Punkt. Man spricht deshalb oft von einem Doppelsystem.
+etwa ein Achtel seiner Masse. Bei keinem Planeten und keinem anderen Zwergplaneten ist
+ein Mond im Verhältnis so groß. Der gemeinsame Schwerpunkt liegt deshalb nicht im Inneren
+Plutos, sondern rund 900 km über seiner Oberfläche im freien Raum; streng genommen
+umkreisen beide diesen Punkt. Man spricht deshalb oft von einem Doppelsystem.
 
 Charon umläuft Pluto in 19 600 km Abstand in 6,4 Tagen, genau so lange, wie beide für
 eine Drehung brauchen. Die Gezeiten haben hier nicht nur den Mond, sondern auch den

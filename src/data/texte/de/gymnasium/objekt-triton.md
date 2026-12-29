@@ -13,7 +13,7 @@ langsam nähert. In einigen Milliarden Jahren wird er innerhalb der Roche-Grenze
 Gezeitenkräften zerrissen und könnte ein Ringsystem bilden.
 
 Voyager 2 flog 1989 an Triton vorbei und maß eine Oberflächentemperatur von etwa
-−235 °C, einer der kältesten gemessenen Werte im Sonnensystem. Die Oberfläche aus
+−235 °C, einen der kältesten gemessenen Werte im Sonnensystem. Die Oberfläche aus
 Stickstoff-, Wasser- und Kohlendioxid-Eis ist jung und kaum verkratert; Teile ähneln der
 Schale einer Netzmelone. Dunkle Streifen stammen von geysirartigen Fontänen, die
 Stickstoffgas und Staub bis etwa 8 km hoch in eine dünne Stickstoffatmosphäre tragen.

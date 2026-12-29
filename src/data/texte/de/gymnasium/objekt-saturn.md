@@ -1,8 +1,8 @@
 # Saturn
 
 Saturn ist der sechste Planet und nach [Jupiter](objekt:jupiter) der zweitgrößte. Er
-umkreist die [Sonne](objekt:sun) in rund 9,5 AE und braucht dafür etwa 29,5 Jahre.
-Mit einer mittleren Dichte von 0,69 g/cm³ ist er der einzige Planet, der leichter als
+umkreist die [Sonne](objekt:sun) in rund 9,5 AE Abstand und braucht dafür etwa 29,5
+Jahre. Mit einer mittleren Dichte von 0,69 g/cm³ ist er der einzige Planet, der leichter als
 Wasser ist. Seine schnelle Rotation von gut zehn Stunden plattet ihn sichtbar ab:
 Der Äquatordurchmesser ist rund 10 % größer als der Poldurchmesser.
 

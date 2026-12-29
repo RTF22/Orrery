@@ -12,7 +12,7 @@ Umlaufbahn: Vom Mars aus gesehen geht er im Westen auf und im Osten unter, etwa 
 am Tag. Die Gezeitenbeule, die er auf dem Mars hebt, bleibt hinter ihm zurück und
 bremst ihn; seine Bahn sinkt um knapp zwei Meter je Jahrhundert. In 30 bis
 50 Millionen Jahren wird er aufschlagen oder von den Gezeitenkräften zu einem Ring
-zerrissen.
+zerrissen werden.
 
 Wie [Deimos](objekt:deimos) zeigt Phobos dem [Mars](objekt:mars) stets dieselbe Seite
 ([gebundene Rotation](thema:gebundene-rotation)). Ob beide eingefangene Asteroiden

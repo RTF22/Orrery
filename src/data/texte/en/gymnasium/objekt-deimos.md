@@ -6,8 +6,8 @@ longer than one rotation of Mars. Because it falls behind the planet's rotation 
 slowly, it does rise in the east, but then stays above the horizon for a good two and
 a half days. From the Martian surface it looks like a bright star, not like a disc.
 
-Deimos lies outside the synchronous orbit at about 20,400 km. Unlike
-[Phobos](objekt:phobos), it is therefore not slowed down by the tides but pushed
+Deimos lies outside the synchronous orbit, which is at about 20,400 km.
+Unlike [Phobos](objekt:phobos), it is therefore not slowed down by the tides but pushed
 outwards very slowly. Its surface is smoother than that of Phobos because a thick
 layer of dust fills most craters. With a geometric albedo below 0.1 it is one of the
 darkest bodies in the Solar System, similar to carbon-rich asteroids.

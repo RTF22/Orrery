@@ -1,8 +1,8 @@
 # Charon
 
-At 1,212 km in diameter, Charon is just over half the size of [Pluto](objekt:pluto)
-and has about an eighth of its mass. No other moon is so large relative to the body it
-orbits. The common centre of mass therefore lies not inside Pluto but about 900 km
+At 1,212 km in diameter, Charon is just over half the size of [Pluto](objekt:pluto) and
+has about an eighth of its mass. No planet and no other dwarf planet has a moon so large
+in proportion. The common centre of mass therefore lies not inside Pluto but about 900 km
 above its surface in open space; strictly speaking both orbit this point. The pair is
 therefore often called a double system.
 

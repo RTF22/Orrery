@@ -6,8 +6,8 @@ etwas länger als eine Marsdrehung. Weil er am Himmel nur langsam hinter der Dre
 des Mars zurückbleibt, geht er zwar im Osten auf, bleibt aber gut zweieinhalb Tage über
 dem Horizont. Vom Marsboden aus wirkt er wie ein heller Stern, nicht wie eine Scheibe.
 
-Deimos liegt außerhalb der synchronen Umlaufbahn in etwa 20 400 km Abstand. Anders als
-[Phobos](objekt:phobos) wird er von den Gezeiten deshalb nicht abgebremst, sondern
+Deimos liegt außerhalb der synchronen Umlaufbahn, die etwa 20 400 km Abstand hat. Anders
+als [Phobos](objekt:phobos) wird er von den Gezeiten deshalb nicht abgebremst, sondern
 ganz langsam nach außen geschoben. Seine Oberfläche ist glatter als die von Phobos,
 weil eine dicke Staubschicht die meisten Krater auffüllt. Mit einer geometrischen
 Albedo unter 0,1 gehört er zu den dunkelsten Körpern im Sonnensystem, ähnlich
