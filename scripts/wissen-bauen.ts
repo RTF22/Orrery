@@ -54,6 +54,7 @@ import {
   sprachwahlSeite, stylesheetKennung,
 } from './doku-vorlage.ts';
 import { pruefeVerweise } from './doku-bauen.ts';
+import { nebelFarbe } from './doku-vorlesen.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
 import { einbinden, tonAufraeumen } from './vorlesen/einbinden.ts';
@@ -496,7 +497,7 @@ function weiterHtml(seite: WissenSeite, sprache: Sprache, verweise: readonly str
 
 /** Klasse, Hauch der Körperfarbe im Himmel und Sternenhintergrund. */
 const gestaltung = (farbe: string): { klasse: string; stil: string; hintergrund: string } =>
-  ({ klasse: 'wissen', stil: `--ton:${farbe}`, hintergrund: '<div class="himmel" aria-hidden="true"></div>' });
+  ({ klasse: 'wissen', stil: `--ton:${farbe};--ton-nebel:${nebelFarbe(farbe)}`, hintergrund: '<div class="himmel" aria-hidden="true"></div>' });
 /** Farbton der Themenseiten und der Übersicht. */
 const TON = '#5b78b8';
 const THEMENFARBEN = { dunkel: NACHT.bg, hell: BLATT_HELL.bg };
@@ -544,6 +545,7 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
     kopfTitel: `<a href="../">${w.wissen}</a>`,
     sprachwahl: sprachUmschalter(sprache, `../../${andere}/${seite.slug[andere]}/`),
     gestaltung: gestaltung(istKoerper(seite) ? koerper(idVon(seite)).appearance.color : TON),
+    vorlesenBild: istKoerper(seite) ? `../../bilder/kugel-${idVon(seite)}-160.webp` : undefined,
     inhalt: `${buehne(bild, notiz, `${brotkrumenHtml(pfad, sprache)}
 <h1>${titel}</h1>
 ${ansehenHtml(seite, sprache)}

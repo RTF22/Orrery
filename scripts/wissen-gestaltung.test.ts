@@ -168,7 +168,7 @@ describe('Bahnen', () => {
 
 describe('Stylesheet', () => {
   it('lädt nichts Fremdes und hält Bewegung bei reduzierter Bewegung an', () => {
-    expect([...new Set([...WISSEN_CSS.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]))]).toEqual(['himmel.svg', 'himmel-hell.svg']);
+    expect([...new Set([...WISSEN_CSS.matchAll(/url\("?(?!data:)([^")]+)"?\)/g)].map((m) => m[1]))]).toEqual(['himmel.svg', 'himmel-hell.svg']);
     expect(WISSEN_CSS).not.toMatch(/@import|https?:/);
     const ruhe = WISSEN_CSS.slice(WISSEN_CSS.indexOf('prefers-reduced-motion: reduce'));
     expect(ruhe).toContain('.himmel::before, .laeufer { animation-play-state: paused; }');

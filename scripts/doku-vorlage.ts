@@ -377,6 +377,8 @@ export interface EinspaltigeSeite {
   sprachwahl: string;
   /** Inhalt von `<main>`, beginnt mit dem h1 oder einer Brotkrumenzeile. */
   inhalt: string;
+  /** Kugelbild in der Vorleseleiste (Körperseiten); sonst zeigt sie ein gezeichnetes Zeichen. */
+  vorlesenBild?: string;
   /** Eigenes Erscheinungsbild: Klasse und Stil am `<body>`, dazu Markup hinter allem Inhalt. */
   gestaltung?: { klasse: string; stil: string; hintergrund: string };
 }
@@ -402,7 +404,7 @@ ${vorlesenKnopf(d.sprache)}
 <nav class="sprachwahl" aria-label="${sprachLabel(d.sprache)}">${d.sprachwahl}</nav>
 </div>
 </header>
-${vorlesenLeiste(d.sprache)}
+${vorlesenLeiste(d.sprache, d.vorlesenBild)}
 <main class="inhalt">
 ${d.inhalt}
 </main>

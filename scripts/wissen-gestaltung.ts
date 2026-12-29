@@ -507,9 +507,15 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.anhoeren[hidden] { display: none; }
 .anhoeren svg { width: 1.05em; height: 1.05em; }
-.anhoeren:hover, .anhoeren.laeuft { color: var(--akzent); border-color: var(--akzent); }
+.anhoeren:hover { color: var(--akzent); border-color: var(--akzent); }
+/* Knopf und „wird vorgelesen“ liegen übereinander: Der Platz bleibt beim Wechsel gleich groß. */
+.anhoeren-platz { display: inline-grid; flex: none; justify-items: stretch; }
+.anhoeren-platz[hidden] { display: none; }
+.anhoeren-platz > * { grid-area: 1 / 1; }
+.anhoeren-platz > .anhoeren { justify-content: center; }
+.liest { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1rem; background: var(--grund); border-radius: 999px; color: var(--akzent); font-size: .875rem; }
+.anhoeren-platz.laeuft > .anhoeren, .anhoeren-platz:not(.laeuft) > .liest { visibility: hidden; }
 
 /* Leiste der Nachbarn, wie die Zeitleiste der App am Fuß der Bühne */
 .leiste {

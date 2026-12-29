@@ -356,8 +356,8 @@ describe('Vorlesen: Ablauf', () => {
 
 describe('Leiste: Aufbau und Farben', () => {
   it('steht hinter der Kopfzeile; im Dokument in der sichtbaren Reihenfolge, Zeichen als SVG', () => {
-    const lagen = ['</header>', 'id="vorlesen-leiste"', 'class="vl-weiter"', 'class="vl-knoepfe"', 'class="vl-teile"', 'class="vl-laut"', '<main']
-      .map((s) => SEITE_DE.indexOf(s));
+    const lagen = ['</header>', 'id="vorlesen-leiste"', 'class="vl-was"', 'class="vl-weiter"', 'class="vl-knoepfe"',
+      'class="vl-kapitel"', 'class="vl-rechts"', '<main'].map((s) => SEITE_DE.indexOf(s));
     expect(lagen).toEqual([...lagen].sort((a, b) => a - b));
     expect(lagen[0]).toBeGreaterThan(0);
     expect(VORLESEN_CSS).not.toMatch(/[\s;{]order:/);
@@ -366,20 +366,36 @@ describe('Leiste: Aufbau und Farben', () => {
       expect(d.querySelector(`[data-aktion="${aktion}"]`)!.querySelector('svg')).not.toBeNull();
     }
   });
-  it('Schrift auf beiden Gründen mindestens 4,5:1, Gold mindestens 3:1', () => {
+  it('Schrift auf allen Stufen des Kapselgrunds mindestens 4,5:1, Gold mindestens 3:1', () => {
     const farbe = (name: string) => new RegExp(`--vl-${name}: (#[0-9a-f]{6});`).exec(VORLESEN_CSS)![1]!;
-    const hell = /:root\[data-theme="light"\] \.vorlesen-leiste \{ --vl-grund: (#[0-9a-f]{6}); \}/.exec(VORLESEN_CSS)![1]!;
+    const stufen = /linear-gradient\(180deg, (#[0-9a-f]{6}) 0%, (#[0-9a-f]{6}) 48%, (#[0-9a-f]{6}) 100%\)/.exec(VORLESEN_CSS)!.slice(1);
     const licht = (hex: string) => [1, 3, 5]
       .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
       .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i]!, 0);
     const kontrast = (a: string, b: string) => (Math.max(licht(a), licht(b)) + 0.05) / (Math.min(licht(a), licht(b)) + 0.05);
-    for (const grund of [farbe('grund'), hell]) {
+    for (const grund of stufen) {
       expect(kontrast(farbe('schrift'), grund)).toBeGreaterThanOrEqual(4.5);
       expect(kontrast(farbe('neben'), grund)).toBeGreaterThanOrEqual(4.5);
       expect(kontrast(farbe('gold'), grund)).toBeGreaterThanOrEqual(3);
     }
     expect(kontrast(farbe('auf-gold'), farbe('gold'))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('bewegt wird nur beim Lesen und nur über transform und opacity; nichts bei „weniger Bewegung“', () => {
+    const bilder = VORLESEN_CSS.match(/@keyframes [^{]+\{(?:[^{}]*\{[^{}]*\})+[^{}]*\}/g)!;
+    expect(bilder.length).toBeGreaterThan(5);
+    for (const b of bilder) {
+      const eigenschaften = [...b.slice(b.indexOf('{') + 1).matchAll(/([a-z-]+):/g)].map((m) => m[1]);
+      expect(eigenschaften.filter((e) => e !== 'transform' && e !== 'opacity')).toEqual([]);
+    }
+    for (const dauernd of ['vl-drift', 'vl-schein', 'vl-umlauf', 'vl-glut']) {
+      expect(VORLESEN_CSS).toMatch(new RegExp(`animation: ${dauernd} [^;]* paused;`));
+    }
+    expect(VORLESEN_CSS).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^}]*animation: none !important/);
+  });
+  it('die Sternkachel ist fest erzeugt und liegt in der Datei', () => {
+    expect(VORLESEN_CSS).toContain('url("data:image/svg+xml,');
+    expect(VORLESEN_CSS).not.toMatch(/url\((?!"data:)/);
   });
 });
 

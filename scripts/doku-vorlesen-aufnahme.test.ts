@@ -15,13 +15,14 @@ const INHALT = `<h1>Titel</h1>
 const ZEITEN = [[0, 2], [3, 4], [5, 20], [21, 22], [23, 50], [51, 75]];
 const SPEICHER = 'orrery.vorlesen.v1';
 
-function html(inhalt: string, zeiten: number[][] | null): string {
+function html(inhalt: string, zeiten: number[][] | null, bild?: string): string {
   const seite = einspaltigeSeite({
     sprache: 'de',
     kopf: { titelSeite: 'T', beschreibung: 'B', adresseEigen: 'x', adresseDe: 'x', adresseEn: 'x', wurzel: '../', stylesheet: 'x.css' },
     kopfTitel: 'Wissen',
     sprachwahl: '',
     inhalt,
+    vorlesenBild: bild,
   });
   return zeiten === null ? seite : seite.replace('</main>', `</main>\n<script type="application/json" id="vorlesen-aufnahme">${
     JSON.stringify({ datei: '../ton/de/x-12345678.mp3', zeiten })}</script>`);
@@ -29,6 +30,7 @@ function html(inhalt: string, zeiten: number[][] | null): string {
 
 interface Wahl {
   inhalt?: string;
+  bild?: string;
   zeiten?: number[][] | null;
   stimme?: boolean;
   gespeichert?: string;
@@ -46,7 +48,7 @@ function laden(wahl: Wahl = {}) {
     constructor(public text: string) {}
   }
   const stimmen = wahl.stimme === false ? [] : [{ lang: 'de-DE', localService: true, default: true }];
-  const fenster = new JSDOM(html(wahl.inhalt ?? INHALT, wahl.zeiten === undefined ? ZEITEN : wahl.zeiten), {
+  const fenster = new JSDOM(html(wahl.inhalt ?? INHALT, wahl.zeiten === undefined ? ZEITEN : wahl.zeiten, wahl.bild), {
     runScripts: 'dangerously',
     url: 'https://orrery3d.de/wissen/de/x/',
     beforeParse(w) {
@@ -95,9 +97,13 @@ function laden(wahl: Wahl = {}) {
   };
   const gespeichert = () => (wahl.gesperrt ? null : fenster.localStorage.getItem(SPEICHER));
   const gedrueckt = () => [...d.querySelectorAll('[data-teil]')].map((b) => b.getAttribute('aria-pressed'));
-  return { fenster, d, el, audio, bei, anhoeren, markiert, regler, stellen, gespeichert, gedrueckt, gesprochen, aufrufe, zustand };
+  /** „wird vorgelesen“ liegt an der Stelle des Knopfs der Überschrift. */
+  const liest = (teil: 'kurz' | 'genauer') => anhoeren(teil).parentElement!.classList.contains('laeuft');
+  const kapitel = (teil: 'kurz' | 'genauer') => el(`[data-teil="${teil}"]`);
+  const fuellung = () => ['kurz', 'genauer'].map((t) => Number(kapitel(t as 'kurz').style.getPropertyValue('--stand')));
+  return { fenster, d, el, audio, bei, anhoeren, markiert, regler, stellen, gespeichert, gedrueckt, gesprochen, aufrufe, zustand, liest, kapitel, fuellung };
 }
-const warten = () => new Promise((fertig) => setTimeout(fertig, 5));
+const warten = () => new Promise((fertig) => setTimeout(fertig, 20));
 
 describe('Aufnahme: Angebot', () => {
   it('dieselben Abschnitte wie beim Aufnehmen', () => {
@@ -108,16 +114,16 @@ describe('Aufnahme: Angebot', () => {
     expect(s.anhoeren('kurz').textContent).toBe('Anhören · 0:17');
     expect(s.anhoeren('genauer').textContent).toBe('Anhören · 0:54');
     expect(s.anhoeren('kurz').getAttribute('aria-label')).toBe('Anhören · 0:17: Kurz erklärt');
-    expect(s.anhoeren('kurz').hidden).toBe(false);
+    expect((s.anhoeren('kurz').parentElement as HTMLElement).hidden).toBe(false);
     expect([s.audio(), s.aufrufe, s.gespeichert(), s.el('#vorlesen-leiste').hidden]).toEqual([null, [], null, true]);
   });
   it('auch ohne Browserstimme angeboten', () => {
     const s = laden({ stimme: false });
-    expect([s.el('#vorlesen-knopf').hidden, s.anhoeren('kurz').hidden]).toEqual([false, false]);
+    expect([s.el('#vorlesen-knopf').hidden, s.anhoeren('kurz').parentElement!.hidden]).toEqual([false, false]);
   });
   it('ohne Aufnahme und ohne Stimme bleibt alles verborgen', () => {
     const s = laden({ stimme: false, zeiten: null });
-    expect([s.el('#vorlesen-knopf').hidden, s.anhoeren('kurz').hidden]).toEqual([true, true]);
+    expect([s.el('#vorlesen-knopf').hidden, s.anhoeren('kurz').parentElement!.hidden]).toEqual([true, true]);
   });
   it('passt die Zahl der Zeiten nicht, liest die Browserstimme ohne Dauer', async () => {
     const s = laden({ zeiten: ZEITEN.slice(1) });
@@ -126,12 +132,14 @@ describe('Aufnahme: Angebot', () => {
     await warten();
     expect([s.gesprochen[0]!.text, s.audio()]).toEqual(['Kurz erklärt', null]);
   });
-  it('Seite ohne die beiden Teile: keine Knöpfe, kein Umschalter, kein Halt', () => {
+  it('Seite ohne die beiden Teile: keine Knöpfe, eine einzelne Rille ohne Umschalter, kein Halt', () => {
     const s = laden({ inhalt: '<h1>Übersicht</h1><p>Text.</p>', zeiten: [[0, 1], [2, 3]] });
     expect(s.d.querySelector('.anhoeren')).toBeNull();
     s.el('#vorlesen-knopf').click();
-    expect(s.el('.vl-teile').hidden).toBe(true);
+    expect([s.kapitel('kurz').hidden, s.kapitel('genauer').hidden, s.el('.vl-einzeln').hidden]).toEqual([true, true, false]);
+    expect(s.el('.vl-einzeln small').textContent).toBe('0:03');
     s.bei(2.5);
+    expect(Number(s.el('.vl-einzeln').style.getPropertyValue('--stand'))).toBeCloseTo(2.5 / 3, 3);
     expect(s.markiert()).toBe('Text.');
   });
 });
@@ -144,7 +152,10 @@ describe('Aufnahme: Ablauf', () => {
     expect(s.audio()!.preload).toBe('none');
     expect([s.zustand.t, s.markiert(), s.el('.vl-kennung').hidden]).toEqual([20.9, 'Genauer erklärt', false]);
     expect(s.gedrueckt()).toEqual(['false', 'true']);
-    expect([s.anhoeren('genauer').textContent, s.anhoeren('kurz').textContent]).toEqual(['Pause', 'Anhören · 0:17']);
+    expect([s.liest('genauer'), s.liest('kurz')]).toEqual([true, false]);
+    expect(s.anhoeren('genauer').parentElement!.textContent).toBe('Anhören · 0:54wird vorgelesen');
+    expect(s.anhoeren('kurz').textContent).toBe('Anhören · 0:17');
+    expect(s.d.activeElement).toBe(s.el('[data-aktion="pause"]'));
   });
   it('Kopfknopf beginnt oben beim Titel, weiter unten bei „Genauer erklärt“', () => {
     const oben = laden();
@@ -170,11 +181,11 @@ describe('Aufnahme: Ablauf', () => {
     s.anhoeren('kurz').click();
     s.bei(20.1);
     expect(s.zustand.paused).toBe(false);
-    s.anhoeren('kurz').focus();
-    s.el('[data-teil="kurz"]').focus();
+    s.el('[data-aktion="pause"]').focus();
     s.bei(20.25);
-    expect([s.zustand.paused, s.el('.vl-weiter').hidden, s.el('.vl-teile').hidden, s.el('#vorlesen-leiste').hidden]).toEqual([true, false, true, false]);
-    expect(s.el('.vl-weiter').textContent).toBe('Weiter mit ‚Genauer erklärt‘ · 0:54');
+    expect([s.zustand.paused, s.el('.vl-weiter').hidden, s.el('#vorlesen-leiste').hidden]).toEqual([true, false, false]);
+    expect(s.el('.vl-weiter').textContent).toBe('Weiter mit ‚Genauer erklärt‘ 0:54');
+    expect([s.gedrueckt(), s.fuellung(), s.liest('kurz')]).toEqual([['true', 'false'], [1, 0], false]);
     expect(s.d.activeElement).toBe(s.el('.vl-weiter'));
     // Im Haltezustand tritt Start/Pause hinter „Weiter mit …“ zurück.
     expect(s.el('#vorlesen-leiste').classList.contains('vl-halt')).toBe(true);
@@ -204,14 +215,58 @@ describe('Aufnahme: Ablauf', () => {
     s.audio()!.dispatchEvent(new s.fenster.Event('ended'));
     expect([s.el('#vorlesen-leiste').hidden, s.markiert()]).toEqual([true, null]);
   });
-  it('Pause und Weiter am Überschriftenknopf behalten die Stelle', () => {
+  it('an der Überschrift steht beim Lesen und in der Pause nur der Hinweis, kein Pause- oder Weiter-Knopf', () => {
     const s = laden();
     s.anhoeren('kurz').click();
     s.bei(9);
+    const platz = s.anhoeren('kurz').parentElement!;
+    for (const pausiert of [false, true]) {
+      if (pausiert) s.el('[data-aktion="pause"]').click();
+      expect([s.liest('kurz'), platz.classList.contains('spielt'), s.zustand.paused]).toEqual([true, !pausiert, pausiert]);
+      expect(platz.querySelector('button')!.textContent).toBe('Anhören · 0:17');
+      expect(platz.querySelector('.liest')!.textContent).toBe('wird vorgelesen');
+      expect(platz.textContent).not.toMatch(/Pause|Weiter/);
+    }
+    // Der verdeckte Knopf bricht nichts ab.
     s.anhoeren('kurz').click();
-    expect([s.zustand.paused, s.anhoeren('kurz').textContent]).toEqual([true, 'Weiter']);
+    expect([s.zustand.paused, s.zustand.t]).toEqual([true, 9]);
+    s.el('[data-aktion="pause"]').click();
+    expect([s.zustand.paused, s.zustand.t]).toEqual([false, 9]);
+  });
+  it('Kapitel: Breite nach Dauer, Füllung zeigt den Stand', () => {
+    const s = laden();
     s.anhoeren('kurz').click();
-    expect([s.zustand.paused, s.zustand.t, s.anhoeren('kurz').textContent]).toEqual([false, 9, 'Pause']);
+    expect(['kurz', 'genauer'].map((t) => s.kapitel(t as 'kurz').textContent!.trim())).toEqual(['Kurz 0:17', 'Genauer 0:54']);
+    expect(['kurz', 'genauer'].map((t) => Number(s.kapitel(t as 'kurz').style.flexGrow))).toEqual([17, 54]);
+    expect(s.kapitel('genauer').getAttribute('aria-label')).toBe('Genauer erklärt, 0:54');
+    s.bei(11.5);
+    expect(s.fuellung()).toEqual([0.5, 0]);
+    s.kapitel('genauer').click();
+    s.bei(48);
+    expect(s.fuellung()[0]).toBe(1);
+    expect(s.fuellung()[1]).toBeCloseTo(0.5, 3);
+  });
+  it('mit Browserstimme: Breite und Stand nach Textlänge, ohne Zeitangabe', async () => {
+    const s = laden({ zeiten: null });
+    s.anhoeren('kurz').click();
+    await warten();
+    expect(['kurz', 'genauer'].map((t) => s.kapitel(t as 'kurz').textContent!.trim())).toEqual(['Kurz', 'Genauer']);
+    expect(Number(s.kapitel('genauer').style.flexGrow)).toBeGreaterThan(Number(s.kapitel('kurz').style.flexGrow));
+    s.gesprochen.at(-1)!.onend!();
+    expect(s.fuellung()[0]).toBeCloseTo('Kurz erklärt'.length / ('Kurz erklärt'.length + 'Kurzer Text.'.length), 3);
+  });
+  it('im Halt führt ein Klick auf das Kapitel „Kurz“ an dessen Anfang', () => {
+    const s = laden();
+    s.anhoeren('kurz').click();
+    s.bei(20.3);
+    s.kapitel('kurz').click();
+    expect([s.zustand.paused, s.zustand.t, s.el('.vl-weiter').hidden]).toEqual([false, 2.9, true]);
+  });
+  it('links stehen Name und Bild: bei Körperseiten das Kugelbild, sonst das gezeichnete Zeichen', () => {
+    const ohne = laden({ inhalt: '<p class="brotkrumen"><span aria-current="page">Mars</span></p>' + INHALT, zeiten: null });
+    expect([ohne.el('.vl-titel').textContent, ohne.el('.vl-bild').tagName.toLowerCase()]).toEqual(['Mars', 'svg']);
+    const mit = laden({ bild: '../../bilder/kugel-mars-160.webp' });
+    expect([mit.el('.vl-titel').textContent, mit.el('img.vl-bild').getAttribute('src')]).toEqual(['Wissen', '../../bilder/kugel-mars-160.webp']);
   });
   it('Wechsel über die Leiste und über den anderen Überschriftenknopf', () => {
     const s = laden();

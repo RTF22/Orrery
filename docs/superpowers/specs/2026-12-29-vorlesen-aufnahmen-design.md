@@ -37,17 +37,21 @@ Knopf, Leiste, Absatzsprung, Tempo, Pause, Esc und Hervorhebung bleiben. Mit Auf
 
 - **An den Überschriften** steht je ein Knopf „Anhören“, mit Aufnahme samt Dauer. Er erscheint nur, wenn es eine Aufnahme oder eine passende Browserstimme gibt; ohne JavaScript fehlt er.
 - **Der Lautsprecher in der Kopfzeile** beginnt mit dem Teil, der gerade zu sehen ist: oben auf der Seite mit Titel und „Kurz erklärt“, weiter unten mit „Genauer erklärt“.
-- **Die Leiste** zeigt „Kurz | Genauer“ mit dem laufenden Teil; ein Klick wechselt. Nach „Kurz erklärt“ hält die Wiedergabe an, und an dieser Stelle steht „Weiter mit ‚Genauer erklärt‘“ mit Dauer. Nach „Genauer erklärt“ schließt sie sich wie bisher.
+- **Die Leiste** zeigt die Kapitel „Kurz“ und „Genauer“ mit dem laufenden Teil; ein Klick wechselt. Nach „Kurz erklärt“ hält die Wiedergabe an, und an dieser Stelle steht „Weiter mit ‚Genauer erklärt‘“ mit Dauer. Nach „Genauer erklärt“ schließt sie sich wie bisher.
 - **Lautstärke:** Regler mit Maus, Finger und Tastatur, auch für die Browserstimme und damit auch auf Making-of- und Ereignisseiten. Wo der Browser die Lautstärke nicht ändern kann (iPhone, iPad), fehlt er.
 - **Gemerkt** werden Lautstärke und Tempo erst, wenn jemand sie ändert. Ein Neuladen oder Seitenwechsel startet nie von selbst Ton.
 
 ### Lage und Gestaltung der Leiste
 
-- **Ab 900 px** ein Streifen über die ganze Breite direkt unter der Kopfzeile. Er liegt im Seitenfluss und haftet beim Rollen dort, verdeckt also weder die untere Navigation noch das Seitenende. Bühne, Inhaltsverzeichnis und Sprungziele rechnen seine Höhe ein. Beim Öffnen und Schließen mitten auf der Seite bleibt der Text im Fenster stehen; ganz oben rückt der Inhalt nach unten.
-- **Unter 900 px** am unteren Rand über die ganze Breite, im Normalzustand zweizeilig (Wiedergabeknöpfe mit „Computerstimme“, darunter Teilwahl und Lautstärke). Seitenende und per Tastatur erreichte Elemente rollen frei darüber.
-- **Farben** „Nachtblau mit Gold“, eigene Variablen (`--vl-…`): Grund `#24345a`, im hellen Farbschema `#141d33`, 3 px Goldkante, helle Schrift.
-- **Rangfolge:** Start/Pause als gefüllter goldener Kreis, die übrigen Knöpfe randlos; im Haltezustand ist „Weiter mit ‚Genauer erklärt‘“ der gefüllte Knopf. Die Zeichen sind gezeichnet (SVG).
-- **Reihenfolge** im Dokument wie sichtbar: Die Leiste steht hinter der Kopfzeile.
+- **Form:** eine schwebende Kapsel in Nachtblau, auch auf hellen Seiten: Nebel in der Farbe des Körpers, fest erzeugte Sterne (nie hinter Schrift), goldene Haarlinie, weicher Verlauf zum Seitengrund.
+- **Ab 900 px** unter der Kopfzeile im Seitenfluss; sie haftet beim Rollen dort, verdeckt also weder die untere Navigation noch das Seitenende. Bühne, Inhaltsverzeichnis und Sprungziele rechnen ihre Höhe ein. Beim Öffnen und Schließen mitten auf der Seite bleibt der Text im Fenster stehen; ganz oben rückt der Inhalt nach unten.
+- **Unter 900 px** schwebend am unteren Rand: Tempo, Absatz zurück, Start/Pause, Absatz vor, Ton, Schließen; darunter Kapitel und Lautstärke, bei Aufnahme als letzte Zeile „Computerstimme“. Seitenende und per Tastatur erreichte Elemente rollen frei darüber.
+- **Wer liest was:** links Kugelbild und Name, auf Seiten ohne Körper ein gezeichnetes Zeichen und der Name aus Brotkrumen- oder Kopfzeile. Zwischen 900 und 1199 px kleiner; im Halt entfällt dort der Name.
+- **Bedienteile:** gewölbte Glasknöpfe; Start/Pause als leuchtende Sonne mit kreisendem Mond. Die Zeichen sind gezeichnet (SVG).
+- **Kapitel:** „Kurz“ und „Genauer“ sind Rillen, breit nach Dauer (mit Browserstimme nach Textlänge, ohne Zeitangabe); ein Komet zeigt den Stand, ein Klick springt in den Teil. Seiten mit nur einem Teil haben eine einzelne Rille ohne Umschalter.
+- **Halt:** „Weiter mit ‚Genauer erklärt‘“ steht in der Kapsel an der Stelle der Wiedergabeknöpfe.
+- **Knöpfe an den Überschriften** starten nur („Anhören“). Läuft der Teil oder ist er pausiert, steht an ihrer Stelle der Hinweis „wird vorgelesen“, ohne dass sich etwas verschiebt.
+- **Bewegung** nur, während gelesen wird, und nur über `transform` und `opacity`; keine bei `prefers-reduced-motion`. Ausnahmen beim Halt: Der Knopf wächst einmal ein und leuchtet viermal auf.
 - **Gelesener Abschnitt:** rollt in die Mitte der freien Fläche; passt er nicht hinein, an ihren Anfang.
 
 
