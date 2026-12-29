@@ -63,7 +63,7 @@ Oberfläche ([Kenngrößen von Pluto](objekt:pluto)). Charon entstand vermutlich
 Einschlag eines annähernd plutogroßen Körpers — nach älterer Deutung ein intakter, wasserreicher
 Trümmerkörper, der zirkularisiert und auswandert ([Canup 2005](literatur:canup-2005)), nach neuerer
 ein kurzzeitig verhaktes Paar, das sich wieder löst, bevor es vollständig verschmilzt
-(„kiss and capture", [Denton et al. 2025a](literatur:denton-2025a)). Charons auffällige rote
+(„kiss and capture“, [Denton et al. 2025a](literatur:denton-2025a)). Charons auffällige rote
 Nordpolkappe, Mordor Macula, entsteht aus Methan, das Plutos dünner Atmosphäre entweicht, sich am
 kalten Pol als Eis niederschlägt und dort zu rötlichen Tholinen photolysiert wird
 ([Grundy et al. 2016](literatur:grundy-2016)). Von 1985 bis 1990 verdeckten und verfinsterten sich

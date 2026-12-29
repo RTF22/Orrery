@@ -186,11 +186,11 @@ rund 72° dreht.
 
 Totale Sonnenfinsternisse öffnen den Blick auf die Korona. 1868 sah Janssen in Indien im Spektrum
 der Chromosphäre eine gelbe Emissionslinie nahe den Natrium-D-Linien, die zu keiner von ihnen
-passte; sie hieß fortan D3 und wurde einem Element „Helium" zugeschrieben, das erst 1895 auf der
+passte; sie hieß fortan D3 und wurde einem Element „Helium“ zugeschrieben, das erst 1895 auf der
 Erde isoliert wurde. Janssen erkannte, dass er die Linien mit verbreitertem Spalt auch ohne
 Finsternis sehen konnte — dasselbe gelang kurz darauf unabhängig Lockyer. Bei den Finsternissen von
 1868 und 1869 wurde die erste Koronalinie entdeckt, die man etwa 25 Jahre später einem Element
-„Coronium" zuschrieb. Dass die Korona Millionen Kelvin heiß ist, fast tausendmal heißer als die
+„Coronium“ zuschrieb. Dass die Korona Millionen Kelvin heiß ist, fast tausendmal heißer als die
 [Photosphäre](objekt:sun) mit rund 5800 K, ist ein Ergebnis des 20. Jahrhunderts auf der Grundlage
 dieser Beobachtungen des 19.; warum sie so heiß ist, bleibt eine der großen offenen Fragen.
 Bodengebundene Finsternisbeobachtungen erreichen bis heute Bereiche in Ort, Zeit und Spektrum, die
@@ -206,7 +206,7 @@ Astrografen ([Longair 2015](literatur:longair-2015)).
 
 Die Verfinsterungen des Jupitermondes [Io](objekt:io) zeigten als erste, dass Licht Zeit braucht. Im
 Protokoll der Pariser Akademie vom 22. August 1676 führt Cassini die beobachtete Ungleichheit
-darauf zurück, dass das Licht „zehn oder elf Minuten" für eine Strecke gleich dem halben Durchmesser
+darauf zurück, dass das Licht „zehn oder elf Minuten“ für eine Strecke gleich dem halben Durchmesser
 der Erdbahn benötige; Rømer trug seine Deutung am 21. November 1676 vor und veröffentlichte sie am
 7. Dezember, während Cassini den Gedanken bald wieder verwarf
 ([Bobis und Lequeux 2008](literatur:bobis-2008)). Der heutige Wert der Lichtzeit für eine
@@ -225,7 +225,7 @@ Pluto liegt, die Entdeckung des Wassereises auf Charon, die ersten brauchbaren R
 überraschend hohe mittlere Dichte von rund $2\,\mathrm{g}\,\mathrm{cm}^{-3}$
 ([Stern et al. 2018a](literatur:stern-2018a)). Auch die Transite von [Merkur](objekt:mercury) und
 [Venus](objekt:venus) vor der Sonne gehören hierher: Im 20. Jahrhundert gab es 15 Merkurtransite, im
-21. sind es 14, und der „schwarze Tropfen", der die historischen Parallaxenmessungen störte, ließ
+21. sind es 14, und der „schwarze Tropfen“, der die historischen Parallaxenmessungen störte, ließ
 sich aus Aufnahmen des Merkurtransits von 1999 in Randverdunklung und instrumentelle
 Punktbildfunktion zerlegen ([Schneider et al. 2005](literatur:schneider-2005)). Vor dem Venustransit
 von 2012 wurde berechnet, was er als Probe für die Untersuchung erdgroßer Exoplaneten hergeben
@@ -303,8 +303,8 @@ Tagundnachtgleichen häufen.
   ankommt, passierte die Erde rund 1,3 s früher, und das verlegt das Maximum auf einen früheren
   Zeitpunkt, um 34 bis 46 s (23 Finsternisse 2021 bis 2035). Eine Finsternis zählt,
   solange ihr Austritt nicht vor dem Startzeitpunkt liegt; eine gerade laufende wird also
-  mitgefunden. Nach drei Jahren ohne Treffer bricht die Suche ab. Sie kennt nur „partiell" und
-  „total" und liefert weder Größe noch Gamma noch eine Saros-Nummer; eine reine
+  mitgefunden. Nach drei Jahren ohne Treffer bricht die Suche ab. Sie kennt nur „partiell“ und
+  „total“ und liefert weder Größe noch Gamma noch eine Saros-Nummer; eine reine
   Halbschattenfinsternis meldet sie nie. Sonnenfinsternisse rechnet ein eigenes Verfahren (siehe
   unten).
 - **Genauigkeit:** Gegen den NASA-Katalog findet die Suche 1951 bis 2050 alle 143
@@ -358,10 +358,10 @@ Tagundnachtgleichen häufen.
   Achse sie trifft (eine rein partielle Finsternis hat keine); das
   Halbschattengebiet, also was bis zur Uhrzeit bei Tag im Halbschatten lag, ist auf 80 %
   abgedunkelt und trägt eine Randlinie.
-- **Ereignisse:** Das Werkzeug „Ereignisse" (Taste K) führt die 22 Sonnenfinsternisse und die
+- **Ereignisse:** Das Werkzeug „Ereignisse“ (Taste K) führt die 22 Sonnenfinsternisse und die
   14 totalen und partiellen Mondfinsternisse von 2026 bis 2035 nach dem Kanon auf, Halbschattenfinsternisse
   fehlen. Ein Klick auf eine Finsternis lässt sie in rund 60 s ablaufen und hält am Ende an;
-  „Beenden" in der Zeitleiste oder Esc beendet die Ansicht (Esc schließt zuerst ein offenes Werkzeug), und dieselbe Liste steht als Webseite unter orrery3d.de/ereignisse/.
+  „Beenden“ in der Zeitleiste oder Esc beendet die Ansicht (Esc schließt zuerst ein offenes Werkzeug), und dieselbe Liste steht als Webseite unter orrery3d.de/ereignisse/.
 - **Zeit:** Die Uhr zeigt UTC, die Bahnen rechnen in TT $= \mathrm{UTC} + \Delta T$ (UT1 und UTC
   gelten als gleich), mit ΔT nach den Polynomen von Espenak und Meeus von −500 bis 2150, außerhalb
   davon nach der Parabel $-20 + 32\,u^2$ mit $u = (y - 1820)/100$ und dem Jahr $y$
@@ -378,7 +378,7 @@ Tagundnachtgleichen häufen.
   über die ganze Kugel gelegte Fülllicht wird dann nur auf der Tagseite des beschatteten Körpers
   gedämpft. Der Schatten von Jupiter oder Saturn auf einem Mond bleibt dagegen farbneutral und
   dunkelt nur ab. Der Schattenfaktor selbst wirkt auf das direkte Licht, nicht auf das Fülllicht.
-  All das gilt nur bei eingeschaltetem Schalter „Schatten" und eingeblendetem Schattenwerfer.
+  All das gilt nur bei eingeschaltetem Schalter „Schatten“ und eingeblendetem Schattenwerfer.
   Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 
 *Stand: Dezember 2026*

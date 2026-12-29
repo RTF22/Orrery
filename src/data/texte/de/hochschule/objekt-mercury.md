@@ -72,7 +72,7 @@ feste, eisensulfidreiche Schicht am Kernrand ([Smith et al. 2012](literatur:smit
 Uran (siehe unten) verlangen zudem, dass der Mantel gegenüber anderen Gesteinsplaneten nicht an
 mäßig flüchtigen Elementen abgereichert ist, obwohl der Planet insgesamt so eisenreich ist
 ([Peplowski et al. 2011](literatur:peplowski-2011)) – ein Befund, der die Entstehungsmodelle
-einschränkt (siehe „Entstehung und Entwicklung").
+einschränkt (siehe „Entstehung und Entwicklung“).
 
 ## Oberfläche
 
@@ -88,7 +88,7 @@ weitere, erst mit MESSENGER entdeckte Landform sind Hohlformen: flache, randlose
 Auswurfmaterial umgebene Vertiefungen in Kraterwänden und -böden, die frisch wirken und vermutlich
 durch anhaltenden Verlust flüchtiger Bestandteile entstehen – durch Sublimation, Weltraumverwitterung,
 Ausgasung oder pyroklastische Vorgänge ([Blewett et al. 2011](literatur:blewett-2011)); ihr Alter
-ist nicht bestimmt (siehe „Offene Fragen").
+ist nicht bestimmt (siehe „Offene Fragen“).
 
 Trotz Temperaturen bis 430 °C am Äquator halten sich in permanent beschatteten Polkratern niedrige
 Temperaturen, kalt genug für Wassereis. Radarhelle Flecken in solchen Kratern galten schon länger
@@ -176,7 +176,7 @@ wie [Finsternisse](thema:finsternis), an eine gemeinsame Ebene dreier Himmelskö
 
 Merkur entstand vor rund 4,567 Milliarden Jahren zusammen mit den übrigen Planeten aus dem
 [protoplanetaren Sonnennebel](thema:entstehung), doch mit einem Eisenkern, der rund 73 % seiner
-Masse ausmacht (siehe „Inneres"), sticht er unter den terrestrischen Planeten deutlich heraus –
+Masse ausmacht (siehe „Inneres“), sticht er unter den terrestrischen Planeten deutlich heraus –
 viel mehr, als einfache Kondensationsmodelle des Sonnennebels für seinen Abstand erwarten lassen.
 Drei Erklärungen konkurrieren: Ein oder mehrere Riesenstöße hätten einen
 Großteil des ursprünglichen Silikatmantels eines massereicheren Proto-Merkur weggeschleudert;
@@ -194,7 +194,7 @@ Einschlagkörpers die Eisenverteilung im Endkörper um bis zu 25 % verschieben k
 mittleren Eisenanteil stark zu ändern ([Chau et al. 2018](literatur:chau-2018)).
 
 Nach seiner Entstehung kühlte Merkurs Inneres ab und der ganze Körper zog sich zusammen; die daraus
-entstandenen Lobenkämme (siehe „Oberfläche") zeigen mit bis zu 7 km eine deutlich größere
+entstandenen Lobenkämme (siehe „Oberfläche“) zeigen mit bis zu 7 km eine deutlich größere
 Kontraktion als frühere Schätzungen nahelegten und passen damit besser zu thermischen
 Entwicklungsmodellen des großen Eisenkerns ([Byrne et al. 2014](literatur:byrne-2014)). Die
 europäisch-japanische Mission BepiColombo, seit 2018 unterwegs, soll mit zwei Orbitern Merkurs

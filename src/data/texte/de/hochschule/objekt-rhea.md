@@ -9,7 +9,7 @@ der bei einem so großen Eismond erwarteten deutlichen Differenzierung
 eine spätere, zwei Vorbeiflüge gemeinsam auswertende Studie lässt offen, ob das wirklich so ist
 (siehe Inneres). Die Oberfläche ist alt und dicht verkratert, mit dem großen Einschlagbecken
 Tirawa und dem jungen, hell strahlenden Krater Inktomi; auf der in Umlaufrichtung hinteren
-Hemisphäre liegt ein gegenüber [Dione](objekt:dione) schwächer ausgeprägtes „wispy terrain" aus
+Hemisphäre liegt ein gegenüber [Dione](objekt:dione) schwächer ausgeprägtes „wispy terrain“ aus
 tektonischen Eisklippen. 2010 wies Cassinis Massenspektrometer INMS direkt eine hauchdünne
 Sauerstoff-Kohlendioxid-Exosphäre nach – der erste direkte Nachweis einer oxidierenden Exosphäre
 an einem Eismond außerhalb Europas ([Teolis et al. 2010](literatur:teolis-2010)). Ein 2008 aus

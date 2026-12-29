@@ -59,7 +59,7 @@ Schatten – ein Indiz für dort eingebettete, sonst unsichtbar kleine Monde
 ([Spitale und Porco 2010](literatur:spitale-2010)). Die Bestimmung der Ringdicke selbst stützt sich
 auf Kantenhelligkeit und solche Bedeckungen; für die dichten Hauptringe ergibt sich ein Meter- bis
 Zehnermeterbereich (gleich [Ringe](thema:ringe), Abschnitt „Teilchen, Dicke und
-Selbstgravitationswellen").
+Selbstgravitationswellen“).
 
 ## Modellgrenzen
 
@@ -73,7 +73,7 @@ Selbstgravitationswellen").
   selbst (`exposureTargetId`).
 - **Kein Mondschatten auf dem Ring:** Für die Ringscheibe selbst setzt der Code ausschließlich
   Saturn als möglichen Schattenwerfer an (`render/rings.ts`, `uPlanetOkkluder`; `render/shadows.ts`,
-  Entwurf „Ringe: nur der Planet") – keiner der sieben Saturnmonde kann im Modell einen Schatten auf
+  Entwurf „Ringe: nur der Planet“) – keiner der sieben Saturnmonde kann im Modell einen Schatten auf
   den Ring werfen, anders als auf Saturn selbst oder auf andere Monde. Die allgemeine
   Schattenrechnung beschreibt [Finsternisse](thema:finsternis).
 - **Feste Ausrichtung ohne Präzession:** `poleVector` ist zeitlich konstant, Saturns reale, sehr

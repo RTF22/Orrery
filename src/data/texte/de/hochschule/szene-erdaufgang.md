@@ -7,7 +7,7 @@ im Streiflicht über die Kante schieben.
 ## Was das Bild zeigt
 
 Ohne Streuung steht die Kamera 2,4 dargestellte Erdradien vom Mittelpunkt entfernt (im
-Maßstab „Schaubild" 764 520 km in den Weltkoordinaten des Modells, real 15 290 km – Radius
+Maßstab „Schaubild“ 764 520 km in den Weltkoordinaten des Modells, real 15 290 km – Radius
 und Abstand tragen denselben Maßstabsfaktor, das Bild der Erde entspricht deshalb dem
 Anblick von 2,4 echten Erdradien), 6° über der Ekliptik (Elevation gegen die Ekliptikebene,
 nicht gegen ihre Normale), und dreht ihren Azimut mit 1,2° je Sekunde, in den 40 s der Szene
@@ -95,13 +95,13 @@ zu den Tagundnachtgleichen geht er durch die Pole.
   Drehwinkel stimmt am 17. September 2026 auf 0,05″ mit dem
   [Erdrotationswinkel](thema:bezugssysteme) überein. Zwölf Subsolarpunkte von 2000 bis 2034
   liegen höchstens 0,0023° in der Länge und 0,0025° in der Breite neben denen von JPL Horizons;
-  die Herleitung steht im Abschnitt „Im Modell" der [Erde](objekt:earth). Es fehlen Nutation und
+  die Herleitung steht im Abschnitt „Im Modell“ der [Erde](objekt:earth). Es fehlen Nutation und
   Polbewegung.
 - **Sonnenscheibe:** Wie groß die Sonne erscheint, hängt vom Maßstab ab, nicht nur vom
   Abstand (Radiusfaktor und Ursache siehe `objekt-sun`): Vom Kamerastandort aus schwankt ihr
-  Winkeldurchmesser in „Schaubild" mit Datum und Azimut zwischen rund 9,2° und 9,5° statt der
-  wirklichen rund 0,53° – etwa das 17,5-Fache –, in „Kompakt" entsprechend um das 40-Fache;
-  nur „Realistisch" zeigt annähernd die wahre Größe.
+  Winkeldurchmesser in „Schaubild“ mit Datum und Azimut zwischen rund 9,2° und 9,5° statt der
+  wirklichen rund 0,53° – etwa das 17,5-Fache –, in „Kompakt“ entsprechend um das 40-Fache;
+  nur „Realistisch“ zeigt annähernd die wahre Größe.
 - **Belichtung und Tonemapping:** Die Kamera belichtet auf die Erde als Ziel
   ([Photometrie](thema:photometrie)): Eine weiße Lambert-Fläche am Ziel würde unter senkrechtem
   Licht, ohne Fresnel-Faktor und ohne Fülllicht, den linearen Bezugswert 1 erreichen; die Tagseite

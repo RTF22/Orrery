@@ -26,7 +26,7 @@ die Signatur innerer Strömungen: $J_3 = (-0{,}0450 \pm 0{,}0033) \cdot 10^{-6}$
 [Durante et al. 2020](literatur:durante-2020)). Aus den ungeraden Momenten folgt, dass die
 Jetströme der Wolkenoberfläche rund 3000 km tief reichen, bei [Saturn](objekt:saturn) rund 9000 km
 ([Militzer und Hubbard 2023](literatur:militzer-2023)) – ein Ergebnis, das eine eigene
-Schwerefeldarbeit unter dem Titel „Jupiters Jetströme reichen tausende Kilometer tief" bestätigt
+Schwerefeldarbeit unter dem Titel „Jupiters Jetströme reichen tausende Kilometer tief“ bestätigt
 ([Kaspi et al. 2018](literatur:kaspi-2018)). Unterhalb dieser Tiefe rotiert das Innere nach
 begleitenden Modellrechnungen im Wesentlichen starr
 ([Guillot et al. 2018](literatur:guillot-2018)).
@@ -55,13 +55,13 @@ wichtigsten Kenngrößen zusammen.
 
 Mit Masse und Volumenmittelradius folgt eine mittlere Dichte von nur $1326\,\mathrm{kg\,m^{-3}}$
 ([NSSDC Jupiter Fact Sheet](quelle:nssdc-jupiter)) – ein früher Hinweis darauf, dass Jupiter
-überwiegend aus Wasserstoff und Helium besteht statt aus Gestein oder Eis (siehe „Inneres").
+überwiegend aus Wasserstoff und Helium besteht statt aus Gestein oder Eis (siehe „Inneres“).
 
 ## Inneres
 
 Vor Juno sprachen Modelle für einen kompakten Kern aus Gestein und Eis von einigen Erdmassen unter
 einer Hülle aus metallischem, darüber molekularem Wasserstoff. Die ersten Juno-Schweredaten
-passten dagegen deutlich besser zu einem „verdünnten" Kern, dessen schwere Elemente über einen
+passten dagegen deutlich besser zu einem „verdünnten“ Kern, dessen schwere Elemente über einen
 großen Teil des Radius statt in einem scharf begrenzten Zentrum verteilt sind, mit 7 bis
 25 Erdmassen an schweren Elementen insgesamt
 ([Wahl et al. 2017](literatur:wahl-2017)). Neuere Zustandsgleichungen aus Ab-initio-Rechnungen
@@ -89,7 +89,7 @@ und Mischungsmodelle zutrifft, ist eine offene Streitfrage der Riesenplanetenphy
 
 Auch der Wärmehaushalt verrät das Innere: Jupiter strahlt insgesamt mehr Energie ab, als er von der
 Sonne empfängt, ein Überschuss aus der Kontraktion seit der Entstehung (Kelvin-Helmholtz-Mechanismus,
-siehe „Entstehung und Entwicklung"). Cassini-Radiometrie ergab dafür eine Bond-Albedo von
+siehe „Entstehung und Entwicklung“). Cassini-Radiometrie ergab dafür eine Bond-Albedo von
 $0{,}503 \pm 0{,}012$ statt der älteren, aus Voyager-Daten und einem angenommenen Pioneer-
 Phasenintegral gewonnenen $0{,}343$ ([Li et al. 2018](literatur:li-2018);
 [Hanel et al. 1981](literatur:hanel-1981)); die höhere Albedo bedeutet, dass Jupiter deutlich
@@ -127,7 +127,7 @@ Gewittertätigkeit ([Brown et al. 2018](literatur:brown-2018)).
 
 Das Magnetfeld entsteht im metallischen Wasserstoff und ist das stärkste aller Planeten. Das
 aktuelle Modell JRM33 aus 32 Polumläufen zeigt neben dem globalen Dipol einen „Großen Blauen
-Fleck", einen isolierten, intensiven Fleck magnetischen Flusses nahe dem Äquator, der von tiefen
+Fleck“, einen isolierten, intensiven Fleck magnetischen Flusses nahe dem Äquator, der von tiefen
 Zonalwinden mit rund 3500 km Reichweite ostwärts verfrachtet wird
 ([Connerney et al. 2022](literatur:connerney-2022)); nach der laufenden
 Drift sollte er den Planeten binnen etwa 350 Jahren einmal umrunden
@@ -147,7 +147,7 @@ Innere selbst. Nach seiner Neubestimmung aus jahrzehntelangen Radiobeobachtungen
 seither die Grundlage der amtlichen IAU-Kartierung
 ([Higgins et al. 1997](literatur:higgins-1997); [Archinal et al. 2018](literatur:archinal-2018)).
 Mit rund 9 h 55 min ist Jupiter der am schnellsten rotierende Planet; Einzelheiten des
-Modellwerts stehen unter „Im Modell".
+Modellwerts stehen unter „Im Modell“.
 
 Jupiters Achse ist nur um $3{,}13^\circ$ gegen seine Bahn geneigt
 ([NSSDC Jupiter Fact Sheet](quelle:nssdc-jupiter)), Jahreszeiten fallen deshalb kaum ins Gewicht.
@@ -181,7 +181,7 @@ einer Million Jahre nach den ältesten Kalzium-Aluminium-reichen Einschlüssen b
 Erdmassen erreicht und bis mindestens 3 bis 4 Millionen Jahre danach auf rund 50 Erdmassen
 zugelegt haben muss ([Kruijer et al. 2017](literatur:kruijer-2017)); ob Jupiter damit wirklich die
 Materialbarriere zwischen den beiden Reservoiren war, ist offen. Nach der Gasakkretion wanderte
-Jupiter nach dem „Grand-Tack"-Modell zunächst bis auf 1,5 AE einwärts und kehrte dann gemeinsam mit
+Jupiter nach dem „Grand-Tack“-Modell zunächst bis auf 1,5 AE einwärts und kehrte dann gemeinsam mit
 [Saturn](objekt:saturn) wieder nach außen um, wodurch die Planetesimalscheibe der terrestrischen
 Planeten auf 1 AE beschnitten wurde ([Walsh et al. 2011](literatur:walsh-2011)). Seit der
 vollständigen Gasakkretion kühlt und kontrahiert Jupiter langsam weiter; der dabei freigesetzte
@@ -227,7 +227,7 @@ nahelegten.
   Rotation mit bloßem Auge auffällt (dieselbe Vereinfachung wie bei Saturn, siehe
   [Innerer Aufbau](thema:innerer-aufbau)). Ebenso fehlt Jupiters reales, schwaches Ringsystem
   vollständig: `jupiter.ts` führt kein `appearance.rings`, obwohl das Faktenblatt unter
-  „Planetary ring system" ein Ja verzeichnet
+  „Planetary ring system“ ein Ja verzeichnet
   ([NSSDC Jupiter Fact Sheet](quelle:nssdc-jupiter)).
 - **Rotation:** `rotationPeriodH` steht auf 9,9250 h und trifft damit das NSSDC-Faktenblatt exakt.
   Aus der amtlichen IAU-Rotationsrate für System III ($870{,}5360000^\circ$ je Tag,

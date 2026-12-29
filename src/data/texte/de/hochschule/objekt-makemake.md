@@ -29,7 +29,7 @@ $715\,\mathrm{km}$, ist das mittlere geometrische aus Browns nahezu sphärischen
 
 Die Masse folgt, wie bei [Eris](objekt:eris) und [Haumea](objekt:haumea), aus der Bahn eines
 Mondes: 2016 entdeckte das Hubble-Weltraumteleskop einen kleinen, sehr dunklen Trabanten,
-S/2015 (136472) 1, informell „MK 2" genannt, $7{,}80 \pm 0{,}04\,\mathrm{mag}$ lichtschwächer
+S/2015 (136472) 1, informell „MK 2“ genannt, $7{,}80 \pm 0{,}04\,\mathrm{mag}$ lichtschwächer
 als Makemake ([Parker et al. 2016](literatur:parker-2016)). Aus den Entdeckungsdaten allein
 ließ sich noch keine Masse bestimmen; die Bahn war nur auf eine Periode über 12,4 Tagen und
 eine große Halbachse über rund 21 000 km eingegrenzt. Eine 2025 vorab veröffentlichte,
@@ -55,7 +55,7 @@ absoluten Helligkeit – ergeben übereinstimmend eine höhere Albedo als die ur
 Bedeckungsauswertung: $0{,}81$ ([Brown 2013](literatur:brown-2013)), eine Spanne von
 $0{,}7$ bis $0{,}9$ aus einem Zweiflächen-Wärmemodell
 ([Lim et al. 2010](literatur:lim-2010)) sowie $0{,}82 \pm 0{,}02$ im V-Filter, ausdrücklich
-als „ähnlicher zu Brown (2013) und Lim et al. (2010)" bezeichnet
+als „ähnlicher zu Brown (2013) und Lim et al. (2010)“ bezeichnet
 ([Hromakina et al. 2019](literatur:hromakina-2019)). Der Datensatz führt dennoch Ortiz'
 ursprünglichen Wert $0{,}77$ (siehe Im Modell).
 
@@ -136,7 +136,7 @@ Makemake derzeit nahe seinem sonnenfernsten Bahnpunkt befindet
 zwischen den bekannten Neptun-Resonanzen des Kuipergürtels und ist, wie Eris, an keine
 gebunden; es zählt zu den klassischen, nicht resonanten
 Kuipergürtelkörpern ([Parker et al. 2016](literatur:parker-2016)) und wegen seiner im
-Vergleich zur „kalten" Population ($i < 5^\circ$) hohen Bahnneigung zur dynamisch „heißen"
+Vergleich zur „kalten“ Population ($i < 5^\circ$) hohen Bahnneigung zur dynamisch „heißen“
 Untergruppe der Klassischen ([Lykawka und Mukai 2007](literatur:lykawka-mukai-2007)).
 
 Makemakes Rotationsperiode ist nicht eindeutig geklärt: Langzeit-Photometrie zwischen 2006
@@ -248,7 +248,7 @@ gebracht worden sein, statt wie Pluto in eine schützende Resonanz eingefangen z
   unabhängigen Methoden bestätigten Albedo $0{,}82$
   ([Hromakina et al. 2019](literatur:hromakina-2019)) orientiert – sichtbar nur, solange die
   Textur noch lädt oder wenn sie fehlschlägt. Die Oberflächentextur selbst ist laut
-  `ASSETS.md` eine ausdrücklich als „fictional" gekennzeichnete künstlerische Näherung von
+  `ASSETS.md` eine ausdrücklich als „fictional“ gekennzeichnete künstlerische Näherung von
   Solar System Scope, keine echte Aufnahme (Nachrechnung am Code: `ASSETS.md`).
 - **Bahn und Keplerlöser:** Oskulierende heliozentrische SBDB-Elemente zur Epoche
   JD 2461200,5 (19.06.2026 TDB), alle Raten außer $\dot L$ null (wie

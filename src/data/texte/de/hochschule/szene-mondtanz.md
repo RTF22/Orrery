@@ -98,8 +98,8 @@ Erdmittelpunkt deshalb im Monatstakt um bis zu 6,9″.
   damit in ihrer heliozentrischen Bahn, bleibt in dieser Szene aber unsichtbar.
 - **Maßstab und Licht:** Der Mondabstand wächst mit dem Größenfaktor wie die Radien, der
   Sonnenabstand wird dagegen komprimiert; weil das Punktlicht in der dargestellten Sonne sitzt,
-  weicht die Lichtrichtung am Mond innerhalb eines Monats um bis zu 7,6° („Schaubild") oder 32,6°
-  („Kompakt") von der wahren ab, die Phasen entsprechend.
+  weicht die Lichtrichtung am Mond innerhalb eines Monats um bis zu 7,6° („Schaubild“) oder 32,6°
+  („Kompakt“) von der wahren ab, die Phasen entsprechend.
 - **Zeitraffer:** Er ist fest auf 0,9 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
   Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8.
 - **Keine Gezeiten:** Die große Halbachse der Bahnlinie bleibt fest, und die Reihe kennt keine

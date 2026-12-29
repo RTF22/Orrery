@@ -206,7 +206,7 @@ Mittelbewegungsresonanz eingefangen zu werden
   größte Exzentrizität im Katalog ($e = 0{,}438$) genügen dem Newton-Verfahren höchstens
   5 Schritte (Zahl wie [Bahnelemente](thema:bahnelemente)).
 - **Albedo und Textur:** Albedo $0{,}96$, die höchste im Katalog. Die Oberflächentextur ist
-  laut `ASSETS.md` eine ausdrücklich als „fictional" gekennzeichnete künstlerische Näherung
+  laut `ASSETS.md` eine ausdrücklich als „fictional“ gekennzeichnete künstlerische Näherung
   von Solar System Scope, keine echte Aufnahme (Nachrechnung am Code: `ASSETS.md`) – es gibt
   schlicht kein Bildmaterial von Eris' Oberfläche.
 - **Belichtung bei rund 96 AE:** Am 17. September 2026 liegt Eris' dargestellter Abstand bei

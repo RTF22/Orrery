@@ -30,7 +30,7 @@ Nennwerte nahe liegen.
 | Pol $\alpha_0$, $\delta_0$ | $286{,}13^\circ$, $63{,}87^\circ$ | etwa $0{,}1^\circ$ | IAU-Ausdruck, nur zum Vergleich | [Archinal et al. 2018](literatur:archinal-2018); [Archinal et al. 2011](literatur:archinal-2011) |
 
 Den Radius bestimmen zwei Verfahren: das Helligkeitsprofil am Rand und die Frequenzen der
-f-Moden, deren „seismischer" Radius auf optische Tiefe eins umgerechnet wird. Beide wichen um
+f-Moden, deren „seismischer“ Radius auf optische Tiefe eins umgerechnet wird. Beide wichen um
 rund 0,3 Mm voneinander ab. Haberreiter et al. erklären den Unterschied mit dem Höhenabstand
 zwischen optischer Tiefe eins in der Scheibenmitte ($\tau_\mathrm{Ross} = 2/3$) und dem Wendepunkt
 des Randprofils, 0,333 ± 0,08 Mm: Wegen der Ausdehnung der Photosphäre und der längeren
@@ -328,7 +328,7 @@ der Spitze des Riesenasts verschluckt werden, die Erde also wahrscheinlich auch
   Standardmodell mit 3,1σ ([Appel et al. 2022](literatur:appel-2022)).
 - **Stärke des Zyklus:** Die physikalischen Vorhersagen für Zyklus 25 liefen auf
   110,5 ± 13,5 zusammen ([Nandy 2021](literatur:nandy-2021)); McIntosh et al. erwarteten aus den
-  Abständen der „Terminator"-Ereignisse einen Zyklus unter den stärksten seit Beginn der
+  Abständen der „Terminator“-Ereignisse einen Zyklus unter den stärksten seit Beginn der
   Aufzeichnungen ([McIntosh et al. 2020](literatur:mcintosh-2020)). Mit 160,9
   ([SILSO World Data Center 2026](literatur:silso-2026)) lag er dazwischen. Die Polfelder im
   Minimum dienen als Vorzeichen; Tobias et al. halten den Dynamo dagegen für deterministisch
@@ -364,11 +364,11 @@ der Spitze des Riesenasts verschluckt werden, die Erde also wahrscheinlich auch
   Winkel von 7,252° zwischen Pol und Ekliptiknormale. Masse (1,99 · 10³⁰ kg) und Pol (286,13°,
   63,87°) stehen wie im Datensatz.
 - **Größe:** Der dargestellte Radius ist $R_\odot$ mal Größenfaktor mal dem Wert des Reglers
-  „Sonne dämpfen" (0,1 bis 1): in „Realistisch" 1-fach, in „Schaubild" $50 \cdot 0{,}35 = 17{,}5$-fach
-  (0,081 AE), in „Kompakt" $200 \cdot 0{,}2 = 40$-fach (0,186 AE), gegenüber den Planeten also
-  2,9- beziehungsweise 5-mal verkleinert. Ungedämpft reichte sie in „Kompakt" bis 0,93 AE, über die
+  „Sonne dämpfen“ (0,1 bis 1): in „Realistisch“ 1-fach, in „Schaubild“ $50 \cdot 0{,}35 = 17{,}5$-fach
+  (0,081 AE), in „Kompakt“ $200 \cdot 0{,}2 = 40$-fach (0,186 AE), gegenüber den Planeten also
+  2,9- beziehungsweise 5-mal verkleinert. Ungedämpft reichte sie in „Kompakt“ bis 0,93 AE, über die
   am 19. September 2026 dargestellten Orte von Merkur (0,73 AE) und Venus (0,88 AE) hinaus. In
-  „Schaubild" erscheint sie von der Erde aus 9,3° groß statt 0,53° und in der Szene
+  „Schaubild“ erscheint sie von der Erde aus 9,3° groß statt 0,53° und in der Szene
   [Von Neptun zur fernen Sonne](szene:ferne-sonne) 1,2° statt 64″.
 - **Aussehen:** Die Sonne ist ein unbeleuchtetes Material mit der Karte als Farbtextur. Weil der
   Wechsel der Grundfarbe auf Weiß nur für beleuchtete Körper läuft, bleibt die Ausweichfarbe
@@ -378,10 +378,10 @@ der Spitze des Riesenasts verschluckt werden, die Erde also wahrscheinlich auch
   Äquator je nach nachgeladener Stufe zwischen 4269 km je Pixel (1024) und 1067 km je Pixel
   (4096) auf, zeigt also auf keiner Stufe Granulation oder Flecken; Randverdunklung fehlt.
   Helligkeitsregler und Belichtung wirken nicht auf die Sonne. Nur sie bekommt den Lichtkranz
-  (Schalter „Leuchten"), je nach Qualitätsstufe mit der Stärke 0,7 oder 1,1, in der niedrigsten
+  (Schalter „Leuchten“), je nach Qualitätsstufe mit der Stärke 0,7 oder 1,1, in der niedrigsten
   gar nicht.
 - **Licht:** Ein weißes Punktlicht sitzt im dargestellten Sonnenmittelpunkt und fällt im
-  Standard mit dem Quadrat des dargestellten Abstands ab (Regler „Lichtabfall"); bei 1 AE ist die
+  Standard mit dem Quadrat des dargestellten Abstands ab (Regler „Lichtabfall“); bei 1 AE ist die
   Bestrahlung auf Helligkeit mal Belichtung geeicht. Belichtung und Distanzausgleich beschreibt
   [Albedo und Helligkeit](thema:photometrie).
 - **Schatten:** Die Schattenrechnung nimmt die Sonne als gleichmäßig helle Scheibe mit dem echten

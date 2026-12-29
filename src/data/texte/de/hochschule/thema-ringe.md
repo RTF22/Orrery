@@ -50,7 +50,7 @@ massereiche C-Ring zeigt in Cassini-Mikrowellenradiometrie meist 1 bis 2 %, im m
 zu 11 % nicht-eisigen Anteil bei einer Teilchenporosität von 70 bis 75 %
 ([Zhang et al. 2017a](literatur:zhang-2017a)); dieselbe Methode, angewandt auf den dichteren B-Ring
 und die Cassini-Teilung, liefert daraus ein radial unterschiedliches Belichtungsalter – je mehr Masse
-ein Ring hat, desto stärker verdünnt er einfallendes Fremdmaterial und wirkt „jünger"
+ein Ring hat, desto stärker verdünnt er einfallendes Fremdmaterial und wirkt „jünger“
 ([Zhang et al. 2017b](literatur:zhang-2017b)). Die Teilchen selbst reichen von Staubkorngröße bis zu
 einigen Metern; der größte Teil der Ringmasse steckt in einem Kontinuum von etwa 1 cm bis 10 m mit
 einem vergleichsweise flachen Potenzgesetz-Index $q \approx 2{,}75$
@@ -113,7 +113,7 @@ Umlauffrequenz der Ringteilchen in Lindblad-Resonanz mit der jeweiligen Schwingu
 Grundschwingungen (f-Moden) ebenso wie vom Auftrieb getragene Schwerewellen (g-Moden)
 ([Mankovich und Fuller 2021](literatur:mankovich-2021)) hinterlassen so ihre Signatur im Ring, lange
 bevor eine direkte Messung des Planeteninneren möglich wäre
-([Hedman und Nicholson 2013](literatur:hedman-2013)). Was diese „Kronoseismologie" über Saturns
+([Hedman und Nicholson 2013](literatur:hedman-2013)). Was diese „Kronoseismologie“ über Saturns
 verdünnten Kern und sein Trägheitsmoment verrät, steht unter
 [Innerer Aufbau](thema:innerer-aufbau).
 
@@ -125,16 +125,16 @@ Kilometern Höhe während derselben 22 Umläufe
 $(1{,}54 \pm 0{,}49) \cdot 10^{19}\,\mathrm{kg}$, rund 0,41-mal die Masse von Mimas
 ([Iess et al. 2019](literatur:iess-2019); mehr unter [Saturn](objekt:saturn)) – deutlich weniger, als
 ältere Modelle für Ringe im Alter des Planeten erwarten ließen. Eine unabhängige Methode bestätigt
-den Befund „jung": Aus dem Fluss exogener Mikrometeoroide, die die Ringe fortlaufend mit
+den Befund „jung“: Aus dem Fluss exogener Mikrometeoroide, die die Ringe fortlaufend mit
 nicht-eisigem Material verunreinigen, und aus der gemessenen, noch geringen Verunreinigung der
 dichten Ringe folgt eine Expositionszeit von höchstens einigen hundert Millionen Jahren
 ([Kempf et al. 2023](literatur:kempf-2023)). Dagegen hält eine kritische Gegenposition fest, dass
 weder die geringe Masse noch die geringe Verunreinigung für sich allein beweisen, dass die Ringe
 selbst jung sind: Beide Größen ändern sich durch viskose Ausbreitung und fortlaufende
 Massenverluste, sodass ein anfangs viel massereicherer, alter Ring mit der Zeit auf die heute
-gemessenen, „jung" wirkenden Werte hinauslaufen könnte, wenn die Modellannahmen zu Viskosität und
+gemessenen, „jung“ wirkenden Werte hinauslaufen könnte, wenn die Modellannahmen zu Viskosität und
 Verlustrate anders gewählt werden ([Crida et al. 2019](literatur:crida-2019)). Die Streitfrage ist
-damit trotz übereinstimmender Einzelmessungen nicht entschieden (siehe „Offene Fragen").
+damit trotz übereinstimmender Einzelmessungen nicht entschieden (siehe „Offene Fragen“).
 
 Drei Ursprungshypothesen stehen zur Wahl, von denen keine unumstritten ist. Erstens könnten die Ringe
 aus dem gezeitenbedingten Zerreißen eines differenzierten, Titan-großen Mondes stammen, der beim
@@ -149,7 +149,7 @@ während des schweren Bombardements vor rund 3,8 Milliarden Jahren
 Saturnsystem umlaufenden, mittelgroßen Eismondes bei einem Einschlag – Simulationen legen einen
 kometengroßen Körper nahe – deutlich jünger sein, im Bereich weniger hundert Millionen Jahre
 ([Dubinski 2019](literatur:dubinski-2019)). Eine vierte, ganz anders gelagerte Erklärung verknüpft
-die Ringentstehung mit Saturns Achsneigung selbst: Ein inzwischen zerstörter Mond, „Chrysalis",
+die Ringentstehung mit Saturns Achsneigung selbst: Ein inzwischen zerstörter Mond, „Chrysalis“,
 hätte Saturn lange in einer Spin-Bahn-Resonanz mit Neptun gehalten, bis sein Zerfall vor rund
 100 Millionen Jahren sowohl die heutige Neigung der Achse als auch die Ringe erzeugte (Einzelheiten
 im Text zu Saturn).
@@ -161,7 +161,7 @@ geprägt, einschließlich eines Oppositionseffekts nahe Phasenwinkel null (siehe
 [Albedo und Helligkeit](thema:photometrie) für dessen allgemeine Herleitung). Hinzu kommt bei
 Ringen ein zweiter, rein geometrischer Effekt: Steht die Sonne von der Kamera aus gesehen fast genau
 hinter der Ringebene, leuchten die optisch dünneren, staubreicheren Bereiche im Gegenlicht auf,
-weil kleine Teilchen Licht bevorzugt nach vorn streuen. Cassinis Mosaik „In Saturn's Shadow" vom
+weil kleine Teilchen Licht bevorzugt nach vorn streuen. Cassinis Mosaik „In Saturn's Shadow“ vom
 15. September 2006, aufgenommen während einer zwölfstündigen Sonnenfinsternis hinter Saturn, zeigt
 diesen Effekt in voller Schärfe: Neben den bekannten Hauptringen werden darin der schwache G- und der
 noch schwächere E-Ring sichtbar, mitten unter ihnen ein blasser Lichtpunkt – die Erde, aus über einer
@@ -196,21 +196,21 @@ von der Erde aus erscheint, zeigt die Szene [Uranus gekippt](szene:uranus-gekipp
 
 **Neptun.** Voyager 2 bestätigte 1989 vollständige, aber extrem schwache Ringe um
 [Neptun](objekt:neptune), nachdem
-erdgebundene Sternbedeckungen in den 1980er Jahren zunächst nur unvollständige „Bögen" hatten
+erdgebundene Sternbedeckungen in den 1980er Jahren zunächst nur unvollständige „Bögen“ hatten
 vermuten lassen. Im äußersten, dem Adams-Ring, konzentriert sich Material tatsächlich in mehreren
 kurzen, dichten Bögen statt eines gleichmäßigen Rings; ursprünglich wurde eine 42:43-Korotationsresonanz
 mit dem kleinen, innerhalb des Rings umlaufenden Mond Galatea als Erklärung für ihren engen
 azimutalen Zusammenhalt vorgeschlagen, während eine gemessene, mit rund 30 km Amplitude durch die
 Bögen laufende radiale Welle zeigt, dass sich das Muster nicht völlig starr, sondern langsam
 entwickelt ([Porco 1991](literatur:porco-1991)); wie gut die einfache Resonanz die Bögen tatsächlich
-festhält, ist seither umstritten (siehe „Offene Fragen").
+festhält, ist seither umstritten (siehe „Offene Fragen“).
 
 **Jupiter.** Die Ringe des [Jupiter](objekt:jupiter) bestehen, anders als die der drei übrigen
 Riesenplaneten, überwiegend aus feinem, wasserlosem Staub statt aus größeren Eisteilchen. Ihre Quelle
 sind die vier kleinen inneren Monde Metis, Adrastea, Amalthea und Thebe: Einschläge interplanetarer
 Mikrometeoroide, durch Jupiters starkes Schwerefeld auf hohe Geschwindigkeit beschleunigt, schlagen
 Staub von ihren Oberflächen; der innere Hauptring speist sich vor allem aus Metis und Adrastea, die
-beiden äußeren, viel schwächeren „Gossamer"-Ringe je aus dem Staub von Amalthea und Thebe, entlang
+beiden äußeren, viel schwächeren „Gossamer“-Ringe je aus dem Staub von Amalthea und Thebe, entlang
 deren gegen den Jupiteräquator leicht geneigter Bahnen ([Burns et al. 1999](literatur:burns-1999)).
 
 ## Ringe kleiner Körper jenseits der Riesenplaneten
@@ -260,7 +260,7 @@ D-, F-, G- und E-Ring, jede Dicke, jedes einzelne Teilchen und jede Lücke auße
 Texturstreifens fehlen, ebenso Dichtewellen und Selbstgravitationswellen. Die sichtbare Struktur
 trägt eine Bilddatei (siehe `ASSETS.md`): Ihr Alphakanal liefert die radiale Bänderung als Deckkraft,
 ihr RGB die Farbe. Eine Nachrechnung ergab für das unlinearisierte RGB-Mittel über die
-gesamte Datei rund 0,146 linear – der Code-Kommentar „rund 0,15 linear" trifft das Mittel der
+gesamte Datei rund 0,146 linear – der Code-Kommentar „rund 0,15 linear“ trifft das Mittel der
 tatsächlichen Datei also, obwohl Saturns reale Ringalbedo mit 0,5 bis 0,6 weit darüber liegt; das
 alphagewichtete Mittel (nur die tatsächlich sichtbaren, deckenden Bildbereiche) liegt mit rund 0,125
 noch etwas darunter.

@@ -51,7 +51,7 @@ läuft, kann sich die gedrehte Geschwindigkeit heliozentrisch zur Jupiterbahn ad
 abziehen – der eigentliche Antrieb des Swing-by.
 
 Mehrere Sonden nutzten Jupiter als Wegstation: Pioneer 10 und 11, Voyager 1 und 2, Ulysses und
-Cassini flogen zwischen den 1970er- und den 2000er-Jahren vorbei, „auf dem Weg zu anderen Welten"
+Cassini flogen zwischen den 1970er- und den 2000er-Jahren vorbei, „auf dem Weg zu anderen Welten“
 ([Jupiter bei NASA Science](quelle:nasa-jupiter)); Voyager 1 lieferte im März 1979 die ersten
 Nahaufnahmen aktiven Vulkanismus auf [Io](objekt:io) ([Smith et al. 1979](literatur:smith-1979)). Am
 genauesten dokumentiert ist New Horizons: Am 28. Februar 2007 kam die Sonde Jupiter auf rund
@@ -73,7 +73,7 @@ Jupiterradien, die die Kamera dieser Szene ungestraft durchfliegt.
   47 939 km/s – 8,5 bis 16,0 % der Lichtgeschwindigkeit, weit über jeder realen Sondengeschwindigkeit
   (New Horizons: 21 km/s).
 - **Jupiter als Kugel mit System-III-Rotation:** dieselben Werte wie bei [Jupiter](objekt:jupiter),
-  Abschnitt „Im Modell" (`rotationPeriodH` 9,9250 h gegen die IAU-Rate 9,924920 h, Achsneigung
+  Abschnitt „Im Modell“ (`rotationPeriodH` 9,9250 h gegen die IAU-Rate 9,924920 h, Achsneigung
   3,1200°, Abplattung nicht dargestellt).
 - **Belichtung:** Die Szene setzt kein `lookAtId`; die Kamera belichtet deshalb auf Jupiter selbst
   (`exposureTargetId`, `render/exposure.ts`).

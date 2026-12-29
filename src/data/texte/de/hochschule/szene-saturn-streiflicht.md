@@ -52,14 +52,14 @@ In 3,5 simulierten Tagen (35 s bei 0,1 Tagen/s) dreht sich Saturn 7,9-mal um sei
 Der Ringschatten auf der Wolkendecke wandert als Jahreszeitenuhr: Am 21.09.2026 steht die Sonne nur
 7,5° über der Ringebene, das Schattenband misst 2,2° bis 10,5° Breite; nahe dem Solstitium
 (Sonnenhöhe 26,7°) reicht es bis zur Winterpolkappe ([Ringe](thema:ringe)). Cassinis Mosaik „In
-Saturn's Shadow" entstand am 15. September 2006 aus 165 Weitwinkelbildern über rund drei Stunden,
+Saturn's Shadow“ entstand am 15. September 2006 aus 165 Weitwinkelbildern über rund drei Stunden,
 während die Sonde selbst zwölf Stunden lang in Saturns Schatten trieb; neben den Hauptringen wurden
 darin der schwache G- und E-Ring sichtbar sowie, als blasser Punkt, die Erde
 ([Photojournal Saturn](quelle:jpl-photojournal-saturn)). Die allgemeine Phasenfunktion der Ringe,
 einschließlich eines Oppositionseffekts nahe Phasenwinkel null, behandelt
 [Albedo und Helligkeit](thema:photometrie); die hier gezeigte Vorwärtsstreuung geht auf
 Mikrometeoroidenstaub zurück. Ihre Sichtbarkeit hängt zusätzlich vom Sonnenstand über der Ringebene
-ab: Die radialen „Speichen" des B-Rings, durch elektrostatisch angehobenen Staub erklärt,
+ab: Die radialen „Speichen“ des B-Rings, durch elektrostatisch angehobenen Staub erklärt,
 verschwanden zwischen 1998 und September 2005 fast vollständig und kehrten erst zurück, als sich die
 Ringe der Sonne wieder stärker öffneten ([Mitchell et al. 2006](literatur:mitchell-2006)).
 

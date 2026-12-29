@@ -17,14 +17,14 @@ Elevation ab der Ekliptik, je Ziehung fest zwischen 2° und 18° (Basis 10°, St
 
 Die Sonnenrichtung rechnet die Szene in jedem Bild neu, aus der Position über `positionAt`. Von
 Saturn aus liegt die Sonne zur Epoche J2000 bei Azimut 225,58° und Elevation 2,31°, am 22. Dezember
-2026 bei 193,69° und 2,45°. Die Parallaxe zwischen „Richtung Saturn→Sonne" und „Richtung
-Enceladus→Sonne" liegt bei $\arctan(238420/1{,}37\cdot10^{9})=0{,}01^\circ$ und damit unter jeder
+2026 bei 193,69° und 2,45°. Die Parallaxe zwischen „Richtung Saturn→Sonne“ und „Richtung
+Enceladus→Sonne“ liegt bei $\arctan(238420/1{,}37\cdot10^{9})=0{,}01^\circ$ und damit unter jeder
 Messgenauigkeit hier. Saturn wandert mit seiner mittleren Bewegung von
 $360^\circ/29{,}4464\,\mathrm{a}=12{,}23^\circ$ je Jahr durch seine Bahn; im Mittel ebenso
 schnell dreht sich die Sonnenrichtung und mit ihr der Nullpunkt des Kameraazimuts, die beleuchtete Seite
 bleibt also zu jedem Datum im Bild. Der Phasenwinkel Sonne–Enceladus–Kamera beträgt in der Grundeinstellung zu
 Szenenbeginn 7,7° (J2000) oder 7,6° (22.12.2026), nahezu Vollicht. Mit der Kameradrift wächst er bis
-zum Szenenende auf 45°, mit der ungünstigsten Streuung auf rund 66° – siehe „Modellgrenzen".
+zum Szenenende auf 45°, mit der ungünstigsten Streuung auf rund 66° – siehe „Modellgrenzen“.
 
 Saturns eigener Winkeldurchmesser von Enceladus aus beträgt
 $2\arcsin(58232/238420)=28{,}3^\circ$, mehr als die Hälfte der Bildhöhe. Weil Enceladus
@@ -77,7 +77,7 @@ Tigerstreifen meist außerhalb des Bildausschnitts.
   226 von 255. Das Materialmodell selbst erreicht aber, ohne Glanz und Nachtseitenfüllung
   nachgerechnet, nur die geometrische Albedo $0{,}640\,p$ statt $p$ (Lambert-Kugel mal
   Fresnel-Faktor, dort hergeleitet) – für Enceladus also 0,64 statt
-  1,0, was nach derselben Rechnung rund 209 von 255 ergibt. Die „insgesamt gedämpfte Helligkeit", die
+  1,0, was nach derselben Rechnung rund 209 von 255 ergibt. Die „insgesamt gedämpfte Helligkeit“, die
   der Szenenkommentar in `scenes.ts` vermerkt, ist damit kein Fehler dieser Szene, sondern derselbe
   Effekt wie bei jedem Körper des Katalogs, nur bei Enceladus wegen seiner ungewöhnlich hohen realen
   Albedo am auffälligsten.

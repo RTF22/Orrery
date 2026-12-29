@@ -1,11 +1,11 @@
 # Zwergplaneten
 
 Fünf Körper tragen heute den von der Internationalen Astronomischen Union (IAU) 2006 geschaffenen
-Status „Zwergplanet": [Ceres](objekt:ceres) im Hauptgürtel sowie [Pluto](objekt:pluto),
+Status „Zwergplanet“: [Ceres](objekt:ceres) im Hauptgürtel sowie [Pluto](objekt:pluto),
 [Eris](objekt:eris), [Haumea](objekt:haumea) und [Makemake](objekt:makemake) im Kuipergürtel.
 Die Kategorie entstand nicht aus einer neuen physikalischen Erkenntnis, sondern aus einem
 Zähl- und Abgrenzungsproblem: Ceres war 1801 kurzzeitig ein Planet, wurde mit der Entdeckung
-weiterer, ähnlich großer Körper zum „Asteroiden" herabgestuft, und dieselbe Frage stellte sich
+weiterer, ähnlich großer Körper zum „Asteroiden“ herabgestuft, und dieselbe Frage stellte sich
 rund 200 Jahre später erneut, als 2005 mit Eris ein Körper auftauchte, der massereicher als Pluto
 ist, aber offensichtlich zu derselben Population wie Pluto und Dutzende weiterer transneptunischer
 Objekte gehört. Dieser Text stellt die IAU-Definition und ihre quantitativen Kriterien vor, ordnet
@@ -19,7 +19,7 @@ um die Definition selbst, wie er auch Pluto betrifft.
 Die IAU-Resolution B5 der Generalversammlung 2006 definiert einen Planeten als einen Körper, der
 (a) die Sonne umläuft, (b) genug Masse hat, dass die eigene Schwerkraft starre Körperkräfte
 überwindet und eine hydrostatische Gleichgewichtsform (annähernd rund) erzwingt, und (c) die
-Umgebung seiner Bahn freigeräumt hat. Ein „Zwergplanet" erfüllt (a) und (b), aber nicht (c), und
+Umgebung seiner Bahn freigeräumt hat. Ein „Zwergplanet“ erfüllt (a) und (b), aber nicht (c), und
 ist zugleich kein Mond ([IAU 2006](literatur:iau-2006)); ein ausdrücklich vorgesehener, aber bis
 heute nicht formalisierter IAU-Prozess sollte Grenzfälle einer der beiden Kategorien zuordnen. Die
 begleitende Resolution B6 erklärt Pluto zum Zwergplaneten nach dieser Definition und erkennt ihn
@@ -28,9 +28,9 @@ zugleich als Prototyp einer neuen Kategorie transneptunischer Objekte an
 
 Ceres selbst steht am Anfang der Geschichte: Giuseppe Piazzi entdeckte sie 1801 in Palermo,
 zunächst als Planet geführt; als binnen weniger Jahrzehnte mit Pallas, Juno und Vesta weitere
-Körper ähnlicher Größe auf ähnlichen Bahnen auftauchten, wurde die ganze Gruppe zu „Asteroiden"
+Körper ähnlicher Größe auf ähnlichen Bahnen auftauchten, wurde die ganze Gruppe zu „Asteroiden“
 herabgestuft (Einstufungsgeschichte unter [Ceres](objekt:ceres)). Clyde Tombaugh entdeckte Pluto
-1930 am Lowell-Observatorium bei der gezielten Suche nach einem postulierten „Planeten X"
+1930 am Lowell-Observatorium bei der gezielten Suche nach einem postulierten „Planeten X“
 (Einstufungsgeschichte unter [Pluto](objekt:pluto)); über 70 Jahre lang blieb er ohne bekannten
 Nachbarn ähnlicher Größe der neunte Planet. Erst der seit den 1990er-Jahren zunehmend erschlossene
 Kuipergürtel und darin 2005 die Entdeckung von Eris — nach der ersten Massenbestimmung
@@ -53,7 +53,7 @@ Bereits [Stern und Levison (2002)](literatur:stern-levison-2002) untersuchten ei
 dynamischen Maßstab der Form $\Lambda \propto M_p^2/P$ (Planetenmasse $M_p$, Umlaufzeit $P$) für
 die Fähigkeit eines Körpers, seine Bahnumgebung über eine charakteristische Zeitspanne hinweg zu
 dominieren; [Soter (2006)](literatur:soter-2006) griff diesen theoretischen
-„Streuparameter" $\Lambda$ wieder auf, stellte ihm aber einen zweiten, rein beobachtungsbasierten
+„Streuparameter“ $\Lambda$ wieder auf, stellte ihm aber einen zweiten, rein beobachtungsbasierten
 Maßstab gegenüber: die Diskriminante $\mu = M/m$, mit $M$ der Masse des Zielkörpers und $m$ der
 gemeinsamen Masse aller übrigen Körper, die dessen Bahnzone teilen. Für Mars ($\mu \approx 5100$,
 gegen die erdnahen Objekte) und Ceres ($\mu = (1/4)/(3/4) \approx 1/3$, gegen den übrigen
@@ -111,7 +111,7 @@ Albedo) vor, um abzuschätzen, welche Körper voraussichtlich im Gleichgewicht s
 einzelnen eine direkte Formmessung zu benötigen
 ([Tancredi und Favre 2008](literatur:tancredi-2008)).
 
-Auch unter den fünf anerkannten Zwergplaneten ist „annähernd rund" kein Alles-oder-Nichts-Befund.
+Auch unter den fünf anerkannten Zwergplaneten ist „annähernd rund“ kein Alles-oder-Nichts-Befund.
 Ceres ist am Äquator praktisch kreisförmig, aber mit rund 7,5 Prozent polarer Abplattung
 deutlich stärker abgeplattet, als ihre heutige, vergleichsweise langsame Rotation von rund 9,07 h
 erwarten ließe; Ceres nähert sich dem hydrostatischen Gleichgewicht damit an, erreicht es aber
@@ -124,7 +124,7 @@ inhomogenen, aber ebenfalls im Gleichgewicht befindlichen Körper passt, und ein
 für 2026 eine mit künftigen Bedeckungen entscheidbare Vorhersage macht (Streitstand und Belege
 unter [Haumea](objekt:haumea)). Ein drittes, gegenteiliges Beispiel liefert der Saturnmond
 [Iapetus](objekt:iapetus): Seine heutige Form entspricht nicht seiner heutigen, gebundenen Rotation
-von rund 79 Tagen, sondern ist als „eingefrorenes" Relikt einer früheren, rund 16-stündigen
+von rund 79 Tagen, sondern ist als „eingefrorenes“ Relikt einer früheren, rund 16-stündigen
 Rotation erhalten geblieben — ein Beleg dafür, dass die Gleichgewichtsform eines Körpers auch seine
 vergangene, nicht nur seine gegenwärtige Geschichte spiegeln kann, sobald eine ausreichend feste
 Lithosphäre die alte Form konserviert.
@@ -165,7 +165,7 @@ massereichsten, sind auch die dichtesten, während Haumea und Makemake trotz ver
 Masse zu Pluto deutlich weniger dicht sind — ein erster Hinweis auf die im nächsten Abschnitt
 behandelte Größen-Dichte-Beziehung. Bei [Pluto](objekt:pluto) weicht die hier gezeigte,
 photometrisch gemessene Albedo vom Datensatzwert ab (0,52 Katalog gegen 0,62 gemessen); der Grund
-steht dort unter „Im Modell". Haumeas Dichte
+steht dort unter „Im Modell“. Haumeas Dichte
 und Radius hängen von der verwendeten Formlösung ab (Einzelheiten unten und unter
 [Haumea](objekt:haumea)), Makemakes Rotationsperiode ist mit Stand September 2026 nicht
 eindeutig geklärt ([Makemake](objekt:makemake)), und seine Masse beruht auf einem
@@ -269,7 +269,7 @@ Abplattung, auch Haumea: Ihr stark dreiachsiger Umriss (Halbachsen rund 1061, 84
 weicht von der Modellkugel (Radius 774,1 km) entlang der langen Achse um rund −27 Prozent und
 entlang der kurzen Achse um rund +51 Prozent ab (Einzelheiten unter [Haumea](objekt:haumea)); ihr
 Ring fehlt im Modell vollständig. Alle vier Texturen der transneptunischen Zwergplaneten (Ceres,
-Eris, Haumea, Makemake) sind bei der Quelle ausdrücklich als „fictional" gekennzeichnet, weil für
+Eris, Haumea, Makemake) sind bei der Quelle ausdrücklich als „fictional“ gekennzeichnet, weil für
 diese Körper keine flächendeckende Kartierung existiert (`ASSETS.md`); Plutos und Charons
 Texturen dagegen beruhen auf dem tatsächlichen New-Horizons-Mosaik ihrer angeflogenen Hemisphäre
 (siehe [Pluto](objekt:pluto), [Charon](objekt:charon)).

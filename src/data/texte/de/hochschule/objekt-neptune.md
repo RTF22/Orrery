@@ -54,14 +54,14 @@ Differenz zwischen System- und Planeten-$GM$, rund $1427\,\mathrm{km^3\,s^{-2}}$
 Größenordnung von Tritons eigenem $GM$ (rund $1428\,\mathrm{km^3\,s^{-2}}$ nach neueren Lösungen) und
 trägt sie ganz überwiegend. Äquator- und Polradius weichen wegen der Rotation um $0{,}0171$ vom
 volumengleichen Mittel ab ([Lindal 1992](literatur:lindal-1992)); der Äquatorradius liegt damit rund
-0,6 % über dem Volumenmittelradius, den der Datensatz als `radiusKm` führt (siehe „Im Modell").
+0,6 % über dem Volumenmittelradius, den der Datensatz als `radiusKm` führt (siehe „Im Modell“).
 
 Wie Uranus hat Neptun keine feste Oberfläche, an der sich eine Rotationsperiode unmittelbar ablesen
 ließe, und wie bei Uranus liegen die verfügbaren Verfahren weit auseinander. Voyager bestimmte 1989
 aus der Modulation der Radiostrahlung des Magnetfelds $16{,}11\,\mathrm{h}$
 ([Warwick et al. 1989](literatur:warwick-1989)); eine 2011 veröffentlichte Auswertung von zwei
-außergewöhnlich stabilen Merkmalen nahe dem Südpol, dem „South Polar Feature" und der „South Polar
-Wave", die seit rund zwanzig Jahren beobachtet wurden, ergab $15{,}9663 \pm 0{,}0002\,\mathrm{h}$ –
+außergewöhnlich stabilen Merkmalen nahe dem Südpol, dem „South Polar Feature“ und der „South Polar
+Wave“, die seit rund zwanzig Jahren beobachtet wurden, ergab $15{,}9663 \pm 0{,}0002\,\mathrm{h}$ –
 rund 8,6 Minuten kürzer je Umdrehung, mit tausendfach kleinerer Unsicherheit
 ([Karkoschka 2011](literatur:karkoschka-2011)). Eine dritte, unabhängige Bestimmung passt keine
 Rotationsphase, sondern die aus Windgeschwindigkeiten und der einzigen gemessenen Okkultationsbreite
@@ -69,7 +69,7 @@ abgeleitete Abplattung an eine feste Rotationsperiode an und minimiert dabei Win
 beziehungsweise dynamische Höhe der 1-bar-Fläche; sie ergibt rund $17{,}46\,\mathrm{h}$ – länger statt
 kürzer als die Voyager-Periode ([Helled et al. 2010](literatur:helled-2010)). Die drei Werte
 unterscheiden sich um mehr als eine Stunde und stimmen nur insofern überein, dass keiner von ihnen
-zwingend die Rotation des tiefen Inneren misst (siehe „Offene Fragen"). Die geometrische Albedo ist
+zwingend die Rotation des tiefen Inneren misst (siehe „Offene Fragen“). Die geometrische Albedo ist
 mit den anderen Riesenplaneten vergleichbar, aber die niedrigste unter ihnen in der mittleren
 Oppositionshelligkeit ([Albedo und Helligkeit](thema:photometrie)); die Bond-Albedo und die
 Energiebilanz stammen aus derselben Voyager-Infrarotauswertung, die für Neptun ein besonders hohes
@@ -85,7 +85,7 @@ solche Modelle, nicht eine direkte Messung ([Innerer Aufbau](thema:innerer-aufba
 ähnlichen Größe und Zusammensetzung unterscheiden sich Uranus und Neptun in zwei zentralen Punkten:
 Die äußere Hülle darf bei Uranus höchstens rund 8 % schwere Elemente enthalten, bei Neptun dagegen bis
 zu 65 % ([Nettelmann et al. 2013](literatur:nettelmann-2013)), und Neptuns
-deutlich höherer, mit einem adiabatischen Modell eher verträglicher Wärmefluss (siehe „Kenngrößen")
+deutlich höherer, mit einem adiabatischen Modell eher verträglicher Wärmefluss (siehe „Kenngrößen“)
 passt zu einem homogener durchmischten Inneren, während Uranus' nahe null gemessener Fluss für einen
 stärker geschichteten, nicht-adiabatischen Aufbau spricht ([Nettelmann et al. 2013](literatur:nettelmann-2013)).
 Übersichten stellen für beide Planeten dennoch ausdrücklich Drei-Schichten-Modelle neben Modelle mit
@@ -100,7 +100,7 @@ auflösen, obwohl sie hochgeordnete Momente wie $J_6$ und $J_8$ erstmals zugäng
 ([Movshovitz und Fortney 2022](literatur:movshovitz-2022)).
 
 Neptuns – wie Uranus' – ungewöhnliches, stark nicht-dipolares und nicht achsensymmetrisches Magnetfeld
-(siehe „Atmosphäre und Magnetosphäre") lässt sich mit einem Dynamo erklären, der auf eine dünne,
+(siehe „Atmosphäre und Magnetosphäre“) lässt sich mit einem Dynamo erklären, der auf eine dünne,
 konvektierende, elektrisch leitfähige Schale um einen stabil geschichteten, nicht konvektierenden
 Kernbereich beschränkt ist, statt den gesamten Mantel zu durchziehen
 ([Stanley und Bloxham 2004](literatur:stanley-2004)). Eine mögliche mikrophysikalische Grundlage dafür
@@ -109,7 +109,7 @@ Phase erwartet, in der das Sauerstoffgitter fest bleibt, während die Wasserstof
 Gitter wandern und eine hohe protonische Leitfähigkeit tragen (Einzelheiten dieses auch bei
 [Uranus](objekt:uranus) angenommenen Mechanismus stehen dort). Wie tief diese leitfähige Schale
 bei Neptun reicht und welchen Anteil Gestein und Eis am Gesamtaufbau haben, bleibt offen (siehe
-„Offene Fragen").
+„Offene Fragen“).
 
 ## Atmosphäre und Magnetosphäre
 
@@ -141,7 +141,7 @@ spielen dürften ([Chavez et al. 2023](literatur:chavez-2023); [Albedo und Helli
 Voyager 2 fand 1989 ein Magnetfeld, dessen (vereinfachtes) Dipolmodell um rund 47° gegen die
 Rotationsachse geneigt und um rund 0,55 Neptunradien aus dem Zentrum versetzt ist
 ([Ness et al. 1989](literatur:ness-1989)) – ähnlich schief und versetzt wie bei Uranus, und mit
-demselben Dynamo-Mechanismus in einer dünnen leitfähigen Schale erklärbar (siehe „Inneres"). Weil die
+demselben Dynamo-Mechanismus in einer dünnen leitfähigen Schale erklärbar (siehe „Inneres“). Weil die
 Feldgeometrie unabhängig von der Sichtgeometrie zur Sonne ist, wirft schon die vergleichsweise
 moderate Achsneigung von 28,3° zusammen mit dem schiefen Dipol eine komplexe, mit jeder Rotation
 verdrehte Magnetosphäre auf; belastbare, im Rahmen dieses Texts geöffnete Nachweise von Polarlichtern
@@ -211,7 +211,7 @@ einzuräumen ([National Academies of Sciences 2022](literatur:national-academies
   Differentialrotation offen.
 - **Innere Wärme:** Warum Neptun mit einem Verhältnis von abgestrahlter zu absorbierter Leistung von
   rund 2,6 so viel mehr innere Wärme abgibt als das nahezu im Gleichgewicht stehende Uranus, ist trotz
-  einiger Modellansätze (siehe „Inneres") nicht abschließend erklärt
+  einiger Modellansätze (siehe „Inneres“) nicht abschließend erklärt
   ([Pearl und Conrath 1991](literatur:pearl-1991); [Nettelmann et al. 2013](literatur:nettelmann-2013)).
 - **Innerer Aufbau:** Ob Neptun in scharf getrennten Schichten aufgebaut ist oder ob Zusammensetzung
   und Dichte stetig ineinander übergehen, lässt sich aus Masse, Radius, Rotation und den bekannten
@@ -264,7 +264,7 @@ einzuräumen ([National Academies of Sciences 2022](literatur:national-academies
   Große Dunkle Fleck und seine Nachfolger werden nicht dargestellt.
 - **Belichtung:** Neptun erhält am 17. September 2026 nur $1/883$ der Bestrahlung der Erde, erscheint
   im Bild aber wie jedes andere Ziel gleich hell; mit der Erde zugleich im Ziel wirkt er in der
-  Standarddarstellung „Schaubild" 261-mal, in „Realistisch" 115-mal zu hell
+  Standarddarstellung „Schaubild“ 261-mal, in „Realistisch“ 115-mal zu hell
   ([Albedo und Helligkeit](thema:photometrie)). In der Szene
   [Von Neptun zur fernen Sonne](szene:ferne-sonne) erscheint die Sonne dementsprechend überhöht, 1,2°
   statt der tatsächlichen 64″ ([Sonne](objekt:sun)).

@@ -243,7 +243,7 @@ Kraterrate etwa 700 Millionen Jahre nach der Planetenbildung ([Gomes et al. 2005
 Die späteren Varianten beginnen mit einer resonanten Kette, die die Gasphase hinterließ. Damit die
 säkularen Resonanzen die Gesteinsplaneten und den Asteroidengürtel nicht zu stark anregen, muss das
 Umlaufzeitverhältnis $P_6/P_5$ von Saturn zu Jupiter sprunghaft von unter 2,1 auf über 2,3 gewachsen
-sein, vielleicht durch Begegnungen mit einem Eisriesen („springender Jupiter"). Bei einer frühen
+sein, vielleicht durch Begegnungen mit einem Eisriesen („springender Jupiter“). Bei einer frühen
 Instabilität ließe sich die Bedingung für die Gesteinsplaneten umgehen, die für den Asteroidengürtel
 bliebe ([Nesvorný 2018](literatur:nesvorny-2018)). In fast $10^4$ Simulationen verlief die Instabilität mit
 vier Riesenplaneten und Jupiter und Saturn in 3:2 meist zu heftig und warf mindestens einen Eisriesen

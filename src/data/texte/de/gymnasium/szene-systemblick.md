@@ -13,7 +13,7 @@ Von Norden gesehen umlaufen alle Planeten die Sonne gegen den Uhrzeigersinn, ein
 rotierenden Scheibe, aus der sie entstanden. Zwischen Mars und Jupiter liegt der
 Asteroidengürtel, jenseits von Neptun der Kuipergürtel; beide zeigt die Simulation als
 Punktwolken. Neptun steht knapp 78-mal so weit von der Sonne wie Merkur. Maßstabsgetreu
-wären die inneren Bahnen neben seiner kaum zu erkennen; die Voreinstellung „Schaubild"
+wären die inneren Bahnen neben seiner kaum zu erkennen; die Voreinstellung „Schaubild“
 staucht die Abstände deshalb. Mehr: [Das Sonnensystem](thema:sonnensystem),
 [Bahnelemente](thema:bahnelemente); selbst erkunden:
 [NASA Eyes on the Solar System](quelle:nasa-eyes).

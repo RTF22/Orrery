@@ -2,7 +2,7 @@
 
 Pluto ist der erste entdeckte und der am besten erforschte Zwergplanet des Kuipergürtels. Clyde
 Tombaugh fand ihn 1930 am Lowell-Observatorium bei der gezielten Suche nach einem postulierten
-„Planeten X"; die Internationale Astronomische Union stufte ihn 2006 formal als Zwergplaneten ein
+„Planeten X“; die Internationale Astronomische Union stufte ihn 2006 formal als Zwergplaneten ein
 ([IAU 2006](literatur:iau-2006)), nachdem seine Bahn und seine im Vergleich zu den acht Planeten
 geringe Masse ihn als Prototyp einer eigenen Körperklasse jenseits Neptuns auswiesen. Am 14. Juli
 2015 flog die Raumsonde New Horizons in nur 12 500 km Abstand an Pluto vorbei und lieferte mit ihren
@@ -88,14 +88,14 @@ wirken und den Ozean bis heute flüssig halten, wenn sie nur wenige Kilometer di
 Eine neuere Gegenposition erklärt dieselbe Massenanomalie ganz ohne globalen Ozean: In
 Stoßsimulationen, die die Materialfestigkeit kalter Eiskörper berücksichtigen, sinkt der dichte,
 teilweise differenzierte Kern des Einschlagskörpers, der Sputnik Planitia formte, bis an die
-Kern-Mantel-Grenze Plutos ab und bildet dort ein dauerhaftes „Mascon" aus dichterem Material — ein
+Kern-Mantel-Grenze Plutos ab und bildet dort ein dauerhaftes „Mascon“ aus dichterem Material — ein
 Mechanismus, der die beobachtete Polwanderung ebenso erklärt, aber einen dicken globalen Ozean
 überflüssig macht oder ihn allenfalls sehr dünn zulässt
 ([Ballantyne et al. 2024](literatur:ballantyne-2024)). Beide Deutungen sind mit den New-Horizons-
 Daten vereinbar; welche zutrifft, ist offen (siehe Offene Fragen). Wärme liefern radioaktiver
 Zerfall im Gesteinskern und, in geringerem Maß, die bei der Neuorientierung selbst freigesetzte
 Energie; eine direkte Wärmestrommessung gibt es nicht. Wie früh genug Wärme für einen zumindest
-zeitweiligen Ozean zusammenkam, hängt auch vom Bildungsmodus ab: Ein „heißer Start", bei dem die
+zeitweiligen Ozean zusammenkam, hängt auch vom Bildungsmodus ab: Ein „heißer Start“, bei dem die
 beim Anwachsen freigesetzte Akkretionsenergie Pluto rasch aufheizt und früh differenziert, lässt
 einen Ozean schon kurz nach der Entstehung zu, während ein langsam und kalt gewachsener Körper
 seinen Ozean erst über Jahrmillionen radiogener Aufheizung entwickeln würde
@@ -104,7 +104,7 @@ seinen Ozean erst über Jahrmillionen radiogener Aufheizung entwickeln würde
 ## Oberfläche
 
 New Horizons zeigte eine überraschend vielfältige, geologisch junge Welt. Sputnik Planitia, das
-namensgebende „Herz" Plutos, ist ein rund 870 000 km² großes, mit Stickstoffeis gefülltes Becken
+namensgebende „Herz“ Plutos, ist ein rund 870 000 km² großes, mit Stickstoffeis gefülltes Becken
 ohne einen einzigen erkennbaren Einschlagkrater; die Oberfläche gliedert sich in polygonale Zellen
 von einigen zehn Kilometern Durchmesser, deren Ränder Konvektionszellen im mehrere Kilometer
 dicken Eis nachzeichnen. Solche Zellen können ihre Oberfläche binnen 500 000 bis einer Million
@@ -154,7 +154,7 @@ mindestens 2020 ein Plateau — entgegen einzelnen, unabhängigen Berichten übe
 einsetzenden Rückgang, die eine erneute Auswertung nicht bestätigte
 ([Sicardy et al. 2021](literatur:sicardy-2021)); ob und wann die Atmosphäre auf dem Weg zum
 Aphel 2114 so weit auskühlt, dass sie nahezu vollständig auf der Oberfläche ausfriert (ein
-„Kollaps", wie er für einen so dünnen, sublimationsgetriebenen Stickstoffmantel grundsätzlich
+„Kollaps“, wie er für einen so dünnen, sublimationsgetriebenen Stickstoffmantel grundsätzlich
 möglich ist), ist offen (siehe Offene Fragen). Ein eigenes, durch einen inneren Dynamo erzeugtes
 Magnetfeld besitzt Pluto nicht; New-Horizons-Instrumente maßen stattdessen eine Wechselwirkung mit
 dem Sonnenwind, die kleiner und stärker asymmetrisch ausfiel, als Modelle für einen kometenähnlich
@@ -199,7 +199,7 @@ $d_\mathrm{S} = a_\mathrm{Charon}\cdot M_\mathrm{Charon}/(M_\mathrm{Pluto}+M_\ma
 \approx 2126\,\mathrm{km}$ (Herleitung) — mehr als Plutos eigener Radius von $1188{,}3\,\mathrm{km}$,
 also rund das 1,8-Fache. Der gemeinsame Schwerpunkt liegt damit außerhalb von Plutos Oberfläche, und
 beide Körper umkreisen tatsächlich einen Punkt im freien Raum zwischen ihnen, nicht Plutos Mitte —
-der Grund, warum das Paar gelegentlich als „Doppel-Zwergplanet" bezeichnet wird (wie es
+der Grund, warum das Paar gelegentlich als „Doppel-Zwergplanet“ bezeichnet wird (wie es
 Orrerys Modell vereinfacht, steht unter Im Modell). Vier winzige, unregelmäßig geformte Monde —
 Styx, Nix, Kerberos und Hydra — umlaufen das Paar weiter außen; Nix und Hydra rotieren chaotisch,
 getrieben von den starken, veränderlichen Drehmomenten des massereichen, engen Pluto-Charon-Paars
@@ -219,9 +219,9 @@ geeigneter Geometrie einen intakten, wasserreichen Trümmerkörper auf einer eng
 kann, der zu Charon zirkularisiert und auswandert
 ([Canup 2005](literatur:canup-2005)). Neuere Simulationen, die die Materialfestigkeit kalter Körper
 statt reiner Fluiddynamik berücksichtigen, finden einen anderen Ablauf: Pluto und der Impaktor
-treffen sich, verhaken sich kurzzeitig zu einem gemeinsamen, rotierenden Körper („kiss"), lösen
+treffen sich, verhaken sich kurzzeitig zu einem gemeinsamen, rotierenden Körper („kiss“), lösen
 sich dann aber wieder, bevor sie vollständig verschmelzen, und bleiben als getrenntes, gebundenes
-Paar zurück („capture") — ein Mechanismus, der beide Körper weitgehend intakt lässt, statt sie beim
+Paar zurück („capture“) — ein Mechanismus, der beide Körper weitgehend intakt lässt, statt sie beim
 Einschlag großflächig zu vermengen ([Denton et al. 2025a](literatur:denton-2025a)). Beide Szenarien
 sagen unterschiedliche innere Wärmehaushalte und Differenzierungsgrade für Pluto und Charon voraus
 und damit auch unterschiedliche Ausgangsbedingungen für einen möglichen Ozean (siehe Inneres).
@@ -254,11 +254,11 @@ zusammengesetzten transneptunischen Reservoir spricht (Einordnung unter
   Atmosphärendruck bis zum Aphel 2114 weiter fällt und ob er nahe null erreicht
   ([Meza et al. 2019](literatur:meza-2019)).
 - **Wie genau entstand Charon — durch einen klassischen Einschlag mit anschließender
-  Zirkularisierung oder durch „kiss and capture"?** Beide Mechanismen sind mit den grob bekannten
+  Zirkularisierung oder durch „kiss and capture“?** Beide Mechanismen sind mit den grob bekannten
   Bahn- und Dichtewerten vereinbar ([Canup 2005](literatur:canup-2005);
   [Denton et al. 2025a](literatur:denton-2025a)), sagen aber unterschiedliche thermische
   Vorgeschichten voraus.
-- **Ist Pluto ein „Planet"?** Die IAU-Definition von 2006 verlangt das Freiräumen der
+- **Ist Pluto ein „Planet“?** Die IAU-Definition von 2006 verlangt das Freiräumen der
   Bahnumgebung, das Pluto nicht erfüllt ([IAU 2006](literatur:iau-2006)); eine Gegenposition
   schlägt eine rein geophysikalische Definition vor, nach der auch hydrostatisch runde Monde und
   Zwergplaneten als Planeten zählten ([Metzger et al. 2022](literatur:metzger-2022)). Die
@@ -283,7 +283,7 @@ zusammengesetzten transneptunischen Reservoir spricht (Einordnung unter
   die des Systemschwerpunkts, sodass Pluto im Modell exakt auf der (den echten Taumel mittelnden)
   Schwerpunktbahn steht, während Charon sichtbar und maßstabsgerecht um Plutos Mitte statt um den
   wahren, näher an Charon liegenden Schwerpunkt kreist. Die Szene
-  [„Pluto und Charon im Doppel"](szene:pluto-charon) zeigt entsprechend zwei Körper, von denen nur
+  [„Pluto und Charon im Doppel“](szene:pluto-charon) zeigt entsprechend zwei Körper, von denen nur
   Charon sich sichtbar bewegt.
 - **Rotation und Pol:** `rotationPeriodH` $153{,}29335$ ist für Pluto wie für Charon positiv
   angesetzt; die Rückläufigkeit (rund 120° Schiefe) steckt vollständig in der Pollage

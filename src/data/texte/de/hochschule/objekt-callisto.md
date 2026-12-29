@@ -72,10 +72,10 @@ offen (siehe unten).
 
 ## Oberfläche
 
-„Callisto is the most heavily cratered object in our solar system" — Kallistos alte, kaum erneuerte
+„Callisto is the most heavily cratered object in our solar system“ — Kallistos alte, kaum erneuerte
 Kruste hat mehr Einschläge angesammelt als jede andere bekannte Oberfläche
 ([Jupitermonde bei NASA](quelle:nasa-jupitermonde)). Das mit Abstand größte Becken ist Valhalla: eine
-namentlich als „Large ringed feature" geführte Struktur aus konzentrischen Bruchringen um ein
+namentlich als „Large ringed feature“ geführte Struktur aus konzentrischen Bruchringen um ein
 helleres Zentrum bei 14,70° Breite und 56,00° Länge, mit 3000 km Durchmesser als offiziell
 kartierter Ausdehnung
 ([USGS Astrogeology Science Center 2026a](literatur:usgs-gazetteer-2026a)); einzelne Ringe
@@ -131,7 +131,7 @@ rotiert Kallisto [gebunden](thema:gebundene-rotation): Rotations- und Umlaufperi
 Weil Kallisto kaum Gezeiten erfährt, ist eine mit Io, Europa und Ganymed vergleichbare astrometrische
 Messung seiner Bahnentwicklung in den hier herangezogenen Arbeiten nicht beziffert; das passt zum
 Bild eines Mondes, dessen Bahn seit ihrer Entstehung nur wenig gestört wurde. Wegen seiner geringeren
-Strahlenbelastung hat die NASA-Studie „Human Outer Planet Exploration" (HOPE) Kallisto als Standort
+Strahlenbelastung hat die NASA-Studie „Human Outer Planet Exploration“ (HOPE) Kallisto als Standort
 für eine mögliche spätere astronautische Basis im Jupitersystem untersucht, mit Randbedingungen wie
 einem Start ab etwa 2045, einer Transferzeit unter fünf Jahren und einer Besatzung von drei Personen
 für mindestens 30 Tage auf der Oberfläche; ein solches Vorhaben bliebe angesichts der Entfernung und
@@ -140,7 +140,7 @@ der Reststrahlung auch dort ein Fernziel
 
 ## Entstehung und Entwicklung
 
-Die Galileischen Monde bildeten sich vermutlich in einer „ausgehungerten" zirkumjovianischen
+Die Galileischen Monde bildeten sich vermutlich in einer „ausgehungerten“ zirkumjovianischen
 Gasscheibe, die zu jedem Zeitpunkt nur wenig Feststoffmasse enthielt und über Millionen Jahre aus
 einströmendem Material nachgespeist wurde; dieses Bild passt am besten zu der von innen nach außen
 zunehmenden Eisfraktion der vier Monde und zu Kallistos vermutlich nur unvollständig differenziertem
@@ -215,7 +215,7 @@ im Vorbeiflug charakterisieren, bevor sie zuletzt in eine Umlaufbahn um Ganymed 
   Satelliten unterhalb der kritischen Neigung unter dem Einfluss der Abplattung seines Mutterkörpers
   vorwärts läuft ([Murray und Dermott 2000](literatur:murray-2000)), addieren sich hier eine
   rückläufige Knoten- (−62,3631°/Jh) und eine noch stärkere vorwärtslaufende Apsidenrate
-  (+129,52°/Jh, aus der eigenständig geführten „periapsis precession period" der Elementtafel,
+  (+129,52°/Jh, aus der eigenständig geführten „periapsis precession period“ der Elementtafel,
   277,921 Jahre) zu einem vorwärtslaufenden Rest, exakt wie es die Theorie für einen Mond ohne
   Resonanzzwang vorhersagt.
 - **Umlaufzeit des Datensatzes:** Aus $\dot L$ (787 883,432559° je Jahrhundert) folgt
@@ -224,7 +224,7 @@ im Vorbeiflug charakterisieren, bevor sie zuletzt in eine Umlaufbahn um Ganymed 
   Kallisto nicht als fehlerhaft markiert (Kopfkommentar `jupiter-monde.ts`); eine eigene Kepler-Rechnung
   mit dem `GM` von Jupiter und Kallistos Masse (`umlaufzeitTage` aus `sim/orbit.ts`) ergab 16,690128
   Tage, nur 0,0067 % (rund 96 s) über dem Modellwert — auf die eine Nachkommastelle, die der
-  Datenblock zeigt, sind beide Werte „16,7 Tage".
+  Datenblock zeigt, sind beide Werte „16,7 Tage“.
 - **Rotationsverhältnis:** `rotationPeriodH` (400,53643 h) trifft die aus $\dot L$ gerechnete
   siderische Umlaufzeit (400,536408 h) auf $0{,}055 \cdot 10^{-6}$ relativ, der Winkel zwischen
   Kartenmitte und Jupiterrichtung liegt zur Epoche bei 101,2° und nach hundert Jahren bei 102,5°
@@ -232,7 +232,7 @@ im Vorbeiflug charakterisieren, bevor sie zuletzt in eine Umlaufbahn um Ganymed 
 - **Pol und Laplace-Ebene:** Der hinterlegte Pol (268,72°/64,83°, IAU-Rotationselemente/SPICE-Kernel)
   steht zur Epoche fest und weicht von Jupiters eigenem Pol um 0,439° ab — mehr als bei den drei
   inneren Monden. Die Elementtafel führt für Kallisto zusätzlich einen eigenen Laplace-Pol
-  (268,7°/64,8°) mit „tilt" 0,4° gegen die Jupiteräquatorebene; das ist eine reale Eigenschaft von
+  (268,7°/64,8°) mit „tilt“ 0,4° gegen die Jupiteräquatorebene; das ist eine reale Eigenschaft von
   Kallistos Bahnebene, keine Modellgröße. Der Modellfehler, der daraus folgt, weil Orrery statt dieser
   eigenen Laplace-Ebene einheitlich Jupiters Äquatorebene verwendet, ist die Abweichung zwischen
   Jupiters hinterlegtem Pol und diesem separat geführten Laplace-Pol: nachgerechnet 0,411°, der größte

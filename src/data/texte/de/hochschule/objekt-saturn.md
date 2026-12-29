@@ -3,7 +3,7 @@
 Saturn ist der zweitgrößte Planet und der äußere der beiden großen Gasriesen: Mit einer mittleren
 Dichte von nur 687 kg/m³ ist er der einzige Planet, der auf Wasser schwimmen würde, und mit einer
 Abplattung von 0,098 der am stärksten abgeplattete. Cassini umkreiste ihn dreizehn Jahre lang und
-tauchte im „Grand Finale" 22-mal zwischen Planet und Ringen hindurch, bevor die Sonde 2017 in die
+tauchte im „Grand Finale“ 22-mal zwischen Planet und Ringen hindurch, bevor die Sonde 2017 in die
 Atmosphäre stürzte; ein Großteil der hier zitierten Schwerefeld- und Magnetfeldmessungen stammt aus
 genau diesen letzten Bahnen ([Iess et al. 2019](literatur:iess-2019);
 [Dougherty et al. 2018](literatur:dougherty-2018)). Dieser Text behandelt Schwerefeld und Inneres,
@@ -54,7 +54,7 @@ Cassinis Ringseismologie macht Saturns Inneres unmittelbar hörbar: Sternbedecku
 Wellen, die von Eigenschwingungen des Planeten angeregt werden. Zusammen mit $J_2$, $J_4$, $J_6$ und
 den Frequenzen mehrerer beobachteter Moden verlangt das eine stabil geschichtete Übergangszone
 zwischen Kern und Hülle bis $r/R = 0{,}59 \pm 0{,}01$ mit rund 17 Erdmassen Eis und Gestein – ein
-„verdünnter" statt scharf begrenzter Kern, wie er inzwischen auch bei Jupiter angenommen wird
+„verdünnter“ statt scharf begrenzter Kern, wie er inzwischen auch bei Jupiter angenommen wird
 ([Mankovich und Fuller 2021](literatur:mankovich-2021); mehr unter
 [Innerer Aufbau](thema:innerer-aufbau)). Die Schichtung selbst könnte eine Folge des Heliumregens
 sein: Sinkt im äußeren Wasserstoff-Helium-Gemisch die Temperatur unter die Mischbarkeitsgrenze beider
@@ -68,7 +68,7 @@ statt der älteren, aus Voyager-Daten gewonnenen $0{,}34 \pm 0{,}03$, und einen 
 $2{,}84 \pm 0{,}20\,\mathrm{W\,m^{-2}}$ statt $2{,}01 \pm 0{,}14\,\mathrm{W\,m^{-2}}$
 ([Wang et al. 2024a](literatur:wang-2024a); [Albedo und Helligkeit](thema:photometrie)) – ein noch
 größerer Wärmeüberschuss, als ältere Bilanzen zeigten, den Kontraktion seit der Entstehung
-(Kelvin-Helmholtz-Mechanismus, siehe „Entstehung und Entwicklung") allein schwerlich erklärt und der
+(Kelvin-Helmholtz-Mechanismus, siehe „Entstehung und Entwicklung“) allein schwerlich erklärt und der
 zusätzliche Energie aus dem Heliumregen nahelegt. Wie stark sich Kern und Hülle unter Gezeiten
 verformen, verrät zusätzlich Saturns $k_2$ und seine Güte $Q$, aus der Bahnentwicklung Titans
 bestimmbar (siehe [Gezeiten](thema:gezeiten)). Welche Zustandsgleichung für Wasserstoff und Helium
@@ -85,7 +85,7 @@ wie oben hergeleitet, rund 9000 km tief. Am Nordpol umschließt ein sechseckiges
 zentralen Polarwirbel; Cassinis Infrarotspektroskopie zeigte 2018, dass sich dieses Muster bis in die
 Stratosphäre fortsetzt, rund 300 km über der Wolkendecke, mit einer thermischen Grenze nahe 78°
 nördlicher Breite, die ebenfalls sechseckig ausfällt ([Fletcher et al. 2018](literatur:fletcher-2018)).
-Etwa einmal je Saturnjahr (29,5 Jahre) bricht in der Nordhalbkugel ein „Großer Weißer Fleck" aus, ein
+Etwa einmal je Saturnjahr (29,5 Jahre) bricht in der Nordhalbkugel ein „Großer Weißer Fleck“ aus, ein
 planetenumspannender Sturm; sechs solcher Ausbrüche sind seit 1876 verzeichnet. Der Ausbruch vom
 5. Dezember 2010 bei 37,7° nördlicher Breite zeigte über die Ausbreitungsgeschwindigkeit des
 Sturmkopfs gegenüber dem lokalen Westwindband, dass Saturns Winde ohne merkliche Abnahme bis in große
@@ -93,7 +93,7 @@ Tiefe reichen ([Sánchez-Lavega et al. 2011](literatur:sanchez-lavega-2011)).
 
 Im Grand Finale sammelte Cassini selbst Staubkörner ein, die aus den Ringen in die obere Atmosphäre
 fallen: Nanometergroße Partikel in hoher Konzentration nahe der Ringebene und mittleren Breiten
-bestätigten den seit Voyager vermuteten „Ringregen" und die Kopplung von Ringen und Ionosphäre
+bestätigten den seit Voyager vermuteten „Ringregen“ und die Kopplung von Ringen und Ionosphäre
 ([Hsu et al. 2018](literatur:hsu-2018)). Saturns Magnetfeld ist außergewöhnlich achsensymmetrisch:
 In-situ-Messungen während der Grand-Finale-Umläufe ergaben eine Neigung der Dipolachse gegen die
 Rotationsachse von unter $0{,}007^\circ$ ([Dougherty et al. 2018](literatur:dougherty-2018)). Der
@@ -110,7 +110,7 @@ entlang der Feldlinien in die obere Atmosphäre stürzen, erzeugen an beiden Pol
 die Saturn-Kilometerstrahlung (SKR); weil sie an das Feld und damit scheinbar an die Rotation des
 Inneren gekoppelt ist, diente sie lange als dessen Uhr – bis Cassini zeigte, dass sich ihre Periode
 über die Missionsdauer änderte ([Gurnett et al. 2005](literatur:gurnett-2005); siehe „Bahn, Rotation
-und Dynamik").
+und Dynamik“).
 
 ## Bahn, Rotation und Dynamik
 
@@ -133,18 +133,18 @@ eine Optimierung $10\,\mathrm{h}\,32\,\mathrm{min}\,45\,\mathrm{s} \pm 46\,\math
 ([Helled et al. 2015](literatur:helled-2015)), aus den Eigenschwingungen der Ringe
 $10\,\mathrm{h}\,33\,\mathrm{min}\,38\,\mathrm{s}$ (+1 min 52 s/−1 min 19 s;
 [Mankovich et al. 2019](literatur:mankovich-2019)) – rund 13 Minuten schneller als die klassische
-Voyager-Periode. Einzelheiten zum Modellwert stehen unter „Im Modell".
+Voyager-Periode. Einzelheiten zum Modellwert stehen unter „Im Modell“.
 
 Saturns Achse ist um $26{,}73^\circ$ gegen ihre Bahn geneigt – nach Uranus (97,77°) und Neptun
 (28,32°) die drittgrößte Schiefe der Planeten – und zugleich die Neigung der Ringebene, die mit dem
 Äquator zusammenfällt. Ihre
-Ursache gilt als nicht abschließend geklärt (siehe „Offene Fragen"): Ward und Hamilton zeigten 2004,
+Ursache gilt als nicht abschließend geklärt (siehe „Offene Fragen“): Ward und Hamilton zeigten 2004,
 dass die Präzessionsperiode von Saturns Spinachse nahe der nodalen Präzessionsperiode der Bahn von
 [Neptun](objekt:neptune) liegt – eine säkulare Spin-Bahn-Resonanz, die die Schiefe seit der
 Entstehung von einem kleinen Anfangswert bis auf den heutigen Wert getrieben haben könnte, mit einer
 möglichen Librationsamplitude von bis zu $31^\circ$
 ([Ward und Hamilton 2004](literatur:ward-2004)). Eine 2022 vorgeschlagene Alternative sieht die
-Resonanz erst kürzlich erreicht: Ein inzwischen zerstörter Mond, „Chrysalis" genannt, hätte Saturn
+Resonanz erst kürzlich erreicht: Ein inzwischen zerstörter Mond, „Chrysalis“ genannt, hätte Saturn
 milliardenlang exakt in der Resonanz gehalten und wäre vor rund 100 Millionen Jahren auseinander
 gebrochen, wobei die Trümmer die heutigen Ringe bildeten und Saturn knapp aus der Resonanz heraustrat
 ([Wisdom et al. 2022](literatur:wisdom-2022)).
@@ -160,7 +160,7 @@ Planetesimale, bis er genug Masse hatte, um in einer zweiten, sich selbst verst�
 einzufangen; das Modell braucht dafür eine gegenüber der minimalen solaren Nebelscheibe erhöhte
 Flächendichte und liefert Bildungszeiten von 1 bis 10 Millionen Jahren für beide Riesenplaneten
 ([Pollack et al. 1996](literatur:pollack-1996); [Entstehung](thema:entstehung)). Nach der
-Gasakkretion wanderte Jupiter im „Grand-Tack"-Modell zunächst bis auf 1,5 AE einwärts und kehrte
+Gasakkretion wanderte Jupiter im „Grand-Tack“-Modell zunächst bis auf 1,5 AE einwärts und kehrte
 gemeinsam mit Saturn wieder nach außen um, wodurch die Planetesimalscheibe der terrestrischen
 Planeten auf 1 AE beschnitten wurde; Voraussetzung dafür ist, dass beide Planeten bei der Wanderung
 in die 3:2-Bahnresonanz geraten ([Walsh et al. 2011](literatur:walsh-2011)). Später, nach dem
@@ -170,7 +170,7 @@ Neptun nach außen, und Jupiter und Saturn kreuzten dabei ihre heutige 1:2-Reson
 großen Halbachsen und Exzentrizitäten der Riesenplaneten auf ihre heutigen Werte einstellten.
 
 Der anhaltende Wärmeüberschuss, den Saturn seit seiner Entstehung abstrahlt, geht neben der
-Kontraktion vermutlich auch auf einen bis heute andauernden Heliumregen zurück (siehe „Inneres"). Das
+Kontraktion vermutlich auch auf einen bis heute andauernden Heliumregen zurück (siehe „Inneres“). Das
 Alter der Ringe selbst – ob sie so alt wie Saturn sind oder, wie die im Grand Finale gemessene
 geringe Ringmasse nahelegt, erst zehn bis hundert Millionen Jahre alt – behandelt
 [Ringe](thema:ringe).
@@ -232,7 +232,7 @@ geringe Ringmasse nahelegt, erst zehn bis hundert Millionen Jahre alt – behand
   System III ($810{,}7939024^\circ$ je Tag, [Archinal et al. 2018](literatur:archinal-2018)) ergibt
   daraus 10,65622 h – der Datensatz trifft sie auf unter eine Sekunde genau und geht damit im Kern
   auf die alte Voyager-Radiomessung zurück, nicht auf die neueren, schnelleren Bestimmungen (siehe
-  „Offene Fragen"). Die Textur dreht sich als Ganzes starr mit dieser einen Periode; keine
+  „Offene Fragen“). Die Textur dreht sich als Ganzes starr mit dieser einen Periode; keine
   Bänderstruktur, kein Jetstrom ist eigens abgebildet. Bei der Differenz zur Ringseismologie-Periode
   liefe eine reale, mit dieser schnelleren Rate rotierende Struktur der im Modell fest auf der
   Textur stehenden Markierung binnen eines Jahres um rund 157° davon – ein Effekt, den die Simulation

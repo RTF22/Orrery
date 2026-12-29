@@ -20,7 +20,7 @@ geometrisch nördlich der invariablen Ebene des Sonnensystems liegt, und beschre
 den Winkel $W$ des Nullmeridians mit einer Rate $\dot W$. Ist $\dot W$ negativ, dreht der Körper
 rückläufig, und der so gemessene Winkel zwischen diesem geometrischen Nordpol und der Bahnnormale
 liegt über 90° – er ist dann nicht mehr der physikalische Neigungswinkel der Drehachse, sondern
-dessen Ergänzung auf 180°. Venus mit 177° und Uranus mit 98° „stehen" in dieser Zählweise also nicht
+dessen Ergänzung auf 180°. Venus mit 177° und Uranus mit 98° „stehen“ in dieser Zählweise also nicht
 kopfüber im Sinn einer Neigung nahe 180° ihrer tatsächlichen Drehachse, sondern ihre physikalische
 Drehachse liegt nur wenig von der Bahnnormale entfernt (Venus rund 3°, Uranus rund 82°), nur eben mit
 umgekehrtem Drehsinn. Für Zwergplaneten, Kleinkörper und ihre Monde gilt dagegen nicht diese
@@ -42,7 +42,7 @@ zusammen die bekannten 177° gegen die eigene Bahn.
 ## Messwerte und Modellwerte
 
 Die folgende Tabelle vergleicht die veröffentlichten Messwerte mit dem Modellwert, den Orrery über
-`achsneigungDeg` aus Pol und Bahnnormale zur Epoche J2000 berechnet (Herleitung siehe „Im Modell").
+`achsneigungDeg` aus Pol und Bahnnormale zur Epoche J2000 berechnet (Herleitung siehe „Im Modell“).
 Für die Sonne gibt es keine Bahn; ihr Wert ist der Winkel zwischen Pol und Ekliptiknormale.
 
 | Körper | Messwert | Modell | Quelle |
@@ -78,7 +78,7 @@ $$Q(\varphi,\delta) = \frac{S_0}{\pi}\left(H_0\,\sin\varphi\,\sin\delta + \cos\v
 mit der Solarkonstante $S_0$ am jeweiligen Sonnenabstand. Da $H_0$, $\varphi$ und $\delta$ dimensionslos
 sind (Radiant), trägt $Q$ dieselbe Einheit wie $S_0$, üblicherweise $\mathrm{W}\,\mathrm{m}^{-2}$ – die
 Dimensionsprobe geht auf. Dieselbe Größe liegt den von Laskar et al. tabellierten „insolation
-quantities" der [Erde](objekt:earth) zugrunde ([Laskar et al. 2004](literatur:laskar-2004)). Für
+quantities“ der [Erde](objekt:earth) zugrunde ([Laskar et al. 2004](literatur:laskar-2004)). Für
 $\varepsilon \to 0$ verschwindet der Jahresgang völlig ($\delta \equiv 0$); je größer $\varepsilon$,
 desto größer die Fläche, die zeitweise Polartag oder Polarnacht erlebt: Auf der Erde beginnt der
 Polarkreis bei $90^\circ - \varepsilon = 66{,}6^\circ$.
@@ -117,7 +117,7 @@ rund 0,8 % genau; die Restabweichung geht vor allem auf die hier vernachlässigt
 Mondbahn gegen die Ekliptik (5,145°) zurück. Seit der Epoche J2000 bis zum 22. September 2026, also
 über 26,72 Jahre, hat sich der wahre Himmelspol auf diese Weise bereits um
 50,2910″ × 26,72 = 1343,9″ = 22,40′ = 0,3733° um den Ekliptikpol gedreht, das sind rund 0,149° Bogenabstand
-zum Pol J2000 – eine Größe, die Orrery für die Erde mitrechnet (siehe „Im Modell"). Für den [Mars](objekt:mars) liefert dieselbe Formel mit nur der Sonne als Störkörper,
+zum Pol J2000 – eine Größe, die Orrery für die Erde mitrechnet (siehe „Im Modell“). Für den [Mars](objekt:mars) liefert dieselbe Formel mit nur der Sonne als Störkörper,
 $J_2 = 0{,}0019566$ und $C/(Ma^2) = 0{,}36419$ 7,50″ je Jahr, gegen den aus InSight-Bahnverfolgung
 gemessenen Wert von 7598,1 Millibogensekunden je Jahr ([Le Maistre et al. 2023](literatur:le-maistre-2023))
 rund 1,2 % zu klein.

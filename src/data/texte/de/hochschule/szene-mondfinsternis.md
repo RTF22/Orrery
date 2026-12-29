@@ -52,7 +52,7 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
 
 - **Schatten:** Jeder Oberflächenpunkt erhält direktes Licht nach dem sichtbaren Teil der
   gleichmäßig hellen Sonnenscheibe hinter der Erdkugel, ohne Abplattung, Atmosphäre und
-  Vergrößerung. Diese Verschattung wirkt nur bei eingeschaltetem Schalter „Schatten" und
+  Vergrößerung. Diese Verschattung wirkt nur bei eingeschaltetem Schalter „Schatten“ und
   eingeblendeter Erde. Nur die Suche vergrößert den Kernschatten um 2 %. Der Erdschatten auf dem
   Mond ist um die Lichtlaufzeit von der Erde zum Mond (rund 1,3 s) verzögert gerechnet; die
   Körperpositionen selbst bleiben geometrisch.
@@ -66,7 +66,7 @@ Aerosols über etwa 0,1 auf ([Guillet et al. 2023](literatur:guillet-2023)).
   [mittleren Vollmond](quelle:nssdc-moon).
 - **Zeitpunkt:** Der Mond rechnet nach Meeus Kap. 47, die Erde nach VSOP87, die Bahnen laufen in
   Terrestrischer Zeit, und die Uhr zeigt UTC ([Finsternisse](thema:finsternis), Abschnitt „Im
-  Modell"). Gegen den [NASA-Katalog](quelle:nasa-eclipse) findet die Suche 1951 bis 2050 alle 143
+  Modell“). Gegen den [NASA-Katalog](quelle:nasa-eclipse) findet die Suche 1951 bis 2050 alle 143
   Kernschattenfinsternisse (87 total, 56 partiell) mit der richtigen Art; die Maxima liegen im
   Mittel +0,02 min neben den Kanonzeiten und höchstens 0,24 min. Zwei Halbschattenfinsternisse,
   deren Kernschattengröße im Kanon knapp unter null liegt (3. März 1988, 29. September 2042),

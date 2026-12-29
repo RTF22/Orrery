@@ -123,7 +123,7 @@ Magnetfeld besitzt Charon nicht und liegt, ebenso wie Pluto, ungeschützt im Son
 ## Bahn, Rotation und Dynamik
 
 Charon umläuft Pluto auf einer nahezu kreisförmigen Bahn ($e \approx 0{,}0002$) mit einer großen
-Halbachse von rund $19\,596\,\mathrm{km}$ (Horizons-Bahnlösung „plu060_merged", nahezu
+Halbachse von rund $19\,596\,\mathrm{km}$ (Horizons-Bahnlösung „plu060_merged“, nahezu
 deckungsgleich mit den rund $19\,595{,}8\,\mathrm{km}$ der JPL-Mittelwerttabelle der
 Plutomonde) in der Äquatorebene Plutos, mit einer Umlaufzeit von $6{,}387\,\mathrm{d}$
 ($153{,}29333\,\mathrm{h}$, JPL-Mittelwerttabelle). Pluto und Charon sind das bekannteste doppelt
@@ -176,7 +176,7 @@ weiter außen aus der Trümmerscheibe des Ereignisses zusammenwuchsen (Einordnun
 ## Offene Fragen
 
 - **Wie genau entstand Charon — durch einen klassischen Einschlag mit anschließender
-  Zirkularisierung oder durch „kiss and capture"?** Beide Mechanismen sind mit den grob bekannten
+  Zirkularisierung oder durch „kiss and capture“?** Beide Mechanismen sind mit den grob bekannten
   Bahn- und Dichtewerten vereinbar ([Canup 2005](literatur:canup-2005);
   [Denton et al. 2025a](literatur:denton-2025a)), sagen aber unterschiedliche thermische
   Vorgeschichten voraus.
@@ -208,7 +208,7 @@ weiter außen aus der Trümmerscheibe des Ereignisses zusammenwuchsen (Einordnun
   Systems stehen und Charon sichtbar um Plutos Mitte statt um diesen Schwerpunkt laufen. Für
   Charons eigene, relative Bahnform macht das keinen Unterschied — die dargestellte Ellipse ist
   exakt die tatsächliche Relativbahn —, nur der Referenzpunkt der Bewegung ist ein anderer als in
-  Wirklichkeit; die Szene [„Pluto und Charon im Doppel"](szene:pluto-charon) zeigt entsprechend
+  Wirklichkeit; die Szene [„Pluto und Charon im Doppel“](szene:pluto-charon) zeigt entsprechend
   nur Charon in sichtbarer Bewegung.
 - **Rotation und Pol:** Charon trägt dieselbe Polrichtung ($132{,}993^\circ/-6{,}163^\circ$) und
   dieselbe positive Rotationsperiode $153{,}29335\,\mathrm{h}$ wie Pluto (Zahlen wie

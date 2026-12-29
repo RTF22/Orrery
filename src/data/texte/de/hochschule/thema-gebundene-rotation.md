@@ -157,7 +157,7 @@ die Drehachse gegen die Bahnnormale geneigt ist, pendelt sie zusätzlich in Brei
 rund ±6,7°. Diese optische Libration ist eine reine Perspektive: Nach der Ephemeride DE441 erreicht
 sie beim Mond von 1990 bis 2030 rund ±8° in Länge, und die Reflektorfelder auf der Mondoberfläche
 kippen dadurch um bis zu 10° gegen die Sichtlinie ([Murphy 2013](literatur:murphy-2013)). Die
-[Szene „Der Tanz des Mondes"](szene:mondtanz) zeigt genau diese ungleichförmige Bahnbewegung.
+[Szene „Der Tanz des Mondes“](szene:mondtanz) zeigt genau diese ungleichförmige Bahnbewegung.
 
 Die physikalische Libration ist dagegen eine wirkliche Drehschwankung: Das äußere Schweredrehmoment
 auf die Deformation ändert sich mit der Bahnphase und regt das Pendel aus dem vorigen Abschnitt an.
@@ -230,7 +230,7 @@ scheitert die Entwicklung in manchen Fällen. Unterwegs wird Charons Drehung
 vorübergehend in Spin-Bahn-Resonanzen eingefangen, um die sie dann gedämpft libriert. Der Verlauf
 hängt stark vom Gezeitenmodell ab, und das Verhältnis der Dissipation in Charon zu der in Pluto
 steuert, wie sich die Exzentrizität entwickelt ([Cheng et al. 2014](literatur:cheng-2014)). Die
-[Szene „Pluto und Charon im Doppel"](szene:pluto-charon) zeigt dieses Paar. Die vier kleinen Monde
+[Szene „Pluto und Charon im Doppel“](szene:pluto-charon) zeigt dieses Paar. Die vier kleinen Monde
 des Systems verhalten sich ganz anders: Styx, Nix und Hydra sind durch eine Dreikörperresonanz
 verbunden, in die Störungen der übrigen Körper Chaos eintragen, und Nix und Hydra rotieren
 chaotisch, getrieben von den großen Drehmomenten des Doppelsystems
@@ -311,7 +311,7 @@ die Dissipation im Inneren ([Downey und Nimmo 2025](literatur:downey-2025)).
 
 ## Gebundene Körper im Sonnensystem
 
-Die Auswahl zeigt, worauf die Zuordnung jeweils beruht. „Angenommen" heißt: aus der Theorie
+Die Auswahl zeigt, worauf die Zuordnung jeweils beruht. „Angenommen“ heißt: aus der Theorie
 erwartet, aber nicht gemessen.
 
 | Körper | Zustand | Verfahren | Beleg |
@@ -444,7 +444,7 @@ dem Nullmeridian in der Bildmitte also dem Nullmeridian — und der Richtung zum
 
 Die folgende Tabelle ist am Code nachgerechnet. Der Winkel misst den Abstand zwischen der
 Kartenmitte und der Richtung zum Mutterkörper, bei Pluto zu Charon; für Pluto ist auch die
-Umlaufzeit der ersten Spalte die Charons, nicht seine eigene um die Sonne. „+100 a" ist der
+Umlaufzeit der ersten Spalte die Charons, nicht seine eigene um die Sonne. „+100 a“ ist der
 1. Januar 2100. Beide Winkelspalten sind Momentaufnahmen: Ihr Unterschied ist meist nicht die
 Drift, sondern die Librationsphase zum jeweiligen Zeitpunkt — beim Mond ist die Periodendrift null
 und der Winkel trotzdem um 7,3° verschieden, bei Triton um 7,4° bei 0,06° Drift je Jahrhundert. Bei

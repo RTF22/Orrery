@@ -174,7 +174,7 @@ während ihre gemessenen Halbachsen bei rund 1061, 844 und 514 km liegen — die
 unterschätzt die lange Achse um rund 27 % und überschätzt die kurze um rund 51 %, die stärkste
 Formabweichung im gesamten Katalog. Ergänzend zur Form ist auch das Bildmaterial ungleich
 verlässlich: Von den rund dreißig hinterlegten Körpertexturen sind vier — Ceres, Eris, Haumea
-und Makemake — von ihrer Quelle ausdrücklich als „fictional" gekennzeichnete, an Farbe und
+und Makemake — von ihrer Quelle ausdrücklich als „fictional“ gekennzeichnete, an Farbe und
 Albedo angenäherte künstlerische Karten, weil für diese Körper keine flächendeckende
 Kartierung existiert; Deimos trägt überhaupt keine Textur, sondern nur eine Ausweichfarbe
 (Herkunftsnachweis der Bilddateien im Anhang zur Lizenzierung). Saturns Ring folgt derselben
@@ -233,13 +233,13 @@ einer Potenzfunktion, die bei 1 AE unverändert bleibt:
 $$R = A\,\left(\frac{r}{A}\right)^{k}, \quad A = 1\,\mathrm{AU}$$
 
 `SCALE_PRESETS` in `src/sim/scale.ts` hinterlegt drei feste Einstellungen aus Größenfaktor,
-Abstandsexponent $k$ und einer zusätzlichen Dämpfung allein für die Sonnenkugel: „Realistisch"
-($1\times$, $k=1{,}0$, ungedämpft — die Identität, echte Größen und Abstände), „Schaubild"
-($50\times$, $k=0{,}6$, Sonne auf 35 % gedämpft) und „Kompakt" ($200\times$, $k=0{,}4$, Sonne
+Abstandsexponent $k$ und einer zusätzlichen Dämpfung allein für die Sonnenkugel: „Realistisch“
+($1\times$, $k=1{,}0$, ungedämpft — die Identität, echte Größen und Abstände), „Schaubild“
+($50\times$, $k=0{,}6$, Sonne auf 35 % gedämpft) und „Kompakt“ ($200\times$, $k=0{,}4$, Sonne
 auf 20 % gedämpft). Sinkendes $k$ staucht weit außen stark und nahe 1 AE kaum, weshalb die Erde
 beim Ziehen des Reglers praktisch ortsfest bleibt. Am weitesten Planeten zeigt sich der Effekt
-am deutlichsten: Neptuns tatsächliche große Halbachse von 30,07 AE erscheint „Realistisch"
-unverändert, unter „Schaubild" auf rund 7,71 AE gestaucht und unter „Kompakt" auf rund 3,90 AE
+am deutlichsten: Neptuns tatsächliche große Halbachse von 30,07 AE erscheint „Realistisch“
+unverändert, unter „Schaubild“ auf rund 7,71 AE gestaucht und unter „Kompakt“ auf rund 3,90 AE
 (eigene Nachrechnung mit der Formel oben). Größenverhältnisse dagegen wachsen mit dem einfachen
 Größenfaktor, ungedämpft für alle Körper außer der Sonne: Das reale Verhältnis von Sonnen- zu
 Erdradius, rund 109,2 zu 1, schrumpft durch die zusätzliche Sonnendämpfung auf rund 38,2 zu 1 im
@@ -286,7 +286,7 @@ Kuipergürtel mischt 60 % kalte klassische Objekte (Neigungsstreuung 3°), 25 % 
   1859 oder rund 2050 kg/m³ mittlere Dichte; ein homogener Körper passt nicht zur gemessenen
   Form ([Ortiz et al. 2017](literatur:ortiz-2017)), ein differenzierter dagegen schon
   ([Dunham et al. 2019](literatur:dunham-2019)), und eine neuere Rechnung sagt für den
-  hydrostatischen Fall sogar eine von jedem Ellipsoid abweichende, „eingeschnürte" Form voraus,
+  hydrostatischen Fall sogar eine von jedem Ellipsoid abweichende, „eingeschnürte“ Form voraus,
   die Orrerys Kugelnäherung noch weiter unterläuft und erst eine künftige Bedeckung entscheiden
   könnte ([Staelen et al. 2026](literatur:staelen-2026)).
 - **Die nächste Fassung des IAU-Rotationsberichts.** Der Bericht von 2018 ist selbst schon eine

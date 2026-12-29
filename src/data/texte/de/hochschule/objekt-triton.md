@@ -46,7 +46,7 @@ allem Tritons stark wellenlängenabhängiges Reflexionsspektrum, nicht eine Mess
 Zeitreihen aus Sternbedeckungen zeigen seit 1989 einen unerwarteten Verlauf: einen Anstieg auf rund
 das Anderthalbfache bis Mitte der 1990er Jahre, gefolgt von einem Rückgang auf annähernd den
 Voyager-Wert bis 2017 und ein seitheriges Plateau bei diesem niedrigeren Wert bis 2022 (siehe
-„Atmosphäre und Magnetosphäre" und „Offene Fragen").
+„Atmosphäre und Magnetosphäre“ und „Offene Fragen“).
 
 ## Inneres
 
@@ -69,7 +69,7 @@ der Oberfläche nachgeben zu lassen ([Nimmo und Spencer 2015](literatur:nimmo-20
 schließen aus derselben Beobachtung – einer jungen, kaum verkraterten Oberfläche (siehe unten) –,
 dass irgendeine Wärmequelle bis in die geologisch jüngste Vergangenheit aktiv war, ohne dass sich
 Gezeitenwärme aus Schiefe und radiogene Wärme gegenseitig ausschließen; ein noch bestehender Ozean
-ist plausibel, aber nicht bewiesen (siehe „Offene Fragen").
+ist plausibel, aber nicht bewiesen (siehe „Offene Fragen“).
 
 ## Oberfläche
 
@@ -80,9 +80,9 @@ fast kraterlos: Modelle des Einschlagflusses im äußeren Sonnensystem setzen f�
 verkraterten Gebiete eine obere Schranke von rund 50 Millionen Jahren, für das Neptun zugewandte
 Cantaloupe-Gelände (siehe unten) von nur rund 6 Millionen Jahren; überwiegt planetozentrischer
 Einschlagsstaub statt heliozentrischer Kometen als Quelle, wäre die ganze Oberfläche sogar jünger
-als 10 Millionen Jahre – „vernachlässigbar" im Vergleich zum Alter des Sonnensystems
+als 10 Millionen Jahre – „vernachlässigbar“ im Vergleich zum Alter des Sonnensystems
 ([Schenk und Zahnle 2007](literatur:schenk-2007)). Große Teile der Südhalbkugel zeigen ein
-grubenartiges „Cantaloupe"-Gelände ohne direkte Entsprechung anderswo im Sonnensystem, dazu glatte,
+grubenartiges „Cantaloupe“-Gelände ohne direkte Entsprechung anderswo im Sonnensystem, dazu glatte,
 vermutlich kryovulkanisch überflutete Ebenen; eine neuere photogrammetrische Auswertung der
 Voyager-Bilder liefert erstmals globale Höhenmodelle für rund 40 % der Oberfläche und bestätigt
 Reliefunterschiede von mehreren Kilometern zwischen Becken und Hochländern
@@ -92,12 +92,12 @@ Reliefunterschiede von mehreren Kilometern zwischen Becken und Hochländern
 Material, die bis auf rund 8 km Höhe aufsteigen und sich dann kilometerweit mit dem Wind verwehen
 lassen ([Soderblom et al. 1990](literatur:soderblom-1990)). Zwei Deutungen stehen nebeneinander:
 Solare Erwärmung eines dünnen, halbdurchsichtigen Stickstoffeisfilms könnte darunterliegendes Gas
-verdampfen lassen, das an Schwachstellen ausbricht (ein „Festkörper-Treibhaus"-Effekt); alternativ
-könnte innere, endogene Wärme – etwa aus den im Abschnitt „Inneres" genannten Quellen – Gas an der
+verdampfen lassen, das an Schwachstellen ausbricht (ein „Festkörper-Treibhaus“-Effekt); alternativ
+könnte innere, endogene Wärme – etwa aus den im Abschnitt „Inneres“ genannten Quellen – Gas an der
 Basis der Eiskruste freisetzen. Solare Erwärmung erklärt die beobachtete Häufung der Fahnen nahe dem
 subsolaren Breitengrad ungezwungener; ein rein endogener Ursprung müsste diese Häufung durch eine
 zufällige geographische Verteilung geothermischer Anomalien erklären. Beide Mechanismen bleiben
-offen (siehe „Offene Fragen").
+offen (siehe „Offene Fragen“).
 
 ## Atmosphäre und Magnetosphäre
 
@@ -118,7 +118,7 @@ des Stickstoffeisfrostes, der nach dem Südsommer-Sonnenwendepunkt im Jahr 2000 
 Abstand von der Sonne einen fortgesetzten Druckabfall erwarten ließe – erklärt damit nicht ohne
 Weiteres, warum sich der Rückgang seit 2017 nicht fortsetzt; komplexere Wechselwirkungen zwischen
 Oberfläche und Atmosphäre, etwa eine Eis-Albedo-Rückkopplung oder lokal begrenzte
-Stickstofffrost-Bildung nahe dem Äquator, werden diskutiert (siehe „Offene Fragen").
+Stickstofffrost-Bildung nahe dem Äquator, werden diskutiert (siehe „Offene Fragen“).
 
 Triton liegt tief innerhalb Neptuns Magnetosphäre, deren stark gegen die Rotationsachse geneigtes
 und vom Zentrum versetztes Feld Triton bei jedem Umlauf unterschiedlich stark aussetzt. Wie bei den
@@ -252,7 +252,7 @@ der aus Position und Geschwindigkeit gebildeten Bahnnormale zur Epoche und klapp
 der negativen Rotationsperiode um 180°: Die Nachrechnung ergibt $21{,}394^\circ$, gerundet die im
 Datenblock gezeigten $21{,}4^\circ$ – exakt die dort bereits fachgeprüfte Librationsamplitude in der
 Breite, weil beide Größen denselben Winkel Pol–Bahnnormale messen. Dieser Wert ist **nicht** Tritons physikalische
-Schiefe: Die in „Inneres" genannte, für Gezeitenheizung entscheidende tatsächliche Schiefe wird in
+Schiefe: Die in „Inneres“ genannte, für Gezeitenheizung entscheidende tatsächliche Schiefe wird in
 der Literatur auf rund 0,7° geschätzt ([Nimmo und Spencer 2015](literatur:nimmo-2015)) – ein Wert,
 der eine mit der wandernden Bahn präzedierende Drehachse voraussetzt, wie sie der IAU-Bericht mit
 seinen periodischen Gliedern beschreibt. Orrerys fester Pol bildet diese Präzession nicht ab; der

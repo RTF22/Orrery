@@ -77,7 +77,7 @@ erzeugen ([Ćuk et al. 2020](literatur:cuk-2020); Grundlagen der Gezeitenheizung
 [Gezeiten und Roche-Grenze](thema:gezeiten)).
 
 Als Mechanismus der Wärmeabfuhr kommt zäh fließende Konvektion in der Eisschale infrage: Ist die
-Oberfläche mechanisch schwach genug, erklärt ein „sluggish-lid"-Konvektionsmodell zugleich die
+Oberfläche mechanisch schwach genug, erklärt ein „sluggish-lid“-Konvektionsmodell zugleich die
 Lage der drei Coronae, ihre konzentrischen Verformungsmuster und die aus der Krustenbiegung
 abgeschätzte Wärmestromdichte; stabile, langwellige Konvektionsmuster wie die beobachteten
 verlangen einen Gesteinskern mit weniger als der Hälfte von Mirandas eigenem Radius

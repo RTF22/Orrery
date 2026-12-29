@@ -79,7 +79,7 @@ magnesiumreichem Gestein ([McEwen et al. 1998](literatur:mcewen-1998)). New Hori
 ([Spencer et al. 2007](literatur:spencer-2007)). Die persistenteste Infrarotquelle der Oberfläche
 ist der Lavasee Loki, der über Jahrzehnte den größten Anteil von Ios beobachtetem Wärmefluss
 trägt; ein Jahrzehnt erdgebundener Infrarotmessungen fand ihn regelmäßig heller als jede andere
-Einzelquelle, mit hochtemperierten „Ausbrüchen" in rund 4 % der beobachteten Nächte
+Einzelquelle, mit hochtemperierten „Ausbrüchen“ in rund 4 % der beobachteten Nächte
 ([Veeder et al. 1994](literatur:veeder-1994)). 271 Nächte adaptiver Optik von 2013 bis 2018
 ergaben knapp 1000 Detektionen an über 75 einzelnen Hotspots, wobei besonders helle Ausbrüche
 bevorzugt auf der nachlaufenden Halbkugel auftraten
@@ -151,7 +151,7 @@ gegenseitigen Bedeckungen der Galileischen Monde stehen ebenfalls unter
 
 ## Entstehung und Entwicklung
 
-Die Galileischen Monde bildeten sich vermutlich in einer „ausgehungerten" zirkumjovianischen
+Die Galileischen Monde bildeten sich vermutlich in einer „ausgehungerten“ zirkumjovianischen
 Gasscheibe, die zu jedem Zeitpunkt nur wenig Feststoffmasse enthielt und über Millionen Jahre aus
 einströmendem Material nachgespeist wurde; dieses Bild passt am besten zu der von innen nach
 außen zunehmenden Eisfraktion der vier Monde und zu Kallistos vermutlich nur unvollständig
@@ -214,7 +214,7 @@ unter [Entstehung des Sonnensystems](thema:entstehung).
   gleich (0,043 % darüber) — beide Gegenproben bestätigen unabhängig, dass die Tafelspalte P für
   Io fehlerhaft ist, ohne den BEFUND-Kommentar in `jupiter-monde.ts` zu übernehmen. Der
   Datenblock zeigt die zweite, aus $GM$ und Masse gerechnete Zahl (`umlaufzeitTage`), gerundet auf
-  eine Nachkommastelle also ebenfalls „1,8 Tage" wie die tatsächlich simulierte Bewegung.
+  eine Nachkommastelle also ebenfalls „1,8 Tage“ wie die tatsächlich simulierte Bewegung.
 - **Perijovumsperiode:** Aus $\dot\varpi$ (27 006,7517° je Jahrhundert) folgt eine Periode von
   $360/\dot\varpi \times 100 = 1{,}33$ Jahren; weil das Vorzeichen im Datensatz positiv statt
   negativ ist, läuft das Perijovum im Modell vorwärts statt, wie die Theorie erwarten lässt,

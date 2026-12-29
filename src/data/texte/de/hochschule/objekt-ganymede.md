@@ -143,7 +143,7 @@ Umlaufzeit, sodass Ganymed Jupiter dauerhaft dieselbe Seite zeigt; Zahlen zum Mo
 
 ## Entstehung und Entwicklung
 
-Die Galileischen Monde bildeten sich vermutlich in einer „ausgehungerten" zirkumjovianischen
+Die Galileischen Monde bildeten sich vermutlich in einer „ausgehungerten“ zirkumjovianischen
 Gasscheibe, die zu jedem Zeitpunkt nur wenig Feststoffmasse enthielt und über Millionen Jahre aus
 einströmendem Material nachgespeist wurde; dieses Bild passt am besten zu der von innen nach außen
 zunehmenden Eisfraktion der vier Monde und zu [Kallistos](objekt:callisto) vermutlich nur
@@ -213,11 +213,11 @@ anderen Mond als den Erdmond ([Grasset et al. 2013](literatur:grasset-2013);
   $e = 0{,}001$ fest (`eDot` 0).
 - **Knotenperiode:** Aus `nodeDot` ($-261{,}2254^\circ$ je Jahrhundert) folgt eine Periode von
   $360/261{,}2254 \times 100 = 137{,}812$ Jahren, rückläufig; das trifft genau die „node precession
-  period" der zugrundeliegenden Elementtafel (Kopfkommentar `jupiter-monde.ts`), bestätigt also vor
+  period“ der zugrundeliegenden Elementtafel (Kopfkommentar `jupiter-monde.ts`), bestätigt also vor
   allem die Rechnung, mit der `nodeDot` selbst aus der Tafel gebildet wurde.
 - **Perijovumsperiode:** Aus $\dot\varpi$ ($265{,}8532^\circ$ je Jahrhundert) folgt eine Periode von
   $360/265{,}8532 \times 100 = 135{,}413$ Jahre; das ist deutlich länger, als der Kehrwert der
-  eigenständig geführten „periapsis precession period" der Tafel (68,301 Jahre) nahelegen würde, weil
+  eigenständig geführten „periapsis precession period“ der Tafel (68,301 Jahre) nahelegen würde, weil
   die Länge des Perijovums Knoten- und Apsidenpräzession gemeinsam trägt (Zahlen wie
   [Bahnresonanzen](thema:resonanzen)).
 - **Umlaufzeit des Datensatzes:** Aus $\dot L$ (1 837 850,666562° je Jahrhundert) folgt

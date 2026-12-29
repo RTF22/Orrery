@@ -340,7 +340,7 @@ berücksichtigt nicht hydrostatische Anteile
 - **Kein Schwerefeld:** Orrery bewegt alle Körper außer Erde und Erdmond über Bahnelemente mit
   linearen Raten ([Bahnelemente](thema:bahnelemente)), Erde und Erdmond über Reihen (VSOP87D, Meeus,
   Kap. 47); weder $GM$ noch $J_2$ gehen in die Bahnen ein. Die Masse
-  eines Körpers dient nur der Zeile „Masse" im Datenblock, der Kepler-Umlaufzeit, die der
+  eines Körpers dient nur der Zeile „Masse“ im Datenblock, der Kepler-Umlaufzeit, die der
   Datenblock aus $G\,(M + m)$ rechnet, und dem Einflussbereich der Flugkamera (Hill-Radius der
   Planeten gegen die Sonne), nicht den Bahnen. Was der Äquatorwulst an den Bahnen der Monde bewirkt (der
   Erdmond ausgenommen), steckt nur in den festen Knoten- und Apsidenraten der Datensätze, soweit

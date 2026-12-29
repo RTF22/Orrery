@@ -311,7 +311,7 @@ zusammen mit einer abgestrahlten Leistung von 14,098 W m⁻² ergab sich ein inn
 ## Im Modell
 
 - **Albedowert:** Jeder Körper außer der Sonne trägt eine geometrische Albedo, die der Datenblock
-  als „Geometrische Albedo" zeigt. Die Werte der Planeten stimmen mit den V-Band-Werten von
+  als „Geometrische Albedo“ zeigt. Die Werte der Planeten stimmen mit den V-Band-Werten von
   [Mallama et al. 2017](literatur:mallama-2017) überein, Tabelle 7; Enceladus trägt 1,0, den Wert
   des NSSDC-Faktenblatts, und liegt damit unter den neueren Messungen der Tabelle; der Mond trägt
   0,12 und Iapetus 0,275, das Mittel der Hemisphärenwerte 0,05 und 0,5 desselben Faktenblatts.
@@ -356,10 +356,10 @@ zusammen mit einer abgestrahlten Leistung von 14,098 W m⁻² ergab sich ein inn
   senkrechtem Licht, ohne Fresnel-Faktor und Füllung, den linearen Wert 1 erreicht. Jedes Ziel
   erscheint damit gleich hell, wie weit es auch von der Sonne steht, obwohl Neptun am 17. September
   2026 nur 1/883 der Bestrahlung der Erde erhält. Für die übrigen Körper im Bild zählt die
-  Bestrahlung $E$ relativ zu 1 AE mit dem Standardwert 0,7 des Reglers „Distanzausgleich" nur als
-  $E^{1 - 0{,}7} = E^{0{,}3}$, und in der Standarddarstellung „Schaubild" gilt der gestauchte
+  Bestrahlung $E$ relativ zu 1 AE mit dem Standardwert 0,7 des Reglers „Distanzausgleich“ nur als
+  $E^{1 - 0{,}7} = E^{0{,}3}$, und in der Standarddarstellung „Schaubild“ gilt der gestauchte
   Abstand $r_\mathrm{d} = r^{0{,}6}$, beide in AE. Steht die Erde im Ziel, erscheint Neptun mit
-  0,295 ihres Tagniveaus statt mit 0,00113, also 261-mal zu hell, in der Darstellung „Realistisch"
+  0,295 ihres Tagniveaus statt mit 0,00113, also 261-mal zu hell, in der Darstellung „Realistisch“
   115-mal.
 - **Tonwertkurve:** Die Bildwerte durchlaufen die ACES-Kurve von three.js und die sRGB-Kodierung.
   Der lineare Wert 1 landet bei 226 von 255, mit der Füllung, also 1,12, bei 230. Am subsolaren

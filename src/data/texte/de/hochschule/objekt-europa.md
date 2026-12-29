@@ -142,7 +142,7 @@ als Io, im Mittel geringfügig nach außen
 
 ## Entstehung und Entwicklung
 
-Wie die übrigen Galileischen Monde bildete sich Europa vermutlich in einer „ausgehungerten"
+Wie die übrigen Galileischen Monde bildete sich Europa vermutlich in einer „ausgehungerten“
 zirkumjovianischen Gasscheibe, die zu jedem Zeitpunkt nur wenig Feststoffmasse enthielt und über
 Millionen Jahre aus einströmendem Material nachgespeist wurde; dieses Bild passt am besten zu der
 von innen nach außen zunehmenden Eisfraktion der vier Monde und zu Kallistos vermutlich nur
@@ -216,7 +216,7 @@ dorthin charakterisieren, mit Europa als einem ihrer Ziele
   [Ershkov und Leshchenko 2021](literatur:ershkov-2021)).
 - **Knotenperiode:** Aus `nodeDot` ($-1191{,}9740^\circ$ je Jahrhundert) folgt eine Periode von
   $360/1191{,}974 \times 100 = 30{,}202$ Jahren, rückläufig; das trifft genau die „node precession
-  period" der zugrundeliegenden Elementtafel (Kopfkommentar `jupiter-monde.ts`), bestätigt also vor
+  period“ der zugrundeliegenden Elementtafel (Kopfkommentar `jupiter-monde.ts`), bestätigt also vor
   allem die Rechnung, mit der `nodeDot` selbst aus der Tafel gebildet wurde. Eine von dieser Tafel
   unabhängige, frei zugängliche Literaturquelle mit demselben Zahlenwert ließ sich in dieser Sitzung
   nicht öffnen; die Größenordnung (einige Jahrzehnte, deutlich kürzer als Ganymeds rund 137,8 und

@@ -15,7 +15,7 @@ Grad und Ordnung 180 in ausgewählten Äquatorregionen. Verglichen mit der gleic
 Topographie korrelieren Schwerefeld und Höhenrelief bis zu kurzen Wellenlängen stark – die Grundlage
 aller späteren Modelle zur Stützung von Venus' Hochländern wie Ishtar Terra und Aphrodite Terra
 ([Konopliv et al. 1999](literatur:konopliv-1999)); wie diese Stützung genau aussieht, hängt eng mit
-der im Abschnitt „Inneres" behandelten fehlenden Plattentektonik zusammen.
+der im Abschnitt „Inneres“ behandelten fehlenden Plattentektonik zusammen.
 
 Radarmessungen von der Erde aus über 15 Jahre (2006 bis 2020) bestimmten Venus' Rotation so genau wie
 nie zuvor: Der mittlere siderische Tag dauert $243{,}0226 \pm 0{,}0013$ Erdtage, rückläufig, die
@@ -27,7 +27,7 @@ Rotationsperiode selbst um 61 ppm schwankt, im Mittel rund 20 Minuten, mit einer
 tageszeitlichen oder halbtägigen Periodizität; damit müssten mindestens etwa 4 % des
 Drehimpulses der Atmosphäre auf den festen Körper übergehen und wieder zurück
 ([Margot et al. 2021](literatur:margot-2021)) – ein erster Beleg dafür, dass feste und
-atmosphärische Gezeiten Venus' Rotation gemeinsam bestimmen (siehe „Bahn, Rotation und Dynamik" und
+atmosphärische Gezeiten Venus' Rotation gemeinsam bestimmen (siehe „Bahn, Rotation und Dynamik“ und
 [Gebundene Rotation](thema:gebundene-rotation)).
 
 | Größe | Wert | Unsicherheit | Bestimmung | Beleg |
@@ -41,7 +41,7 @@ atmosphärische Gezeiten Venus' Rotation gemeinsam bestimmen (siehe „Bahn, Rot
 | $C/(MR^2)$ | $0{,}337$ | $0{,}024$ | Radar-Präzessionsrate | [Margot et al. 2021](literatur:margot-2021) |
 
 Mit Masse und Volumenmittelradius folgt eine mittlere Dichte von $5243\,\mathrm{kg\,m^{-3}}$, nur
-wenig unter der Erddichte – ein zentraler Baustein der „Zwillings"-Analogie, den die Innenstruktur
+wenig unter der Erddichte – ein zentraler Baustein der „Zwillings“-Analogie, den die Innenstruktur
 im nächsten Abschnitt relativiert.
 
 ## Inneres
@@ -151,7 +151,7 @@ und weiterer Spektren fand dagegen keinen belastbaren Nachweis: Die fragliche Ab
 so nah an einer Linie von Schwefeldioxid, einem in den Wolken häufigen Gas mit bekannt schwankender
 Konzentration, dass schon rund 100 ppb Schwefeldioxid das beobachtete Signal ohne jedes Phosphin
 erklären könnten ([Villanueva et al. 2021](literatur:villanueva-2021)); ob in Venus' Wolken
-tatsächlich Phosphin vorkommt, ist damit weiterhin offen (siehe „Offene Fragen").
+tatsächlich Phosphin vorkommt, ist damit weiterhin offen (siehe „Offene Fragen“).
 
 Venus besitzt kein eigenes globales Magnetfeld – Messungen begrenzen ein etwaiges Dipolmoment auf
 rund ein Hunderttausendstel des irdischen. Der Wind der [Sonne](objekt:sun) formt trotzdem eine
@@ -217,7 +217,7 @@ Nachtseite, weil Wasserdampf das einfallende Licht auf der Tagseite stark absorb
 heizen die Oberfläche so stark auf, dass Wasser selbst bei nur 0,95-facher irdischer Einstrahlung
 nirgends kondensiert – Venus hätte demnach nie Ozeane besessen
 ([Turbet et al. 2021](literatur:turbet-2021)). Beide Rechnungen sind in sich konsistent; welche der
-zugrunde liegenden Wolkenannahmen die Vergangenheit besser trifft, ist offen (siehe „Offene Fragen").
+zugrunde liegenden Wolkenannahmen die Vergangenheit besser trifft, ist offen (siehe „Offene Fragen“).
 
 Wie sich Venus' auffällige, langsame und rückläufige Rotation über die Zeit entwickelt hat, hängt eng
 mit der im vorigen Abschnitt beschriebenen chaotischen Bahndynamik zusammen

@@ -55,7 +55,7 @@ Eishülle löst den Widerspruch auf, da ein solcher Körper trotz der gemessenen
 Jacobi-Form abweichenden Gestalt im Gleichgewicht sein kann
 ([Dunham et al. 2019](literatur:dunham-2019); siehe Inneres). Eine neuere Gleichgewichtsrechnung
 findet dagegen, dass die zum Bedeckungsbefund passendsten hydrostatischen Modelle nahe kritischer
-Rotation liegen und eine „eingeschnürte", bis zu $110\,\mathrm{km}$ von jedem Ellipsoid abweichende
+Rotation liegen und eine „eingeschnürte“, bis zu $110\,\mathrm{km}$ von jedem Ellipsoid abweichende
 Form annehmen, die bisherige Bedeckungen und Lichtkurven nicht von einem einfachen Ellipsoid
 unterscheiden konnten; erst die für den 4. Mai 2026 vorhergesagte nächste Bedeckung könnte das
 klären ([Staelen et al. 2026](literatur:staelen-2026)) — mit Stand September 2026 liegt dazu noch
@@ -158,7 +158,7 @@ Milliarde Jahren — die Familie gilt damit als vermutlich primordial, also fast
 Sonnensystem selbst ([Ragozzine und Brown 2007](literatur:ragozzine-2007)). Über den genauen
 Bildungsmechanismus gibt es zwei konkurrierende Modelle. Nach dem einen entstanden Familie und
 schnelle Rotation in ein und demselben schrägen Einschlag: Hydrodynamische Simulationen eines
-solchen „graze-and-merge"-Ereignisses reproduzieren sowohl die beobachtete Geschwindigkeitsstreuung
+solchen „graze-and-merge“-Ereignisses reproduzieren sowohl die beobachtete Geschwindigkeitsstreuung
 der Familie als auch die extreme Rotation des verbliebenen Hauptkörpers
 ([Leinhardt et al. 2010](literatur:leinhardt-2010)). Nach dem anderen entstand die Familie erst in
 einem zweiten Schritt: Der ursprüngliche Einschlag formte zunächst nur Haumea und einen einzigen
@@ -175,7 +175,7 @@ vereinbart.
 ## Offene Fragen
 
 - **Wie genau entstanden Familie, Ring, Monde und schnelle Rotation — in einem einzigen
-  „graze-and-merge"-Einschlag oder in einer zweiten, unabhängigen Kollision auf einem aus dem
+  „graze-and-merge“-Einschlag oder in einer zweiten, unabhängigen Kollision auf einem aus dem
   Ur-Einschlag entstandenen Mond?** Beide Mechanismen sind mit der gemessenen
   Geschwindigkeitsstreuung der Familie vereinbar ([Leinhardt et al. 2010](literatur:leinhardt-2010);
   [Schlichting und Sari 2009](literatur:schlichting-2009)), sagen aber unterschiedliche
@@ -185,7 +185,7 @@ vereinbart.
   2050 kg/m³ (Herleitung); ein homogener Körper passt nicht zur gemessenen Form
   ([Ortiz et al. 2017](literatur:ortiz-2017)), ein differenzierter dagegen schon
   ([Dunham et al. 2019](literatur:dunham-2019)), und eine neuere Rechnung sagt für den hydrostatischen
-  Fall sogar eine von jedem Ellipsoid abweichende, „eingeschnürte" Form voraus, die erst eine
+  Fall sogar eine von jedem Ellipsoid abweichende, „eingeschnürte“ Form voraus, die erst eine
   künftige Bedeckung entscheiden könnte ([Staelen et al. 2026](literatur:staelen-2026)).
 - **Woher stammt Haumeas Ring, und wie ist er außerhalb oder innerhalb der Roche-Grenze stabil?**
   Die allgemeine Frage nach Ursprung und Stabilität derartiger Ringe bei kleinen Körpern ist auch für
@@ -199,7 +199,7 @@ vereinbart.
 ## Im Modell
 
 - **Kugel statt Dreiachsenellipsoid:** Orrery zeigt Haumea als Kugel mit `radiusKm` $774{,}1$, dem
-  geometrischen Mittel der im Datensatz als „neuer" geführten Halbachsen $1061 \times 844 \times
+  geometrischen Mittel der im Datensatz als „neuer“ geführten Halbachsen $1061 \times 844 \times
   518\,\mathrm{km}$ — die tatsächliche Quelle dieser Halbachsen nennt für die kürzeste Achse jedoch
   $514\,\mathrm{km}$, nicht $518\,\mathrm{km}$
   ([Proudfoot et al. 2026a](literatur:proudfoot-2026a); Befund am Datensatz). Mit dem literaturtreuen
@@ -212,7 +212,7 @@ vereinbart.
   Weder Ring noch Monde noch der dunkle rote Fleck sind Teil des Modells; alle drei erscheinen
   allenfalls als Teil der statischen Textur (`textures/haumea/albedo-1024.ktx2`, Quelle
   `assets-quellen/texturen/haumea/albedo.jpg`, eine stilisierte, an Farbe und Albedo angenäherte
-  „fictional"-Darstellung von Solar System Scope, `ASSETS.md`), nicht als eigenes physikalisches
+  „fictional“-Darstellung von Solar System Scope, `ASSETS.md`), nicht als eigenes physikalisches
   Element.
 - **Masse und Dichte:** `massKg` $3{,}952 \times 10^{21}$ folgt
   [Proudfoot et al. 2024](literatur:proudfoot-2024); zusammen mit der Kugel ergibt sich eine

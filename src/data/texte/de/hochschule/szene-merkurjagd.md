@@ -25,9 +25,9 @@ Bei 50° senkrechtem Bildwinkel misst Merkur an den Basiswerten (Elevation 10°,
 $12{,}3^\circ$ — in allen drei Maßstabsstufen identisch, weil Radius und Abstand gleich mit
 `sizeScale` skalieren; über die volle Streuung (Elevation 5° bis 30°, Faktor 0,8 bis 1,6, ein Jahr
 lang abgetastet) reicht das von $6{,}8^\circ$ bis $16{,}1^\circ$. Die Sonne hängt dagegen am
-Maßstabs-Preset: In der Voreinstellung „Schaubild" misst sie zu Szenenbeginn $14{,}9^\circ$ und
+Maßstabs-Preset: In der Voreinstellung „Schaubild“ misst sie zu Szenenbeginn $14{,}9^\circ$ und
 wächst binnen der 30 Sekunden auf $18{,}3^\circ$, weil Merkurs komprimierter Sonnenabstand in
-dieser Bahnphase sinkt; in „Realistisch" sind es nur $1{,}2^\circ$, in „Kompakt" $29{,}5^\circ$.
+dieser Bahnphase sinkt; in „Realistisch“ sind es nur $1{,}2^\circ$, in „Kompakt“ $29{,}5^\circ$.
 
 Die Bahngeschwindigkeit selbst zeigt sich nicht unmittelbar: Die Kamera zentriert Merkur
 unabhängig von seinem Tempo, nur die Richtung hinter ihm dreht sich mit dem wahren

@@ -3,7 +3,7 @@
 Dione ist mit 561,3 km Radius der viertgrößte der sieben großen Saturnmonde und, mit rund
 1,48 g cm⁻³ deutlich dichter als Wassereis, einer der gesteinsreicheren unter ihnen. Auf ihrer
 der Bahnbewegung entgegengesetzten Hemisphäre ziehen sich helle, netzartige Streifen über
-dunkleres Gelände – das „wispy terrain", das Voyager 1 1980 noch für Frostablagerungen hielt
+dunkleres Gelände – das „wispy terrain“, das Voyager 1 1980 noch für Frostablagerungen hielt
 ([Smith et al. 1981](literatur:smith-1981)), Cassini aber ab 2004 als hunderte Meter hohe
 Eisklippen tektonischer Bruchzonen zeigte ([Stephan et al. 2010](literatur:stephan-2010)). Mit
 [Enceladus](objekt:enceladus) steht Dione in einer 2:1-Bahnresonanz, die dessen Exzentrizität
@@ -59,7 +59,7 @@ passenden Modelle zu dicken Eisschalen und geringen Ozeandicken neigen
 ([Zannoni et al. 2020](literatur:zannoni-2020)).
 
 Unabhängig davon, allein aus Form und Topografie unter der Annahme minimaler Spannung
-(„minimum stress isostasy"), findet eine Studie zu Diones und Enceladus' Eisschalen, Dione
+(„minimum stress isostasy“), findet eine Studie zu Diones und Enceladus' Eisschalen, Dione
 befinde sich in einem ähnlichen Zustand minimaler Spannung wie das resonante Enceladus: Ihr
 Schwerefeld und ihre Form lassen sich mit einer $99 \pm 23\,\mathrm{km}$ dicken Eisschale über
 einem $65 \pm 30\,\mathrm{km}$ tiefen globalen Ozean erklären – nach Einschätzung der Autoren
@@ -77,7 +77,7 @@ offen (siehe Offene Fragen); mehr zum Trägheitsmomentfaktor bei Monden allgemei
 
 ## Oberfläche
 
-Diones auffälligstes Merkmal ist das „wispy terrain" auf der der Bahnbewegung
+Diones auffälligstes Merkmal ist das „wispy terrain“ auf der der Bahnbewegung
 entgegengesetzten (hinteren) Hemisphäre: helle, netzartige Streifen über dunklerem Untergrund,
 die Voyager 1 1980 noch für Ablagerungen von Frost oder kryovulkanischer Asche hielt
 ([Smith et al. 1981](literatur:smith-1981)). Cassinis Vorbeiflug vom Dezember 2004 widerlegte
@@ -86,7 +86,7 @@ Bruchzonen (Chasmata), an denen dunkleres Oberflächenmaterial abgetragen ist un
 liegendes, spektral reines Wassereis freiliegt ([Stephan et al. 2010](literatur:stephan-2010)).
 Eine globale Kraterkartierung zeigt daneben ein auf den ersten Blick unerwartetes Muster: Die
 alte, dicht verkraterte Landschaft konzentriert sich auf derselben hinteren Hemisphäre wie das
-tektonisch jüngere „wispy terrain", während die vordere Hemisphäre überwiegend glattere, an
+tektonisch jüngere „wispy terrain“, während die vordere Hemisphäre überwiegend glattere, an
 Kratern ärmere Ebenen zeigt – umgekehrt zu der naiven Erwartung, dass ein gebunden rotierender
 Mond auf seiner vorlaufenden Seite mehr Einschläge sammeln sollte, weil sie der Bahnbewegung
 zugewandt ist ([Kirchoff und Schenk 2015](literatur:kirchoff-2015)). Als eine mögliche
@@ -130,7 +130,7 @@ schwach, um in Dione selbst nennenswerte Gezeitenheizung anzutreiben.
 Wie die übrigen mittelgroßen Saturnmonde bildete sich Dione vermutlich aus der Saturn-Scheibe
 kurz nach dem Planeten selbst ([gleich wie bei Mimas beschrieben](objekt:mimas); Einordnung
 neben den übrigen Ursprungshypothesen unter [Entstehung des Sonnensystems](thema:entstehung)).
-Die Kraterkarte zeigt eine über weite Teile alte, aber örtlich – vor allem im „wispy terrain" –
+Die Kraterkarte zeigt eine über weite Teile alte, aber örtlich – vor allem im „wispy terrain“ –
 erheblich jüngere Oberfläche, die auf anhaltende, wenn auch schwächere geologische Aktivität
 als bei Enceladus schließen lässt ([Kirchoff und Schenk 2015](literatur:kirchoff-2015)). Dass
 Dione trotz derselben Resonanzfamilie so viel weniger aktiv wirkt als Enceladus, passt zum oben
@@ -146,7 +146,7 @@ dynamischen Gleichgewicht zu bleiben.
   flüssiger Ozean identifizieren ließe ([Zannoni et al. 2020](literatur:zannoni-2020)); die
   unabhängige Formanalyse käme zum selben Bild, aber die dafür erwartete Libration liegt unter
   Cassinis Nachweisgrenze ([Beuthe et al. 2016](literatur:beuthe-2016)).
-- **Wie alt sind die Eisklippen des „wispy terrain", und wodurch entstanden sie genau?** Die
+- **Wie alt sind die Eisklippen des „wispy terrain“, und wodurch entstanden sie genau?** Die
   Kraterkarte datiert Teile der Region deutlich jünger als die übrige, alte Oberfläche, ohne
   den genauen Bildungsmechanismus der Bruchzonen selbst festzulegen
   ([Kirchoff und Schenk 2015](literatur:kirchoff-2015); [Stephan et al. 2010](literatur:stephan-2010)).
@@ -203,7 +203,7 @@ dynamischen Gleichgewicht zu bleiben.
   mit dem Katalogradius $561{,}3\,\mathrm{km}$ eine Dichte von $1485{,}0\,\mathrm{kg\,m^{-3}}$
   (Nachrechnung am Code) – rund 0,5 % über der oben tabellierten, direkt an der Bahnverfolgung
   gemessenen JPL-Dichte $1478{,}1\,\mathrm{kg\,m^{-3}}$; denselben Katalogwert nennt
-  `objekt-tethys.md` für Dione mit „1485 kg/m³". Dieselbe Masse ergibt mal $G$ nach CODATA 2018
+  `objekt-tethys.md` für Dione mit „1485 kg/m³“. Dieselbe Masse ergibt mal $G$ nach CODATA 2018
   ein $GM$ von $73{,}4173\,\mathrm{km^3\,s^{-2}}$, rund 4120 ppm (0,41 %) über dem an der
   Bahnverfolgung gemessenen Wert der obigen Tabelle – deutlich weniger als bei Mimas (1,04 %),
   mehr als bei Tethys (0,08 %) oder Enceladus (−0,03 %). Weitere Vereinfachungen:

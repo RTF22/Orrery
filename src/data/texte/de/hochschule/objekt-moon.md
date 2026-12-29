@@ -389,12 +389,12 @@ erklärt auch, warum es weniger große Becken gibt als erwartet
   Achse läuft mit dem Knoten um, die Breite schwankt bei Horizons stets um ±6,86°; gegen sie
   weicht die Breite im Modell wegen des festen Pols um bis zu 3,1° ab (quadratisches Mittel
   1,5°). Die Achsneigung des Datenblocks, 6,7°, ist der Wert zur Epoche.
-- **Maßstab:** Der Mondabstand wächst mit dem Größenfaktor wie die Radien: in „Schaubild" 50-fach,
-  beim mittleren Abstand der Ellipse auf 19,2 Millionen km, in „Kompakt" 200-fach auf
+- **Maßstab:** Der Mondabstand wächst mit dem Größenfaktor wie die Radien: in „Schaubild“ 50-fach,
+  beim mittleren Abstand der Ellipse auf 19,2 Millionen km, in „Kompakt“ 200-fach auf
   76,9 Millionen km; das Verhältnis von Abstand und Erdradius bleibt dabei gleich, im Mittel der
   Ellipse 60,3. Das Punktlicht sitzt in der dargestellten Sonne. Vom 19. September 2026 an
   weicht die Lichtrichtung am dargestellten Mond innerhalb eines Monats um bis zu 7,6° in
-  „Schaubild" und 32,6° in „Kompakt" von der wahren ab, die Phase entsprechend; die Schatten für
+  „Schaubild“ und 32,6° in „Kompakt“ von der wahren ab, die Phase entsprechend; die Schatten für
   Finsternisse rechnen mit der wahren Richtung.
 - **Albedo:** Der Datensatz führt die geometrische Albedo 0,12 des Faktenblatts; die Mondkarte wird
   mit 0,384 skaliert. Das Material ergibt eine geometrische Albedo von $0{,}640\,p = 0{,}077$ und eine

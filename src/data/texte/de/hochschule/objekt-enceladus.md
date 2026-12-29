@@ -80,7 +80,7 @@ Monden allgemein siehe [Innerer Aufbau](thema:innerer-aufbau).
 
 ## Oberfläche
 
-Am Südpol liegen vier parallele Bruchzonen – die „Tigerstreifen" –, aus denen Fontänen aus
+Am Südpol liegen vier parallele Bruchzonen – die „Tigerstreifen“ –, aus denen Fontänen aus
 Wasserdampf und Eisteilchen mit rund 400 m/s hunderte Kilometer hoch schießen; ihre erste
 Entdeckung gelang Cassinis Kamera 2005 ([Porco et al. 2006](literatur:porco-2006)). Eine thermische
 Kartierung derselben Region mit dem Infrarotspektrometer CIRS ergab gleichzeitig einen Wärmefluss
@@ -233,7 +233,7 @@ Saturnsystem.
   im Modell ganz.
 - **Gedämpfte Helligkeit, Ursache gefunden:** Der Kommentar zur Szene
   [Enceladus im hellen Glanz](szene:enceladus-hell) in `scenes.ts` vermerkt eine „insgesamt
-  gedämpfte Helligkeit" der Saturnmonde, ohne die Ursache zu benennen. Sie liegt nicht an Textur
+  gedämpfte Helligkeit“ der Saturnmonde, ohne die Ursache zu benennen. Sie liegt nicht an Textur
   oder Beleuchtungsrichtung, sondern am Streumodell selbst: Lambertsche Streuung mal $1 - F$
   (Fresnel-Faktor) erreicht am Modell, ohne Glanz und Fülllicht nachgerechnet, nur die geometrische
   Albedo $0{,}640\,p$ statt $p$ – für Enceladus mit $p = 1{,}0$ also 0,64 statt 1,0 (siehe oben);

@@ -19,7 +19,7 @@ Länge 79,5275°, der Knoten 90° weiter (169,5275°, hier an der eigenen Kamera
 Beim nominellen Abstand (2 Radien, 116 464 km) liegt der Bezugspunkt der Bahn im äußeren Teil des
 B-Rings (91 975–117 570 km, [Ringe](thema:ringe)), 1106 km vor dessen Außenkante.
 
-Der Kommentar im Quellcode behauptet, die seitliche Bewegung drifte „zunehmend" aus der um 28,05°
+Der Kommentar im Quellcode behauptet, die seitliche Bewegung drifte „zunehmend“ aus der um 28,05°
 gegen die Ekliptik geneigten Ringebene heraus – eine Nachrechnung zeigt stattdessen eine über die
 ganze Fahrt **konstante** Rate von 7303 km/s (das Vierfache des Radius mal Sinus der 28,05°-Neigung,
 geteilt durch die 30 Sekunden Szenendauer): Die Kamera startet rund 1,8 Saturnradien unterhalb der

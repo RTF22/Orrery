@@ -2,7 +2,7 @@
 
 Mimas ist der innerste und mit 198,5 km Radius kleinste der sieben großen Saturnmonde: ein alter,
 dicht verkraterter Eiskörper, dessen Herschel-Krater rund ein Drittel von Mimas' eigenem
-Durchmesser misst und ihm den Beinamen „Todesstern" eingetragen hat. Cassini-Bilder zeigen an
+Durchmesser misst und ihm den Beinamen „Todesstern“ eingetragen hat. Cassini-Bilder zeigen an
 Mimas eine Librationsschwingung, die doppelt so groß ist wie für einen vollständig gefrorenen,
 hydrostatischen Körper erwartet – ein Befund, der Mimas seit 2014 zwischen einem stark unförmigen
 Gesteinskern und einem eigenen, jungen Ozean schwanken lässt. Dieser Text stellt Kenngrößen und
@@ -55,7 +55,7 @@ Träfe das zu, stünde Mimas' Ozean erst am Anfang seiner Entwicklung.
 
 Warum Enceladus mit seinem Ozean geologisch aktiv ist, Mimas bei angenommen gleicher innerer
 Struktur mit rund vierzigmal stärkerer Gezeitendissipation pro Masseneinheit aber praktisch
-inaktiv erscheint – das „Mimas-Paradox" –, bleibt offen: Vorschläge reichen von einem chemischen
+inaktiv erscheint – das „Mimas-Paradox“ –, bleibt offen: Vorschläge reichen von einem chemischen
 Auslöser der Kernhydratation, den nur Enceladus' höherer Gesteinsanteil liefert, bis zu einem
 schlicht jüngeren Mimas, dessen Ozean noch nicht lange genug bestand, um die Oberfläche
 umzugestalten ([Ćuk et al. 2024](literatur:cuk-2024)). Mehr zu Kern und Trägheitsmomentfaktor bei
@@ -69,7 +69,7 @@ Kraterwanne, die rund 11 km unter dem umgebenden Terrain liegt
 ([Blanco-Rojas und Sori 2025](literatur:blanco-rojas-2025), nach Moore et al. 2004). Voyager 1
 entdeckte den Krater beim Saturn-Vorbeiflug im November 1980
 ([Smith et al. 1981](literatur:smith-1981)); die seither verbreitete Ähnlichkeit mit der fiktiven
-Raumstation aus einer bekannten Science-Fiction-Filmreihe prägte Mimas' Beinamen „Todesstern". Ein
+Raumstation aus einer bekannten Science-Fiction-Filmreihe prägte Mimas' Beinamen „Todesstern“. Ein
 Einschlag dieser Größe hätte den Mond beinahe auseinandergerissen (siehe Offene Fragen);
 Simulationen der Einschlagsmechanik finden eine mit Herschels Form verträgliche Lösung nur, wenn
 die Eisschale an der Basis bereits nahe am Schmelzpunkt lag – entweder als deutlich dickere Schicht
@@ -79,7 +79,7 @@ bei einer insgesamt gefrorenen Eisschale mit warmer Basis
 
 Abseits von Herschel zeigt Mimas eine alte, dicht mit kleineren Kratern übersäte Landschaft, wie
 sie für die inneren Saturnmonde typisch ist. Eine V-förmige Temperaturanomalie auf der führenden
-Halbkugel, um 0° Breite und 180° Länge zentriert und wegen ihrer Form „Pac-Man" genannt, fällt
+Halbkugel, um 0° Breite und 180° Länge zentriert und wegen ihrer Form „Pac-Man“ genannt, fällt
 nachts um bis zu 15 K wärmer und tagsüber kühler aus als ihre Umgebung – ein Hinweis auf deutlich
 höhere thermische Trägheit
 ($66 \pm 23$ gegenüber unter $16\,\mathrm{J}\,\mathrm{m}^{-2}\,\mathrm{K}^{-1}\,\mathrm{s}^{-1/2}$)
@@ -91,7 +91,7 @@ hochenergetische Elektronen aus Saturns Magnetosphäre, die bevorzugt die Vorder
 
 Mimas trägt keine eigene Atmosphäre; seine geringe Masse und die niedrige Oberflächentemperatur
 lassen keine gebundene Gashülle zu. Der Mond liegt tief innerhalb von Saturns Magnetosphäre und
-E-Ring, wo geladene Teilchen seine Oberfläche fortlaufend bestrahlen – die „Pac-Man"-Anomalie ist
+E-Ring, wo geladene Teilchen seine Oberfläche fortlaufend bestrahlen – die „Pac-Man“-Anomalie ist
 die deutlichste sichtbare Spur dieser Wechselwirkung
 ([Howett et al. 2011a](literatur:howett-2011a); siehe Oberfläche). Anders als der aktive
 [Enceladus](objekt:enceladus) speist Mimas kein eigenes Ringmaterial; sein Beitrag zum System
@@ -154,7 +154,7 @@ Einschlagszeitpunkt wärmer als heute, unabhängig davon, wie alt der Mond insge
   Eisschale, deren Basis bereits nahe am Schmelzpunkt lag; beide Fälle setzen ein wärmeres Inneres
   zur Einschlagszeit voraus, welcher davon zutrifft, bleibt offen
   ([Denton und Rhoden 2022](literatur:denton-2022); [Denton und Rhoden 2025](literatur:denton-2025)).
-- **Ursache und Alter der „Pac-Man"-Temperaturanomalie.** Die Zuordnung zu hochenergetischer
+- **Ursache und Alter der „Pac-Man“-Temperaturanomalie.** Die Zuordnung zu hochenergetischer
   Elektronenbestrahlung erklärt die Lage auf der Vorderseite, nicht aber, warum die Grenze so
   scharf ausfällt oder wie lange sich das Muster schon einstellt
   ([Howett et al. 2011a](literatur:howett-2011a)).

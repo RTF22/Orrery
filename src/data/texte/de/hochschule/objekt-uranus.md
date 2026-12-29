@@ -55,7 +55,7 @@ die Differenz von rund $600\,\mathrm{km^3\,s^{-2}}$ entspricht ungefähr der Sum
 Gravitationsparameter der fünf großen Monde. Äquator- und Polradius weichen wegen der Rotation um
 $0{,}02293$ vom volumengleichen Mittel ab ([NSSDC Uranus Fact Sheet](quelle:nssdc-uranus)); der
 Äquatorradius liegt damit rund 0,8 % über dem Volumenmittelradius, den der Datensatz als `radiusKm`
-führt (siehe „Im Modell"). Uranus hat wie [Neptun](objekt:neptune) keine feste Oberfläche, an der sich
+führt (siehe „Im Modell“). Uranus hat wie [Neptun](objekt:neptune) keine feste Oberfläche, an der sich
 eine Rotationsperiode ablesen ließe; anders als bei [Saturn](objekt:saturn), wo vier unabhängige
 Verfahren um bis zu 13 Minuten auseinanderliegen, existiert für Uranus bislang nur die aus dem
 Magnetfeld gewonnene Periode.
@@ -64,14 +64,14 @@ $17{,}24 \pm 0{,}01\,\mathrm{h}$ ([Desch et al. 1986](literatur:desch-1986)); ei
 Auswertung von Hubble-Ultraviolettbildern der Aurorae aus den Jahren 2011 bis 2022 verfolgte stattdessen die Rotation der
 Polarlichtflecken und ergab $17{,}247864 \pm 0{,}000010\,\mathrm{h}$ – rund 28 s je Umdrehung länger,
 aber mit tausendfach kleinerer Unsicherheit ([Lamy et al. 2025](literatur:lamy-2025)); Einzelheiten
-zum Modellwert und zur daraus folgenden Phasenabweichung stehen unter „Im Modell". Die geometrische
+zum Modellwert und zur daraus folgenden Phasenabweichung stehen unter „Im Modell“. Die geometrische
 Albedo im V-Band ist mit den anderen Riesenplaneten vergleichbar
 ([Mallama et al. 2017](literatur:mallama-2017); [Albedo und Helligkeit](thema:photometrie)); die
 bolometrische Bond-Albedo dagegen wurde erst 2025 aus einem Modell neu bestimmt, das erstmals
 Beobachtungen vom Ultravioletten bis ins nahe Infrarot gemeinsam anpasst
 ([Irwin et al. 2025](literatur:irwin-2025)) und dabei höher ausfiel als der ältere, aus
 Voyager-Infrarotdaten gewonnene Wert $0{,}300 \pm 0{,}049$
-([Pearl et al. 1990](literatur:pearl-1990)) – mehr dazu unter „Offene Fragen".
+([Pearl et al. 1990](literatur:pearl-1990)) – mehr dazu unter „Offene Fragen“.
 
 ## Inneres
 
@@ -97,7 +97,7 @@ Studie zu den Grenzen der Präzisionsgravimetrie die Entartung zwischen Drei-Sch
 Übergangsmodellen kaum auflösen, obwohl sie hochgeordnete Momente wie $J_6$ und $J_8$ erstmals
 zugänglich machte
 ([Movshovitz und Fortney 2022](literatur:movshovitz-2022)) – ein zentrales Argument für die
-Empfehlung einer eigenen Orbitermission (siehe „Entstehung und Entwicklung").
+Empfehlung einer eigenen Orbitermission (siehe „Entstehung und Entwicklung“).
 
 Eine mögliche Erklärung für das ungewöhnliche Magnetfeld liegt im Wasser selbst: Schockkompressions-
 Experimente ergaben 2018 einen Schmelzpunkt von rund $5000\,\mathrm{K}$ bei $200\,\mathrm{GPa}$ – rund
@@ -112,9 +112,9 @@ Mantel metallisch sein müsste. Numerische Dynamomodelle zeigen, dass ein Dynamo
 konvektierende, elektrisch leitfähige Schale um einen stabil geschichteten, nicht konvektierenden
 Kernbereich beschränkt ist, Felder erzeugt, die – anders als ein reiner Dipol – stark nicht-dipolar und
 nicht achsensymmetrisch ausfallen, wie sie Voyager 2 tatsächlich maß
-([Stanley und Bloxham 2004](literatur:stanley-2004); siehe „Atmosphäre und Magnetosphäre"). Wie tief
+([Stanley und Bloxham 2004](literatur:stanley-2004); siehe „Atmosphäre und Magnetosphäre“). Wie tief
 diese leitfähige Schale reicht und welchen Anteil Gestein und Eis am Gesamtaufbau haben, bleibt offen
-(siehe „Offene Fragen").
+(siehe „Offene Fragen“).
 
 ## Atmosphäre und Magnetosphäre
 
@@ -146,7 +146,7 @@ Magnetosphäre dadurch auf einen Bruchteil ihres üblichen Volumens zusammengedr
 den unabhängige Sonnenwindmodelle nur in etwa 4 % der Zeit erwarten
 ([Jasinski et al. 2024](literatur:jasinski-2024)) – seitdem ist offen, wie stark das bisherige Bild der
 Uranus-Magnetosphäre von diesem einzigen, möglicherweise untypischen Vorbeiflug geprägt ist (siehe
-„Offene Fragen").
+„Offene Fragen“).
 
 ## Bahn, Rotation und Dynamik
 
@@ -164,7 +164,7 @@ zusammen rund 44,5 statt der bei gleichmäßiger Aufteilung erwarteten 42 Jahre 
 Sonnenwenden. Die Tagundnachtgleiche und die Nordsommer-Sonnenwende sind unabhängig veröffentlicht
 bestätigt; die beiden Sonnenwenden ergeben sich außerdem als Extrema des
 Winkels zwischen Bahnrichtung und Pol aus den Bahnelementen und dem Pol des Datensatzes (eigene
-Rechnung, Einzelheiten unter „Im Modell") und decken sich mit unabhängig veröffentlichten Terminen.
+Rechnung, Einzelheiten unter „Im Modell“) und decken sich mit unabhängig veröffentlichten Terminen.
 
 Die fünf großen Monde Miranda, Ariel, Umbriel, Titania und Oberon laufen nahezu in Uranus' Äquatorebene
 und damit prograd zu seiner (nach IAU-Konvention retrograden) Rotation; in der Ekliptik gemessen ergibt

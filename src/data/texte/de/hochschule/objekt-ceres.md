@@ -89,7 +89,7 @@ Krater Occator formte, eine tiefe Solekammer an der Kruste-Mantel-Grenze aufriss
 geologische Zeiträume Sole an die Oberfläche beförderte
 ([Raymond et al. 2020](literatur:raymond-2020)). Ob dahinter ein einzelnes, ausgedehntes
 Reservoir oder mehrere unabhängige, inzwischen weitgehend erstarrte Taschen stehen, ordnet
-eine spätere Einschätzung als eine der offenen Fragen der „Ozeanwelt Ceres" ein
+eine spätere Einschätzung als eine der offenen Fragen der „Ozeanwelt Ceres“ ein
 ([Castillo-Rogez 2020](literatur:castillo-rogez-2020)). Zum Trägheitsmomentfaktor und zur
 Kernbildung bei Körpern allgemein siehe
 [Innerer Aufbau aus Schwerefeld und Rotation](thema:innerer-aufbau).
@@ -190,7 +190,7 @@ Körper des Hauptgürtels.
 Ihre Entdeckung geht auf Giuseppe Piazzi zurück, der Ceres am 1. Januar 1801 zunächst für
 einen Planeten in der von Bode postulierten Lücke zwischen Mars und Jupiter hielt; mit der
 Entdeckung von Pallas (1802), Juno (1804) und Vesta (1807) am selben Ort setzte sich binnen
-weniger Jahrzehnte die Einordnung als eigene Körperklasse „Asteroid" durch. Erst 2006 ordnete
+weniger Jahrzehnte die Einordnung als eigene Körperklasse „Asteroid“ durch. Erst 2006 ordnete
 die Internationale Astronomische Union Ceres zusammen mit Pluto und dem neu entdeckten Eris
 als [Zwergplaneten](thema:zwergplaneten) ein ([IAU 2006](literatur:iau-2006)) — dieselbe, am
 Freiräumen der Bahnumgebung orientierte Definition, die auch Plutos Einstufung begründet, mit
@@ -263,7 +263,7 @@ mittelgroßen New-Frontiers-Vorschlags nennt
   fehlt im Modell vollständig, während die äquatoriale Abweichung von der Kreisform mit rund
   0,02 Prozent ohnehin unter jeder Darstellungsgenauigkeit liegt.
 - **Textur:** `textures/ceres/albedo-1024.ktx2` (Quelle: `assets-quellen/texturen/ceres/albedo.jpg`)
-  ist laut `ASSETS.md` eine „fictional"-Karte von Solar System Scope, also eine an bekannte
+  ist laut `ASSETS.md` eine „fictional“-Karte von Solar System Scope, also eine an bekannte
   Farbe und Albedo angenäherte künstlerische Darstellung, obwohl Dawn tatsächlich globale,
   photographisch belegte Karten geliefert hat
   ([Russell et al. 2016](literatur:russell-2016)); Occators helle Flecken, Ahuna Mons und die
@@ -276,7 +276,7 @@ mittelgroßen New-Frontiers-Vorschlags nennt
   $0$, während das zugehörige IAU-Rotationsmodell zur Epoche J2000 einen Nullmeridian bei
   $W_0 \approx 170{,}3^\circ$ ansetzt (Konopliv et al. 2018) — Orrerys Textur ist gegenüber dem
   tatsächlichen, an einer Kraterkette verankerten Nullmeridian also um rund 170 Grad verdreht.
-  Weil die Textur ohnehin eine „fictional"-Karte ist, hat dieser Versatz keine sichtbare
+  Weil die Textur ohnehin eine „fictional“-Karte ist, hat dieser Versatz keine sichtbare
   Auswirkung auf einzelne Oberflächenformen. Die mit `achsneigungDeg` unabhängig
   nachgerechnete Schiefe trifft $4{,}04^\circ$ — eine kleine, aber von null verschiedene
   Neigung gegen die eigene Bahnnormale, wie sie aus Pol und Bahnelementen folgt.

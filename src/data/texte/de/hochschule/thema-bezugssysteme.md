@@ -91,8 +91,8 @@ Drehmomente von außen bewegen die Rotationsachse der Erde im Raum. Präzession 
 Teil dieser Bewegung zusammen mit dem Term von rund 26 000 Jahren Periode, Nutation der übrige
 Teil ([Petit und Luzum 2010](literatur:petit-2010), Glossar). Zugleich neigt sich die Bahnebene
 des Erde-Mond-Schwerpunkts gegen die feste Ekliptik von J2000,0
-([Petit und Luzum 2010](literatur:petit-2010), Gl. 5.38). Koordinaten „des Datums" beziehen sich
-deshalb auf den mittleren Äquator und das mittlere Äquinoktium eines Zeitpunkts, „wahre"
+([Petit und Luzum 2010](literatur:petit-2010), Gl. 5.38). Koordinaten „des Datums“ beziehen sich
+deshalb auf den mittleren Äquator und das mittlere Äquinoktium eines Zeitpunkts, „wahre“
 Koordinaten zusätzlich auf die Nutation.
 
 In der Präzession IAU 2006 wächst der Winkel $\psi_A$ um 5038,48″ je julianischem Jahrhundert

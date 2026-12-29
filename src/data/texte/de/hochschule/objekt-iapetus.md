@@ -55,7 +55,7 @@ Anders als [Rhea](objekt:rhea), Dione oder Titan besitzt Iapetus keine Messung a
 gravimetrisch ausgewerteten Vorbeiflug; sein Inneres lässt sich nur indirekt über Form und
 Rotationsgeschichte einschränken. Iapetus rotiert heute in 79,33 Tagen gebunden (siehe Bahn,
 Rotation und Dynamik), doch seine Gestalt entspricht der hydrostatischen Gleichgewichtsform eines
-mit rund 16 Stunden Periode rotierenden Körpers – fast 120-mal schneller als heute. Diese „eingefrorene"
+mit rund 16 Stunden Periode rotierenden Körpers – fast 120-mal schneller als heute. Diese „eingefrorene“
 Form lässt sich nur halten, wenn früh eine hinreichend dicke, feste Lithosphäre entstand, bevor
 Gezeitenreibung die Rotation über mehrere hundert Millionen Jahre auf den heutigen Wert
 abbremste; kurzlebige radioaktive Isotope — vor allem ²⁶Al, in geringerem Maß ⁶⁰Fe — liefern

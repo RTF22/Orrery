@@ -11,8 +11,8 @@ Gürtelmodells.
 ## Was das Bild zeigt
 
 Der Kameraabstand skaliert mit `scaledRadius`, also mit demselben Faktor `sizeScale` wie Ceres
-selbst: Bei „Realistisch" (sizeScale 1) sind es 2255/2818/4227 km, bei „Schaubild" (sizeScale
-50, Standardeinstellung) 112 728/140 910/211 365 km, bei „Kompakt" (sizeScale 200)
+selbst: Bei „Realistisch“ (sizeScale 1) sind es 2255/2818/4227 km, bei „Schaubild“ (sizeScale
+50, Standardeinstellung) 112 728/140 910/211 365 km, bei „Kompakt“ (sizeScale 200)
 450 912/563 640/845 460 km, jeweils für Streufaktor 0,8/1/1,5 (Herleitung). Weil Radius und
 Abstand mit demselben Faktor wachsen, bleibt Ceres' Winkeldurchmesser
 $2\arcsin(1/(6f))$ für jedes Preset gleich: $24{,}05^\circ$ bei $f=0{,}8$, $19{,}19^\circ$ bei
@@ -37,7 +37,7 @@ Blickwinkel unterscheiden sich also von Ziehung zu Ziehung deutlich.
 Ob Gürtelteilchen im Bild erscheinen, hängt stark von der gezogenen Richtung ab: Weil Ceres
 selbst inmitten der dünnen Gürtelscheibe steht, erfasst ein Sichtkegel von $25^\circ$
 Halböffnungswinkel (die Hälfte des vertikalen Sichtfelds) je nach Azimut und Elevation der
-Ziehung zwischen rund 140 und rund 14 000 der 50 000 Teilchen der Qualitätsstufe „hoch" (eigene
+Ziehung zwischen rund 140 und rund 14 000 der 50 000 Teilchen der Qualitätsstufe „hoch“ (eigene
 Nachrechnung an `sim/belts.ts` und `render/belts.ts`, Stichprobe über acht Azimute und drei
 Elevationen); Blickrichtungen nahe der Gürtelebene (Elevation $5^\circ$) erfassen deutlich mehr
 als solche nahe der Streuungsgrenze ($25^\circ$). Fast alle erfassten Teilchen liegen dabei
@@ -58,7 +58,7 @@ Ohne `lookAtId` belichtet die Kamera auf Ceres selbst (`blickzielVon`, `render/c
 `render/exposure.ts`): Am 22. September 2026 erhält Ceres bei $2{,}680\,\mathrm{AU}$ nur rund
 $13{,}9$ Prozent, also $1/7{,}2$ der Erdbestrahlung (Herleitung); das Modell gleicht das
 vollständig aus, sodass Ceres unabhängig vom Sonnenabstand stets im Referenzniveau erscheint
-(Belichtungsfaktor rund $4{,}48$ im Standardpreset „Schaubild", rund $5{,}68$ bei „Realistisch",
+(Belichtungsfaktor rund $4{,}48$ im Standardpreset „Schaubild“, rund $5{,}68$ bei „Realistisch“,
 je nach dargestelltem Abstand; eigene Nachrechnung mit `targetExposure`). Schon ohne diese
 Zielbelichtung erreicht Ceres unter den Standardeinstellungen zur Epoche J2000 ein Tagniveau von
 $0{,}571$ (eigene Nachrechnung, deckungsgleich mit der Regressionsschranke in
@@ -84,7 +84,7 @@ umkreiste.
 ## Modellgrenzen
 
 Ceres steht im Modell als Kugel ohne ihre reale, aus der Formfigur hergeleitete polare
-Abplattung von rund 7,5 Prozent; die Textur ist laut `ASSETS.md` eine „fictional"-Karte, keine
+Abplattung von rund 7,5 Prozent; die Textur ist laut `ASSETS.md` eine „fictional“-Karte, keine
 Wiedergabe der realen Dawn-Kartierung (beides [Ceres](objekt:ceres)). Der Gürtel selbst ist eine
 synthetische Punktwolke mit festen Bahnelementen — nur die mittlere Anomalie läuft —, mit
 eingebauten statt dynamisch entstandenen Kirkwood-Lücken, einheitlicher Albedo 0,06 für alle

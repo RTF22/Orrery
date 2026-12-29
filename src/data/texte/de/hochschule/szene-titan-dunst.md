@@ -23,7 +23,7 @@ der Richtung Titan→Saturn: Nachgerechnet über acht Bahnphasen, fünf Elevatio
 und acht Azimut-Startwerte (1280 Kombinationen) liegt Saturn im Mittel nur rund 9 % der Szenenzeit im
 Sichtfeld (25° Halbwinkel plus Saturns eigener Winkeldurchmesser als Kreis-Näherung an das
 50°-Sichtfeld); in 41 % der Kombinationen erscheint er mindestens einmal, in 59 % gar nicht – „mit
-guter Chance, aber nicht garantiert" trifft es also eher optimistisch. Saturns eigener
+guter Chance, aber nicht garantiert“ trifft es also eher optimistisch. Saturns eigener
 Winkeldurchmesser von Titan aus beträgt, mit der mittleren großen Halbachse (1 221 935 km) gerechnet,
 $2\arcsin(58232/1221935)=5{,}46^\circ$; am 21. September 2026 steht Titan nahe seinem bahnfernsten Punkt,
 dort nur 5,31°.
@@ -42,7 +42,7 @@ hauchdünner Strich.
 
 ## Hintergrund
 
-Voyager 1 sah Titan im November 1980 als „featureless orange world": Der Dunst verbarg die Oberfläche
+Voyager 1 sah Titan im November 1980 als „featureless orange world“: Der Dunst verbarg die Oberfläche
 vollständig, sichtbar blieben nur ein Nord-Süd-Helligkeitskontrast und eine dunkle Polkappe
 ([Smith et al. 1981](literatur:smith-1981)). Cassini löste 2004 erstmals eine abgesetzte Dunstschicht
 in rund 500 km Höhe auf, 150 bis 200 km höher als die von Voyager beobachtete
@@ -77,7 +77,7 @@ Sonde Huygens auf ihrem Abstieg am 14. Januar 2005
   [Saturn](objekt:saturn) selbst.
 - **Zeitraffer:** Er ist fest auf 0,3 Tage je Sekunde voreingestellt und gilt ab dem ersten Bild der
   Szene; der Regler „Zeitablauf“ ändert ihn um den Faktor 1/8 bis 8.
-- **Saturn im Bild:** Der Szenenkommentar nennt es „nicht garantiert" – die eigene Nachrechnung oben
+- **Saturn im Bild:** Der Szenenkommentar nennt es „nicht garantiert“ – die eigene Nachrechnung oben
   beziffert das: rund 9 % der Szenenzeit im Mittel, in weniger als der Hälfte der Ziehungen überhaupt
   einmal. Weitere Vereinfachungen: [Grenzen des Modells](thema:modell).
 

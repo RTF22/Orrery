@@ -18,7 +18,7 @@ Kohlendioxid zwischen Atmosphäre und Polkappen unmittelbar in der Rotation selb
 ([Folkner et al. 1997](literatur:folkner-1997)). Eine eigens verlängerte Standzeit des Rovers
 Opportunity während des Marswinters 2012 verbesserte den Wert 2014 auf
 $-7606{,}1 \pm 3{,}5\,\mathrm{mas}$ je Jahr ([Kuchynka et al. 2014](literatur:kuchynka-2014)); dieses
-Rotationsmodell bildet seither die Grundlage der amtlichen IAU-Empfehlung (siehe „Im Modell"). Die
+Rotationsmodell bildet seither die Grundlage der amtlichen IAU-Empfehlung (siehe „Im Modell“). Die
 Radiowissenschaft des InSight-Landers (RISE) verschärfte die Präzession 2023 auf
 $-7598{,}1 \pm 2{,}2\,\mathrm{mas}$ je Jahr und daraus, mit $J_2 = 0{,}0019566$, den normierten
 polaren Trägheitsmomentfaktor auf $C/(M a^2) = 0{,}36419 \pm 0{,}00011$ (Bezugsradius
@@ -53,7 +53,7 @@ Kenngrößen zusammen.
 Mit Masse und Volumenmittelradius folgt eine mittlere Dichte von $3934\,\mathrm{kg\,m^{-3}}$
 ([NSSDC Mars Fact Sheet](quelle:nssdc-mars)), deutlich unter der der Erde
 ($5513\,\mathrm{kg\,m^{-3}}$) – ein früher Hinweis auf einen kleineren, an schweren Elementen
-ärmeren Kern (siehe „Inneres").
+ärmeren Kern (siehe „Inneres“).
 
 ## Inneres
 
@@ -88,7 +88,7 @@ schwer zu erklärende Menge leichter Elemente im Kern. 2025 fanden Bi et al. in 
 durchqueren oder an seiner Mitte reflektiert werden (PKKP, PKiKP), einen rund 30-prozentigen Sprung
 der Kompressionswellengeschwindigkeit und daraus einen festen inneren Kern von
 $613 \pm 67\,\mathrm{km}$ Radius – ein Ergebnis, das der aus der Nutation gefolgerten Abwesenheit
-eines inneren Kerns widerspricht (siehe „Offene Fragen") und auf eine Kristallisation mit
+eines inneren Kerns widerspricht (siehe „Offene Fragen“) und auf eine Kristallisation mit
 angereicherten leichten Elementen im Zentrum hindeutet, mit möglichem Bezug zum erloschenen
 Magnetfeld ([Bi et al. 2025](literatur:bi-2025)).
 
@@ -99,8 +99,8 @@ südlichen Hochländern und den jüngeren, glatteren nördlichen Tiefländern: N
 Mars Orbiter Laser Altimeter (MOLA), mit einer radialen Genauigkeit von rund einem Meter gegen den
 Schwerpunkt und einem globalen Gitter von 1/64° mal 1/32° Breite und Länge
 ([Smith et al. 2001](literatur:smith-2001)), liegen die Tiefländer im Mittel mehrere Kilometer
-tiefer, und ihre Kruste ist deutlich dünner (siehe „Inneres"); ob ein einzelner Riesenimpakt oder
-mantelinterne Konvektion die Ursache ist, ist unentschieden (siehe „Offene Fragen"). In der
+tiefer, und ihre Kruste ist deutlich dünner (siehe „Inneres“); ob ein einzelner Riesenimpakt oder
+mantelinterne Konvektion die Ursache ist, ist unentschieden (siehe „Offene Fragen“). In der
 Tharsis-Vulkanprovinz erreicht Olympus Mons nach MOLA-Höhendaten eine Gipfelhöhe von bis zu
 21,1 km und ist damit der höchste bekannte Vulkan des Sonnensystems
 ([Plescia 2004](literatur:plescia-2004)); östlich davon zieht sich das nach amtlicher
@@ -114,10 +114,10 @@ hydrothermale und diagenetische wässrige Umgebungen; jüngere noachische und he
 enthalten zudem Paläoseeablagerungen mit Tonen, Karbonaten, Sulfaten und Chloriden
 ([Ehlmann und Edwards 2014](literatur:ehlmann-2014)) – Belege für einstiges flüssiges Wasser, die
 zusammen mit eingeschnittenen Talnetzen die Klimadebatte prägen (siehe „Entstehung und
-Entwicklung"). Die Polkappen bestehen aus einer ganzjährigen Wassereisbasis unter einer
+Entwicklung“). Die Polkappen bestehen aus einer ganzjährigen Wassereisbasis unter einer
 jahreszeitlich wachsenden und schrumpfenden Kohlendioxidschicht
 ([Byrne 2009](literatur:byrne-2009)), deren Kondensation und Sublimation den globalen Luftdruck
-steuert (siehe „Atmosphäre und Magnetosphäre"); neben häufigen regionalen Staubstürmen tritt im
+steuert (siehe „Atmosphäre und Magnetosphäre“); neben häufigen regionalen Staubstürmen tritt im
 Mittel alle paar Marsjahre, unregelmäßig wiederkehrend, auch ein den ganzen Planeten einhüllender
 Sturm auf ([Guzewich et al. 2020](literatur:guzewich-2020)).
 
@@ -127,12 +127,12 @@ Die dünne Atmosphäre besteht zu 95,1 % aus Kohlendioxid, dazu 2,59 % Stickstof
 0,16 % Sauerstoff und 0,06 % Kohlenmonoxid; der mittlere Bodendruck liegt bei 6,36 mbar und
 schwankt jahreszeitlich zwischen 4,0 und 8,7 mbar, weil abwechselnd an einer Polkappe Kohlendioxid
 ausfriert und an der anderen sublimiert ([NSSDC Mars Fact Sheet](quelle:nssdc-mars); zur Kopplung an
-die Rotation siehe „Kenngrößen und Messung"). Die Sonde MAVEN maß über ein volles Marsjahr
+die Rotation siehe „Kenngrößen und Messung“). Die Sonde MAVEN maß über ein volles Marsjahr
 Verlustraten von Wasserstoff und Sauerstoff ins All von zusammen rund 2 bis 3 kg/s; hochgerechnet auf
 die frühere, deutlich stärkere UV- und Teilchenstrahlung der jungen [Sonne](objekt:sun) entspräche
 der integrierte Verlust bis zu 0,8 bar Kohlendioxid oder einer global 23 m dicken Wasserschicht
 ([Jakosky et al. 2018](literatur:jakosky-2018)) – ein wesentlicher Baustein der Erklärung, wie aus
-einer einst dichteren Atmosphäre die heutige dünne wurde (siehe „Entstehung und Entwicklung").
+einer einst dichteren Atmosphäre die heutige dünne wurde (siehe „Entstehung und Entwicklung“).
 
 Anders als die [Erde](objekt:earth) hat Mars kein globales, im Kern erzeugtes Magnetfeld. Das
 Magnetometer der Sonde Mars Global Surveyor fand jedoch stark magnetisierte Krustenstreifen, die mit
@@ -140,7 +140,7 @@ dem alten, verkraterten Hochland korrelieren; in der Umgebung der großen Einsch
 Argyre fehlt jede Krustenmagnetisierung, was auf ein Erlöschen des inneren Dynamos schon im frühen
 Noachium vor rund 4 Milliarden Jahren hindeutet
 ([Acuña et al. 1999](literatur:acuna-1999)). Die verbliebenen, lokal begrenzten Magnetfelder formen
-kleine, an die Kruste gebundene „Minimagnetosphären", ohne die globale Abschirmung eines Dipolfelds
+kleine, an die Kruste gebundene „Minimagnetosphären“, ohne die globale Abschirmung eines Dipolfelds
 wie bei der Erde.
 
 ## Bahn, Rotation und Dynamik
@@ -179,22 +179,22 @@ von höchstens zwei Millionen Jahren nach Bildung der ältesten Kalzium-Aluminiu
 etwa die Hälfte seiner heutigen Masse, noch bevor sich das Gas der protoplanetaren Scheibe auflöste
 und während die rund 100 km großen Mutterkörper der Chondrite noch entstanden
 ([Dauphas und Pourmand 2011](literatur:dauphas-2011)). Dieses rasche Wachstum spricht dafür, dass
-Mars, anders als Erde und Venus, ein „steckengebliebener" Planetenembryo ist, der nie mit einem
+Mars, anders als Erde und Venus, ein „steckengebliebener“ Planetenembryo ist, der nie mit einem
 vergleichbar großen Körper verschmolzen ist – ein möglicher Grund für seine im Vergleich geringe
 Masse.
 
 Zwei Modelle konkurrieren dabei, wie das innere Sonnensystem aus dem
 [protoplanetaren Sonnennebel](thema:entstehung) diese geringe Masse hervorbrachte. Nach dem
-„Grand-Tack"-Szenario wanderte Jupiter zunächst bis auf 1,5 AE einwärts und dann wieder auswärts,
+„Grand-Tack“-Szenario wanderte Jupiter zunächst bis auf 1,5 AE einwärts und dann wieder auswärts,
 wodurch die Planetesimalscheibe der terrestrischen Planeten auf 1 AE abgeschnitten wurde; die
 Gesteinsplaneten bildeten sich anschließend über 30 bis 50 Millionen Jahre aus dieser verkleinerten
 Scheibe, mit einem Erde-Mars-Massenverhältnis, das die Beobachtung trifft
 ([Walsh et al. 2011](literatur:walsh-2011)). Alternativ zeigen 800 dynamische Simulationen, dass
 eine erst 1 bis 10 Millionen Jahre nach Auflösung der Gasscheibe einsetzende Instabilität der
-äußeren Planeten (verwandt dem „Nizza-Modell") große Protoplaneten aus der Marsregion herausstreut,
+äußeren Planeten (verwandt dem „Nizza-Modell“) große Protoplaneten aus der Marsregion herausstreut,
 während Mars selbst als zurückgelassener Embryo übrig bleibt
 ([Clement et al. 2018](literatur:clement-2018)). Isotopisch steht Mars, wie auch die
-[Erde](objekt:earth), überwiegend im „nicht-karbonischen" Reservoir des frühen Sonnensystems; der
+[Erde](objekt:earth), überwiegend im „nicht-karbonischen“ Reservoir des frühen Sonnensystems; der
 Anteil karbonischen, wasserreicheren Materials liegt anhand von Chrom-, Titan- und
 Nickel-Isotopenanomalien bei Mars bei rund 9 %, gegenüber rund 24 % bei der Erde
 ([Warren 2011](literatur:warren-2011)) – ein Hinweis darauf, dass beide Planeten aus überlappenden,
@@ -207,7 +207,7 @@ die geringe damalige Sonneneinstrahlung und die begrenzte Treibhauswirkung von K
 im Mittel kalten Zustand sprechen, unterbrochen von kurzen, vermutlich einschlags- oder
 vulkanismusgetriebenen Warmphasen, die Wasser- und Eisdepots aufschmolzen und die beobachteten
 Talnetze formten ([Wordsworth 2016](literatur:wordsworth-2016)). Seither hat Mars den größten Teil
-seiner Atmosphäre verloren (siehe „Atmosphäre und Magnetosphäre").
+seiner Atmosphäre verloren (siehe „Atmosphäre und Magnetosphäre“).
 
 ## Offene Fragen
 
@@ -264,7 +264,7 @@ seiner Atmosphäre verloren (siehe „Atmosphäre und Magnetosphäre").
   $23{,}9165^\circ$) – der Kommentar beschreibt den Ist-Zustand also zutreffend. Damit weicht der
   Datensatz **bewusst von der aktuell gültigen IAU-Empfehlung ab**: Archinal et al. 2018
   überarbeiten Marsʼ Pol und Nullmeridian gerade deshalb, weil das ältere Modell nicht mehr dem
-  Stand der Bahnverfolgung entsprach. Welcher der beiden Werte für die Achsneigung als „richtiger"
+  Stand der Bahnverfolgung entsprach. Welcher der beiden Werte für die Achsneigung als „richtiger“
   gelten soll, hängt zudem davon ab, gegen welche Bahnnormale man vergleicht: Die hier verwendete
   stammt aus der auf 1800 bis 2050 gepassten Näherungstafel, nicht aus der von Kuchynka et al.
   verwendeten hochgenauen Ephemeride – ein methodischer Unterschied, der sich mit den Mitteln

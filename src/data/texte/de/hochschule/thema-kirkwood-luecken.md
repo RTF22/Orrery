@@ -40,7 +40,7 @@ Resonanz sollte klären, *warum* dieses Chaos entsteht. Sie schließt dabei ausd
 naheliegendste Erklärung aus: Die drei zum Verhältnis 3:1 selbst gehörenden
 Mittelbewegungs-Teilresonanzen überlappen zwar stark, doch ist gerade nicht ihre Überlappung die
 Ursache des großen chaotischen Bereichs. Stattdessen identifiziert die Arbeit „Zonen der
-Unsicherheit": Regionen, in denen eine adiabatische Erhaltungsgröße der auf zwei Zeitskalen
+Unsicherheit“: Regionen, in denen eine adiabatische Erhaltungsgröße der auf zwei Zeitskalen
 zerlegten Bewegung zusammenbricht, weil die Bahn nahe einer Separatrix läuft; genau dort beginnt
 die chaotische Bewegung ([Wisdom 1985](literatur:wisdom-1985)).
 
@@ -174,7 +174,7 @@ einer Halbwertsbreite hinter der Mitte, wo die Dichte noch auf rund 71,5 Prozent
 von 3,3 AE gibt es im gezogenen Gürtel deshalb keine unverdünnte Vergleichsklasse mehr für diese
 Lücke.
 
-Unter den 50 000 Teilchen der Qualitätsstufe „hoch" enthält ein 0,02 AE breites Fenster um die
+Unter den 50 000 Teilchen der Qualitätsstufe „hoch“ enthält ein 0,02 AE breites Fenster um die
 Resonanzmitte bei 3:1, 5:2 und 7:3 nur rund 19, 26 und 34 Prozent so viele Teilchen wie im Mittel
 gleich breite Vergleichsfenster 0,06 bis 0,10 AE beidseits daneben; bei 2:1 sind es rund 12 Prozent
 der beiden inneren Vergleichsfenster (die äußeren liegen wegen der oberen Bereichsgrenze bereits
@@ -189,8 +189,8 @@ Lücke selbst, sodass sich die Lücken im Sonnenabstand gegenseitig überdecken.
 die Kirkwood-Lücken nach dieser Rechnung folglich nicht als Struktur im Bild zu erkennen, obwohl
 sie im zugrunde liegenden Dichteprofil der großen Halbachse vorhanden sind.
 
-Teilchenzahl je Qualitätsstufe: 0 bei „niedrig", 10 000 bei „mittel" und 50 000 bei „hoch"
-(`BELT_PARTICLES`); bei „niedrig" gibt es also gar keine Punktwolke und damit auch keine im Bild
+Teilchenzahl je Qualitätsstufe: 0 bei „niedrig“, 10 000 bei „mittel“ und 50 000 bei „hoch“
+(`BELT_PARTICLES`); bei „niedrig“ gibt es also gar keine Punktwolke und damit auch keine im Bild
 prinzipiell sichtbare Lücke. Hildas, Trojaner, die $\nu_6$-Resonanz und der Yarkovsky-Effekt fehlen
 im Modell vollständig: Die Teilchen tragen feste Bahnelemente ohne säkulare Präzession, sodass eine
 säkulare Resonanz gar nicht erst entstehen kann, und ihre Albedo ist einheitlich 0,06, wie beim

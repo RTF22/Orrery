@@ -4,7 +4,7 @@ Die Kamera steht hinter [Neptun](objekt:neptune), auf dessen sonnenabgewandter S
 auf ihn zurück; die [Sonne](objekt:sun) steht daneben im Bild. In Wirklichkeit ist Neptun von hier
 fast vollständig dunkel, nur eine schmale Sichel liegt im Sonnenlicht, und die Sonne selbst ist
 nur ein Lichtpunkt von rund 64″ – im Bild hellt das Fülllicht der Darstellung Neptuns Nachtseite
-dunkelblau auf, und in „Schaubild" erscheint auch die Sonne als deutliche Scheibe.
+dunkelblau auf, und in „Schaubild“ erscheint auch die Sonne als deutliche Scheibe.
 
 ## Was das Bild zeigt
 
@@ -19,8 +19,8 @@ Elevationsversatz je Ziehung – die Kamera steht damit in jeder Ziehung nahe, a
 der Nachtseite.
 
 Der Winkelabstand zwischen Sonnen- und Neptunmitte im Bild reicht dadurch, je nach Maßstab und
-Ziehung, von rund 10° bis rund 21° (Rastersuche über den ganzen gezogenen Bereich: „Realistisch"
-12,0°–21,0°, „Schaubild" 11,7°–20,8°, „Kompakt" 10,2°–19,0°) – die Sonne bleibt damit in jedem
+Ziehung, von rund 10° bis rund 21° (Rastersuche über den ganzen gezogenen Bereich: „Realistisch“
+12,0°–21,0°, „Schaubild“ 11,7°–20,8°, „Kompakt“ 10,2°–19,0°) – die Sonne bleibt damit in jedem
 Fall innerhalb des Sichtfelds (Halbfeld 25° vertikal), aber deutlich neben Neptun. Der
 Phasenwinkel Sonne–Neptun–Kamera folgt daraus zu $180^\circ-\theta$, rund 159° bis 170°; der
 beleuchtete Flächenanteil $(1+\cos\alpha)/2$ einer Kugel liegt entsprechend nur bei rund 1 bis 3
@@ -50,7 +50,7 @@ Neptuns Lichtbilanz hängt fast vollständig an diesem einen Neunhundertstel Son
 nur [Voyager 2](quelle:nasa-voyager-2) Neptun aus
 der Nähe gesehen, am 25. August 1989. Sein Schwesterschiff Voyager 1 blickte, bereits weit
 außerhalb der Planetenbahnen, am 14. Februar 1990 noch einmal zurück: Die Aufnahmesequenz des
-„Familienporträts" begann ausgerechnet bei Neptun, dem lichtschwächsten Ziel, und arbeitete sich
+„Familienporträts“ begann ausgerechnet bei Neptun, dem lichtschwächsten Ziel, und arbeitete sich
 von dort zur Sonne vor
 ([Erstes Familienporträt des Sonnensystems](quelle:nasa-family-portrait)).
 
@@ -62,13 +62,13 @@ mehr als sichtbares Licht.
 
 ## Modellgrenzen
 
-- **Sonne vergrößert:** In „Schaubild" erscheint sie 1,2° statt 64″
+- **Sonne vergrößert:** In „Schaubild“ erscheint sie 1,2° statt 64″
   ([Sonne](objekt:sun)) – rund 68-fach überhöht (eigene Rechnung).
 - **Belichtung jetzt auf Neptun:** `blickzielVon` liefert bei `path: 'sichtlinie'` den
   Standortkörper, hier Neptun, statt der Sonne; `exposureTargetId` belichtet damit wie bei praktisch
   jeder anderen Szene auf den tatsächlich angesehenen Körper. `targetExposure`
-  (`render/lighting.ts`) ergibt rund 24 in „Realistisch" (Neptuns wahrem Abstand von 30,12 AE) und
-  rund 11 in „Schaubild" (auf 7,7 AE komprimiert, $r^{0{,}6}$) – gegenüber dem Wert π bei 1 AE also
+  (`render/lighting.ts`) ergibt rund 24 in „Realistisch“ (Neptuns wahrem Abstand von 30,12 AE) und
+  rund 11 in „Schaubild“ (auf 7,7 AE komprimiert, $r^{0{,}6}$) – gegenüber dem Wert π bei 1 AE also
   rund das 7,7- beziehungsweise 3,4-Fache (eigene Rechnung: $30{,}12^{0{,}6}=7{,}7$,
   $7{,}7^{0{,}6}=3{,}4$). Neptuns beleuchtete Seite landet dadurch, anders als früher, unabhängig
   vom Maßstab exakt auf dem Referenzwert (`dayLevel`/π gleich `EXPOSURE_REFERENCE`·`brightness`).
@@ -86,7 +86,7 @@ mehr als sichtbares Licht.
 - **Sternhintergrund ohne echte Leuchtdichten:** Die Katalogmagnitude bestimmt nur die Punktgröße
   und über den B-V-Index die Farbe (`render/starfield.ts`), nicht eine physikalisch belichtete
   Helligkeit wie bei den Körpern.
-- **Maßstab:** In „Schaubild" staucht `sim/scale.ts` Neptuns wahre 30-AE-Entfernung zur Sonne mit
+- **Maßstab:** In „Schaubild“ staucht `sim/scale.ts` Neptuns wahre 30-AE-Entfernung zur Sonne mit
   $r^{0{,}6}$; der Kameraabstand von Neptun selbst bleibt davon unberührt, weitere
   Vereinfachungen in [Grenzen des Modells](thema:modell).
 

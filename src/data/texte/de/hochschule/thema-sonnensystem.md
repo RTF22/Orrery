@@ -148,7 +148,7 @@ vertretene Größenklasse zwischen Gesteinsplanet und Eisriese
 ([Winn und Fabrycky 2015](literatur:winn-2015)). Ob das eigene System damit insgesamt eher
 gewöhnlich oder eher selten ist, bleibt offen (siehe unten).
 
-## Namensgebung „Orrery"
+## Namensgebung „Orrery“
 
 Der Name Orrery geht auf ein mechanisches Modell des Sonnensystems zurück: Der Londoner
 Instrumentenbauer John Rowley baute um 1713 ein solches Gerät für Charles Boyle, den vierten Earl
@@ -173,7 +173,7 @@ laufend aus Bahnelementen (Erde und Erdmond aus Reihen) statt sie über feste Za
 - **Wie typisch ist das Sonnensystem?** Periodenverhältnisse passen zum Üblichen, die fehlende
   Größenklasse enger Supererden dagegen nicht
   ([Winn und Fabrycky 2015](literatur:winn-2015)); eine zusammenfassende Einordnung als
-  „typisch" oder „selten" trifft die Fachwelt nicht.
+  „typisch“ oder „selten“ trifft die Fachwelt nicht.
 - **Masse und Gestalt der Oortschen Wolke.** Ihre Existenz gilt als wahrscheinliche Erklärung
   langperiodischer Kometen, doch mangels direkter Beobachtung fehlen selbst grobe, allgemein
   akzeptierte Zahlen zu Ausdehnung, Population und Gesamtmasse
@@ -190,7 +190,7 @@ Orrery führt 35 Körper: die Sonne, die acht Planeten, 21 Monde und die fünf a
 Zwergplaneten (gezählt in `src/data/index.ts`). Es fehlen praktisch alle übrigen der mindestens
 461 bekannten Monde, jeder Komet, die Jupiter-Trojaner, die gestreute Scheibe und die Oortsche
 Wolke sowie die Heliosphäre als eigene Struktur — deckt sich mit dem, was
-[Entstehung des Sonnensystems](thema:entstehung) im eigenen Abschnitt „Im Modell" schon für die
+[Entstehung des Sonnensystems](thema:entstehung) im eigenen Abschnitt „Im Modell“ schon für die
 beiden Gürtel beschreibt. Die Sonne steht fest im Ursprung, nicht im tatsächlichen, wandernden
 Schwerpunkt (oben); jeder Körper läuft für sich allein, ohne gegenseitige Störungen. Ausnahmen
 sind Erde und Erdmond: Die Erde folgt der VSOP87D, einer an die numerische Integration DE200
@@ -202,17 +202,17 @@ ausdrücklich auf den äußersten *Planeten* — Neptun, `AEUSSERSTER_PLANET` in
 `src/render/camera/cinema.ts` — und lassen die Zwergplaneten bewusst außen vor: Eris' Bahn reicht
 im Aphel bis etwa 98 AE, weiter als Neptun, und würde jede solche Szene unverhältnismäßig
 aufblähen. Für die Darstellung selbst staucht ein einstellbarer Maßstab Abstände und vergrößert
-Körper: In der Voreinstellung „Schaubild" schrumpft Neptuns reale große Halbachse von 30,07 AE
-auf rund 7,71 AE, in „Kompakt" auf rund 3,90 AE, während das reale Größenverhältnis von Sonnen-
+Körper: In der Voreinstellung „Schaubild“ schrumpft Neptuns reale große Halbachse von 30,07 AE
+auf rund 7,71 AE, in „Kompakt“ auf rund 3,90 AE, während das reale Größenverhältnis von Sonnen-
 zu Erdradius (rund 109,2 zu 1) durch eine zusätzliche, nur auf die Sonne wirkende Dämpfung auf
 rund 38,2 zu 1 beziehungsweise 21,8 zu 1 sinkt (eigene Nachrechnung mit der Formel aus
 `src/sim/scale.ts`; Einzelheiten unter [Grenzen des Modells](thema:modell)).
 
 Dieser Text ist zugleich der Starttext des Hochschul-Tabs: Ohne einen Link und ohne eine
-gemerkte Sitzung, nach einem Klick auf „Zurücksetzen" und nach einem Klick auf „Ganzes System" in
+gemerkte Sitzung, nach einem Klick auf „Zurücksetzen“ und nach einem Klick auf „Ganzes System“ in
 der Körperliste setzt der Code das Thema ausdrücklich auf `sonnensystem` (`SYSTEM_THEMA` in
 `src/data/themen.ts`, verwendet für Start und Zurücksetzen in `src/app/persistenz.ts` und
-`src/store/persist.ts`, für „Ganzes System" in `src/ui/kamerafahrt.ts`) — solange die Startansicht
+`src/store/persist.ts`, für „Ganzes System“ in `src/ui/kamerafahrt.ts`) — solange die Startansicht
 gilt, zeigt der Infotext diesen Text. Eine Draufsicht
 in Bewegung zeigt [Das System von oben](szene:systemblick).
 
