@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { bodyIndex } from '../src/data/index.ts';
-import { BAHNLAGEN } from './wissen-bilder-daten.ts';
-import { BLATT_HELL, NACHT, WISSEN_CSS, himmelSvg, koerperBuehne, planetarium } from './wissen-gestaltung.ts';
+import { bodies, bodyIndex } from '../src/data/index.ts';
+import { SCALE_PRESETS, scaledPositionAt } from '../src/sim/scale.ts';
+import { bahnlagen } from './wissen-bahnlage.ts';
+import { BAHNLAGEN, JD_KUGELN, KUGELN } from './wissen-bilder-daten.ts';
+import { BLATT_HELL, NACHT, WISSEN_CSS, bahnlage, himmelSvg, koerperBuehne, planetarium } from './wissen-gestaltung.ts';
 
 /** Kontrastverhältnis zweier Farben nach WCAG. */
 function kontrast(a: string, b: string): number {
@@ -52,6 +54,56 @@ describe('Bahnen', () => {
     expect(d).toHaveLength(8);
     expect(d.slice(0, 4)).toEqual(d.slice(4));
     monde.forEach((id, i) => expect(d[i]! / d[0]!).toBeCloseTo(BAHNLAGEN[id]!.tage / BAHNLAGEN['io']!.tage, 1));
+  });
+
+  it('haben Lage und Umlaufsinn, wie die Positionen der App sie ergeben', () => {
+    const app = bahnlagen({
+      ort: (id, jd) => scaledPositionAt(id, bodyIndex, jd, SCALE_PRESETS.realistisch),
+      koerper: bodies, kugeln: KUGELN, jdKugeln: JD_KUGELN,
+    });
+    expect(Object.keys(BAHNLAGEN).sort()).toEqual(Object.keys(app).sort());
+    for (const [id, b] of Object.entries(BAHNLAGEN)) {
+      const soll = app[id]!;
+      expect(b.verhaeltnis, id).toBeCloseTo(soll.verhaeltnis, 2);
+      // Richtungen als Winkelabstand, damit ±180° nicht auseinanderfällt.
+      expect(Math.abs(((b.polGrad - soll.polGrad + 540) % 360) - 180), id).toBeLessThan(0.2);
+      expect(b.vonOben, id).toBe(soll.vonOben);
+    }
+  });
+
+  const monde = (koerper: string, ids: string[]): Document => new JSDOM(koerperBuehne({
+    koerper, alt: '', bilder: '', monde: ids.map((id) => ({ id, radiusKm: bodyIndex[id]!.physical.radiusKm })),
+  })).window.document;
+  const stil = (el: Element, name: string): string => new RegExp(`${name}:([^;]+)`).exec(el.getAttribute('style')!)![1]!;
+
+  it.each([['jupiter', 'io', true], ['saturn', 'mimas', false]] as const)('lassen %s-Mond %s im richtigen Sinn laufen (von oben: %s)', (planet, mond, vonOben) => {
+    expect(BAHNLAGEN[mond]!.vonOben).toBe(vonOben);
+    const d = stil(monde(planet, [mond]).querySelector('.laeufer')!, 'offset-path');
+    // Endpunkte der Bögen: Anfang und je Bogen das letzte Zahlenpaar.
+    const punkte = d.slice(d.indexOf('M') + 1, d.indexOf('Z')).split('C')
+      .map((teil) => teil.trim().split(' ').slice(-2).map(Number) as [number, number]);
+    const flaeche = punkte.reduce((s, [x, y], i) => {
+      const [u, v] = punkte[(i + 1) % punkte.length]!;
+      return s + x * v - u * y;
+    }, 0);
+    // y zeigt nach unten: Gegen den Uhrzeigersinn ergibt eine negative Fläche.
+    expect(flaeche < 0).toBe(vonOben);
+  });
+
+  it('führen Bahnlinie und Körper hinten wie vorn auf demselben Weg im selben Takt', () => {
+    const doc = monde('jupiter', ['io', 'europa']);
+    const laeufer = [...doc.querySelectorAll('.laeuferfeld .laeufer')];
+    expect(laeufer).toHaveLength(4);
+    for (const name of ['offset-path', 'animation-duration', 'animation-delay']) {
+      expect(laeufer.slice(2).map((g) => stil(g, name))).toEqual(laeufer.slice(0, 2).map((g) => stil(g, name)));
+    }
+    const linien = [...doc.querySelectorAll('.bahn')].map((p) => `path('${p.getAttribute('d')}')`);
+    expect(laeufer.map((g) => stil(g, 'offset-path'))).toEqual(linien);
+  });
+
+  it('nennen bei fehlender Bahnlage den Körper und wie man sie ergänzt', () => {
+    expect(() => bahnlage('vulcan')).toThrow(/„vulcan“.*BAHNLAGEN.*--lage/);
+    expect(() => koerperBuehne({ koerper: 'jupiter', alt: '', bilder: '', monde: [{ id: 'vulcan', radiusKm: 1 }] })).toThrow(/--lage/);
   });
 
   it('nennen Umlaufzeiten wie die Daten der App', () => {

@@ -86,6 +86,15 @@ const sekunden = (tage: number, schnellste: number, kuerzeste: number): string =
 /** Startstelle eines Umlaufs, gleichmäßig verstreut (goldener Schnitt). */
 const start = (i: number): number => (0.18 + i * 0.618) % 1;
 
+/** Bahnlage eines Körpers aus `BAHNLAGEN`; fehlt sie, bricht der Bau mit einem Hinweis ab. */
+export function bahnlage(id: string): Bahnlage {
+  const b = BAHNLAGEN[id];
+  if (b === undefined) {
+    throw new Error(`Bahnlage für „${id}“ fehlt: BAHNLAGEN in scripts/wissen-bilder-daten.ts ergänzen (node scripts/wissen-bilder.ts --lage druckt sie).`);
+  }
+  return b;
+}
+
 function laeufer(d: string, dauer: string, stelle: number, inhalt: string): string {
   return `<g class="laeufer" style="offset-path:path('${d}');animation-duration:${dauer};animation-delay:calc(${dauer} * ${zahl(-stelle * 100)} / 100)">${inhalt}</g>`;
 }
@@ -102,28 +111,42 @@ const EBENE = 'viewBox="-400 -400 800 800" aria-hidden="true" focusable="false"'
 /** Anteil der Scheibe an der Bildbreite eines Körpers. */
 export const bildAnteil = (koerper: string): number => KUGELN[koerper]?.anteil ?? KUGEL_ANTEIL;
 
+/** Bahnlinien einer Ebene und, getrennt davon, die Körper darauf. */
+interface Ebene { bahnen: string; monde: string }
+
+/**
+ * Laufende Körper liegen in einem eigenen Feld über die ganze Bühne: So blendet das Stylesheet
+ * sie vor der Textspalte aus, während die Bahnlinien stehen bleiben.
+ */
+const laeuferfeld = (inhalt: string): string => `<div class="laeuferfeld">\n<svg class="ebene" ${EBENE}>\n${inhalt}\n</svg>\n</div>\n`;
+
 /** Hintere und vordere Ebene mit den Mondbahnen eines Körpers. */
-function mondEbenen(koerper: string, monde: readonly Mond[]): [hinten: string, vorn: string] {
+function mondEbenen(koerper: string, monde: readonly Mond[]): [hinten: Ebene, vorn: Ebene] {
   const planet = SCHEIBE[koerper] ?? 100;
   const innen = koerper === 'saturn' ? 2.55 : koerper === 'uranus' ? 2.15 : 1.42;
   const schritt = koerper === 'sun' ? 0.38 : 0.27;
-  const lagen = monde.map((m) => BAHNLAGEN[m.id]!);
+  const lagen = monde.map((m) => bahnlage(m.id));
   const schnellste = Math.min(...lagen.map((l) => l.tage));
   const kuerzeste = monde.length === 1 ? 40 : 11;
   const groesste = Math.max(...monde.map((m) => m.radiusKm));
-  const bau = (vorn: boolean): string => monde.map((m, i) => {
-    const b = lagen[i]!;
-    const d = mondbahn(b, planet * (innen + i * schritt), planet);
-    const r = zahl(Math.max(1.3, 3.2 * Math.sqrt(m.radiusKm / groesste)));
-    return `<g transform="rotate(${zahl(b.polGrad + (b.vonOben ? 0 : 180))})"><g clip-path="url(#${vorn ? 'nah' : 'fern'})">
-<path class="bahn" d="${d}"/>
-${laeufer(d, sekunden(b.tage, schnellste, kuerzeste), start(i), `<circle class="mond" r="${r}"/>`)}
-</g></g>`;
-  }).join('\n');
-  return [
-    `<defs><clipPath id="fern"><path d="M-900-900H900V0H-900Z"/></clipPath></defs>\n${bau(false)}`,
-    `<defs><clipPath id="nah"><path d="M-900 0H900V900H-900Z"/></clipPath></defs>\n${bau(true)}`,
-  ];
+  const bau = (schnitt: 'fern' | 'nah', ausschnitt: string): Ebene => {
+    const teile = monde.map((m, i) => {
+      const b = lagen[i]!;
+      const d = mondbahn(b, planet * (innen + i * schritt), planet);
+      const r = zahl(Math.max(1.3, 3.2 * Math.sqrt(m.radiusKm / groesste)));
+      const gedreht = (inhalt: string): string =>
+        `<g transform="rotate(${zahl(b.polGrad + (b.vonOben ? 0 : 180))})"><g clip-path="url(#${schnitt})">\n${inhalt}\n</g></g>`;
+      return {
+        bahn: gedreht(`<path class="bahn" d="${d}"/>`),
+        mond: gedreht(laeufer(d, sekunden(b.tage, schnellste, kuerzeste), start(i), `<circle class="mond" r="${r}"/>`)),
+      };
+    });
+    return {
+      bahnen: `<defs><clipPath id="${schnitt}"><path d="${ausschnitt}"/></clipPath></defs>\n${teile.map((t) => t.bahn).join('\n')}`,
+      monde: teile.map((t) => t.mond).join('\n'),
+    };
+  };
+  return [bau('fern', 'M-900-900H900V0H-900Z'), bau('nah', 'M-900 0H900V900H-900Z')];
 }
 
 const BEGLEITER_ORT: Punkt = [-138, -88];
@@ -157,20 +180,22 @@ export interface BuehnenBild {
 
 /** Großer Körper mit Bahnen dahinter und davor. */
 export function koerperBuehne(d: BuehnenBild): string {
-  const [hinten, vorn] = d.monde.length === 0 ? ['', ''] : mondEbenen(d.koerper, d.monde);
+  const ebenen = d.monde.length === 0 ? undefined : mondEbenen(d.koerper, d.monde);
+  const [hinten, vorn] = [ebenen?.[0].bahnen ?? '', ebenen?.[1].bahnen ?? ''];
+  const feld = (i: 0 | 1): string => (ebenen === undefined ? '' : laeuferfeld(ebenen[i].monde));
   const scheibe = SCHEIBE[d.koerper] ?? 100;
   const breite = (2 * scheibe) / bildAnteil(d.koerper);
   const begleiter = d.begleiter === undefined ? '' : `${begleiterBahn()}\n${kugelBild(d.begleiter.koerper, ...BEGLEITER_ORT, d.begleiter.radius, d.bilder, 480)}\n`;
   const achse = d.achse !== true ? '' : `<g class="achse" transform="rotate(${ERDACHSE.polGrad})"><path d="M0-142V-101M0 101V142"/></g>\n`;
   const aequator = d.achse !== true ? '' : `<g class="achse" transform="rotate(${ERDACHSE.polGrad})"><path class="aequator" d="M-100 0A100 ${zahl(100 * ERDACHSE.verhaeltnis)} 0 0 0 100 0"/></g>\n`;
   const quelle = (b: number): string => `${d.bilder}kugel-${d.koerper}-${b}.webp`;
-  return `<div class="system" style="--b:${zahl(breite)}">
+  return `<div class="system${d.begleiter === undefined ? '' : ' mit-begleiter'}" style="--b:${zahl(breite)}">
 <svg class="ebene" ${EBENE}>
 ${begleiter}${hinten}${achse}</svg>
-<img class="kugel" src="${quelle(1080)}" srcset="${quelle(480)} 480w, ${quelle(1080)} 1080w" sizes="(min-width: 900px) ${Math.round(breite * 0.22)}vw, ${Math.round(breite * 0.37)}vw" width="1080" height="1080" alt="${d.alt}" fetchpriority="high">
+${feld(0)}<img class="kugel" src="${quelle(1080)}" srcset="${quelle(480)} 480w, ${quelle(1080)} 1080w" sizes="(min-width: 900px) ${Math.round(breite * 0.22)}vw, ${Math.round(breite * 0.37)}vw" width="1080" height="1080" alt="${d.alt}" fetchpriority="high">
 <svg class="ebene" ${EBENE}>
 ${vorn}${aequator}</svg>
-</div>`;
+${feld(1)}</div>`;
 }
 
 /** Mehrere Körper nebeneinander, Größen im richtigen Verhältnis. */
@@ -209,19 +234,22 @@ export function planetarium(planeten: readonly { id: string; radiusKm: number }[
     const a = 58 + i * 34 + (i > 3 ? 30 : 0);
     const d = pfad((t) => [-Math.cos(t) * a, Math.sin(t) * a * 0.4]);
     const r = 3.5 + 2.6 * Math.log2(p.radiusKm / 2400);
-    const dauer = `${zahl((BAHNLAGEN[p.id]!.tage / 365.25) * ERDJAHR_SEKUNDEN)}s`;
+    const dauer = `${zahl((bahnlage(p.id).tage / 365.25) * ERDJAHR_SEKUNDEN)}s`;
     const stil = p.id === 'earth' ? 'bahn erdbahn' : 'bahn';
-    return `<path class="${stil}" d="${d}" pathLength="1" style="--i:${i}"/>\n${laeufer(d, dauer, STARTSTELLEN[i]!, `<g transform="rotate(16)">${kugelBild(p.id, 0, 0, r, bilder, 160)}</g>`)}`;
+    return {
+      bahn: `<path class="${stil}" d="${d}" pathLength="1" style="--i:${i}"/>`,
+      planet: laeufer(d, dauer, STARTSTELLEN[i]!, `<g transform="rotate(16)">${kugelBild(p.id, 0, 0, r, bilder, 160)}</g>`),
+    };
   });
   return `<div class="system planetarium">
 <svg class="ebene" viewBox="-400 -400 800 800" role="img" aria-label="${alt}">
 <g transform="rotate(-16)">
 <ellipse class="guertel" rx="184" ry="73.6"/><ellipse class="guertel" rx="191" ry="76.4"/><ellipse class="guertel" rx="198" ry="79.2"/>
 ${kugelBild('sun', 0, 0, 19, bilder, 160)}
-${bahnen.join('\n')}
+${bahnen.map((b) => b.bahn).join('\n')}
 </g>
 </svg>
-</div>`;
+${laeuferfeld(`<g transform="rotate(-16)">\n${bahnen.map((b) => b.planet).join('\n')}\n</g>`)}</div>`;
 }
 
 // ---------------------------------------------------------------- Farben und Stylesheet
@@ -242,6 +270,8 @@ body.wissen {
   ${variablen(NACHT, 'dark')}
   --zier: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", "URW Palladio L", "Noto Serif", Georgia, serif;
   --r: min(21vw, 37vh);
+  /* Rechte Kante der Textspalte am großen Bildschirm (.buehne-text). */
+  --textkante: calc(max(0px, 50% - 39rem) + clamp(1rem, 4vw, 3rem) + 35rem);
   background: none;
   overflow-x: clip;
   line-height: 1.7;
@@ -276,7 +306,9 @@ body.wissen .kopf {
   backdrop-filter: blur(16px) saturate(1.25);
 }
 body.wissen .kopf-links { align-items: center; gap: 1rem; }
-body.wissen .orrery-link { font-weight: 300; font-size: 1.15rem; letter-spacing: 0.2em; text-transform: uppercase; }
+body.wissen .orrery-link { padding: .25rem .35rem; font-weight: 300; font-size: 1.15rem; letter-spacing: 0.2em; text-transform: uppercase; }
+/* Die Kopfzeile beschneidet ihre linke Hälfte: Der Fokusrahmen liegt innen. */
+body.wissen .orrery-link:focus-visible { outline-offset: -2px; }
 body.wissen .kopf-titel { font-size: 0.9rem; }
 body.wissen .kopf-titel a { color: inherit; text-decoration: none; }
 body.wissen .kopf-titel a:hover { color: var(--akzent); }
@@ -292,20 +324,20 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   inset: 0;
   background: linear-gradient(90deg, rgb(5 7 13 / .8) 0, rgb(5 7 13 / .62) 34%, transparent 58%);
 }
+/* Die Bühne ist ein Größencontainer: cqw und cqh in --r, --x, --y meinen sie, nicht das Fenster. */
 .system {
+  --x: calc(100% - var(--r) * .98);
+  --y: min(50%, 26rem);
+  container-type: size;
   position: sticky;
   top: 60px;
   height: calc(100vh - 60px);
   max-height: 100%;
   animation: auftritt 1.6s cubic-bezier(.16, .8, .3, 1) both;
 }
-.system > * {
-  position: absolute;
-  left: calc(100% - var(--r) * .98);
-  top: min(50%, 26rem);
-  translate: -50% -50%;
-}
+.system .ebene, .system .kugel { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; }
 .system .ebene { width: calc(var(--r) * 8); height: calc(var(--r) * 8); overflow: visible; max-width: none; }
+.laeuferfeld { position: absolute; inset: 0; }
 .system .kugel {
   width: calc(var(--r) * var(--b) / 100);
   max-width: none;
@@ -316,7 +348,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
 .achse path { fill: none; stroke: var(--akzent); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .achse .aequator { opacity: .7; stroke-dasharray: 3 5; }
 .laeufer { offset-rotate: 0deg; offset-anchor: 0 0; animation: umlauf linear infinite; }
-.gruppe text { fill: var(--text-gedaempft); font: 8px system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; }
+.gruppe text { fill: var(--text-gedaempft); font: 9px system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; }
 .guertel { fill: none; stroke: rgb(200 190 170 / .5); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: .1 5; }
 .guertel:nth-of-type(2) { stroke-dasharray: .1 7; stroke-width: 1.8; }
 .erdbahn { stroke: rgb(255 195 107 / .75); }
@@ -459,8 +491,8 @@ main.inhalt li { margin: 0.35rem 0; }
 .szene a { display: block; position: relative; overflow: hidden; border-radius: 10px; background: #000; color: #e9edf6; text-decoration: none; outline-offset: 3px; }
 .szene img { display: block; width: 100%; transition: scale 1.4s cubic-bezier(.2, .7, .2, 1); }
 .szene a:hover img { scale: 1.045; }
-.szene figcaption { position: absolute; inset: auto 0 0; padding: 3rem 1.1rem .8rem; background: linear-gradient(transparent, rgb(0 0 0 / .82)); font-size: .9rem; line-height: 1.4; }
-.szene figcaption b { color: ${NACHT.akzent}; font-weight: 600; }
+.szene .unterschrift { display: block; position: absolute; inset: auto 0 0; padding: 3rem 1.1rem .8rem; background: linear-gradient(transparent, rgb(0 0 0 / .82)); font-size: .9rem; line-height: 1.4; }
+.szene .unterschrift b { color: ${NACHT.akzent}; font-weight: 600; }
 .hinweis, .quellen { color: var(--text-gedaempft); }
 .blatt > p.hinweis, .quellen { font-size: 0.875rem; }
 .quellen { margin-top: 2.5rem; padding-top: .4rem; border-top: 1px solid var(--rand); }
@@ -516,26 +548,45 @@ body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1r
 @media (max-width: 899px) {
   body.wissen { --r: min(37vw, 26vh); }
   .buehne-bild::after { background: linear-gradient(transparent calc(var(--r) * 1.2), rgb(5 7 13 / .72) calc(var(--r) * 2.6)); }
-  .system { position: absolute; inset: 0; height: auto; }
-  .system > * { left: 66%; top: calc(var(--r) + 3.2rem); }
+  .system { --x: 66%; --y: calc(var(--r) + 3.2rem); position: absolute; inset: 0; height: auto; }
   .buehne-text { min-height: 0; padding-top: 1rem; padding-bottom: 2.5rem; }
   .buehne-text h1 { margin-top: calc(var(--r) * 1.74); text-shadow: 0 0 18px ${NACHT.bg}, 0 0 4px ${NACHT.bg}; }
   .ansicht { inset: 0 0 auto; width: 100%; height: calc(var(--r) * 2.7); }
   .ansicht img { -webkit-mask: linear-gradient(0deg, transparent, #000 45%); mask: linear-gradient(0deg, transparent, #000 45%); }
-  .gruppe { --r: min(20vw, 15vh); }
-  .gruppe text { font-size: 14px; }
-  .planetarium { --r: min(46vw, 34vh); }
-  .gruppe > * { left: 50%; top: calc(var(--r) * 1.75 + 1.5rem); }
-  .planetarium > * { left: 50%; top: calc(var(--r) * .86); }
-  .bildnotiz { position: static; padding: 0 1rem 1rem; text-align: left; }
-  .szene figcaption { position: static; padding: .7rem .9rem .8rem; background: #0b101c; }
+  /* Die Gruppe ist höher als ein einzelner Körper: Titel und Verlauf beginnen tiefer. */
+  body.wissen { --zone: calc(min(37vw, 26vh) * 2.2); }
+  .gruppe {
+    --r: min(31cqw, var(--zone) / 3.5);
+    --x: calc(50% + var(--r) * .05);
+    --y: calc(3.2rem + var(--zone) / 2 - var(--r) * .28);
+  }
+  .gruppe text { font-size: 15px; }
+  .buehne:has(.gruppe) .buehne-text h1 { margin-top: var(--zone); }
+  .buehne:has(.gruppe) .buehne-bild::after { background: linear-gradient(transparent calc(var(--zone) + 3rem), rgb(5 7 13 / .72) calc(var(--zone) * 1.5)); }
+  .planetarium { --r: min(46vw, 34vh); --x: 50%; --y: calc(var(--r) * .86); }
+  .bildnotiz { position: relative; right: auto; bottom: auto; padding: 0 1rem 1rem; text-align: left; }
+  .szene .unterschrift { position: static; padding: .7rem .9rem .8rem; background: #0b101c; }
   .leiste ul { justify-content: flex-start; }
 }
 @media (min-width: 900px) {
-  .planetarium { --r: min(16.5vw, 34vh); }
-  .planetarium > * { left: 71%; }
-  .gruppe { --r: min(14.5vw, 27vh); }
-  .gruppe > * { left: 75%; }
+  .system { --r: min(21cqw, 37vh, 42cqh); }
+  /* Der Begleiter links oben darf nicht in die Textspalte reichen. */
+  .system.mit-begleiter { --r: min(21cqw, 37vh, 42cqh, (100cqw - var(--textkante)) / 2.66); }
+  .planetarium { --r: min(16.5cqw, 34vh, 40cqh); --x: 71%; }
+  /* Die Gruppe füllt den Raum rechts der Textspalte, unten bleibt Platz für den Bildhinweis. */
+  .gruppe {
+    --frei: calc(100cqw - var(--textkante) - 2rem);
+    --r: min(var(--frei) / 3.1, (100cqh - 6.5rem) / 3.25);
+    --x: calc(var(--textkante) + 1rem + var(--frei) / 2 + var(--r) * .05);
+    --y: calc((100cqh - 4.5rem) / 2 - var(--r) * .28);
+  }
+  /* Laufende Körper blenden vor der Textspalte weich aus, die Bahnlinien bleiben. */
+  .laeuferfeld {
+    -webkit-mask-image: linear-gradient(90deg, transparent var(--textkante), #000 calc(var(--textkante) + 6rem));
+    mask-image: linear-gradient(90deg, transparent var(--textkante), #000 calc(var(--textkante) + 6rem));
+    -webkit-mask-clip: no-clip;
+    mask-clip: no-clip;
+  }
 }
 
 /* Beim Rollen steigen Karten und Bilder auf, wo der Browser das ohne Skript kann. */
@@ -549,8 +600,17 @@ body.wissen .fuss { position: relative; margin-top: 4rem; padding: 1.5rem max(1r
   .himmel::before, .laeufer { animation-play-state: paused; }
   .system, .ansicht, .buehne-text > *, .planetarium .bahn { animation: none !important; }
 }
+/* Druck: dunkle Schrift auf Weiß, auch im dunklen Farbschema und mit gedruckten Hintergründen. */
 @media print {
-  .himmel, .buehne-bild, .leiste, .karten, .ansehen, .szene { display: none; }
-  body.wissen, body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} --bg: #fff; box-shadow: none; }
+  .himmel, .buehne-bild, .bildnotiz, .leiste, .karten, .ansehen, .szene, body.wissen .kopf-rechts { display: none; }
+  html:has(body.wissen), body.wissen, body.wissen :is(.kopf, .fuss, .blatt, .brotkrumen) { background: #fff; }
+  body.wissen, body.wissen .blatt { ${variablen(BLATT_HELL, 'light')} --bg: #fff; --blatt: #fff; box-shadow: none; }
+  body.wissen { color: var(--text); }
+  body.wissen .kopf { position: static; backdrop-filter: none; }
+  body.wissen * { text-shadow: none; animation: none !important; }
+  body.wissen .buehne-text { min-height: 0; padding-block: 1rem 0; }
+  body.wissen .buehne .buehne-text h1 { margin: .6rem 0 1rem; }
+  body.wissen .blatt { width: auto; margin-top: 1rem; padding: 0 clamp(1rem, 4vw, 3rem); border: 0; }
+  body.wissen .fuss { margin-top: 1.5rem; }
 }
 `;

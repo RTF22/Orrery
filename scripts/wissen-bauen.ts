@@ -55,7 +55,7 @@ import {
 import { pruefeVerweise } from './doku-bauen.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
-import { ANSICHTEN, BILDHINWEISE, THEMENBUEHNEN, THEMENKARTEN } from './wissen-bilder-daten.ts';
+import { ANSICHTEN, BILDHINWEISE, MOTIVE, THEMENBUEHNEN, THEMENKARTEN } from './wissen-bilder-daten.ts';
 import {
   ERDJAHR_SEKUNDEN, NACHT, WISSEN_CSS, ansichtBuehne, gruppenBuehne, himmelSvg, koerperBuehne, planetarium,
 } from './wissen-gestaltung.ts';
@@ -365,6 +365,20 @@ function begleiterFuer(id: string): { koerper: string; radius: number } | undefi
   return { koerper: 'sun', radius: { mercury: 17, venus: 11, ceres: 6 }[id] ?? 3.5 };
 }
 
+/** Was eine Ansicht auf der Bühne zeigt, für ihren Alternativtext. */
+function motiv(ansicht: string, sprache: Sprache): string {
+  const text = MOTIVE[ansicht];
+  if (text === undefined) throw new Error(`Kein Motiv zur Ansicht „${ansicht}“ (MOTIVE in scripts/wissen-bilder-daten.ts)`);
+  return text[sprache];
+}
+
+/** Wissensseite zu einem Körper, den eine Leiste nennt. */
+export function seiteZu(id: string): WissenSeite {
+  const seite = wissenSeite(`objekt:${id}`);
+  if (seite === undefined) throw new Error(`Keine Wissensseite zu „objekt:${id}“: Eintrag in scripts/wissen-daten.ts ergänzen.`);
+  return seite;
+}
+
 /** Bild und Hinweis der Bühne einer Seite. */
 function buehneHtml(seite: WissenSeite, sprache: Sprache, bilder: string): { bild: string; notiz: string } {
   const w = WOERTER[sprache];
@@ -394,7 +408,7 @@ function buehneHtml(seite: WissenSeite, sprache: Sprache, bilder: string): { bil
     case 'planetarium':
       return { bild: planetarium(mondeVon('sun'), maskieren(w.planetariumBild), bilder), notiz: w.planetarium };
     case 'ansicht':
-      return { bild: ansichtBuehne(b.ansicht, maskieren(w.bild(kurzname(seite, sprache))), bilder), notiz: '' };
+      return { bild: ansichtBuehne(b.ansicht, maskieren(w.bild(motiv(b.ansicht, sprache))), bilder), notiz: '' };
     default:
       throw new Error(`Keine Bühne zu „${seite.kennung}“`);
   }
@@ -431,7 +445,7 @@ function leisteHtml(seite: WissenSeite, sprache: Sprache): string {
   if (istKoerper(seite) && koerper(id).kind === 'moon') {
     const { parent } = koerper(id);
     const familie = [parent!, ...mondeVon(parent!).map((m) => m.id)];
-    seiten = familie.map((k) => wissenSeite(`objekt:${k}`)!);
+    seiten = familie.map(seiteZu);
   }
   const punkte = seiten.map((s) => {
     const bild = istKoerper(s) ? `<img src="../../bilder/kugel-${idVon(s)}-160.webp" width="160" height="160" alt="" loading="lazy">` : '';
@@ -458,7 +472,7 @@ function szenenBild(id: string, sprache: Sprache): string {
   const w = WOERTER[sprache];
   const name = uebersetzt(SCENES.find((s) => s.id === id)!.titleKey, sprache);
   const quelle = (b: number): string => `../../bilder/ansicht-${id}-${b}.webp`;
-  return `\n<figure class="szene"><a href="${maskieren(appLink({ parameter: 'scene', wert: id }, sprache))}"><img src="${quelle(1280)}" srcset="${quelle(640)} 640w, ${quelle(1280)} 1280w" sizes="(min-width: 900px) 58rem, 100vw" width="1280" height="720" alt="${maskieren(w.szene(name))}" loading="lazy"><figcaption><b>${maskieren(name)}</b> · ${w.szeneAnsehen}</figcaption></a></figure>`;
+  return `\n<figure class="szene"><a href="${maskieren(appLink({ parameter: 'scene', wert: id }, sprache))}"><img src="${quelle(1280)}" srcset="${quelle(640)} 640w, ${quelle(1280)} 1280w" sizes="(min-width: 900px) 58rem, 100vw" width="1280" height="720" alt="${maskieren(w.szene(name))}" loading="lazy"><span class="unterschrift"><b>${maskieren(name)}</b> · ${w.szeneAnsehen}</span></a></figure>`;
 }
 
 /** Karten der Seiten, auf die der Text verweist, dazu eigene Monde und der Mutterkörper. */

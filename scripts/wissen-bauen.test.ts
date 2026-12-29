@@ -12,7 +12,7 @@ import { parseMarkdown } from '../src/ui/info/markdownParser.ts';
 import { sprachwahlSeite } from './doku-vorlage.ts';
 import { ereignisSeite } from './ereignisse-bauen.ts';
 import {
-  KOERPER, appLink, kurzname, quelltext, textHtml, uebersichtHtml, verweisZiel, wissenSeiteHtml,
+  KOERPER, appLink, kurzname, quelltext, seiteZu, textHtml, uebersichtHtml, verweisZiel, wissenSeiteHtml,
 } from './wissen-bauen.ts';
 import { ANSICHTEN, ANSICHT_BREITEN, KUGELN, KUGEL_BREITEN } from './wissen-bilder-daten.ts';
 import { WISSEN_CSS } from './wissen-gestaltung.ts';
@@ -212,6 +212,10 @@ describe.each(FAELLE)('Wissensseite $name', ({ seite, sprache }) => {
     expect(links).toEqual([...new Set(szenen)].map((id) => `../../../#scene=${id}&lang=${sprache}`));
   });
 
+  it('setzt figcaption nur als direktes Kind einer figure', () => {
+    for (const f of doc.querySelectorAll('figcaption')) expect(f.parentElement!.tagName).toBe('FIGURE');
+  });
+
   it('markiert sich in der Leiste der Nachbarn', () => {
     expect([...doc.querySelectorAll('.leiste [aria-current="page"]')].map((a) => a.getAttribute('href'))).toEqual([`../${seite.slug[sprache]}/`]);
   });
@@ -342,6 +346,13 @@ describe('Finsternisseite und Ereignisliste', () => {
   it('erklärt „Taste K“ als Bedienung der Simulation', () => {
     expect(wissenSeiteHtml(seite, 'de')).toContain('Angaben wie „Taste K“ beziehen sich auf deren Bedienung.');
     expect(wissenSeiteHtml(seite, 'en')).toContain('Mentions such as “key K” refer to its controls.');
+  });
+});
+
+describe('fehlende Einträge', () => {
+  it('nennt den Körper ohne Wissensseite und wo er einzutragen ist', () => {
+    expect(() => seiteZu('vulcan')).toThrow(/„objekt:vulcan“.*scripts\/wissen-daten\.ts/);
+    expect(seiteZu('moon').kennung).toBe('objekt:moon');
   });
 });
 

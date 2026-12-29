@@ -68,7 +68,7 @@ export interface AnsichtBild {
   /** Kinoszene und Zeitpunkt darin (Anteil der Szenendauer). */
   szene?: { id: string; anteil: number; zoom?: number };
   /** Eigene Kamera: Ziel, Abstand in dargestellten Radien des Ziels, Winkel in Grad. */
-  kamera?: { ziel: string; radien: number; azGrad: number; elGrad: number };
+  kamera?: { ziel: string; radien: number; azGrad: number; elGrad: number; zoom?: number };
   /** Totale Sonnenfinsternis vom Boden, Bildwinkel in Grad. */
   boden?: { fovGrad: number };
   /** Zeitpunkt, wenn er für das Bild zählt (ohne Angabe `JD_KUGELN`). */
@@ -91,18 +91,27 @@ export const ANSICHTEN: Record<string, AnsichtBild> = {
   // Mitte der totalen Mondfinsternis vom 31.12.2028 (data/ereignisse.ts).
   mondfinsternis: { szene: { id: 'mondfinsternis', anteil: 0.3, zoom: 1.4 }, jd: 2462137.2028, anzeige: { brightness: 2 } },
   'ferne-sonne': { szene: { id: 'ferne-sonne', anteil: 0.3, zoom: 2.2 }, anzeige: { belts: true } },
-  'phobos-tiefflug': { szene: { id: 'phobos-tiefflug', anteil: 0.1 } },
+  // Eigene Kamera: In der Szene selbst liegt Phobos am Bildrand oder außerhalb.
+  'phobos-tiefflug': {
+    kamera: { ziel: 'phobos', radien: 4.3, azGrad: -5, elGrad: -18 }, jd: 2461414.7, nur: ['mars', 'phobos'],
+    anzeige: { brightness: 1.8, lightCompensation: 1 },
+  },
   'pluto-charon': { szene: { id: 'pluto-charon', anteil: 0.3, zoom: 2 }, nur: ['pluto', 'charon'], anzeige: { orbits: true } },
   systemblick: { szene: { id: 'systemblick', anteil: 0.6, zoom: 1.2 }, anzeige: { orbits: true, belts: true } },
   'titan-dunst': { szene: { id: 'titan-dunst', anteil: 0.72, zoom: 2.8 } },
   'triton-rueckwaerts': { szene: { id: 'triton-rueckwaerts', anteil: 0.3, zoom: 2.2 }, nur: ['neptune', 'triton'], anzeige: { orbits: true } },
   'uranus-gekippt': { szene: { id: 'uranus-gekippt', anteil: 0.6, zoom: 1.3 } },
-  ringdurchflug: { szene: { id: 'ringdurchflug', anteil: 0.2 } },
+  ringdurchflug: { szene: { id: 'ringdurchflug', anteil: 0.34, zoom: 0.8 } },
   'saturn-ringkante': { szene: { id: 'saturn-ringkante', anteil: 0.3, zoom: 2.8 } },
-  mondtanz: { szene: { id: 'mondtanz', anteil: 0.3, zoom: 1.6 }, nur: ['earth', 'moon'], anzeige: { orbits: true } },
+  // Eigene Kamera nahe am Mond: Aus dem Abstand der Szene ist er kleiner als ein Bildpunkt.
+  mondtanz: {
+    kamera: { ziel: 'moon', radien: 68, azGrad: 12, elGrad: 28, zoom: 0.62 }, nur: ['earth', 'moon'],
+    anzeige: { orbits: true, brightness: 2.2, lightCompensation: 1 },
+  },
   korona: { boden: { fovGrad: 2.5 } },
   erdaufgang: { szene: { id: 'erdaufgang', anteil: 0.5 } },
-  mond: { kamera: { ziel: 'moon', radien: 3.1, azGrad: 48, elGrad: 6 }, anzeige: { brightness: 1.5 } },
+  // Bei Vollmond von der Sonnenseite her: Das ist die der Erde zugewandte Seite.
+  mond: { kamera: { ziel: 'moon', radien: 3.1, azGrad: -24, elGrad: 4 }, jd: 2461428.47, nur: ['moon'], anzeige: { brightness: 1.8 } },
   pluto: { kamera: { ziel: 'pluto', radien: 3.1, azGrad: 42, elGrad: 8 }, anzeige: { brightness: 1.4, lightCompensation: 1 } },
   ringe: { kamera: { ziel: 'saturn', radien: 3.4, azGrad: 60, elGrad: 46 } },
   asteroidenguertel: { kamera: { ziel: 'sun', radien: 62, azGrad: 0, elGrad: 48 }, anzeige: { orbits: true, belts: true } },
@@ -176,6 +185,15 @@ export const THEMENBUEHNEN: Record<string, Buehne> = {
   sonnensystem: { art: 'planetarium' },
 };
 
+/** Motiv der Ansichten, die als Bühne dienen, für den Alternativtext. */
+export const MOTIVE: Record<string, Record<Sprache, string>> = {
+  korona: { de: 'Totale Sonnenfinsternis', en: 'Total solar eclipse' },
+  erdaufgang: { de: 'Erde', en: 'Earth' },
+  ringe: { de: 'Saturn mit seinen Ringen', en: 'Saturn with its rings' },
+  asteroidenguertel: { de: 'Asteroidengürtel und Planetenbahnen', en: 'Asteroid belt and planetary orbits' },
+  innen: { de: 'Bahnen der inneren Planeten', en: 'Orbits of the inner planets' },
+};
+
 /** Kartenbild eines Themas, wenn die Bühne keine Ansicht ist. */
 export const THEMENKARTEN: Record<string, string> = {
   'gebundene-rotation': 'mond',
@@ -202,6 +220,14 @@ export const BILDHINWEISE: Record<string, Text> = {
   venus: {
     de: 'Das Bild zeigt die Karte der Oberfläche, nicht die Wolkendecke.',
     en: 'The image shows the map of the surface, not the cloud cover.',
+  },
+  triton: {
+    de: 'Die schwarze Fläche ist nicht kartiert: Die Nordhalbkugel war beim Vorbeiflug von Voyager 2 unbeleuchtet.',
+    en: 'The black area is not mapped: the northern hemisphere was unlit during the Voyager 2 flyby.',
+  },
+  callisto: {
+    de: 'Die schwarzen Stellen sind Lücken in der verwendeten Oberflächenkarte.',
+    en: 'The black patches are gaps in the surface map used.',
   },
   titan: {
     de: 'Das Bild zeigt eine Karte der Oberfläche im nahen Infrarot.',

@@ -36,9 +36,10 @@ async function einrichten({ basis, jdKugeln }: { basis: string; jdKugeln: number
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const w = window as any;
   const lade = (pfad: string): Promise<any> => import(/* @vite-ignore */ `${basis}${pfad}`);
-  const [skala, daten, regie, szenen, kamera, bilddaten] = await Promise.all([
+  const [skala, daten, regie, szenen, kamera, bilddaten, bahnen] = await Promise.all([
     lade('src/sim/scale.ts'), lade('src/data/index.ts'), lade('scripts/video/regie.ts'),
     lade('src/data/scenes.ts'), lade('src/render/camera/controller.ts'), lade('scripts/wissen-bilder-daten.ts'),
+    lade('scripts/wissen-bahnlage.ts'),
   ]);
   const st = w.store;
   st.setState({ quality: { tier: 'high' } });
@@ -88,34 +89,19 @@ async function einrichten({ basis, jdKugeln }: { basis: string; jdKugeln: number
       }
       const z = regie.zustandFuer(e, 0);
       z.guertelFaktor = 1;
+      if (a.kamera?.zoom) z.zoom = a.kamera.zoom;
       st.setState({ visible: a.nur ? Object.fromEntries(daten.bodies.filter((b: any) => !a.nur.includes(b.id)).map((b: any) => [b.id, false])) : {} });
       regie.wendeAn(z);
       kamera.kameraSchnittMelden();
     },
     lagen() {
       const p = skala.SCALE_PRESETS.realistisch;
-      type V = [number, number, number];
-      const ort = (id: string, jd: number): V => { const q = skala.scaledPositionAt(id, daten.bodyIndex, jd, p); return [q.x, q.y, q.z]; };
-      const minus = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-      const mal = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-      const kreuz = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-      const norm = (a: V): V => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; };
-      return daten.bodies.filter((b: any) => b.parent !== null).map((b: any) => {
-        // Blick wie in kugel() auf den Mutterkörper.
-        const k = bilddaten.KUGELN[b.parent];
-        const jd = jdKugeln + k.lage * Math.abs(daten.bodyIndex[b.parent].physical.rotationPeriodH) / 24 / 8;
-        const m = ort(b.parent, jd);
-        const az = Math.atan2(-m[1], -m[0]) + 58 * GRAD;
-        const el = (k.hoehe ?? 10) * GRAD;
-        const v: V = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
-        const rechts = norm(kreuz([0, 0, 1], v));
-        const hoch = kreuz(v, rechts);
-        const tage = Math.abs((36525 * 360) / b.orbit.LDot);
-        const spaeter = jd + tage / 5;
-        const pol = norm(kreuz(minus(ort(b.id, jd), m), minus(ort(b.id, spaeter), ort(b.parent, spaeter))));
-        const grad = Math.atan2(mal(pol, rechts), mal(pol, hoch)) / GRAD;
-        return `  ${b.id}: { um: '${b.parent}', verhaeltnis: ${Math.abs(mal(pol, v)).toFixed(3)}, polGrad: ${grad.toFixed(1)}, vonOben: ${mal(pol, v) > 0}, tage: ${+tage.toFixed(4)} },`;
-      }).join('\n');
+      const lagen = bahnen.bahnlagen({
+        ort: (id: string, jd: number) => skala.scaledPositionAt(id, daten.bodyIndex, jd, p),
+        koerper: daten.bodies, kugeln: bilddaten.KUGELN, jdKugeln,
+      });
+      return Object.entries(lagen as Record<string, any>).map(([id, b]) =>
+        `  ${id}: { um: '${b.um}', verhaeltnis: ${b.verhaeltnis.toFixed(3)}, polGrad: ${b.polGrad.toFixed(1)}, vonOben: ${b.vonOben}, tage: ${+b.tage.toFixed(4)} },`).join('\n');
     },
     texturen: () => JSON.stringify([w.texturStand(), w.erdkartenStand()]),
     async webp(png: string, breiten: readonly number[], anteil: number | null, sonne: boolean) {

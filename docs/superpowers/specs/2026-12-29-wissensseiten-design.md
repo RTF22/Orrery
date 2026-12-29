@@ -131,6 +131,8 @@ Jens nach der ersten Ansicht aller Seiten: „Die Seiten sehen optisch nach weni
 - **Technik:** nur SVG und CSS. Ohne JavaScript fehlt nichts außer den beiden Schaltern für Farbschema und Vorlesen; ein kleines Skript rollt am Handy die Leiste zum eigenen Eintrag. Keine fremden Schriften oder Anfragen.
 - **Text:** unverändert. Neu sind nur Bildunterschriften, Hinweise zum Maßstab und zu Körpern ohne echte Oberflächenkarte.
 
+Am großen Bildschirm blenden laufende Monde und Planeten vor der Textspalte weich aus, die Bahnlinien bleiben; die Zwergplaneten füllen den Raum rechts daneben. Gedruckt erscheinen nur Text und Quellen, dunkel auf Weiß, ohne Bilder, Karten und Knöpfe. Das Vorlesen auf der Übersicht überspringt die Bildkarten, weil sie Navigation sind. „Der Tanz des Mondes“ und „Tiefflug über Phobos“ sind mit eigener Kamera aufgenommen, weil der Mond in der Szene selbst nicht zu erkennen ist.
+
 Making-of-Seiten und `/ereignisse/` behalten ihr Aussehen.
 
 ## Entscheidungen (29.12.2026)
