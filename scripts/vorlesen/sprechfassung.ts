@@ -5,8 +5,8 @@
  * sprechfassung-de.ts und sprechfassung-en.ts.
  */
 import type { Sprache } from '../doku-bauen.ts';
-import { sprichDeutsch } from './sprechfassung-de.ts';
-import { sprichEnglisch } from './sprechfassung-en.ts';
+import { LAUTSCHRIFT_DE, sprichDeutsch } from './sprechfassung-de.ts';
+import { LAUTSCHRIFT_EN, sprichEnglisch } from './sprechfassung-en.ts';
 
 const REGELN: Record<Sprache, (text: string) => string> = { de: sprichDeutsch, en: sprichEnglisch };
 
@@ -17,6 +17,10 @@ export function sprechfassung(text: string, sprache: Sprache = 'de'): string {
   // Ohne Satzzeichen am Ende bleibt die Stimme bei Titeln in der Schwebe.
   return /[.!?:;,]["“”)]*$/.test(t) ? t : `${t}.`;
 }
+
+/** Lautschrift als [Muster, Ersatz] für pruefen.py; der Ersatz `$&` buchstabiert den Treffer. */
+export const lautschrift = (sprache: Sprache): [string, string][] =>
+  (sprache === 'de' ? LAUTSCHRIFT_DE : LAUTSCHRIFT_EN).map(([muster, ersatz]) => [muster.source, ersatz]);
 
 /** Zerlegt einen langen Sprechtext an Satzgrenzen; ein einzelner Satz bleibt ganz. */
 export function satzTeile(text: string, hoechstens = 450): string[] {

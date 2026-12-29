@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { satzTeile, sprechfassung } from './sprechfassung.ts';
+import { lautschrift, satzTeile, sprechfassung } from './sprechfassung.ts';
 import { abschnitte, seitenHtml, seitenNamen } from './texte.ts';
 import type { Abschnitt } from './texte.ts';
 import { cardinal, decade, ordinal, year } from './zahlwort-en.ts';
@@ -57,6 +57,7 @@ const FAELLE: readonly (readonly [string, string])[] = [
   ['T² ∝ a³,', 'Te Quadrat ist proportional zu Ah hoch drei,'],
   ['M = E − e · sin E mit e ≈ 0,21', 'Em gleich groß Eh minus die Exzentrizität mal Sinus von groß Eh mit Exzentrizität ungefähr null Komma zwei eins.'],
   ['M = L − ϖ und Ω', 'Em gleich El minus die Länge des Perihels und Omega.'],
+  ['Makemake im Kuipergürtel: Methan und Ethan, Makemakes Masse', 'Mahke-Mahke im Käupergürtel: Methan und Etan, Mahke-Mahkes Masse.'],
   ['(IAU), JPL, NSSDC, UTC, TT, NASA, ESA', '(Ih Ah Uh), J P L, N S S D C, Uh Te Zeh, Te Te, NASA, ESA.'],
   ['z. B. bzw. d. h. ca.', 'zum Beispiel beziehungsweise das heißt circa.'],
   ['als der Poldurchmesser.', 'als der Pol-Durchmesser.'],
@@ -93,6 +94,18 @@ describe('Sprechfassung', () => {
   });
 });
 
+describe('Lautschrift für die Prüfung', () => {
+  it.each(['de', 'en'] as const)('%s: jedes Muster geht nach pruefen.py und trifft wie in der Sprechfassung', (sprache) => {
+    const regeln = lautschrift(sprache);
+    const anwenden = (text: string): string => regeln.reduce((t, [muster, ersatz]) =>
+      t.replace(new RegExp(muster, 'g'), (treffer) => (ersatz === '$&' ? [...treffer].join(' ') : ersatz)), text);
+    const text = 'IAU, JPL und UTC.';
+    expect(anwenden(text)).toBe(sprechfassung(text, sprache));
+    // pruefen.py setzt den Ersatz wörtlich ein: außer `$&` keine Rückbezüge.
+    for (const [, ersatz] of regeln) if (ersatz !== '$&') expect(ersatz).not.toContain('$');
+  });
+});
+
 describe('alle deutschen Wissensseiten', () => {
   const seiten: { name: string; bloecke: Abschnitt[] }[] = [];
   beforeAll(() => {
@@ -109,7 +122,7 @@ describe('alle deutschen Wissensseiten', () => {
 
   it('behält jedes Wort, das keine Regel berührt, in seiner Reihenfolge', () => {
     // Wörter, die eine Regel ersetzt oder umschreibt.
-    const beruehrt = /^(km|cm|m|h|min|s|K|g|AE|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|sin|mc|a|e|i|E|M|L|T|B|F|C|Orrery|Urbain|Le|Verrier|mal|Ω|ϖ|jährigen|Fache|er|J|G|L|[Pp]ol\p{L}+)$/u;
+    const beruehrt = /^(km|cm|m|h|min|s|K|g|AE|IAU|JPL|NSSDC|PDS|UTC|TT|VSOP|MESSENGER|Rømer|Hiʻiaka|Makemakes?|Ethan|Kuipergürtels?|sin|mc|a|e|i|E|M|L|T|B|F|C|Orrery|Urbain|Le|Verrier|mal|Ω|ϖ|jährigen|Fache|er|J|G|L|[Pp]ol\p{L}+)$/u;
     for (const { name, bloecke } of seiten) {
       for (const { text } of bloecke) {
         const gesprochen = sprechfassung(text).toLowerCase().match(/\p{L}+/gu)!;

@@ -20,7 +20,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Sprache } from '../doku-bauen.ts';
-import { sprechfassung, satzTeile } from './sprechfassung.ts';
+import { lautschrift, satzTeile, sprechfassung } from './sprechfassung.ts';
 import { abschnitte, seitenHtml, seitenNamen } from './texte.ts';
 import type { Abschnitt } from './texte.ts';
 import { fuegeZusammen, leseWav, schreibeWav } from './montage.ts';
@@ -94,6 +94,7 @@ function aufnehmen(bloecke: Block[], ordner: string, sprache: Sprache): void {
       sprache,
       stimme: { wav: resolve(`${referenz}.wav`), text: (JSON.parse(readFileSync(`${referenz}.json`, 'utf8')) as { text: string }).text },
       ordner: resolve(ordner),
+      lautschrift: lautschrift(sprache),
       versuch,
       bloecke: offen.map((b) => ({ kennung: b.kennung, teil: b.teil, sprechtext: b.sprechtext, teile: satzTeile(b.sprechtext) })),
     }, null, 1), 'utf8');

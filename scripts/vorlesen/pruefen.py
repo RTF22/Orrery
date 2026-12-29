@@ -65,6 +65,13 @@ def vergleiche(sprechtext, rueck, sprache):
     return round(quote * max(anzahl, 1)), anzahl
 
 
+def in_lautschrift(rueck, regeln):
+    """Setzt übliche Schreibweisen der Rückschrift in die Lautschrift des Sprechtexts („IAU“ → „Ih Ah Uh“)."""
+    for muster, ersatz in regeln:
+        rueck = re.sub(muster, lambda t, e=ersatz: " ".join(t.group(0)) if e == "$&" else e, rueck)
+    return rueck
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     auftrag = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -80,7 +87,9 @@ def main():
         vorlauf = np.zeros(int(rueckschrift.VORLAUF_S * rueckschrift.ABTASTRATE), dtype=ton.dtype)
         segmente, _ = modell.transcribe(np.concatenate([vorlauf, ton]), language=auftrag["sprache"], beam_size=5, condition_on_previous_text=False)
         rueck = " ".join(s.text.strip() for s in segmente)
-        fehler, anzahl = vergleiche(block["sprechtext"], rueck, auftrag["sprache"])
+        # Was besser passt, gilt: die Rückschrift, wie sie ist, oder in Lautschrift.
+        lesarten = [rueck, in_lautschrift(rueck, auftrag.get("lautschrift", []))]
+        fehler, anzahl = min(vergleiche(block["sprechtext"], r, auftrag["sprache"]) for r in lesarten)
         laenge = len(block["sprechtext"])
         plausibel = laenge / SCHNELLSTENS - 0.3 <= dauer <= laenge / LANGSAMSTENS + 2.5
         ok = plausibel and fehler <= max(1, GRENZE * anzahl)

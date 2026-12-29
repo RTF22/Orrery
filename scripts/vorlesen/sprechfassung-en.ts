@@ -9,8 +9,11 @@ import { cardinal, decade, decimal, ordinal, year } from './zahlwort-en.ts';
 /** Verweise in Klammern sind auf der Seite Links; beim Hören nützen sie nichts. */
 const VERWEISE = / ?\((?:[Ll]imits of the model|collection object|Wikipedia)\)/g;
 
-/** Schreibweisen, die die Stimme richtig spricht, und buchstabierte Abkürzungen. */
-const AUSSPRACHE: Regeln = [
+/**
+ * Schreibweisen, die die Stimme richtig spricht, und buchstabierte Abkürzungen; die Prüfung
+ * wendet sie auch auf die Rückschrift an.
+ */
+export const LAUTSCHRIFT_EN: Regeln = [
   [/\bRømer\b/g, 'Roemer'],
   [/Hiʻiaka/g, 'Hee-ee-aka'],
   [/\bMESSENGER\b/g, 'Messenger'],
@@ -110,7 +113,7 @@ function zahlen(text: string): string {
 
 /** `text` ist schon auf einfachen Leerraum gebracht. */
 export function sprichEnglisch(text: string): string {
-  const t = ersetze(text.replace(VERWEISE, ''), [...AUSSPRACHE, ...FORMELN])
+  const t = ersetze(text.replace(VERWEISE, ''), [...LAUTSCHRIFT_EN, ...FORMELN])
     // Gerade Anführungszeichen paarweise, sonst stünde vorn ein schließendes.
     .replace(/"([^"]*)"/g, '“$1”');
   return zahlen(verbindungen(einheiten(t)));

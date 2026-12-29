@@ -1,5 +1,6 @@
 /** Deutsche Regeln der Sprechfassung (Rahmen und gemeinsame Teile: sprechfassung.ts). */
 import { amSatzanfang, ersetze, gross } from './sprechfassung-gemeinsam.ts';
+import type { Regeln } from './sprechfassung-gemeinsam.ts';
 import { dezimal, jahreszahl, ordnungszahlEn, zahlwort } from './zahlwort.ts';
 
 /** Deutsche Lautnamen, damit die Stimme einzelne Buchstaben nicht englisch spricht. */
@@ -14,7 +15,7 @@ const lautname = (buchstabe: string): string => LAUTNAMEN[buchstabe.toUpperCase(
 const VERWEISE = / ?\((?:Grenzen des Modells|Sammlungsobjekt|Wikipedia)\)/g;
 
 /** Schreibweisen, die die Stimme richtig spricht. Reihenfolge zählt. */
-export const AUSSPRACHE: readonly (readonly [RegExp, string])[] = [
+const AUSSPRACHE: readonly (readonly [RegExp, string])[] = [
   // Ohne Bindestrich spricht die Stimme das o in „Pol“ kurz.
   [/\bPoldurchmesser/g, 'Pol-Durchmesser'],
   [/\bPolkrater/g, 'Pol-Krater'],
@@ -30,6 +31,11 @@ export const AUSSPRACHE: readonly (readonly [RegExp, string])[] = [
   [/\bUnterschied (?=\d{4} rund)/g, 'Unterschied im Jahr '],
   [/\bRømer\b/g, 'Römer'],
   [/Hiʻiaka/g, 'Hiiaka'],
+  // Mal deutsch, mal englisch gesprochen; diese Schreibweisen klingen in jedem Satz gleich.
+  [/\bMakemake/g, 'Mahke-Mahke'],
+  [/\bEthan\b/g, 'Etan'],
+  // Niederländisch wie „Köiper“, nicht „Küper“.
+  [/\bKuiper(?=gürtel)/g, 'Käuper'],
   [/\bMESSENGER\b/g, 'Messenger'],
 ];
 
@@ -44,6 +50,9 @@ const ABKUERZUNGEN: readonly (readonly [RegExp, string])[] = [
   [/\bUTC\b/g, 'Uh Te Zeh'],
   [/\bTT\b/g, 'Te Te'],
 ];
+
+/** Ersetzungen, die nur den Klang ändern; die Prüfung wendet sie auch auf die Rückschrift an. */
+export const LAUTSCHRIFT_DE: Regeln = [...AUSSPRACHE, ...ABKUERZUNGEN];
 
 /** Formelzeichen aus den Bahnelementen und der Sonnenseite. */
 const FORMELN: readonly (readonly [RegExp, string])[] = [
@@ -181,7 +190,7 @@ function zahlen(text: string): string {
 
 /** `text` ist schon auf einfachen Leerraum gebracht. */
 export function sprichDeutsch(text: string): string {
-  let t = ersetze(text.replace(VERWEISE, ''), [...AUSSPRACHE, ...ABKUERZUNGEN, ...FORMELN]);
+  let t = ersetze(text.replace(VERWEISE, ''), [...LAUTSCHRIFT_DE, ...FORMELN]);
   for (const [muster, ersatz] of BUCHSTABEN) t = t.replace(muster, ersatz);
   return zahlen(verbindungen(einheiten(t)));
 }
