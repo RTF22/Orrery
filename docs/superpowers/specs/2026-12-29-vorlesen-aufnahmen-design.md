@@ -41,6 +41,16 @@ Knopf, Leiste, Absatzsprung, Tempo, Pause, Esc und Hervorhebung bleiben. Mit Auf
 - **Lautstärke:** Regler mit Maus, Finger und Tastatur, auch für die Browserstimme und damit auch auf Making-of- und Ereignisseiten. Wo der Browser die Lautstärke nicht ändern kann (iPhone, iPad), fehlt er.
 - **Gemerkt** werden Lautstärke und Tempo erst, wenn jemand sie ändert. Ein Neuladen oder Seitenwechsel startet nie von selbst Ton.
 
+### Lage und Gestaltung der Leiste
+
+- **Ab 900 px** ein Streifen über die ganze Breite direkt unter der Kopfzeile. Er liegt im Seitenfluss und haftet beim Rollen dort, verdeckt also weder die untere Navigation noch das Seitenende. Bühne, Inhaltsverzeichnis und Sprungziele rechnen seine Höhe ein. Beim Öffnen und Schließen mitten auf der Seite bleibt der Text im Fenster stehen; ganz oben rückt der Inhalt nach unten.
+- **Unter 900 px** am unteren Rand über die ganze Breite, im Normalzustand zweizeilig (Wiedergabeknöpfe mit „Computerstimme“, darunter Teilwahl und Lautstärke). Seitenende und per Tastatur erreichte Elemente rollen frei darüber.
+- **Farben** „Nachtblau mit Gold“, eigene Variablen (`--vl-…`): Grund `#24345a`, im hellen Farbschema `#141d33`, 3 px Goldkante, helle Schrift.
+- **Rangfolge:** Start/Pause als gefüllter goldener Kreis, die übrigen Knöpfe randlos; im Haltezustand ist „Weiter mit ‚Genauer erklärt‘“ der gefüllte Knopf. Die Zeichen sind gezeichnet (SVG).
+- **Reihenfolge** im Dokument wie sichtbar: Die Leiste steht hinter der Kopfzeile.
+- **Gelesener Abschnitt:** rollt in die Mitte der freien Fläche; passt er nicht hinein, an ihren Anfang.
+
+
 ## Folgen
 
 - Die Datenschutzerklärung für orrery3d.de (Homepage-Projekt) beschreibt das Vorlesen bisher nur über lokale Stimmen und nur auf den Doku-Seiten; sie braucht vor dem Hochladen einen Satz zu Audiodateien vom eigenen Server und den neuen Speicherschlüssel `orrery.vorlesen.v1` (Lautstärke und Tempo).

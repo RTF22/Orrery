@@ -394,8 +394,8 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   --y: min(50%, 26rem);
   container-type: size;
   position: sticky;
-  top: 60px;
-  height: calc(100vh - 60px);
+  top: calc(60px + var(--vl-oben, 0px));
+  height: calc(100vh - 60px - var(--vl-oben, 0px));
   max-height: 100%;
   animation: auftritt 1.6s cubic-bezier(.16, .8, .3, 1) both;
 }
@@ -438,7 +438,7 @@ body.wissen :is(h1, h2) { font-family: var(--zier); font-weight: 400; text-wrap:
   z-index: 1;
   box-sizing: border-box;
   width: min(100%, 78rem);
-  min-height: min(calc(100vh - 60px - 7.5rem), 50rem);
+  min-height: min(calc(100vh - 60px - 7.5rem - var(--vl-oben, 0px)), 50rem);
   margin: 0 auto;
   padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 4vw, 3rem) 3.5rem;
 }
@@ -688,7 +688,7 @@ ${nurHell(HELL_SCHMAL, '(max-width: 899px)')}
 /* Beim Rollen steigen Karten und Bilder auf, wo der Browser das ohne Skript kann. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .karten li, .szene { animation: aufsteigen linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .karten li, .szene { animation: aufsteigen linear both; animation-timeline: view(block 0px); animation-range: entry 0% entry 55%; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

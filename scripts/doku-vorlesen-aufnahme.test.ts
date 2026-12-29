@@ -176,6 +176,8 @@ describe('Aufnahme: Ablauf', () => {
     expect([s.zustand.paused, s.el('.vl-weiter').hidden, s.el('.vl-teile').hidden, s.el('#vorlesen-leiste').hidden]).toEqual([true, false, true, false]);
     expect(s.el('.vl-weiter').textContent).toBe('Weiter mit ‚Genauer erklärt‘ · 0:54');
     expect(s.d.activeElement).toBe(s.el('.vl-weiter'));
+    // Im Haltezustand tritt Start/Pause hinter „Weiter mit …“ zurück.
+    expect(s.el('#vorlesen-leiste').classList.contains('vl-halt')).toBe(true);
     expect(s.markiert()).toBeNull();
     s.el('.vl-weiter').click();
     expect([s.zustand.paused, s.zustand.t, s.markiert(), s.el('.vl-weiter').hidden]).toEqual([false, 20.9, 'Genauer erklärt', true]);

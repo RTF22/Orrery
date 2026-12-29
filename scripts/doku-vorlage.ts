@@ -267,6 +267,7 @@ ${vorlesenKnopf(d.sprache)}
 <nav class="sprachwahl" aria-label="${w.sprachLabel}">${sprachwahl}</nav>
 </div>
 </header>
+${vorlesenLeiste(d.sprache)}
 <button type="button" class="navknopf" id="${navKnopfId}" aria-expanded="false" aria-controls="${navId}">${w.inhalt}</button>
 <nav class="nav" id="${navId}" aria-label="${w.navLabel}">
 <p class="nav-ueberschrift">Making-of</p>
@@ -361,7 +362,6 @@ ${FARBSCHEMA_SKRIPT}
   }
 })();
 </script>
-${vorlesenLeiste(d.sprache)}
 ${VORLESEN_SKRIPT}
 </body>
 </html>
@@ -402,12 +402,12 @@ ${vorlesenKnopf(d.sprache)}
 <nav class="sprachwahl" aria-label="${sprachLabel(d.sprache)}">${d.sprachwahl}</nav>
 </div>
 </header>
+${vorlesenLeiste(d.sprache)}
 <main class="inhalt">
 ${d.inhalt}
 </main>
 ${fussZeile(d.sprache)}
 ${FARBSCHEMA_SKRIPT}
-${vorlesenLeiste(d.sprache)}
 ${VORLESEN_SKRIPT}
 </body>
 </html>
@@ -565,8 +565,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--akzent-stark); 
     width: 280px;
     align-self: start;
     position: sticky;
-    top: 60px;
-    max-height: calc(100vh - 60px);
+    top: calc(60px + var(--vl-oben, 0px));
+    max-height: calc(100vh - 60px - var(--vl-oben, 0px));
     overflow-y: auto;
     padding: 1rem;
     border-right: 1px solid var(--rand);
@@ -586,6 +586,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--akzent-stark); 
     overflow-y: auto;
     /* Unter dem festen Knopf „Inhalt“ (4,5 rem + 44 px = 116 px) beginnen, sonst verdeckt er die Überschrift. */
     padding: 8rem 1rem 1rem;
+    padding-bottom: calc(1rem + var(--vl-unten, 0px));
     background: var(--bg);
     border-right: 1px solid var(--rand);
     transform: translateX(-105%);

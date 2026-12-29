@@ -69,6 +69,13 @@ const zeichnung = (inhalt: string, klasse = ''): string =>
   `<svg${klasse} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ` +
   `stroke-linejoin="round" aria-hidden="true" focusable="false">${inhalt}</svg>`;
 
+/** Zeichen der Leiste; gezeichnet statt geschrieben, weil Schriftzeichen je System verschieden groß ausfallen. */
+const ZURUECK = zeichnung('<path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/>');
+const VOR = zeichnung('<path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/>');
+const PAUSE = zeichnung('<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>', ' class="vl-laeuft"');
+const SPIELEN = zeichnung('<path d="m7 4 13 8-13 8z"/>', ' class="vl-steht"');
+const STOPP = zeichnung('<rect x="5" y="5" width="14" height="14" rx="2"/>');
+
 const TRICHTER = '<path d="M11 5 6 9H2v6h4l5 4V5z"/>';
 /** Lautsprecher in Textfarbe; folgt so Farbschema und `aria-pressed`. */
 const LAUTSPRECHER = zeichnung(`${TRICHTER}<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>`);
@@ -86,7 +93,8 @@ export function vorlesenKnopf(sprache: Sprache): string {
 }
 
 /**
- * Bedienleiste unten; Zeichen mit Textdarstellung (U+FE0E), Namen über aria-label. Die Wörter
+ * Bedienleiste: ab 900 px ein Streifen unter der Kopfzeile, darunter unten am Rand; die Vorlage setzt sie
+ * hinter die Kopfzeile. Die Reihenfolge hier ist die sichtbare. Namen der Knöpfe über aria-label, die Wörter
  * der Knöpfe an den Überschriften stehen als `data-`Angaben an der Leiste.
  */
 export function vorlesenLeiste(sprache: Sprache): string {
@@ -101,14 +109,14 @@ export function vorlesenLeiste(sprache: Sprache): string {
 <p class="vl-kennung" hidden>${w.kennung}</p>
 <p class="vl-meldung" role="status"></p>
 <button type="button" class="vl-weiter" data-aktion="weiterlesen" data-text="${w.weiterMit}" hidden></button>
-<div class="vl-teile" role="group" aria-label="${w.teil}" hidden>${teil('kurz')}${teil('genauer')}</div>
 <div class="vl-knoepfe">
-${knopf('zurueck', '&#x23EE;&#xFE0E;', w.zurueck)}
-${knopf('pause', '&#x23F8;&#xFE0E;', w.pause, ` data-pause="${w.pause}" data-weiter="${w.weiter}"`)}
-${knopf('vor', '&#x23ED;&#xFE0E;', w.vor)}
+${knopf('zurueck', ZURUECK, w.zurueck)}
+${knopf('pause', PAUSE + SPIELEN, w.pause, ` data-pause="${w.pause}" data-weiter="${w.weiter}"`)}
+${knopf('vor', VOR, w.vor)}
 ${knopf('tempo', '1&#xD7;', `${w.tempo} 1×`, ` data-text="${w.tempo}"`)}
-${knopf('stopp', '&#x23F9;&#xFE0E;', w.stopp)}
+${knopf('stopp', STOPP, w.stopp)}
 </div>
+<div class="vl-teile" role="group" aria-label="${w.teil}" hidden>${teil('kurz')}${teil('genauer')}</div>
 <div class="vl-laut">
 ${knopf('stumm', wellen + kreuz, w.stumm, ` data-stumm-text="${w.stumm}" data-ton-text="${w.ton}"`)}
 <label><span>${w.laut}</span><input type="range" min="0" max="100" step="5" value="100"></label>
@@ -256,6 +264,65 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     return i >= 0 ? i : 0;
   }
 
+  /** Ab 900 px ist die Leiste ein Streifen oben, darunter liegt sie unten (wie im Stylesheet). */
+  function breit() { return !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); }
+
+  /** Höhe der Leiste für das Stylesheet: Bühne, Inhaltsverzeichnis, Sprungziele und Seitenende weichen ihr aus. */
+  function raumMelden() {
+    var h = leiste.hidden ? 0 : leiste.offsetHeight;
+    var oben = h && breit() ? h : 0;
+    var stil = document.documentElement.style;
+    stil.setProperty('--vl-oben', oben + 'px');
+    stil.setProperty('--vl-unten', (h - oben) + 'px');
+  }
+
+  /**
+   * Holt ein per Tastatur erreichtes Element unter Kopfzeile oder Leiste hervor. Die Browser tun das nicht
+   * verlässlich: Ragt es schon ins Fenster, rollen manche gar nicht.
+   */
+  function freilegen(el) {
+    if (!laeuft || document.activeElement !== el || leiste.contains(el) || el.closest('header, .nav, .navknopf')) return;
+    var r = el.getBoundingClientRect();
+    var h = leiste.offsetHeight;
+    var oben = KOPF_HOEHE + (breit() ? h : 0);
+    var unten = window.innerHeight - (breit() ? 0 : h);
+    var weg = 0;
+    if (r.top < oben) weg = r.top - oben - 8;
+    else if (r.bottom > unten && r.height < unten - oben - 16) weg = r.bottom - unten + 8;
+    if (weg) window.scrollBy({ top: weg, behavior: 'instant' });
+  }
+
+  /** Der erste Text, der im Fenster frei unter Kopfzeile und Streifen steht. */
+  function anker() {
+    var alle = document.querySelectorAll('main h1, main h2, main h3, main h4, main p, main li, main blockquote, footer p');
+    var frei = KOPF_HOEHE + (breit() ? leiste.offsetHeight || 80 : 0);
+    var erster = null;
+    for (var i = 0; i < alle.length; i += 1) {
+      var r = alle[i].getBoundingClientRect();
+      if (!r.height || r.bottom <= KOPF_HOEHE || r.top >= window.innerHeight) continue;
+      if (r.top >= frei) return alle[i];
+      if (!erster) erster = alle[i];
+    }
+    return erster;
+  }
+
+  /**
+   * Blendet die Leiste ein oder aus, ohne dass der Text im Fenster wandert. Ganz oben rückt der Inhalt
+   * dagegen nach unten, damit der Streifen nichts verdeckt. Der Browser gleicht währenddessen nicht selbst aus.
+   */
+  function ohneSprung(aendern) {
+    var el = window.pageYOffset > 0 ? anker() : null;
+    var vorher = el ? el.getBoundingClientRect().top : 0;
+    var stil = document.documentElement.style;
+    stil.overflowAnchor = 'none';
+    aendern();
+    raumMelden();
+    var weg = el ? el.getBoundingClientRect().top - vorher : 0;
+    if (weg) window.scrollBy({ top: weg, behavior: 'instant' });
+    window.setTimeout(function () { stil.overflowAnchor = ''; }, 100);
+  }
+
+  /** Rollt den gelesenen Abschnitt in die Mitte der freien Fläche; passt er nicht hinein, an ihren Anfang. */
   function markieren(el) {
     var alt = main.querySelector('.vorlesen-aktiv');
     if (alt === el) return;
@@ -263,11 +330,14 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     if (!el) return;
     el.classList.add('vorlesen-aktiv');
     var r = el.getBoundingClientRect();
-    var unten = window.innerHeight - (leiste.offsetHeight || 80) - 16;
-    if ((r.top < KOPF_HOEHE || r.bottom > unten) && el.scrollIntoView) {
-      var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ block: r.height > unten - KOPF_HOEHE ? 'start' : 'center', behavior: ruhig ? 'auto' : 'smooth' });
-    }
+    if (!r.height) return;
+    var h = leiste.offsetHeight || 80;
+    var oben = KOPF_HOEHE + (breit() ? h : 0) + 8;
+    var unten = window.innerHeight - (breit() ? 0 : h) - 8;
+    if (r.top >= oben && r.bottom <= unten) return;
+    var ziel = r.height > unten - oben ? oben : oben + (unten - oben - r.height) / 2;
+    var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: r.top - ziel, behavior: ruhig ? 'instant' : 'smooth' });
   }
 
   function benennen(el, name) {
@@ -277,7 +347,8 @@ export const VORLESEN_SKRIPT = String.raw`<script>
 
   function zeigen() {
     var steht = pausiert || halt;
-    pauseKnopf.innerHTML = steht ? '&#x25B6;&#xFE0E;' : '&#x23F8;&#xFE0E;';
+    pauseKnopf.classList.toggle('vl-angehalten', steht);
+    leiste.classList.toggle('vl-halt', halt);
     benennen(pauseKnopf, pauseKnopf.getAttribute(steht ? 'data-weiter' : 'data-pause'));
     var wert = String(tempo).replace('.', sprache === 'de' ? ',' : '.') + '×';
     tempoKnopf.textContent = wert;
@@ -464,7 +535,7 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     markieren(null);
     var verliertFokus = teileGruppe.contains(document.activeElement);
     zeigen();
-    if (verliertFokus) weiterKnopf.focus();
+    if (verliertFokus) weiterKnopf.focus({ preventScroll: true });
   }
 
   function springen(neu) {
@@ -512,12 +583,14 @@ export const VORLESEN_SKRIPT = String.raw`<script>
       laeuft = true;
       mitAufnahme = !!daten;
       knopf.setAttribute('aria-pressed', 'true');
-      leiste.hidden = false;
-      document.body.classList.add('vorlesen-laeuft');
       sperrbildschirm(true);
       // Erst die Leiste aufbauen: Das Rollen zum Abschnitt richtet sich nach ihrer Höhe.
       index = ab;
-      zeigen();
+      ohneSprung(function () {
+        leiste.hidden = false;
+        document.body.classList.add('vorlesen-laeuft');
+        zeigen();
+      });
     }
     springen(ab);
   }
@@ -535,10 +608,12 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     // Lag der Fokus in der Leiste, geht er an den Auslöser zurück (die Leiste verschwindet).
     var fokusInLeiste = leiste.contains(document.activeElement);
     knopf.setAttribute('aria-pressed', 'false');
-    leiste.hidden = true;
-    if (fokusInLeiste) ausloeser.focus();
-    document.body.classList.remove('vorlesen-laeuft');
-    zeigen();
+    ohneSprung(function () {
+      leiste.hidden = true;
+      document.body.classList.remove('vorlesen-laeuft');
+      zeigen();
+    });
+    if (fokusInLeiste) ausloeser.focus({ preventScroll: true });
   }
 
   /** Bedienung über Sperrbildschirm und Medientasten, wo der Browser das kennt. */
@@ -598,7 +673,7 @@ export const VORLESEN_SKRIPT = String.raw`<script>
   knopf.addEventListener('click', function () {
     if (laeuft) { beenden(); return; }
     starten(startIndex(), knopf);
-    if (laeuft) pauseKnopf.focus();
+    if (laeuft) pauseKnopf.focus({ preventScroll: true });
   });
 
   leiste.addEventListener('click', function (ev) {
@@ -614,7 +689,7 @@ export const VORLESEN_SKRIPT = String.raw`<script>
       umschalten();
     } else if (aktion === 'weiterlesen') {
       springen(grenze);
-      pauseKnopf.focus();
+      pauseKnopf.focus({ preventScroll: true });
     } else if (aktion === 'zurueck') {
       springen(halt ? index : index - 1);
     } else if (aktion === 'vor') {
@@ -670,6 +745,16 @@ export const VORLESEN_SKRIPT = String.raw`<script>
     if (laeuft) beenden();
   });
 
+  document.addEventListener('focusin', function (ev) {
+    var el = ev.target;
+    var sichtbar = false;
+    try { sichtbar = el.matches(':focus-visible'); } catch (e) { /* Auswahl unbekannt */ }
+    // Erst nach dem eigenen Rollen des Browsers messen.
+    if (sichtbar && window.requestAnimationFrame) window.requestAnimationFrame(function () { freilegen(el); });
+  });
+  window.addEventListener('resize', raumMelden);
+  if (window.ResizeObserver) new window.ResizeObserver(raumMelden).observe(leiste);
+
   stimmeWaehlen();
   zeigen();
   if (!synth) return;
@@ -687,60 +772,94 @@ export const VORLESEN_CSS = `.vorlesen-knopf svg { display: block; width: 1.15em
   scroll-margin-top: 4.5rem;
 }
 .vorlesen-leiste {
+  /* Eigene Farben, unabhängig von der Seite: Nachtblau mit Gold; hell liegt der Grund tiefer. */
+  --vl-grund: #24345a;
+  --vl-gold: #ffc05a;
+  --vl-auf-gold: #141a2a;
+  --vl-schrift: #f6f1e6;
+  --vl-neben: #c3cbdd;
+  --vl-hauch: rgb(255 255 255 / .12);
+  color-scheme: dark;
   position: fixed;
   z-index: 30;
-  left: 0.5rem;
-  right: 0.5rem;
-  bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
   box-sizing: border-box;
-  max-width: 24rem;
-  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.35rem;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--rand);
-  border-radius: 0.75rem;
-  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.3);
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom, 0px));
+  background: var(--vl-grund);
+  color: var(--vl-schrift);
+  border-top: 3px solid var(--vl-gold);
+  box-shadow: 0 -0.5rem 1.4rem rgb(0 0 0 / .45);
   line-height: 1.3;
 }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .vorlesen-leiste { --vl-grund: #141d33; }
+}
+:root[data-theme="light"] .vorlesen-leiste { --vl-grund: #141d33; }
 .vorlesen-leiste [hidden], .vorlesen-leiste[hidden] { display: none; }
-.vorlesen-leiste p { flex: 1 0 100%; margin: 0; text-align: center; font-size: 0.75rem; color: var(--text-gedaempft); }
-.vorlesen-leiste p.vl-meldung { font-size: 0.875rem; color: var(--text); }
+.vorlesen-leiste p { margin: 0; text-align: center; font-size: 0.75rem; color: var(--vl-neben); }
+.vorlesen-leiste p.vl-meldung { flex: 1 0 100%; font-size: 0.875rem; color: var(--vl-schrift); }
 .vorlesen-leiste p.vl-meldung:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+/* Der durchsichtige Rand wird bei erzwungenen Farben sichtbar. */
 .vorlesen-leiste button {
   min-width: 44px;
   min-height: 44px;
   padding: 0 0.5rem;
   background: transparent;
-  color: var(--text);
-  border: 1px solid var(--rand);
-  border-radius: 0.5rem;
+  color: var(--vl-schrift);
+  border: 1px solid transparent;
+  border-radius: 999px;
   font: inherit;
   cursor: pointer;
 }
-.vorlesen-leiste .vl-weiter { flex: 1 0 100%; border-color: var(--akzent); color: var(--akzent); }
-.vl-teile { display: flex; font-size: 0.875rem; }
-.vl-teile button:first-child { border-radius: 0.5rem 0 0 0.5rem; }
-.vl-teile button:last-child { border-radius: 0 0.5rem 0.5rem 0; border-left: 0; }
-.vorlesen-leiste .vl-teile button[aria-pressed="true"] { background: var(--akzent); border-color: var(--akzent); color: var(--bg); font-weight: 600; }
-.vl-knoepfe { order: 1; display: flex; flex: 1 0 100%; justify-content: center; gap: 0.35rem; }
-.vl-laut { display: flex; flex: 1 1 8rem; align-items: center; gap: 0.35rem; min-width: 0; }
-.vl-laut svg { display: block; width: 1.25rem; height: 1.25rem; margin: auto; }
+.vorlesen-leiste button:hover { background: var(--vl-hauch); }
+.vorlesen-leiste :focus-visible { outline: 2px solid var(--vl-schrift); outline-offset: 1px; }
+.vorlesen-leiste button svg { display: block; width: 1.375rem; height: 1.375rem; margin: auto; }
+.vl-knoepfe { display: flex; align-items: center; justify-content: center; }
+.vorlesen-leiste .vl-knoepfe button[data-aktion="pause"] { width: 48px; height: 48px; padding: 0; background: var(--vl-gold); color: var(--vl-auf-gold); }
+.vorlesen-leiste .vl-knoepfe button[data-aktion="pause"]:hover { background: #ffd591; }
+.vorlesen-leiste.vl-halt .vl-knoepfe button[data-aktion="pause"] { background: transparent; color: var(--vl-schrift); }
+.vorlesen-leiste.vl-halt .vl-knoepfe button[data-aktion="pause"]:hover { background: var(--vl-hauch); }
+.vorlesen-leiste .vl-steht, .vorlesen-leiste .vl-angehalten .vl-laeuft { display: none; }
+.vorlesen-leiste .vl-angehalten .vl-steht { display: block; }
+.vorlesen-leiste .vl-weiter { flex: 1 0 100%; padding: 0 1.2rem; background: var(--vl-gold); color: var(--vl-auf-gold); font-weight: 600; }
+.vorlesen-leiste .vl-weiter:hover { background: #ffd591; }
+.vl-teile { display: flex; background: var(--vl-hauch); border-radius: 999px; font-size: 0.875rem; }
+.vorlesen-leiste .vl-teile button { padding: 0 0.85rem; }
+.vorlesen-leiste .vl-teile button[aria-pressed="true"] { background: var(--vl-gold); color: var(--vl-auf-gold); font-weight: 600; }
+.vl-laut { display: flex; flex: 1 1 8rem; align-items: center; gap: 0.25rem; min-width: 0; padding-right: 0.5rem; }
 .vl-laut .vl-aus, .vl-laut .vl-leise .vl-an { display: none; }
 .vl-laut .vl-leise .vl-aus { display: block; }
 .vl-laut label { position: relative; display: block; flex: 1; min-width: 0; }
-.vl-laut label span { position: absolute; top: 0; left: 0; font-size: 0.6875rem; color: var(--text-gedaempft); pointer-events: none; }
-.vl-laut input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--akzent); cursor: pointer; }
+.vl-laut label span { position: absolute; top: 0; left: 0; font-size: 0.75rem; line-height: 1.2; color: var(--vl-neben); pointer-events: none; }
+.vl-laut input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--vl-gold); cursor: pointer; }
+html { scroll-padding-bottom: var(--vl-unten, 0px); }
+body.vorlesen-laeuft { padding-bottom: var(--vl-unten, 0px); }
 @media (min-width: 900px) {
-  .vorlesen-leiste { width: max-content; max-width: calc(100% - 1rem); flex-wrap: nowrap; gap: 0.6rem; padding: 0.4rem 0.6rem; }
-  .vorlesen-leiste p, .vorlesen-leiste .vl-weiter { flex: none; }
-  .vl-knoepfe { order: 0; flex: none; }
-  .vl-laut { flex: 0 0 12rem; }
+  .vorlesen-leiste {
+    position: sticky;
+    z-index: 19;
+    top: 60px;
+    bottom: auto;
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    gap: 1.1rem;
+    padding: 0.4rem 1rem;
+    border-top: 0;
+    border-bottom: 3px solid var(--vl-gold);
+    box-shadow: 0 0.5rem 1.4rem rgb(0 0 0 / .45);
+  }
+  .vorlesen-leiste p.vl-meldung, .vorlesen-leiste .vl-weiter { flex: none; }
+  .vl-laut { flex: 0 0 14rem; padding-right: 0; }
+  /* Sprungziele landen unter dem Streifen. Am Ziel statt als Rollabstand der Seite: Der griffe auch
+     beim Fokus in der haftenden Leiste und rollte die Seite dabei. */
+  body.vorlesen-laeuft :is(main.inhalt :is(h2, h3, h4)[id], li.ereignis) { scroll-margin-top: calc(4.5rem + var(--vl-oben, 0px)); }
 }
 @supports not (background: color-mix(in srgb, red 50%, blue)) {
   .vorlesen-aktiv { outline: 2px solid var(--akzent); outline-offset: 0.2rem; }
@@ -753,6 +872,4 @@ export const VORLESEN_CSS = `.vorlesen-knopf svg { display: block; width: 1.15em
   .vorlesen-leiste { display: none; }
   .vorlesen-aktiv { background: none; box-shadow: none; }
 }
-body.vorlesen-laeuft { padding-bottom: 11rem; }
-@media (min-width: 900px) { body.vorlesen-laeuft { padding-bottom: 5rem; } }
 `;

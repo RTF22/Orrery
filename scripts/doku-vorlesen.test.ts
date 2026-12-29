@@ -354,6 +354,35 @@ describe('Vorlesen: Ablauf', () => {
   });
 });
 
+describe('Leiste: Aufbau und Farben', () => {
+  it('steht hinter der Kopfzeile; im Dokument in der sichtbaren Reihenfolge, Zeichen als SVG', () => {
+    const lagen = ['</header>', 'id="vorlesen-leiste"', 'class="vl-weiter"', 'class="vl-knoepfe"', 'class="vl-teile"', 'class="vl-laut"', '<main']
+      .map((s) => SEITE_DE.indexOf(s));
+    expect(lagen).toEqual([...lagen].sort((a, b) => a - b));
+    expect(lagen[0]).toBeGreaterThan(0);
+    expect(VORLESEN_CSS).not.toMatch(/[\s;{]order:/);
+    const d = new JSDOM(SEITE_DE).window.document;
+    for (const aktion of ['zurueck', 'pause', 'vor', 'stopp']) {
+      expect(d.querySelector(`[data-aktion="${aktion}"]`)!.querySelector('svg')).not.toBeNull();
+    }
+  });
+  it('Schrift auf beiden Gründen mindestens 4,5:1, Gold mindestens 3:1', () => {
+    const farbe = (name: string) => new RegExp(`--vl-${name}: (#[0-9a-f]{6});`).exec(VORLESEN_CSS)![1]!;
+    const hell = /:root\[data-theme="light"\] \.vorlesen-leiste \{ --vl-grund: (#[0-9a-f]{6}); \}/.exec(VORLESEN_CSS)![1]!;
+    const licht = (hex: string) => [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const kontrast = (a: string, b: string) => (Math.max(licht(a), licht(b)) + 0.05) / (Math.min(licht(a), licht(b)) + 0.05);
+    for (const grund of [farbe('grund'), hell]) {
+      expect(kontrast(farbe('schrift'), grund)).toBeGreaterThanOrEqual(4.5);
+      expect(kontrast(farbe('neben'), grund)).toBeGreaterThanOrEqual(4.5);
+      expect(kontrast(farbe('gold'), grund)).toBeGreaterThanOrEqual(3);
+    }
+    expect(kontrast(farbe('auf-gold'), farbe('gold'))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('VORLESEN_CSS: Markierung ohne color-mix', () => {
   it('Ersatz für Browser ohne color-mix und für erzwungene Farben', () => {
     expect(VORLESEN_CSS).toMatch(
