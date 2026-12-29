@@ -13,6 +13,7 @@ import { stopCinema } from '../cinemaControl';
 import { beendeEreignis } from '../ereignisse/ablauf';
 import { fahrtAbbrechen } from '../kamerafahrt';
 import { gesehen, useInfoKarte } from '../infokarte/zustand';
+import { useGrafik } from '../ohneGrafik';
 import { useSteuerKarte } from '../steuerkarte/zustand';
 import {
   HINWEIS_START_MS, HINWEIS_STEUERN_MS, HINWEIS_STEUERN_NACH_MS, hinweisAus, hinweisSpaeter, hinweisZeigen,
@@ -138,7 +139,7 @@ interface DemoStart { merken: boolean; vonHand?: boolean; abJd?: number }
  * Datum, ab dem die Fahrt läuft, sonst das eingestellte.
  */
 export function demoStarten(optionen: DemoStart): void {
-  if (demoLaeuft()) return;
+  if (useGrafik.getState().fehlt || demoLaeuft()) return;
   hinweisAus();
   fahrtAbbrechen();
   // Auch ohne laufenden Film: Ein nur angehaltener liefe sonst nach seiner Ruhefrist in der Demo an.
@@ -288,6 +289,21 @@ export function demoVerwerfen(): void {
   if (!demoLaeuft()) return;
   hinweisAus();
   beendet();
+}
+
+/**
+ * Ohne 3D-Grafik gibt es nichts zu zeigen (ui/ohneGrafikAbbruch.ts): Demo und
+ * Vorhang enden sofort, und der Zustand von vor der Demo gilt wieder.
+ */
+export function demoOhneBild(): void {
+  const v = vorher;
+  demoVerwerfen();
+  useDemo.setState({ vorhang: null });
+  if (v === null) return;
+  useStore.setState((s) => ({
+    camera: v.camera, time: v.time, display: v.display, visible: v.visible,
+    ui: { ...s.ui, info: { ...s.ui.info, thema: v.thema } },
+  }));
 }
 
 /** Der Zustand, den die Sitzung sichern soll: während der Demo der davor. */

@@ -16,6 +16,8 @@ export const de = {
   'werkzeug.darstellung': 'Darstellung',
   'werkzeug.teilen': 'Teilen und speichern',
   'wissen.knopf': 'Wissen',
+  'ohneGrafik.hinweis': 'Dieser Browser zeigt keine 3D-Grafik (WebGL). Die Erklärungen zu Planeten, Monden und Himmelsmechanik gibt es auch als normale Seiten.',
+  'ohneGrafik.link': 'Zu den Wissensseiten',
   'werkzeug.feineinstellung': 'Feineinstellung',
   'camera.modus': 'Kameraführung',
   'camera.blickwinkel': 'Blickwinkel',

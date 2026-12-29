@@ -17,6 +17,8 @@ export const en: Record<Key, string> = {
   'werkzeug.darstellung': 'Display',
   'werkzeug.teilen': 'Share and save',
   'wissen.knopf': 'Knowledge',
+  'ohneGrafik.hinweis': 'This browser shows no 3D graphics (WebGL). The explanations of planets, moons and celestial mechanics are also available as ordinary pages.',
+  'ohneGrafik.link': 'Open the knowledge pages',
   'werkzeug.feineinstellung': 'Fine tuning',
   'camera.modus': 'Camera mode',
   'camera.blickwinkel': 'Viewpoint',

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { kameraSchnittMelden } from '../render/camera/controller';
 import { wenigerBewegung } from './bewegung';
+import { useGrafik } from './ohneGrafik';
 
 /**
  * Blende für Wechsel, die Kamera, Maßstab oder Datum weit versetzen: Das Bild
@@ -53,10 +54,10 @@ function aufhellen(): void {
   setze('auf', BLENDE_AUF_MS + BLENDE_ZUGABE_MS, () => { setze('aus'); });
 }
 
-/** Führt `tu` im Dunkeln aus; mit `prefers-reduced-motion` oder im verborgenen Tab sofort. */
+/** Führt `tu` im Dunkeln aus; mit `prefers-reduced-motion`, im verborgenen Tab oder ohne 3D-Grafik sofort. */
 export function blenden(tu: () => void): void {
   wechsel.push(tu);
-  if (wenigerBewegung() || document.visibilityState === 'hidden') {
+  if (wenigerBewegung() || document.visibilityState === 'hidden' || useGrafik.getState().fehlt) {
     if (useBlende.getState().phase === 'zu') blendeSofort();
     else wechseln();
     return;

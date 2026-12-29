@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
 import { createRenderer } from '../render/renderer';
+import type { RenderContext } from '../render/renderer';
 import { buildScene } from '../render/scene';
 import { createPostFx } from '../render/postfx';
 import { bodenGilt } from '../render/boden/blick';
@@ -40,6 +41,9 @@ import { useSteuerKarte } from '../ui/steuerkarte/zustand';
 import { useInfoWahl, vorstellungLaeuft } from '../ui/info/infoWahl';
 import { themaVerfallStarten } from '../ui/info/themaVerfall';
 import { musikStarten } from './musik';
+import { useGrafik } from '../ui/ohneGrafik';
+import { ohneGrafikAbfangen } from '../ui/ohneGrafikAbbruch';
+import { OhneGrafikHinweis } from '../ui/OhneGrafikHinweis';
 import { steuerungTakt, tempoAendern } from '../ui/steuerung/anwenden';
 import type { SteuerungUmgebung } from '../ui/steuerung/anwenden';
 import { padLeserErstellen } from '../ui/steuerung/gamepad';
@@ -73,7 +77,15 @@ function App(): React.JSX.Element {
     const overlay = overlayRef.current;
     if (canvas === null || overlay === null) return;
 
-    const ctx = createRenderer(canvas);
+    let ctx: RenderContext;
+    try {
+      ctx = createRenderer(canvas);
+    } catch (fehler) {
+      // Ohne WebGL weder Szene noch Schleife; Oberfläche und Links bleiben stehen.
+      console.warn('Keine 3D-Grafik:', fehler);
+      ohneGrafikAbfangen();
+      return;
+    }
     // Nur zur Messung im Entwicklungslauf: Über window.renderer lassen sich
     // Geometrie- und Texturzahlen im Dauerlauf ablesen. Im Build fällt der
     // Zweig weg, weil import.meta.env.DEV dort konstant false ist.
@@ -229,6 +241,7 @@ function App(): React.JSX.Element {
         style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', display: 'block' }}
       />
       <div ref={overlayRef} style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }} />
+      <OhneGrafikHinweis />
       <Bedienoberflaeche />
       {/* Außerhalb der Bedienoberfläche: bleibt sichtbar, wenn H sie ausblendet. */}
       <TempoHinweis />
@@ -301,6 +314,8 @@ let linkVergessen = (): void => undefined;
 /** Nach dem Zustand eines Links: Infotext zum genannten Ziel, Szene oder Ereignis starten. */
 function linkZeigen(hash: string, ergebnis: ReturnType<typeof fragmentAuswerten>): void {
   useInfoWahl.setState({ gewaehlt: nenntZiel(ergebnis?.patch ?? null) });
+  // Ohne Bildschleife läuft keine Vorstellung (ein späterer Link im offenen Tab).
+  if (useGrafik.getState().fehlt) return;
   if (ergebnis === null || (ergebnis.szeneId === null && ergebnis.ereignisId === null)) return;
   if (ergebnis.szeneId !== null) {
     const index = SCENES.findIndex((s) => s.id === ergebnis.szeneId);
