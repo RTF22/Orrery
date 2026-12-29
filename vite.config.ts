@@ -1,7 +1,24 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import type { Plugin } from 'vite';
 import paket from './package.json';
+
+/**
+ * Ergänzt in der Vorschau den Schrägstrich bei den statischen Seiten (`/wissen` → `/wissen/`), wie
+ * es Apache auf dem Webspace tut. Ohne ihn lieferte Vite dort die Anwendung statt der Sprachwahl.
+ */
+const ordnerMitSchraegstrich: Plugin = {
+  name: 'ordner-mit-schraegstrich',
+  configurePreviewServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const [pfad = '', ...frage] = (req.originalUrl ?? '').split('?');
+      if (!/^\/Orrery\/(wissen|ereignisse|doku)(\/[\w-]+)*$/.test(pfad)) return next();
+      res.writeHead(302, { Location: [`${pfad}/`, ...frage].join('?') });
+      res.end();
+    });
+  },
+};
 
 export default defineConfig(({ command }) => ({
   // Der Build nutzt relative Pfade: Dieselben Dateien laufen unter
@@ -10,7 +27,7 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? './' : '/Orrery/',
   // Versionsnummer für die Info-Karte (ui/infokarte/version.ts).
   define: { __ORRERY_VERSION__: JSON.stringify(paket.version) },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ordnerMitSchraegstrich],
   server: {
     watch: {
       ignored: [
