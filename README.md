@@ -52,6 +52,10 @@ scenes and 9 general topics such as eclipses, ring systems, axial tilt and Kirkw
 university level adds six advanced topics: tides, orbital resonances, reference systems and
 time scales, interior structure, photometry, and the formation of the solar system.
 
+The primary and secondary school texts on the 35 bodies and 9 general topics can also be read
+without the simulation, on static pages that link to the matching view:
+<https://orrery3d.de/wissen/en/>.
+
 A dedicated topic, *Limits of the model*, lists what Orrery simplifies and quantifies the
 resulting errors, for example the time scale used for orbits or the rotation models of the
 planets.

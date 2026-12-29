@@ -53,6 +53,10 @@ Kirkwood-Lücken. Die Hochschulstufe ergänzt sechs Fachthemen: Gezeiten, Bahnre
 Bezugssysteme und Zeitskalen, innerer Aufbau, Photometrie und die Entstehung des
 Sonnensystems.
 
+Die Texte der Stufen Grundschule und Gymnasium zu den 35 Körpern und 9 übergreifenden Themen
+lassen sich auch ohne Simulation lesen, auf statischen Seiten mit Links in die passende Ansicht:
+<https://orrery3d.de/wissen/de/>.
+
 Ein eigenes Thema, *Grenzen des Modells*, benennt, was Orrery vereinfacht, und beziffert die
 Fehler, die daraus folgen, etwa bei der Zeitskala der Bahnrechnung oder den Rotationsmodellen
 der Planeten.

@@ -14,7 +14,7 @@ npm run dev        # Entwicklungsserver unter http://localhost:5173/Orrery/
 npm test           # Vitest, einmalig
 npm run test:watch
 npm run lint       # ESLint
-npm run build      # tsc -b && vite build, Ergebnis in dist/
+npm run build      # Typprüfung, Vite-Bau und statische Seiten, Ergebnis in dist/
 ```
 
 Im Entwicklungslauf liegen `window.store`, `window.renderer` und `window.scene`
@@ -29,6 +29,12 @@ gebauten Seiten; dabei schreibt es auch `dist/sitemap.xml`. `public/robots.txt` 
 `public/favicon.ico` liegen fest im Projekt und laufen als statische Dateien mit, weil
 orrery3d.de für fehlende Dateien 500 statt 404 liefert. Der nächste `npm run deploy`
 lädt sie mit dem übrigen `dist/` hoch.
+
+Danach laufen nacheinander `scripts/ereignisse-bauen.ts` (`dist/ereignisse/`),
+`scripts/wissen-bauen.ts` (`dist/wissen/`, siehe „Wissensseiten“) und
+`scripts/lizenzen-dritter.ts` (`dist/lizenzen-dritter.txt`). Weil Ereignis- und
+Wissensseiten aufeinander verweisen, prüft `wissen-bauen.ts` zum Schluss die
+Verweise von Doku-, Ereignis- und Wissensseiten gemeinsam.
 
 ## Veröffentlichung
 
@@ -109,8 +115,13 @@ ignoriert:
 - `body`: Kennung eines Körpers aus dem Katalog. Die Anwendung wählt ihn aus und
   richtet die Kamera auf ihn, genau wie ein Klick in der Körperliste. Unbekannte
   Kennungen werden ignoriert.
-- `scene`: Kennung einer Kinoszene. Das Kino startet mit dieser Szene; `date` und
-  `body` zählen dann nicht.
+- `scene`: Kennung einer Kinoszene. Das Kino startet mit dieser Szene; `date`,
+  `body`, `event` und `view` zählen dann nicht.
+- `event`: Kennung einer Finsternis aus `src/data/ereignisse.ts`, zum Beispiel
+  `#event=sofi-2027-08-02&lang=de`. Die Anwendung öffnet die Ereignisansicht;
+  `date`, `body` und `view` zählen dann nicht. Ein gültiges `scene` hat Vorrang,
+  unbekannte Kennungen werden ignoriert.
+- `view`: `geo` öffnet den Blick von der Erde; andere Werte werden ignoriert.
 - `lang`: `de` oder `en`, überschreibt die erkannte Browsersprache.
 - `ui`: `off` startet mit ausgeblendeter Oberfläche (`ui.hidden = true`) und
   überschreibt `p`; andere Werte werden ignoriert. Ein Fragment nur mit
@@ -168,6 +179,89 @@ Zentrallinie; die Uhrzeit bleibt. Mondfinsternisse gibt es nur aus dem All.
 R spult mit dem gerade gültigen Tempo zurück; noch einmal R oder „Kamera folgt“
 nimmt die Regie an der aktuellen Uhrzeit wieder auf. Am Ende hält die Uhr an;
 „Abspielen“ beginnt dieselbe Ansicht von vorn, der Wechsel in die andere ebenso.
+
+## Wissensseiten
+
+Die Erklärtexte der Stufen Grundschule und Gymnasium stehen zusätzlich als
+statische Seiten bereit, damit sie auch ohne JavaScript lesbar und für
+Suchmaschinen auffindbar sind. Jede Seite führt in die passende Ansicht der App.
+Es gibt 44 Seiten je Sprache (9 Themen, 35 Himmelskörper), dazu je Sprache eine
+Übersicht und eine Sprachwahl. Die Seiten entstehen nur im Build; der
+Entwicklungsserver liefert sie nicht aus (ansehen mit `npm run build` und
+`npm run preview`).
+
+| Adresse                      | Inhalt |
+|------------------------------|--------|
+| `/wissen/`                   | Sprachwahl nach Browsersprache (`noindex`) |
+| `/wissen/<sprache>/`         | Übersicht |
+| `/wissen/<sprache>/<slug>/`  | eine Seite je Thema oder Himmelskörper |
+
+In der App führt das Buch-Symbol oben rechts dorthin (`src/ui/Ecke.tsx`), in
+`index.html` stehen die Links zusätzlich fest im HTML.
+
+**Herkunft der Inhalte:** Der Seitentext kommt wortgleich aus
+`src/data/texte/<sprache>/{grundschule,gymnasium}/`, zerlegt vom Parser der App
+(`src/ui/info/markdownParser.ts`); nur die Überschrift der Textdatei entfällt.
+Slug, Seitentitel, Beschreibung und Ziel von „In Orrery ansehen“ stehen in
+`scripts/wissen-daten.ts`, die Namen der Körper und Themen in
+`src/ui/i18n/{de,en}.ts`, die Quellenliste am Seitenende in
+`src/data/quellen.ts`. Die Seiten selbst baut `scripts/wissen-bauen.ts`, das
+Aussehen steht in `scripts/wissen-gestaltung.ts`.
+
+**Verweise in den Texten** löst `verweisZiel()` auf:
+
+- `objekt:` und `thema:` führen zur Wissensseite. Ein Körper ohne Seite führt in
+  die App (`#body=…`), ein Thema ohne Seite auf deren Startansicht.
+- `szene:` führt in die App (`#scene=…`).
+- `quelle:` führt zur externen Adresse.
+
+**Der Build bricht ab** bei einem unbekannten Verweis, einer unbekannten Szene,
+einem unbekannten Ereignis oder Körper, bei Formeln, Tabellen und
+Zwischenüberschriften in den Texten, bei fehlendem Text oder Namen, wenn zu
+einem Thema oder einer im Gymnasialtext verlinkten Szene kein Bild oder zu einem
+Mond keine Bahnlage eingetragen ist, und bei kaputten Verweisen in Doku-,
+Ereignis- oder Wissensseiten. Ob jede Bilddatei vorhanden ist und keine übrig
+bleibt, prüft `npm test`.
+
+**Seite ergänzen:** Texte in beiden Sprachen und beiden Stufen anlegen, dann in
+`scripts/wissen-daten.ts` einen Eintrag in der passenden Gruppe von
+`WISSEN_GRUPPEN` ergänzen. Slugs bestehen aus Kleinbuchstaben a–z und
+Bindestrichen, Titel haben höchstens 70 Zeichen, Beschreibungen 70 bis 160
+Zeichen (`scripts/wissen-bauen.test.ts`, dort steht auch die erwartete
+Seitenzahl). Ein Thema braucht außerdem in `scripts/wissen-bilder-daten.ts`
+einen Eintrag in `THEMENBUEHNEN`; zeigt die Bühne keine Ansicht, auch einen in
+`THEMENKARTEN`.
+
+**Szene mit Bild ergänzen:** Verlinkt ein Gymnasialtext mit Wissensseite eine
+Kinoszene (`szene:<kennung>`), braucht `ANSICHTEN` in
+`scripts/wissen-bilder-daten.ts` einen Eintrag unter dieser Kennung. Danach das
+Bild aufnehmen.
+
+**Himmelskörper ergänzen:** Zusätzlich zum Eintrag in `wissen-daten.ts` gehört
+der Körper in `KUGELN` (`wissen-bilder-daten.ts`); eine neue Datei unter
+`src/data/bodies/` wird auch in die Liste `KOERPER` in `wissen-bauen.ts`
+aufgenommen. Die Bahnlage für die Animation liefert
+`npm run wissensbilder -- --lage` (Rechnung in `scripts/wissen-bahnlage.ts`); die
+ausgegebene Zeile kommt nach `BAHNLAGEN`.
+
+**Bilder aufnehmen:** `scripts/wissen-bilder.ts` fotografiert die App in einem
+unsichtbaren Chrome und legt WebP-Dateien unter `public/wissen/bilder/` ab
+(eingecheckt). Vorher muss der Entwicklungsserver laufen; eine andere Adresse
+lässt sich über `ORRERY_URL` setzen.
+
+```
+npm run wissensbilder                          # alle Bilder
+npm run wissensbilder -- --nur saturn,korona   # nur diese Körper und Ansichten
+npm run wissensbilder -- --lage                # nur BAHNLAGEN ausgeben, ohne Bilder
+```
+
+`--nur` vergleicht mit den Schlüsseln aus `KUGELN` und `ANSICHTEN`; ein Name, den
+es in beiden gibt (`pluto`), nimmt beide Bilder auf. Die Milchstraße ist in den
+Aufnahmen aus, weil ihre Karte unter CC BY-NC steht (siehe `ASSETS.de.md`).
+
+**Slugs bleiben fest:** `scripts/deploy.ts` löscht auf dem Server nur alte
+Bündel in `assets/`. Eine umbenannte Seite bliebe unter der alten Adresse
+liegen und wäre doppelt vorhanden.
 
 ## Einbettung
 
@@ -286,6 +380,13 @@ liegenden:
 
 Stack: Three.js (imperativ, bewusst ohne react-three-fiber), TypeScript, Vite,
 React, Zustand, Tailwind, Vitest.
+
+Skripte für Build, Veröffentlichung und Medien liegen in `scripts/`.
+
+Lässt sich kein WebGL-Kontext anlegen, starten weder Szene noch Bildschleife;
+Demo, Vorhang, Blende, Kino und Ereignisansicht enden, die Oberfläche bleibt
+stehen, und ein Hinweis führt zu den Wissensseiten
+(`src/ui/ohneGrafikAbbruch.ts`, `src/ui/OhneGrafikHinweis.tsx`).
 
 ## Dokumentation
 
