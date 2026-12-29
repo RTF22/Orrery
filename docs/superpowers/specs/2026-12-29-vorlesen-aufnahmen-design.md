@@ -12,8 +12,12 @@ Die Wissensseiten lesen mit einer natürlichen Stimme vor. Die Aufnahmen entsteh
 
 | Frage | Entscheidung | Grund |
 |---|---|---|
-| Stimme | deutsch: entworfene Stimme „Erzähler 2“; englisch: offen, bis dahin Browserstimme | Hörvergleich |
-| Umfang | alle 44 deutschen Seiten und die Übersicht | Aufnahmen kosten nur Rechenzeit |
+| Stimme | deutsch: entworfene Stimme „Erzähler 2“; englisch: entworfene Stimme 3, warm amerikanisch | Hörvergleich |
+| Umfang | alle 44 Seiten je Sprache und die Übersichten, zuerst Deutsch | Aufnahmen kosten nur Rechenzeit |
+| Zwei Stufen | „Kurz erklärt“ und „Genauer erklärt“ starten getrennt, je ein Knopf an der Überschrift | ein Klick wählt und startet; niemand landet ungewollt im schwierigeren Text |
+| Ende von „Kurz erklärt“ | anhalten und „Weiter mit ‚Genauer erklärt‘“ anbieten | Jens, 29.12.2026 |
+| Lautstärke | stufenloser Regler in der Leiste | Jens, 29.12.2026 |
+| Merken | Lautstärke und Tempo im Browser (`orrery.vorlesen.v1`) | sonst auf jeder Seite neu einzustellen |
 | Dateien | je Seite eine MP3 (mono, 64 kbit/s) und eine JSON-Datei mit Text und Zeiten der Abschnitte, unter `public/wissen/ton/<sprache>/` | rund 1 MB je Seite, geladen erst beim Klick |
 | Repository | Aufnahmen git-ignoriert wie `public/musik/`; Skripte, Sprechfassung und Referenzton der Stimme liegen im Repo | Größe; mit Referenzton und Skript bleiben sie wiederholbar |
 | Gelesen wird | Titel, „Kurz erklärt“, „Genauer erklärt“ | Knöpfe, Bildhinweise, Quellenlisten und Karten stören beim Zuhören; das gilt auch für die Browserstimme |
@@ -31,7 +35,13 @@ Die Wissensseiten lesen mit einer natürlichen Stimme vor. Die Aufnahmen entsteh
 
 Knopf, Leiste, Absatzsprung, Tempo, Pause, Esc und Hervorhebung bleiben. Mit Aufnahme spielt ein `<audio>`-Element statt der Browserstimme; die Zeiten der Abschnitte stehen in der Seite. Der Build bindet eine Aufnahme nur ein, wenn alle Abschnitte wortgleich passen, und meldet veraltete.
 
+- **An den Überschriften** steht je ein Knopf „Anhören“, mit Aufnahme samt Dauer. Er erscheint nur, wenn es eine Aufnahme oder eine passende Browserstimme gibt; ohne JavaScript fehlt er.
+- **Der Lautsprecher in der Kopfzeile** beginnt mit dem Teil, der gerade zu sehen ist: oben auf der Seite mit Titel und „Kurz erklärt“, weiter unten mit „Genauer erklärt“.
+- **Die Leiste** zeigt „Kurz | Genauer“ mit dem laufenden Teil; ein Klick wechselt. Nach „Kurz erklärt“ hält die Wiedergabe an, und an dieser Stelle steht „Weiter mit ‚Genauer erklärt‘“ mit Dauer. Nach „Genauer erklärt“ schließt sie sich wie bisher.
+- **Lautstärke:** Regler mit Maus, Finger und Tastatur, auch für die Browserstimme und damit auch auf Making-of- und Ereignisseiten. Wo der Browser die Lautstärke nicht ändern kann (iPhone, iPad), fehlt er.
+- **Gemerkt** werden Lautstärke und Tempo erst, wenn jemand sie ändert. Ein Neuladen oder Seitenwechsel startet nie von selbst Ton.
+
 ## Folgen
 
-- Die Datenschutzerklärung für orrery3d.de (Homepage-Projekt) beschreibt das Vorlesen bisher nur über lokale Stimmen und nur auf den Doku-Seiten; sie braucht vor dem Hochladen einen Satz zu Audiodateien vom eigenen Server.
+- Die Datenschutzerklärung für orrery3d.de (Homepage-Projekt) beschreibt das Vorlesen bisher nur über lokale Stimmen und nur auf den Doku-Seiten; sie braucht vor dem Hochladen einen Satz zu Audiodateien vom eigenen Server und den neuen Speicherschlüssel `orrery.vorlesen.v1` (Lautstärke und Tempo).
 - `ASSETS.md`/`ASSETS.de.md` nennen Modell, Lizenz (Apache 2.0) und Herkunft der Stimme.
