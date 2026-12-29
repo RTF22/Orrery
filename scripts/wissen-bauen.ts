@@ -444,22 +444,21 @@ const LEISTE_SKRIPT = `<script>
 })();
 </script>`;
 
-/** Leiste unter der Bühne: Körper derselben Familie, bei Themen die übrigen Themen. */
-function leisteHtml(seite: WissenSeite, sprache: Sprache): string {
-  const gruppe = WISSEN_GRUPPEN.find((g) => g.seiten.includes(seite))!;
-  const id = idVon(seite);
+/** Leiste am unteren Rand: Körper derselben Familie, bei Themen die übrigen Themen. Ohne `seite` (Übersicht) alle Themen. */
+function leisteHtml(sprache: Sprache, seite?: WissenSeite): string {
+  const gruppe = WISSEN_GRUPPEN.find((g) => seite === undefined || g.seiten.includes(seite))!;
   let seiten: readonly WissenSeite[] = gruppe.seiten;
-  if (istKoerper(seite) && koerper(id).kind === 'moon') {
-    const { parent } = koerper(id);
+  if (seite && istKoerper(seite) && koerper(idVon(seite)).kind === 'moon') {
+    const { parent } = koerper(idVon(seite));
     const familie = [parent!, ...mondeVon(parent!).map((m) => m.id)];
     seiten = familie.map(seiteZu);
   }
   const punkte = seiten.map((s) => {
     const bild = istKoerper(s) ? `<img src="../../bilder/kugel-${idVon(s)}-160.webp" width="160" height="160" alt="" loading="lazy">` : '';
     const aktuell = s === seite ? ' aria-current="page"' : '';
-    return `<li><a href="../${s.slug[sprache]}/"${aktuell}>${bild}${maskieren(kurzname(s, sprache))}</a></li>`;
+    return `<li><a href="${seite ? '../' : ''}${s.slug[sprache]}/"${aktuell}>${bild}${maskieren(kurzname(s, sprache))}</a></li>`;
   });
-  return `<nav data-stumm class="leiste${istKoerper(seite) ? '' : ' worte'}" aria-label="${WOERTER[sprache].nachbarn}">\n<ul>\n${punkte.join('\n')}\n</ul>\n</nav>\n${LEISTE_SKRIPT}`;
+  return `<nav data-stumm class="leiste${seite && istKoerper(seite) ? '' : ' worte'}" aria-label="${seite ? WOERTER[sprache].nachbarn : WOERTER[sprache].wissen}">\n<ul>\n${punkte.join('\n')}\n</ul>\n</nav>${seite ? `\n${LEISTE_SKRIPT}` : ''}`;
 }
 
 /** Bildkarte zu einer Wissensseite. `pfad` führt von der Seite zu `wissen/<sprache>/`. */
@@ -551,7 +550,7 @@ export function wissenSeiteHtml(seite: WissenSeite, sprache: Sprache): string {
 ${ansehenHtml(seite, sprache)}
 <div class="teil-kopf"><h2 id="kurz">${w.kurz}</h2></div>
 ${textHtml(bloecke.kurz, sprache)}`)}
-${leisteHtml(seite, sprache)}
+${leisteHtml(sprache, seite)}
 <div class="blatt">
 <div class="teil-kopf"><h2 id="genauer">${w.genauer}</h2></div>
 ${textHtml(bloecke.genauer, sprache, szenen)}${liste}${hinweis}${quellenHtml(seite, sprache)}
@@ -597,6 +596,7 @@ ${g.seiten.map((s) => karteHtml(s, sprache, '')).join('\n')}
 <h1>${maskieren(u.titel)}</h1>
 <p>${maskieren(u.text)}</p>
 ${ansehenHtml({ ansicht: ANSICHT_UEBERSICHT }, sprache, WURZEL_UEBERSICHT)}`)}
+${leisteHtml(sprache)}
 ${gruppen.join('\n')}
 <nav class="karten" data-stumm aria-labelledby="termine">
 <h2 id="termine">${w.termine}</h2>

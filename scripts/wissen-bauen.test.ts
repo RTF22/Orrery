@@ -298,9 +298,17 @@ describe.each(SPRACHEN)('Übersicht %s', (sprache) => {
   });
 
   it('verlinkt jede Seite einmal, dazu die Ereignisliste und die App', () => {
-    const links = [...doc.querySelectorAll('main ul a')].map((a) => a.getAttribute('href'));
+    const links = [...doc.querySelectorAll('main .karten ul a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual([...WISSEN_SEITEN.map((s) => `${s.slug[sprache]}/`), `../../ereignisse/${sprache}/`]);
     expect(doc.querySelector('.ansehen-knopf')?.getAttribute('href')).toBe(`../../#scene=systemblick&lang=${sprache}`);
+  });
+
+  it('hat wie die Themenseiten eine Leiste mit allen Themen, ohne eines hervorzuheben', () => {
+    const leiste = doc.querySelector('nav.leiste.worte')!;
+    const themen = WISSEN_SEITEN.filter((s) => s.kennung.startsWith('thema:'));
+    expect(themen.length).toBe(9);
+    expect([...leiste.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(themen.map((s) => `${s.slug[sprache]}/`));
+    expect(leiste.querySelector('[aria-current]')).toBeNull();
   });
 });
 
