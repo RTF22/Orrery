@@ -191,7 +191,8 @@ export function createPostFx(ctx: RenderContext): PostFx {
   finalComposer.addPass(kombinieren);
   // Zwischenziele sind linear; Tonemapping und sRGB-Ausgabe gehören deshalb
   // ans Ende der Kette und nicht in den Renderer-Durchgang.
-  finalComposer.addPass(new OutputPass());
+  const ausgabe = new OutputPass();
+  finalComposer.addPass(ausgabe);
 
   let an = true;
   let stufe: QualityTier = 'medium';
@@ -256,6 +257,10 @@ export function createPostFx(ctx: RenderContext): PostFx {
       tBloom.value = bloomComposer.renderTarget2.texture;
     },
     dispose: () => {
+      // Ein Composer gibt nur seine Puffer frei, die Durchgänge nicht.
+      bloom.dispose();
+      kombinieren.dispose();
+      ausgabe.dispose();
       bloomComposer.dispose();
       finalComposer.dispose();
     },

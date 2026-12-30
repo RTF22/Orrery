@@ -86,6 +86,10 @@ export async function eigeneHinzufuegen(dateien: readonly File[]): Promise<Hinzu
 }
 
 export async function eigenenEntfernen(id: number): Promise<void> {
-  await klangEntfernen(id);
-  useMusikStand.setState((s) => ({ eigene: s.eigene.filter((k) => k.id !== id) }));
+  try {
+    await klangEntfernen(id);
+    useMusikStand.setState((s) => ({ eigene: s.eigene.filter((k) => k.id !== id) }));
+  } catch {
+    // Die Datei liegt noch im Speicher, also bleibt sie auch in der Liste.
+  }
 }

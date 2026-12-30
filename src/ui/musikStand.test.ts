@@ -1,6 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { musikKippen, useMusikStand } from './musikStand';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { eigenenEntfernen, musikKippen, useMusikStand } from './musikStand';
+import { klangEntfernen } from './klangAblage';
 import { DEFAULT_STATE, useStore } from '../store';
+
+vi.mock('./klangAblage', async (original) => ({
+  ...await original<typeof import('./klangAblage')>(),
+  klangEntfernen: vi.fn(),
+}));
 
 describe('useMusikStand', () => {
   it('beginnt ohne Musik und ohne laufendes Stück', () => {
@@ -40,5 +46,22 @@ describe('musikKippen', () => {
     useMusikStand.setState({ gesperrt: true });
     musikKippen();
     expect(ton()).toMatchObject({ modus: 'immer', stumm: false });
+  });
+});
+
+describe('eigenenEntfernen', () => {
+  const klang = { id: 7, name: 'eigen.mp3', blob: new Blob() };
+  beforeEach(() => { useMusikStand.setState({ eigene: [klang] }); });
+
+  it('nimmt den gelöschten Klang aus der Liste', async () => {
+    vi.mocked(klangEntfernen).mockResolvedValueOnce();
+    await eigenenEntfernen(7);
+    expect(useMusikStand.getState().eigene).toEqual([]);
+  });
+
+  it('behält den Klang ohne Ablehnung, wenn das Löschen scheitert', async () => {
+    vi.mocked(klangEntfernen).mockRejectedValueOnce(new Error('IndexedDB'));
+    await expect(eigenenEntfernen(7)).resolves.toBeUndefined();
+    expect(useMusikStand.getState().eigene).toEqual([klang]);
   });
 });

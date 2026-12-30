@@ -338,3 +338,28 @@ describe('createPostFx: Kantenglättung', () => {
     fx.dispose();
   });
 });
+
+describe('createPostFx: Freigabe', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('gibt die Durchgänge für Leuchten, Kombinieren und Ausgabe je einmal frei', () => {
+    const renderer = {
+      getPixelRatio: () => 1,
+      getSize: (ziel: THREE.Vector2) => ziel.set(400, 300),
+    } as unknown as THREE.WebGLRenderer;
+    const ctx = { renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera() } as unknown as RenderContext;
+    const angehaengt = vi.spyOn(EffectComposer.prototype, 'addPass');
+    const freigaben = [UnrealBloomPass, ShaderPass, OutputPass].map((art) => ({
+      art, spion: vi.spyOn(art.prototype, 'dispose'),
+    }));
+
+    createPostFx(ctx).dispose();
+
+    for (const { art, spion } of freigaben) {
+      const durchgaenge = angehaengt.mock.calls.map(([d]) => d).filter((d) => d instanceof art);
+      expect(durchgaenge, art.name).toHaveLength(1);
+      // Jeder Composer hat daneben einen eigenen ShaderPass zum Kopieren.
+      expect(spion.mock.contexts.filter((d) => d === durchgaenge[0]), art.name).toHaveLength(1);
+    }
+  });
+});
