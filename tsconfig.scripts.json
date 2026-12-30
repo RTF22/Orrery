@@ -6,5 +6,6 @@
     "noEmit": true,
     "incremental": false
   },
-  "include": ["scripts/**/*.ts", "node_modules/vite/client.d.ts"]
+  // vite.config.ts steht hier und nicht im Haupt-Programm: Es zöge die Node-Typen in den Browsercode.
+  "include": ["scripts/**/*.ts", "vite.config.ts", "node_modules/vite/client.d.ts"]
 }

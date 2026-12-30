@@ -13,7 +13,7 @@ npm ci
 npm run dev        # Entwicklungsserver unter http://localhost:5173/Orrery/
 npm test           # Vitest, einmalig
 npm run test:watch
-npm run lint       # ESLint und Typprüfung der Skripte unter scripts/
+npm run lint       # ESLint und Typprüfung der Skripte und der Vite-Konfiguration
 npm run build      # Typprüfung, Vite-Bau und statische Seiten, Ergebnis in dist/
 ```
 

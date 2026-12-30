@@ -41,6 +41,7 @@ describe('pruefeListe', () => {
 
 describe('Ablage', () => {
   it('hält Musik aus dem Repository und cacht MP3 wie Bilder', async () => {
+    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { readFileSync } = await import('node:fs');
     expect((readFileSync('.gitignore', 'utf8') as string).split(/\r?\n/)).toContain('public/musik/');
     expect(readFileSync('public/.htaccess', 'utf8') as string).toMatch(/FilesMatch "\\\.\(jpg\|jpeg\|png\|webp\|ktx2\|mp3\)\$"/);
