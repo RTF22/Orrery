@@ -282,12 +282,28 @@ export interface BeltViews {
   dispose(): void;
 }
 
+/**
+ * Dieselben Objekte, die das Material liest: ShaderMaterial übernimmt das
+ * übergebene Uniform-Objekt, ohne es zu kopieren. Ein Typalias, weil ein
+ * Interface nicht zum Indextyp von `uniforms` passt.
+ */
+type BeltUniforms = ReturnType<typeof punktUniforms> & {
+  uTage: { value: number };
+  uK: { value: number };
+  uKameraAE: { value: THREE.Vector3 };
+  uEinheitenProAE: { value: number };
+  uTag: { value: number };
+  uAlbedo: { value: number };
+  uPunkt: { value: number };
+};
+
 interface BeltEintrag {
   spec: BeltSpec;
   keim: number;
   mittlererAbstandAE: number;
   points: THREE.Points;
   material: THREE.ShaderMaterial;
+  uniforms: BeltUniforms;
   /** Teilchenzahl der aktuell hochgeladenen Geometrie; -1 = noch keine. */
   aufgebaut: number;
 }
@@ -328,19 +344,20 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
       mittlererAbstandAE: KUIPERGUERTEL_ABSTAND_AE, albedo: KUIPERGUERTEL_ALBEDO,
     },
   ].map(({ spec, keim, mittlererAbstandAE, albedo }) => {
+    const uniforms: BeltUniforms = {
+      uTage: { value: 0 },
+      uK: { value: 1 },
+      uKameraAE: { value: new THREE.Vector3() },
+      uEinheitenProAE: { value: EINHEITEN_PRO_AE },
+      uTag: { value: 0 },
+      uAlbedo: { value: albedo },
+      uPunkt: { value: PUNKT_BASIS_PX },
+      ...punktUniforms(),
+    };
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: {
-        uTage: { value: 0 },
-        uK: { value: 1 },
-        uKameraAE: { value: new THREE.Vector3() },
-        uEinheitenProAE: { value: EINHEITEN_PRO_AE },
-        uTag: { value: 0 },
-        uAlbedo: { value: albedo },
-        uPunkt: { value: PUNKT_BASIS_PX },
-        ...punktUniforms(),
-      },
+      uniforms,
       vertexShader: BELT_VERTEX_SHADER,
       fragmentShader: BELT_FRAGMENT_SHADER,
     });
@@ -356,7 +373,7 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
     points.renderOrder = -0.5;
     points.visible = false;
     scene.add(points);
-    return { spec, keim, mittlererAbstandAE, points, material, aufgebaut: -1 };
+    return { spec, keim, mittlererAbstandAE, points, material, uniforms, aufgebaut: -1 };
   });
 
   return {
@@ -370,13 +387,13 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
         eintrag.points.visible = sichtbar && count > 0;
         if (!eintrag.points.visible) continue;
 
-        const u = eintrag.material.uniforms;
-        u['uTage']!.value = jd - J2000;
-        u['uK']!.value = distanceExponent;
-        (u['uKameraAE']!.value as THREE.Vector3).set(
+        const u = eintrag.uniforms;
+        u.uTage.value = jd - J2000;
+        u.uK.value = distanceExponent;
+        u.uKameraAE.value.set(
           cameraKm.x / AU_KM, cameraKm.y / AU_KM, cameraKm.z / AU_KM,
         );
-        u['uTag']!.value = beltTagHelligkeit(eintrag.mittlererAbstandAE, licht);
+        u.uTag.value = beltTagHelligkeit(eintrag.mittlererAbstandAE, licht);
         setzePunktgroesse(eintrag.material, pixelRatio, proben, GUERTEL_ZUSCHLAG);
       }
     },

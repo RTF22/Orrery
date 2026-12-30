@@ -6,7 +6,7 @@ import type { SchattenUniforms } from './bodies';
 import { apparentRadiusPixels } from './labels';
 import { bodyLighting } from './lighting';
 import type { LightingSettings } from './lighting';
-import { SCHATTEN_GLSL_KOERPER_ANWENDUNG, SCHATTEN_GLSL_KOERPER_PARS, sonnenGeometrie } from './shadows';
+import { SCHATTEN_GLSL_KOERPER_ANWENDUNG, SCHATTEN_GLSL_KOERPER_PARS } from './shadows';
 
 /**
  * Atmosphärenschimmer (Entwurf Gestaltung §5 Nr. 2): eine etwas größere Kugel
@@ -128,7 +128,6 @@ const FRAGMENT_SHADER = `
   #define vSchattenPos schattenPunkt
   uniform float uHoehe;
   uniform vec3 uLicht;
-  uniform vec3 uSonne;
   uniform vec3 uKamera;
   uniform vec4 uKoerper;
   varying vec3 vPunkt;
@@ -144,8 +143,8 @@ const FRAGMENT_SHADER = `
     // Auf der Scheibe der sichtbare Oberflächenpunkt, daneben das Lot selbst.
     vec3 ort = lot - blick * steilheit;
     float rand = b < 1.0 ? 1.0 : 1.0 - (b - 1.0) / uHoehe;
-    float wert = schimmer(rand, dot(normalize(ort), uSonne)) * saum(steilheit)
-      * gegenlicht(dot(blick, uSonne));
+    float wert = schimmer(rand, dot(normalize(ort), uSonnenRichtung)) * saum(steilheit)
+      * gegenlicht(dot(blick, uSonnenRichtung));
     // Die logarithmische Tiefe ist oben schon geschrieben und bleibt gültig.
     if (wert < ${SCHIMMER_UNSICHTBAR.toFixed(4)}) {
       gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
@@ -176,7 +175,9 @@ export interface Atmosphaeren {
 /**
  * @param schatten Schatten-Uniforms des Körpers (BodyViews.schattenUniforms).
  *   Die Hülle teilt die Objekte; Finsternisse, Ringschatten und der Schalter
- *   `display.shadows` gelten damit ohne eigenes Zutun.
+ *   `display.shadows` gelten damit ohne eigenes Zutun. Auch die
+ *   Sonnenrichtung kommt von dort: BodyViews.update füllt sie im selben Bild
+ *   vorher, ebenfalls bei ausgeschalteten Schatten.
  */
 export function createAtmosphaeren(
   scene: THREE.Scene, schatten: (id: string) => Partial<SchattenUniforms> | undefined,
@@ -184,7 +185,7 @@ export function createAtmosphaeren(
   const huellen = new Map<string, THREE.Mesh>();
   const eintraege: {
     id: string; hoehe: number; farbe: THREE.Color; mesh: THREE.Mesh;
-    uLicht: THREE.Color; uSonne: THREE.Vector3; uKamera: THREE.Vector3; uKoerper: THREE.Vector4;
+    uLicht: THREE.Color; uKamera: THREE.Vector3; uKoerper: THREE.Vector4;
   }[] = [];
   const kugel = new THREE.SphereGeometry(1, 96, 48);
 
@@ -192,13 +193,15 @@ export function createAtmosphaeren(
     const a = body.appearance.atmosphaere;
     if (a === undefined) continue;
     const uLicht = new THREE.Color(0, 0, 0);
-    const uSonne = new THREE.Vector3(1, 0, 0);
     const uKamera = new THREE.Vector3();
     const uKoerper = new THREE.Vector4();
+    const geteilt = schatten(body.id);
     const mesh = new THREE.Mesh(kugel, new THREE.ShaderMaterial({
       uniforms: {
-        ...schatten(body.id),
-        uHoehe: { value: a.hoehe }, uLicht: { value: uLicht }, uSonne: { value: uSonne },
+        ...geteilt,
+        // Der Shader braucht das Uniform auch ohne Schatten-Uniforms des Körpers.
+        uSonnenRichtung: geteilt?.uSonnenRichtung ?? { value: new THREE.Vector3(1, 0, 0) },
+        uHoehe: { value: a.hoehe }, uLicht: { value: uLicht },
         uKamera: { value: uKamera }, uKoerper: { value: uKoerper },
       },
       vertexShader: VERTEX_SHADER, fragmentShader: FRAGMENT_SHADER,
@@ -212,7 +215,7 @@ export function createAtmosphaeren(
     scene.add(mesh);
     huellen.set(body.id, mesh);
     eintraege.push({
-      id: body.id, hoehe: a.hoehe, mesh, uLicht, uSonne, uKamera, uKoerper,
+      id: body.id, hoehe: a.hoehe, mesh, uLicht, uKamera, uKoerper,
       farbe: new THREE.Color(a.farbe).multiplyScalar(a.staerke * SCHIMMER_HELLIGKEIT),
     });
   }
@@ -237,9 +240,6 @@ export function createAtmosphaeren(
         // Die Kamera steht im Ursprung (renderer.ts).
         e.uKamera.copy(netz.position).divideScalar(-radius);
         e.uKoerper.set(netz.position.x, netz.position.y, netz.position.z, radius);
-        // Echte Geometrie wie beim Schatten, nicht die dargestellte Sonne.
-        const sonne = sonnenGeometrie(e.id, bodyIndex, jd).richtung;
-        e.uSonne.set(sonne.x, sonne.y, sonne.z);
         const weltKm = scaledPositionAt(e.id, bodyIndex, jd, s);
         const { dayLevel } = bodyLighting(Math.hypot(weltKm.x, weltKm.y, weltKm.z), licht);
         // 1/π wie bei der Lambert-Fläche der Körper (lighting.ts).

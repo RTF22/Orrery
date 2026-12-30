@@ -6,6 +6,7 @@ import {
 import { bodies, bodyIndex } from '../data/index';
 import { SCALE_PRESETS } from '../sim/scale';
 import { sonnenGeometrie } from './shadows';
+import { createBodyViews } from './bodies';
 import type { LightingSettings } from './lighting';
 
 const JD = 2461345.5;
@@ -91,7 +92,8 @@ describe('createAtmosphaeren', () => {
   /** Körper-Netze mit Radius 1 in 10 Einheiten Abstand: bei 45° und 1000 px rund 121 px. */
   const aufbau = (abstand = 10) => {
     const szene = new THREE.Scene();
-    const atmosphaeren = createAtmosphaeren(szene, () => undefined);
+    const koerper = createBodyViews(new THREE.Scene());
+    const atmosphaeren = createAtmosphaeren(szene, (id) => koerper.schattenUniforms(id));
     const netze = new Map(bodies.map((b) => {
       const m = new THREE.Mesh();
       m.position.set(0, 0, -abstand);
@@ -99,7 +101,7 @@ describe('createAtmosphaeren', () => {
     }));
     const update = (licht = LICHT) =>
       atmosphaeren.update(JD, SCALE_PRESETS.schaubild, netze, licht, 45, 1000);
-    return { szene, atmosphaeren, netze, update };
+    return { szene, koerper, atmosphaeren, netze, update };
   };
   const uniforms = (m: THREE.Mesh) => (m.material as THREE.ShaderMaterial).uniforms;
 
@@ -151,15 +153,23 @@ describe('createAtmosphaeren', () => {
   });
 
   it('nimmt die echte Sonnenrichtung und folgt der Belichtung', () => {
-    const { atmosphaeren, update } = aufbau();
+    const { koerper, atmosphaeren, update } = aufbau();
+    // Wie in scene.ts: erst die Körper, dann die Hüllen; hier ohne Schatten.
+    koerper.update(JD, SCALE_PRESETS.schaubild, new THREE.Vector3(), {}, LICHT, false);
     update();
     const u = uniforms(atmosphaeren.huellen.get('titan')!);
     const s = sonnenGeometrie('titan', bodyIndex, JD).richtung;
-    expect((u['uSonne']!.value as THREE.Vector3).toArray()).toEqual([s.x, s.y, s.z]);
+    expect(u['uSonnenRichtung']).toBe(koerper.schattenUniforms('titan')!.uSonnenRichtung);
+    expect((u['uSonnenRichtung']!.value as THREE.Vector3).toArray()).toEqual([s.x, s.y, s.z]);
     const einfach = (u['uLicht']!.value as THREE.Color).r;
     expect(einfach).toBeGreaterThan(0);
     update({ ...LICHT, brightness: 2 });
     expect((u['uLicht']!.value as THREE.Color).r).toBeCloseTo(2 * einfach, 9);
+  });
+
+  it('legt ohne Schatten-Uniforms eine eigene Sonnenrichtung an', () => {
+    const a = createAtmosphaeren(new THREE.Scene(), () => undefined);
+    expect(uniforms(a.huellen.get('earth')!)['uSonnenRichtung']!.value).toBeInstanceOf(THREE.Vector3);
   });
 
   it('teilt die Schatten-Uniforms des Körpers', () => {

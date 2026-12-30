@@ -3,6 +3,7 @@ import { bodyIndex } from '../data/index';
 import { ERD_MITTEL, ERDKARTEN, WOLKEN_REFLEXION } from '../data/erdkarten';
 import { TEXTUREN } from '../data/texturen';
 import { albedoFaktor } from './albedo';
+import { nachInclude } from './shaderEinbau';
 import { benoetigteStufe, type TexturLader } from './texturen';
 
 /**
@@ -151,8 +152,7 @@ export function baueErdoberflaecheEin(
 ): void {
   Object.assign(shader.uniforms, uniforms);
   const nach = (baustein: string, glsl: string): void => {
-    shader.fragmentShader = shader.fragmentShader
-      .replace(`#include <${baustein}>`, `#include <${baustein}>\n${glsl}`);
+    shader.fragmentShader = nachInclude(shader.fragmentShader, baustein, glsl);
   };
   nach('common', GLSL_PARS);
   nach('map_fragment', GLSL_WOLKEN);

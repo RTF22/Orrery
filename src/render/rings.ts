@@ -374,7 +374,8 @@ function profilRingTextur(ring: NonNullable<Appearance['rings']>): THREE.DataTex
  * Ladung, die erst nach dem Abbau (`beendet`) ankommt, gibt sich selbst frei.
  */
 function ladeRingTextur(
-  lader: THREE.TextureLoader, pfad: string, material: THREE.ShaderMaterial, beendet: () => boolean,
+  lader: THREE.TextureLoader, pfad: string, material: THREE.ShaderMaterial, tRing: RingUniforms['tRing'],
+  beendet: () => boolean,
 ): void {
   // Körper ohne belegte Ringtextur (siehe ASSETS.md für die dokumentierte
   // Lücke bei Uranus) tragen absichtlich einen leeren Pfad.
@@ -384,8 +385,8 @@ function ladeRingTextur(
     (textur) => {
       if (beendet()) { textur.dispose(); return; }
       textur.colorSpace = THREE.SRGBColorSpace;
-      const alt = material.uniforms['tRing']!.value as THREE.Texture;
-      material.uniforms['tRing']!.value = textur;
+      const alt = tRing.value;
+      tRing.value = textur;
       material.needsUpdate = true;
       alt.dispose();
     },
@@ -422,10 +423,29 @@ export interface RingViews {
   dispose(): void;
 }
 
+/**
+ * Dieselben Objekte, die das Material liest: ShaderMaterial übernimmt das
+ * übergebene Uniform-Objekt, ohne es zu kopieren. Ein Typalias, weil ein
+ * Interface nicht zum Indextyp von `uniforms` passt.
+ */
+type RingUniforms = {
+  tRing: { value: THREE.Texture };
+  uSonne: { value: THREE.Vector3 };
+  uTag: { value: number };
+  uFuellung: { value: number };
+  uStreuung: { value: number };
+  uSchaerfe: { value: number };
+  uRestlicht: { value: number };
+  uPlanetOkkluder: { value: THREE.Vector4 };
+  uSonnenRichtung: { value: THREE.Vector3 };
+  uSonnenWinkel: { value: number };
+};
+
 interface RingEintrag {
   bodyId: string;
   mesh: THREE.Mesh;
   material: THREE.ShaderMaterial;
+  uniforms: RingUniforms;
 }
 
 /**
@@ -459,39 +479,40 @@ export function createRingViews(scene: THREE.Scene): RingViews {
     geometrie.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
     geometrie.setIndex(new THREE.BufferAttribute(indices, 1));
 
+    const uniforms: RingUniforms = {
+      // Startbelegung: gerechnetes Profil, sonst Ersatzgrau; eine
+      // Bilddatei (ring.texture) ersetzt beides, sobald sie geladen ist.
+      tRing: { value: ring.profil !== undefined ? profilRingTextur(ring) : ersatzRingTextur() },
+      uSonne: { value: new THREE.Vector3() },
+      uTag: { value: 0 },
+      uFuellung: { value: 0 },
+      uStreuung: { value: RING_STREUUNG },
+      uSchaerfe: { value: RING_SCHAERFE },
+      uRestlicht: { value: RING_SCHATTEN_RESTLICHT },
+      // Schattenwurf des Ringträgers auf seine eigenen Ringe; w = 0 heißt
+      // „kein Schatten", siehe der Kommentar an RING_FRAGMENT_SHADER.
+      uPlanetOkkluder: { value: new THREE.Vector4() },
+      uSonnenRichtung: { value: new THREE.Vector3(1, 0, 0) },
+      uSonnenWinkel: { value: 0 },
+    };
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      uniforms: {
-        // Startbelegung: gerechnetes Profil, sonst Ersatzgrau; eine
-        // Bilddatei (ring.texture) ersetzt beides, sobald sie geladen ist.
-        tRing: { value: ring.profil !== undefined ? profilRingTextur(ring) : ersatzRingTextur() },
-        uSonne: { value: new THREE.Vector3() },
-        uTag: { value: 0 },
-        uFuellung: { value: 0 },
-        uStreuung: { value: RING_STREUUNG },
-        uSchaerfe: { value: RING_SCHAERFE },
-        uRestlicht: { value: RING_SCHATTEN_RESTLICHT },
-        // Schattenwurf des Ringträgers auf seine eigenen Ringe; w = 0 heißt
-        // „kein Schatten", siehe der Kommentar an RING_FRAGMENT_SHADER.
-        uPlanetOkkluder: { value: new THREE.Vector4() },
-        uSonnenRichtung: { value: new THREE.Vector3(1, 0, 0) },
-        uSonnenWinkel: { value: 0 },
-      },
+      uniforms,
       vertexShader: RING_VERTEX_SHADER,
       fragmentShader: RING_FRAGMENT_SHADER,
     });
-    ladeRingTextur(lader, ring.texture, material, () => beendet);
+    ladeRingTextur(lader, ring.texture, material, uniforms.tRing, () => beendet);
 
     const mesh = new THREE.Mesh(geometrie, material);
     scene.add(mesh);
-    eintraege.push({ bodyId: body.id, mesh, material });
+    eintraege.push({ bodyId: body.id, mesh, material, uniforms });
   }
 
   return {
     update(jd, s, cameraKm, visible, licht, sonneRender, schatten) {
-      for (const { bodyId, mesh, material } of eintraege) {
+      for (const { bodyId, mesh, uniforms } of eintraege) {
         if (visible[bodyId] === false) { mesh.visible = false; continue; }
         mesh.visible = true;
 
@@ -531,9 +552,9 @@ export function createRingViews(scene: THREE.Scene): RingViews {
         const l = bodyLighting(sonnenabstandKm, licht);
         const distanzfaktor = irradianceFactor(sonnenabstandKm, licht.lightFalloff);
 
-        (material.uniforms['uSonne']!.value as THREE.Vector3).copy(sonneRender);
-        material.uniforms['uTag']!.value = licht.brightness * l.colorGain * distanzfaktor;
-        material.uniforms['uFuellung']!.value = licht.nightFill;
+        uniforms.uSonne.value.copy(sonneRender);
+        uniforms.uTag.value = licht.brightness * l.colorGain * distanzfaktor;
+        uniforms.uFuellung.value = licht.nightFill;
 
         // Schatten des Ringträgers auf seinen eigenen Ring. Der einzige
         // mögliche Kugel-Okkluder eines Rings ist sein Planet (Entwurf §2,
@@ -545,13 +566,12 @@ export function createRingViews(scene: THREE.Scene): RingViews {
         // Kugel skaliert. Sonnenrichtung und -winkel dagegen stammen aus der
         // echten Geometrie (sonnenGeometrie); die Begründung dazu steht am
         // Interface SchattenUniforms in bodies.ts.
-        const okkluder = material.uniforms['uPlanetOkkluder']!.value as THREE.Vector4;
+        const okkluder = uniforms.uPlanetOkkluder.value;
         if (schatten) {
           okkluder.set(r.x, r.y, r.z, pickRadiusUnits(body, s));
           const sonne = sonnenGeometrie(bodyId, bodyIndex, jd);
-          (material.uniforms['uSonnenRichtung']!.value as THREE.Vector3)
-            .set(sonne.richtung.x, sonne.richtung.y, sonne.richtung.z);
-          material.uniforms['uSonnenWinkel']!.value = sonne.winkelRad;
+          uniforms.uSonnenRichtung.value.set(sonne.richtung.x, sonne.richtung.y, sonne.richtung.z);
+          uniforms.uSonnenWinkel.value = sonne.winkelRad;
         } else {
           okkluder.w = 0;
         }
@@ -559,15 +579,15 @@ export function createRingViews(scene: THREE.Scene): RingViews {
     },
     ringTextur(bodyId) {
       const eintrag = eintraege.find((e) => e.bodyId === bodyId);
-      return eintrag?.material.uniforms['tRing']?.value as THREE.Texture | undefined;
+      return eintrag?.uniforms.tRing.value;
     },
     dispose() {
       beendet = true;
-      for (const { mesh, material } of eintraege) {
+      for (const { mesh, material, uniforms } of eintraege) {
         scene.remove(mesh);
         mesh.geometry.dispose();
         material.dispose();
-        (material.uniforms['tRing']!.value as THREE.Texture).dispose();
+        uniforms.tRing.value.dispose();
       }
       eintraege.length = 0;
     },

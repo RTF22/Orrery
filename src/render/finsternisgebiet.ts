@@ -4,6 +4,8 @@ import {
   GEBIET_BREITE, GEBIET_HOEHE, markiereHalbschatten, type MarkierStatistik,
 } from '../sim/halbschattengebiet';
 import { groessteFinsternis, halbschattenFenster, sonnenfinsternisMoeglich } from '../sim/sonnenfinsternis';
+import { SCHATTEN_GLSL_KOERPER_ANWENDUNG } from './shadows';
+import { nachInclude } from './shaderEinbau';
 import { ZENTRALLINIE_FARBE } from './zentrallinie';
 
 /** Zeitbudget der Gebietsrechnung je Bild in Millisekunden (mindestens eine Minute je Aufruf). */
@@ -25,15 +27,69 @@ const SUCH_TEIL_TAGE = 1 / 6;
 const RUECKSCHRITT_TOLERANZ_MIN = 60;
 
 /**
+ * Finsternisgebiet auf der Erde (nur Erdmaterial): Abdunklung auf 80 % und
+ * eine dünne Randlinie dort, wo die Gebietstextur zwischen 0 und 1 wechselt.
+ * Breite und Länge folgen lokalePunktposition (render/zentrallinie.ts): lokal
+ * +x ist Länge 0, +y der Nordpol, 90 Grad Ost liegt auf -z; Gebiet und
+ * Zentrallinie liegen damit deckungsgleich. Die Abbildung auf die Textur
+ * ist ein TS/GLSL-Zwilling von gebietUv.
+ */
+const GEBIET_GLSL_VERTEX_PARS = 'varying vec3 vErdLokal;';
+const GEBIET_GLSL_VERTEX = 'vErdLokal = normalize(transformed);';
+const GEBIET_GLSL_FRAGMENT_PARS = `
+uniform sampler2D tFinsternisGebiet;
+uniform float uGebietAktiv;
+uniform vec3 uRandFarbe;
+varying vec3 vErdLokal;`;
+const GEBIET_GLSL_ANWENDUNG = `
+float gebietKante = 0.0;
+if (uGebietAktiv > 0.5) {
+  vec3 erdPunkt = normalize(vErdLokal);
+  float gebietBreite = asin(clamp(erdPunkt.y, -1.0, 1.0));
+  float gebietLaenge = atan(-erdPunkt.z, erdPunkt.x);
+  vec2 gebietUv = vec2(gebietLaenge / (2.0 * PI) + 0.5, gebietBreite / PI + 0.5);
+  float gebiet = texture2D(tFinsternisGebiet, gebietUv).r;
+  float gebietBreiteFw = max(fwidth(gebiet), 1e-4);
+  gebietKante = 1.0 - smoothstep(0.5 * gebietBreiteFw, 1.5 * gebietBreiteFw, abs(gebiet - 0.5));
+  float gebietDunkel = mix(1.0, 0.8, step(0.5, gebiet));
+  reflectedLight.directDiffuse *= gebietDunkel;
+  reflectedLight.directSpecular *= gebietDunkel;
+  totalEmissiveRadiance *= gebietDunkel;
+}`;
+const GEBIET_GLSL_RAND = 'outgoingLight = mix(outgoingLight, uRandFarbe, gebietKante * uGebietAktiv);';
+
+/**
  * Abbildung eines Einheitsvektors im Objektraum des Erdnetzes auf die
- * Texturkoordinate des Gebietsrasters (TS/GLSL-Zwilling zu GEBIET_GLSL_ANWENDUNG
- * in bodies.ts: dieselben Formeln, bei Änderung beide anpassen). Breite asin(y),
+ * Texturkoordinate des Gebietsrasters (TS/GLSL-Zwilling zu GEBIET_GLSL_ANWENDUNG:
+ * dieselben Formeln, bei Änderung beide anpassen). Breite asin(y),
  * Länge atan2(-z, x), +x ist Länge 0, +y der Nordpol, 90 Grad Ost liegt auf -z.
  */
 export function gebietUv(x: number, y: number, z: number): { u: number; v: number } {
   const breite = Math.asin(Math.min(Math.max(y, -1), 1));
   const laenge = Math.atan2(-z, x);
   return { u: laenge / (2 * Math.PI) + 0.5, v: breite / Math.PI + 0.5 };
+}
+
+/**
+ * Näht das Gebiet in Threes Standard-Shader ein. Setzt den Schattenbaustein
+ * voraus: Die Abdunklung folgt unmittelbar auf seine Anwendung.
+ */
+export function baueFinsternisgebietEin(
+  shader: { uniforms: Record<string, THREE.IUniform>; vertexShader: string; fragmentShader: string },
+  uniforms: GebietUniforms,
+): void {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = nachInclude(shader.vertexShader, 'common', GEBIET_GLSL_VERTEX_PARS);
+  shader.vertexShader = nachInclude(shader.vertexShader, 'project_vertex', GEBIET_GLSL_VERTEX);
+  shader.fragmentShader = nachInclude(shader.fragmentShader, 'common', GEBIET_GLSL_FRAGMENT_PARS);
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      SCHATTEN_GLSL_KOERPER_ANWENDUNG,
+      `${SCHATTEN_GLSL_KOERPER_ANWENDUNG}
+${GEBIET_GLSL_ANWENDUNG}`,
+    )
+    .replace('#include <opaque_fragment>', `${GEBIET_GLSL_RAND}
+#include <opaque_fragment>`);
 }
 
 /** Gibt es im Fenster jd ± SUCH_TAGE einen Neumond? In Teilfenstern zu vier Stunden geprüft. */

@@ -18,7 +18,8 @@ import {
   SCHATTEN_GLSL_VERTEX_PARS, SCHATTEN_GLSL_VERTEX,
 } from './shadows';
 import { TEXTUREN } from '../data/texturen';
-import type { GebietUniforms } from './finsternisgebiet';
+import { baueFinsternisgebietEin, type GebietUniforms } from './finsternisgebiet';
+import { nachInclude } from './shaderEinbau';
 import { baueErdoberflaecheEin, ERD_FUELLUNG, erdMaterialfaktor, type ErdUniforms } from './erdoberflaeche';
 import { scheibenRadiusPx } from './labels';
 
@@ -76,38 +77,6 @@ export function poleAusrichtung(pole: Vec3): THREE.Quaternion {
  * die bisherige Farbe aus appearance.color.
  */
 const SONNE_HIMMEL_FARBE = new THREE.Color(3, 3, 3);
-
-/**
- * Finsternisgebiet auf der Erde (nur Erdmaterial): Abdunklung auf 80 % und
- * eine dünne Randlinie dort, wo die Gebietstextur zwischen 0 und 1 wechselt.
- * Breite und Länge folgen lokalePunktposition (render/zentrallinie.ts): lokal
- * +x ist Länge 0, +y der Nordpol, 90 Grad Ost liegt auf -z; Gebiet und
- * Zentrallinie liegen damit deckungsgleich. Die Abbildung auf die Textur
- * ist ein TS/GLSL-Zwilling von gebietUv in render/finsternisgebiet.ts.
- */
-const GEBIET_GLSL_VERTEX_PARS = 'varying vec3 vErdLokal;';
-const GEBIET_GLSL_VERTEX = 'vErdLokal = normalize(transformed);';
-const GEBIET_GLSL_FRAGMENT_PARS = `
-uniform sampler2D tFinsternisGebiet;
-uniform float uGebietAktiv;
-uniform vec3 uRandFarbe;
-varying vec3 vErdLokal;`;
-const GEBIET_GLSL_ANWENDUNG = `
-float gebietKante = 0.0;
-if (uGebietAktiv > 0.5) {
-  vec3 erdPunkt = normalize(vErdLokal);
-  float gebietBreite = asin(clamp(erdPunkt.y, -1.0, 1.0));
-  float gebietLaenge = atan(-erdPunkt.z, erdPunkt.x);
-  vec2 gebietUv = vec2(gebietLaenge / (2.0 * PI) + 0.5, gebietBreite / PI + 0.5);
-  float gebiet = texture2D(tFinsternisGebiet, gebietUv).r;
-  float gebietBreiteFw = max(fwidth(gebiet), 1e-4);
-  gebietKante = 1.0 - smoothstep(0.5 * gebietBreiteFw, 1.5 * gebietBreiteFw, abs(gebiet - 0.5));
-  float gebietDunkel = mix(1.0, 0.8, step(0.5, gebiet));
-  reflectedLight.directDiffuse *= gebietDunkel;
-  reflectedLight.directSpecular *= gebietDunkel;
-  totalEmissiveRadiance *= gebietDunkel;
-}`;
-const GEBIET_GLSL_RAND = 'outgoingLight = mix(outgoingLight, uRandFarbe, gebietKante * uGebietAktiv);';
 
 export interface BodyViews {
   update(
@@ -284,38 +253,14 @@ export function createBodyViews(
       const oberflaeche = body.id === 'earth' ? erdOberflaeche : undefined;
       material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, schatten);
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', `#include <common>
-${SCHATTEN_GLSL_VERTEX_PARS}`)
-          .replace('#include <project_vertex>', `#include <project_vertex>
-${SCHATTEN_GLSL_VERTEX}`);
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', `#include <common>
-${SCHATTEN_GLSL_KOERPER_PARS}`)
-          .replace(
-            '#include <lights_fragment_end>',
-            `#include <lights_fragment_end>
-${SCHATTEN_GLSL_KOERPER_ANWENDUNG}`,
-          );
+        shader.vertexShader = nachInclude(shader.vertexShader, 'common', SCHATTEN_GLSL_VERTEX_PARS);
+        shader.vertexShader = nachInclude(shader.vertexShader, 'project_vertex', SCHATTEN_GLSL_VERTEX);
+        shader.fragmentShader = nachInclude(shader.fragmentShader, 'common', SCHATTEN_GLSL_KOERPER_PARS);
+        shader.fragmentShader = nachInclude(
+          shader.fragmentShader, 'lights_fragment_end', SCHATTEN_GLSL_KOERPER_ANWENDUNG,
+        );
         if (oberflaeche !== undefined) baueErdoberflaecheEin(shader, oberflaeche);
-        if (gebiet !== undefined) {
-          Object.assign(shader.uniforms, gebiet);
-          shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', `#include <common>
-${GEBIET_GLSL_VERTEX_PARS}`)
-            .replace('#include <project_vertex>', `#include <project_vertex>
-${GEBIET_GLSL_VERTEX}`);
-          shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', `#include <common>
-${GEBIET_GLSL_FRAGMENT_PARS}`)
-            .replace(
-              SCHATTEN_GLSL_KOERPER_ANWENDUNG,
-              `${SCHATTEN_GLSL_KOERPER_ANWENDUNG}
-${GEBIET_GLSL_ANWENDUNG}`,
-            )
-            .replace('#include <opaque_fragment>', `${GEBIET_GLSL_RAND}
-#include <opaque_fragment>`);
-        }
+        if (gebiet !== undefined) baueFinsternisgebietEin(shader, gebiet);
       };
       const schluessel = `schatten${gebiet !== undefined ? '-erde' : ''}${oberflaeche !== undefined ? '-oberflaeche' : ''}`;
       material.customProgramCacheKey = () => schluessel;
