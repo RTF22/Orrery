@@ -9,7 +9,7 @@ import { centuriesSinceJ2000 } from './time';
 
 const GRAD = Math.PI / 180;
 const BOGENSEKUNDE = GRAD / 3600;
-const normiere360 = (w: number): number => ((w % 360) + 360) % 360;
+export const normiere360 = (w: number): number => ((w % 360) + 360) % 360;
 
 /**
  * Ekliptikale Präzession nach Meeus Gl. 21.5–21.7: Länge und Breite zum

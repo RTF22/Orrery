@@ -1,7 +1,8 @@
-import type { BodyIndex, Vec3 } from './types';
+import type { BodyIndex } from './types';
 import { positionAt } from './orbit';
-import { lichtlaufzeitTage } from './time';
 import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik } from './erde';
+import { radien, verzoegerterMond } from './sonnenfinsternis';
+import { laenge, minus, normiertGeteilt, punkt } from './vektor';
 
 /**
  * Halbschattengebiet einer Sonnenfinsternis als Raster über der Erde. Jede Zelle
@@ -38,9 +39,6 @@ export const GEBIET_HOEHE = 256;
 export const GEBIET_RANDBREITE_KM = 160;
 
 const GRAD = Math.PI / 180;
-
-const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-const betrag = (a: Vec3): number => Math.hypot(a.x, a.y, a.z);
 
 /** Geodätische Breite der Zellmitte in Grad für Zeile j (0 = Süden). */
 export function zelleBreiteDeg(j: number): number {
@@ -114,28 +112,22 @@ export function markiereHalbschatten(
       `Maske muss ${GEBIET_BREITE * GEBIET_HOEHE} Zellen haben (${GEBIET_BREITE} × ${GEBIET_HOEHE}), übergeben wurden ${maske.length}`,
     );
   }
-  const sonneKoerper = index['sun'];
-  const mondKoerper = index['moon'];
-  if (!sonneKoerper) throw new Error("Sonnenradius nicht verfügbar: 'sun' fehlt im BodyIndex");
-  if (!mondKoerper) throw new Error("Mondradius nicht verfügbar: 'moon' fehlt im BodyIndex");
-  const rSonne = sonneKoerper.physical.radiusKm;
-  const rMond = mondKoerper.physical.radiusKm;
+  const { sonne: rSonne, mond: rMond } = radien(index);
   const L = GEBIET_RANDBREITE_KM;
   if (statistik) statistik.geaendert = 0;
 
   const erde = positionAt('earth', index, jd);
-  const mondJetzt = positionAt('moon', index, jd);
-  const mond = positionAt('moon', index, jd - lichtlaufzeitTage(betrag(sub(mondJetzt, erde))));
-  const dm = betrag(mond);
-  const r = { x: mond.x / dm, y: mond.y / dm, z: mond.z / dm }; // Achse, von der Sonne weg
-  const de = betrag(erde);
+  const mond = verzoegerterMond(index, jd, erde);
+  const dm = laenge(mond);
+  const r = normiertGeteilt(mond); // Achse, von der Sonne weg
+  const de = laenge(erde);
   const zurSonne = { x: -erde.x / de, y: -erde.y / de, z: -erde.z / de };
 
   // Schnellabweisung: Erde samt Randband ganz außerhalb des Halbschattenkegels
   // (Kugel mit Äquatorradius plus 50 km Reserve plus Randbreite).
-  const qe = sub(erde, mond);
-  const se = qe.x * r.x + qe.y * r.y + qe.z * r.z;
-  const de2 = qe.x * qe.x + qe.y * qe.y + qe.z * qe.z - se * se;
+  const qe = minus(erde, mond);
+  const se = punkt(qe, r);
+  const de2 = punkt(qe, qe) - se * se;
   const rhE = rMond + ((rSonne + rMond) * se) / dm + ERDE_AEQUATORRADIUS_KM + 50 + L;
   if (se <= 0 || de2 > rhE * rhE) return 0;
 

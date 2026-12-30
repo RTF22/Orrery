@@ -1,8 +1,10 @@
 import type { BodyIndex, Vec3 } from './types';
-import { positionAt } from './orbit';
+import { AU_KM, positionAt } from './orbit';
 import { lichtlaufzeitTage } from './time';
 import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik } from './erde';
 import { groessteFinsternis, schattenachse, type Sonnenfinsternisart } from './sonnenfinsternis';
+import { bisektion, goldenerSchnitt } from './suche';
+import { kreuz, laenge, mal, minus, normiert, plus, punkt } from './vektor';
 
 /**
  * Himmel eines Beobachters auf der Erdoberfläche: Richtungen, scheinbare Größen
@@ -83,7 +85,7 @@ export const PARTIELL_SONNENHOEHE_DEG = 6;
  * Ringphase bis 7 s zu kurz.
  */
 export const MOND_RADIUS_KM = 0.272281 * ERDE_AEQUATORRADIUS_KM;
-export const SONNE_RADIUS_KM = 149_597_870.7 * Math.sin((959.63 / 3600) * (Math.PI / 180));
+export const SONNE_RADIUS_KM = AU_KM * Math.sin((959.63 / 3600) * (Math.PI / 180));
 
 const GRAD = Math.PI / 180;
 
@@ -97,16 +99,6 @@ const KONTAKT_FENSTER_TAGE = 0.125;
 /** Zielgenauigkeit der Zeiten in Tagen (rund 0,01 s). */
 const GENAUIGKEIT_TAGE = 1e-7;
 
-const PHI = (Math.sqrt(5) - 1) / 2;
-
-const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
-const betrag = (a: Vec3): number => Math.hypot(a.x, a.y, a.z);
-const kreuz = (a: Vec3, b: Vec3): Vec3 => ({
-  x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x,
-});
-const mal = (a: Vec3, f: number): Vec3 => ({ x: a.x * f, y: a.y * f, z: a.z * f });
-const normiert = (a: Vec3): Vec3 => mal(a, 1 / betrag(a));
 const winkel360 = (grad: number): number => {
   const w = ((grad % 360) + 360) % 360;
   return w === 360 ? 0 : w;
@@ -136,7 +128,7 @@ function standpunkt(index: BodyIndex, ort: Ort, jd: number): Standpunkt {
   );
   const erde = positionAt('earth', index, jd);
   return {
-    position: { x: erde.x + ab.x, y: erde.y + ab.y, z: erde.z + ab.z },
+    position: plus(erde, ab),
     ost: insAll(-Math.sin(l), Math.cos(l), 0),
     nord: insAll(-Math.sin(b) * Math.cos(l), -Math.sin(b) * Math.sin(l), Math.cos(b)),
     zenit: insAll(Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)),
@@ -146,21 +138,21 @@ function standpunkt(index: BodyIndex, ort: Ort, jd: number): Standpunkt {
 /** Vom Standpunkt zum Körper, wie sein Licht zur Uhrzeit jd eintrifft, km. */
 function sichtlinie(index: BodyIndex, von: Vec3, jd: number, id: string): Vec3 {
   if (id === 'sun') return mal(von, -1);
-  const laufzeit = lichtlaufzeitTage(betrag(sub(positionAt(id, index, jd), von)));
-  return sub(positionAt(id, index, jd - laufzeit), von);
+  const laufzeit = lichtlaufzeitTage(laenge(minus(positionAt(id, index, jd), von)));
+  return minus(positionAt(id, index, jd - laufzeit), von);
 }
 
 function amHimmel(s: Standpunkt, v: Vec3): Himmelsrichtung {
-  const ost = dot(v, s.ost);
-  const nord = dot(v, s.nord);
+  const ost = punkt(v, s.ost);
+  const nord = punkt(v, s.nord);
   return {
     azimutDeg: winkel360(Math.atan2(ost, nord) / GRAD),
-    hoeheDeg: Math.atan2(dot(v, s.zenit), Math.hypot(ost, nord)) / GRAD,
+    hoeheDeg: Math.atan2(punkt(v, s.zenit), Math.hypot(ost, nord)) / GRAD,
   };
 }
 
 /** Winkel zwischen zwei Vektoren in rad, genau auch nahe 0. */
-const zwischen = (a: Vec3, b: Vec3): number => Math.atan2(betrag(kreuz(a, b)), dot(a, b));
+const zwischen = (a: Vec3, b: Vec3): number => Math.atan2(laenge(kreuz(a, b)), punkt(a, b));
 
 /**
  * Anteil der Scheibe mit Radius rSonne, den eine Scheibe mit Radius rMond im
@@ -182,8 +174,8 @@ export function bedeckterAnteil(rSonne: number, rMond: number, d: number): numbe
 /** Scheinbare Radien und Mittenabstand in rad. */
 function scheiben(sonne: Vec3, mond: Vec3): { rs: number; rm: number; d: number } {
   return {
-    rs: Math.asin(SONNE_RADIUS_KM / betrag(sonne)),
-    rm: Math.asin(MOND_RADIUS_KM / betrag(mond)),
+    rs: Math.asin(SONNE_RADIUS_KM / laenge(sonne)),
+    rm: Math.asin(MOND_RADIUS_KM / laenge(mond)),
     d: zwischen(sonne, mond),
   };
 }
@@ -191,8 +183,8 @@ function scheiben(sonne: Vec3, mond: Vec3): { rs: number; rm: number; d: number 
 /** Achsen der Himmelsebene an der Sonne: „oben“ zum Zenit, steht sie im Zenit, nach Norden. */
 function anDerSonne(s: Standpunkt, sonne: Vec3): { oben: Vec3; links: Vec3 } {
   const blick = normiert(sonne);
-  const hinauf = sub(s.zenit, mal(blick, dot(s.zenit, blick)));
-  const oben = betrag(hinauf) > 1e-9 ? normiert(hinauf) : s.nord;
+  const hinauf = minus(s.zenit, mal(blick, punkt(s.zenit, blick)));
+  const oben = laenge(hinauf) > 1e-9 ? normiert(hinauf) : s.nord;
   return { oben, links: kreuz(oben, blick) };
 }
 
@@ -208,7 +200,7 @@ export function beobachte(index: BodyIndex, ort: Ort, jd: number): Himmelslage {
     sonne: { ...amHimmel(s, sonne), radiusDeg: rs / GRAD },
     mond: { ...amHimmel(s, mond), radiusDeg: rm / GRAD },
     abstandDeg: d / GRAD,
-    positionswinkelDeg: winkel360(Math.atan2(dot(mond, links), dot(mond, oben)) / GRAD),
+    positionswinkelDeg: winkel360(Math.atan2(punkt(mond, links), punkt(mond, oben)) / GRAD),
     bedeckung: bedeckterAnteil(rs, rm, d),
     groesse: Math.max(0, (rs + rm - d) / (2 * rs)),
   };
@@ -221,7 +213,7 @@ export function beobachte(index: BodyIndex, ort: Ort, jd: number): Himmelslage {
 export function winkelAnDerSonne(index: BodyIndex, ort: Ort, jd: number, v: Vec3): number {
   const s = standpunkt(index, ort, jd);
   const { oben, links } = anDerSonne(s, sichtlinie(index, s.position, jd, 'sun'));
-  return winkel360(Math.atan2(dot(v, links), dot(v, oben)) / GRAD);
+  return winkel360(Math.atan2(punkt(v, links), punkt(v, oben)) / GRAD);
 }
 
 /** Richtung eines Körpers am Himmel des Orts. */
@@ -246,24 +238,7 @@ function oertlichesMaximum(index: BodyIndex, ort: Ort, jd0: number): number {
     const d = f(jd);
     if (d < kleinster) { kleinster = d; mitte = jd; }
   }
-  let a = mitte - schritt;
-  let b = mitte + schritt;
-  let c = b - PHI * (b - a);
-  let d = a + PHI * (b - a);
-  let fc = f(c);
-  let fd = f(d);
-  while (b - a > GENAUIGKEIT_TAGE) {
-    if (fc < fd) {
-      b = d; d = c; fd = fc;
-      c = b - PHI * (b - a);
-      fc = f(c);
-    } else {
-      a = c; c = d; fc = fd;
-      d = a + PHI * (b - a);
-      fd = f(d);
-    }
-  }
-  return (a + b) / 2;
+  return goldenerSchnitt(f, mitte - schritt, mitte + schritt, GENAUIGKEIT_TAGE);
 }
 
 /**
@@ -278,16 +253,9 @@ export function kontakte(index: BodyIndex, ort: Ort, jdMaximum: number): Kontakt
   const innen: Mass = ({ rs, rm, d }) => d - Math.abs(rm - rs);
   const amMaximum = scheibenAt(index, ort, max);
   if (aussen(amMaximum) >= 0) return null;
-  const grenze = (mass: Mass, richtung: 1 | -1): number => {
-    let drin = max;
-    let draussen = max + richtung * KONTAKT_FENSTER_TAGE;
-    while (Math.abs(draussen - drin) > GENAUIGKEIT_TAGE) {
-      const mitte = (drin + draussen) / 2;
-      if (mass(scheibenAt(index, ort, mitte)) < 0) drin = mitte;
-      else draussen = mitte;
-    }
-    return (drin + draussen) / 2;
-  };
+  const grenze = (mass: Mass, richtung: 1 | -1): number => bisektion(
+    (jd) => mass(scheibenAt(index, ort, jd)) < 0, max, max + richtung * KONTAKT_FENSTER_TAGE, GENAUIGKEIT_TAGE,
+  );
   const zentral = innen(amMaximum) < 0;
   return {
     c1: grenze(aussen, -1),
@@ -302,8 +270,8 @@ export function kontakte(index: BodyIndex, ort: Ort, jdMaximum: number): Kontakt
 function ortMitZenit(v: Vec3, jd: number): Ort {
   const { nordpol, nullmeridian, osten } = erdAchsenEkliptik(jd);
   return {
-    breiteDeg: Math.asin(Math.min(1, Math.max(-1, dot(v, nordpol) / betrag(v)))) / GRAD,
-    laengeDeg: Math.atan2(dot(v, osten), dot(v, nullmeridian)) / GRAD,
+    breiteDeg: Math.asin(Math.min(1, Math.max(-1, punkt(v, nordpol) / laenge(v)))) / GRAD,
+    laengeDeg: Math.atan2(punkt(v, osten), punkt(v, nullmeridian)) / GRAD,
   };
 }
 
@@ -322,17 +290,13 @@ export function besterOrt(index: BodyIndex, jdNaeherung: number): BesterOrt | nu
   }
   const erde = positionAt('earth', index, g.jd);
   const achse = schattenachse(index, g.jd);
-  const vomMond = sub(erde, achse.mond);
+  const vomMond = minus(erde, achse.mond);
   // Lot von der Erdmitte auf die Schattenachse.
-  const lot = normiert(sub(mal(achse.richtung, dot(vomMond, achse.richtung)), vomMond));
+  const lot = normiert(minus(mal(achse.richtung, punkt(vomMond, achse.richtung)), vomMond));
   const zurSonne = mal(achse.richtung, -1);
   const bei = (hoeheDeg: number): Ort => {
     const h = hoeheDeg * GRAD;
-    return ortMitZenit({
-      x: Math.cos(h) * lot.x + Math.sin(h) * zurSonne.x,
-      y: Math.cos(h) * lot.y + Math.sin(h) * zurSonne.y,
-      z: Math.cos(h) * lot.z + Math.sin(h) * zurSonne.z,
-    }, g.jd);
+    return ortMitZenit(plus(mal(lot, Math.cos(h)), mal(zurSonne, Math.sin(h))), g.jd);
   };
   // Das örtliche Maximum liegt einige Minuten neben dem der Erde; die Höhe wird dafür nachgestellt.
   let winkel = PARTIELL_SONNENHOEHE_DEG;

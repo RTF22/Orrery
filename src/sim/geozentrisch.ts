@@ -1,5 +1,7 @@
 import type { BodyIndex, Vec3 } from './types';
 import { positionAt } from './orbit';
+import { bisektion } from './suche';
+import { minus, normiertGeteilt } from './vektor';
 
 /**
  * Geozentrische Richtungen für die Himmelsansicht (Entwurf
@@ -29,9 +31,7 @@ const GRAD = Math.PI / 180;
 export function geozentrischeRichtung(id: string, index: BodyIndex, jd: number): Vec3 {
   const k = positionAt(id, index, jd);
   const e = positionAt('earth', index, jd);
-  const v = { x: k.x - e.x, y: k.y - e.y, z: k.z - e.z };
-  const l = Math.hypot(v.x, v.y, v.z) || 1;
-  return { x: v.x / l, y: v.y / l, z: v.z / l };
+  return normiertGeteilt(minus(k, e));
 }
 
 export function richtungZuWinkeln(v: Vec3): { yaw: number; pitch: number } {
@@ -72,15 +72,9 @@ export function naechsteOpposition(id: string, index: BodyIndex, jdStart: number
     const dB = abstandZurOpposition(id, index, jdB);
     const wechsel = (dA > 0 && dB <= 0) || (dA < 0 && dB >= 0);
     if (wechsel && Math.abs(dA) < NAEHE_GRAD && Math.abs(dB) < NAEHE_GRAD) {
-      let links = jdA;
-      let rechts = jdB;
-      let dLinks = dA;
-      while (rechts - links > GENAUIGKEIT_TAGE) {
-        const mitte = (links + rechts) / 2;
-        const dMitte = abstandZurOpposition(id, index, mitte);
-        if ((dLinks > 0) === (dMitte > 0)) { links = mitte; dLinks = dMitte; } else { rechts = mitte; }
-      }
-      return (links + rechts) / 2;
+      return bisektion(
+        (jd) => (abstandZurOpposition(id, index, jd) > 0) === (dA > 0), jdA, jdB, GENAUIGKEIT_TAGE,
+      );
     }
     jdA = jdB;
     dA = dB;

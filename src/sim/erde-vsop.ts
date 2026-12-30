@@ -11,8 +11,8 @@ import type { Glied } from './erde-vsop-tafeln';
  */
 
 const GRAD = Math.PI / 180;
-/** Gleich `AU_KM` aus sim/orbit.ts; dort nicht importiert, sonst entstünde ein Kreis orbit → erde-vsop → orbit. */
-export const AE_KM = 149_597_870.7;
+/** Astronomische Einheit in km; steht hier und nicht in sim/orbit.ts, sonst entstünde ein Kreis orbit → erde-vsop → orbit. */
+export const AU_KM = 149_597_870.7;
 
 function reihe(tafeln: readonly (readonly Glied[])[], tau: number): number {
   let summe = 0;
@@ -36,6 +36,6 @@ export function erdeVsopDatum(jdTt: number): { laengeRad: number; breiteRad: num
 export function erdeHeliozentrischKm(jdTt: number): Vec3 {
   const e = erdeVsopDatum(jdTt);
   const j = ekliptikDatumNachJ2000(e.laengeRad / GRAD, e.breiteRad / GRAD, jdTt);
-  const l = j.laengeGrad * GRAD, b = j.breiteGrad * GRAD, r = e.abstandAe * AE_KM;
+  const l = j.laengeGrad * GRAD, b = j.breiteGrad * GRAD, r = e.abstandAe * AU_KM;
   return { x: r * Math.cos(b) * Math.cos(l), y: r * Math.cos(b) * Math.sin(l), z: r * Math.sin(b) };
 }

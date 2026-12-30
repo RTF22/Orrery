@@ -2,6 +2,7 @@ import type { Body, BodyIndex, Vec3 } from '../../sim/types';
 import type { ScaleSettings } from '../../sim/scale';
 import { scaledPositionAt, scaledRadius } from '../../sim/scale';
 import { AU_KM } from '../../sim/orbit';
+import { kreuz, laenge, mal, minus, normiert, plus, punkt } from '../../sim/vektor';
 import { KAMERA_FOV_GRAD } from '../renderer';
 import { HIMMEL_FOV_MIN_GRAD, HIMMEL_FOV_MAX_GRAD } from '../../store/types';
 
@@ -54,18 +55,8 @@ export interface KoerperStand {
   einfluss?: number;
 }
 
-export const plus = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
-export const minus = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-export const mal = (a: Vec3, k: number): Vec3 => ({ x: a.x * k, y: a.y * k, z: a.z * k });
-export const laenge = (a: Vec3): number => Math.hypot(a.x, a.y, a.z);
-export const punkt = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
-export const kreuz = (a: Vec3, b: Vec3): Vec3 => ({
-  x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x,
-});
-export const normiert = (a: Vec3): Vec3 => {
-  const l = laenge(a);
-  return l === 0 ? { x: 0, y: 0, z: 0 } : mal(a, 1 / l);
-};
+export { kreuz, laenge, mal, minus, normiert, plus, punkt };
+
 export const begrenze = (wert: number, min: number, max: number): number =>
   Math.min(Math.max(wert, min), max);
 

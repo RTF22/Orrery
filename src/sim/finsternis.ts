@@ -1,6 +1,8 @@
-import type { BodyIndex, Vec3 } from './types';
+import type { BodyIndex } from './types';
 import { positionAt } from './orbit';
 import { lichtlaufzeitTage } from './time';
+import { bisektion, goldenerSchnitt } from './suche';
+import { laenge, minus, punkt } from './vektor';
 
 /**
  * Suche der nächsten Mondfinsternis, rein geozentrisch aus `positionAt`
@@ -72,9 +74,6 @@ const FENSTER_HALBE_TAGE = 0.5;
 /** Zielgenauigkeit von goldenem Schnitt und Bisektion, in Tagen (≈ 9 s). */
 const GENAUIGKEIT_TAGE = 1e-4;
 
-/** Goldener Schnitt, (√5 − 1) / 2. */
-const PHI = (Math.sqrt(5) - 1) / 2;
-
 function clamp(wert: number, min: number, max: number): number {
   return Math.min(Math.max(wert, min), max);
 }
@@ -94,9 +93,9 @@ function geometrieAt(index: BodyIndex, jd: number): Geometrie {
   // Erst mit der unverzögerten Erde den Abstand bestimmen, dann die Erde zur
   // Zeit des Durchgangs des Lichts neu holen.
   const erdeJetzt = positionAt('earth', index, jd);
-  const abstandKm = Math.hypot(mondPos.x - erdeJetzt.x, mondPos.y - erdeJetzt.y, mondPos.z - erdeJetzt.z);
+  const abstandKm = laenge(minus(mondPos, erdeJetzt));
   const erde = positionAt('earth', index, jd - lichtlaufzeitTage(abstandKm));
-  const mond: Vec3 = { x: mondPos.x - erde.x, y: mondPos.y - erde.y, z: mondPos.z - erde.z };
+  const mond = minus(mondPos, erde);
 
   const sonne = index['sun'];
   if (!sonne) throw new Error("Sonnenradius nicht verfügbar: 'sun' fehlt im BodyIndex");
@@ -108,12 +107,12 @@ function geometrieAt(index: BodyIndex, jd: number): Geometrie {
 
   // |s| = |−erde| = |erde|: die Sonne steht (geozentrisch) genau gegenüber
   // der heliozentrischen Erdposition.
-  const dSonne = Math.hypot(erde.x, erde.y, erde.z);
-  const dMond = Math.hypot(mond.x, mond.y, mond.z);
+  const dSonne = laenge(erde);
+  const dMond = laenge(mond);
 
   // θ = acos(dot(m, −s) / (|m|·|s|)), mit −s = erde (Achse zeigt von der
   // Sonne weg, also in Richtung der heliozentrischen Erdposition selbst).
-  const cosTheta = (mond.x * erde.x + mond.y * erde.y + mond.z * erde.z) / (dMond * dSonne);
+  const cosTheta = punkt(mond, erde) / (dMond * dSonne);
   const theta = Math.acos(clamp(cosTheta, -1, 1));
 
   const kegel = Math.asin((rSonne - rErde) / dSonne);
@@ -146,59 +145,6 @@ export function istTotal(l: KernschattenLage): boolean {
 }
 
 /**
- * Verfeinert ein bei `jd0` gefundenes lokales Minimum von θ auf dem festen
- * Fenster [jd0 − 0,5; jd0 + 0,5] per goldenem Schnitt, bis das Intervall
- * unter `GENAUIGKEIT_TAGE` liegt. Je Iteration wird nur eine neue Stelle
- * ausgewertet (die andere ist vom vorigen Schritt bekannt).
- */
-function goldenerSchnittMinimum(index: BodyIndex, jd0: number): number {
-  let a = jd0 - FENSTER_HALBE_TAGE;
-  let b = jd0 + FENSTER_HALBE_TAGE;
-  let c = b - PHI * (b - a);
-  let d = a + PHI * (b - a);
-  let thetaC = geometrieAt(index, c).theta;
-  let thetaD = geometrieAt(index, d).theta;
-
-  while (b - a > GENAUIGKEIT_TAGE) {
-    if (thetaC < thetaD) {
-      b = d;
-      d = c;
-      thetaD = thetaC;
-      c = b - PHI * (b - a);
-      thetaC = geometrieAt(index, c).theta;
-    } else {
-      a = c;
-      c = d;
-      thetaC = thetaD;
-      d = a + PHI * (b - a);
-      thetaD = geometrieAt(index, d).theta;
-    }
-  }
-  return (a + b) / 2;
-}
-
-/**
- * Bisektion auf die Grenze von `istPartiell` zwischen einem Zeitpunkt
- * innerhalb der Finsternis (`jdVerfinstert`, z. B. das Maximum) und einem
- * Zeitpunkt außerhalb (`jdFrei`, z. B. Maximum ± 0,5 d), bis auf
- * `GENAUIGKEIT_TAGE` genau. Funktioniert für Eintritt (jdFrei < jdVerfinstert)
- * und Austritt (jdFrei > jdVerfinstert) gleichermaßen.
- */
-function bisektionsGrenze(index: BodyIndex, jdVerfinstert: number, jdFrei: number): number {
-  let a = jdVerfinstert;
-  let b = jdFrei;
-  while (Math.abs(b - a) > GENAUIGKEIT_TAGE) {
-    const mitte = (a + b) / 2;
-    if (istPartiell(kernschattenLage(index, mitte))) {
-      a = mitte;
-    } else {
-      b = mitte;
-    }
-  }
-  return (a + b) / 2;
-}
-
-/**
  * Sucht ab `jdStart` die nächste Mondfinsternis (partiell oder total), deren
  * Austritt nicht vor `jdStart` liegt — eine gerade laufende zählt also mit.
  * `null`, wenn innerhalb von `SUCHE_MAX_TAGE` keine gefunden wird.
@@ -217,12 +163,20 @@ export function naechsteMondfinsternis(index: BodyIndex, jdStart: number): Mondf
     const thetaNaechster = geometrieAt(index, jdNaechster).theta;
 
     if (thetaVorher > thetaAktuell && thetaAktuell <= thetaNaechster) {
-      const maximumJd = goldenerSchnittMinimum(index, jdAktuell);
+      // Verfeinert das Minimum von θ auf dem festen Fenster um den Stützpunkt.
+      const maximumJd = goldenerSchnitt(
+        (jd) => geometrieAt(index, jd).theta,
+        jdAktuell - FENSTER_HALBE_TAGE, jdAktuell + FENSTER_HALBE_TAGE, GENAUIGKEIT_TAGE,
+      );
       const lageMax = kernschattenLage(index, maximumJd);
 
       if (istPartiell(lageMax)) {
-        const eintrittJd = bisektionsGrenze(index, maximumJd, maximumJd - FENSTER_HALBE_TAGE);
-        const austrittJd = bisektionsGrenze(index, maximumJd, maximumJd + FENSTER_HALBE_TAGE);
+        // Eintritt und Austritt: Grenze von istPartiell links und rechts vom Maximum.
+        const grenze = (aussen: number): number => bisektion(
+          (jd) => istPartiell(kernschattenLage(index, jd)), maximumJd, aussen, GENAUIGKEIT_TAGE,
+        );
+        const eintrittJd = grenze(maximumJd - FENSTER_HALBE_TAGE);
+        const austrittJd = grenze(maximumJd + FENSTER_HALBE_TAGE);
         if (austrittJd >= jdStart) {
           return {
             eintrittJd,

@@ -2,6 +2,8 @@ import type { BodyIndex, Vec3 } from './types';
 import { positionAt } from './orbit';
 import { lichtlaufzeitTage } from './time';
 import { ERDE_ABPLATTUNG, ERDE_AEQUATORRADIUS_KM, erdAchsenEkliptik, inErdfestMit, type ErdAchsen } from './erde';
+import { bisektion, goldenerSchnitt } from './suche';
+import { laenge, mal, minus, normiertGeteilt, plus, punkt } from './vektor';
 
 /**
  * Geometrie der Sonnenfinsternis: Schattenachse, Zentralpunkt auf der Erde,
@@ -71,19 +73,19 @@ const HALBSCHATTEN_FENSTER_TAGE = 0.3;
 /** Zielgenauigkeit von goldenem Schnitt und Bisektion, in Tagen (≈ 1 s). */
 const GENAUIGKEIT_TAGE = 1e-5;
 
-/** Goldener Schnitt, (√5 − 1) / 2. */
-const PHI = (Math.sqrt(5) - 1) / 2;
-
-const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-const punkt = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
-const betrag = (a: Vec3): number => Math.hypot(a.x, a.y, a.z);
-
-function radien(index: BodyIndex): { sonne: number; mond: number } {
+/** Radien von Sonne und Mond aus dem `BodyIndex`, km. */
+export function radien(index: BodyIndex): { sonne: number; mond: number } {
   const sonne = index['sun'];
   const mond = index['moon'];
   if (!sonne) throw new Error("Sonnenradius nicht verfügbar: 'sun' fehlt im BodyIndex");
   if (!mond) throw new Error("Mondradius nicht verfügbar: 'moon' fehlt im BodyIndex");
   return { sonne: sonne.physical.radiusKm, mond: mond.physical.radiusKm };
+}
+
+/** Mondmitte zur um die Lichtlaufzeit Mond–Erde verzögerten Zeit; `erde` ist die Erdmitte zur Uhrzeit jd. */
+export function verzoegerterMond(index: BodyIndex, jd: number, erde: Vec3): Vec3 {
+  const mondJetzt = positionAt('moon', index, jd);
+  return positionAt('moon', index, jd - lichtlaufzeitTage(laenge(minus(mondJetzt, erde))));
 }
 
 /** Rohgeometrie eines Zeitpunkts: Achse samt Erdposition und Lotfußpunkt. */
@@ -100,19 +102,17 @@ interface Lage {
 
 function lageAt(index: BodyIndex, jd: number): Lage {
   const erde = positionAt('earth', index, jd);
-  const mondJetzt = positionAt('moon', index, jd);
-  const mond = positionAt('moon', index, jd - lichtlaufzeitTage(betrag(sub(mondJetzt, erde))));
-  const abstandMond = betrag(mond);
-  const richtung: Vec3 = { x: mond.x / abstandMond, y: mond.y / abstandMond, z: mond.z / abstandMond };
-  const p = sub(erde, mond);
+  const mond = verzoegerterMond(index, jd, erde);
+  const richtung = normiertGeteilt(mond);
+  const p = minus(erde, mond);
   const s = punkt(p, richtung);
-  const lotfuss: Vec3 = { x: mond.x + s * richtung.x, y: mond.y + s * richtung.y, z: mond.z + s * richtung.z };
-  const lot = sub(lotfuss, erde);
+  const lotfuss = plus(mond, mal(richtung, s));
+  const lot = minus(lotfuss, erde);
   const achsen = erdAchsenEkliptik(jd);
   const nordpol = achsen.nordpol;
   const vorzeichen = punkt(lot, nordpol) < 0 ? -1 : 1;
   return {
-    achse: { mond, richtung, gamma: (vorzeichen * betrag(lot)) / ERDE_AEQUATORRADIUS_KM },
+    achse: { mond, richtung, gamma: (vorzeichen * laenge(lot)) / ERDE_AEQUATORRADIUS_KM },
     erde,
     lot,
     hinterMond: s,
@@ -128,7 +128,7 @@ export function schattenachse(index: BodyIndex, jd: number): Schattenachse {
 /** Zentralpunkt aus einer bereits berechneten Lage, oder null. */
 function zentralpunktAus(index: BodyIndex, lage: Lage): Zentralpunkt | null {
   const { mond, richtung } = lage.achse;
-  const o = inErdfestMit(sub(mond, lage.erde), lage.achsen);
+  const o = inErdfestMit(minus(mond, lage.erde), lage.achsen);
   const d = inErdfestMit(richtung, lage.achsen);
   const a = ERDE_AEQUATORRADIUS_KM;
   const k = 1 - ERDE_ABPLATTUNG;
@@ -142,14 +142,14 @@ function zentralpunktAus(index: BodyIndex, lage: Lage): Zentralpunkt | null {
   if (diskriminante < 0) return null;
   const t = (-qb - Math.sqrt(diskriminante)) / qa;
   if (t <= 0) return null;
-  const pos: Vec3 = { x: o.x + t * d.x, y: o.y + t * d.y, z: o.z + t * d.z };
+  const pos = plus(o, mal(d, t));
   const breite = Math.atan2(pos.z, k * k * Math.hypot(pos.x, pos.y)) / GRAD;
-  let laenge = Math.atan2(pos.y, pos.x) / GRAD;
-  if (laenge <= -180) laenge += 360;
+  let laengeDeg = Math.atan2(pos.y, pos.x) / GRAD;
+  if (laengeDeg <= -180) laengeDeg += 360;
   // Länge des Kernschattenkegels von der Mondmitte bis zur Spitze.
   const r = radien(index);
-  const kegelLaenge = (r.mond * betrag(mond)) / (r.sonne - r.mond);
-  return { breiteDeg: breite, laengeDeg: laenge, art: t < kegelLaenge ? 'total' : 'ringfoermig' };
+  const kegelLaenge = (r.mond * laenge(mond)) / (r.sonne - r.mond);
+  return { breiteDeg: breite, laengeDeg, art: t < kegelLaenge ? 'total' : 'ringfoermig' };
 }
 
 /** Punkt, an dem die Schattenachse die Erde (Ellipsoid) trifft, oder null. */
@@ -161,35 +161,14 @@ export function zentralpunkt(index: BodyIndex, jd: number): Zentralpunkt | null 
 function halbschattenUeberschuss(index: BodyIndex, jd: number): number {
   const lage = lageAt(index, jd);
   const r = radien(index);
-  const halbschattenRadius = r.mond + ((r.sonne + r.mond) * lage.hinterMond) / betrag(lage.achse.mond);
-  return betrag(lage.lot) - (ERDE_AEQUATORRADIUS_KM + halbschattenRadius);
+  const halbschattenRadius = r.mond + ((r.sonne + r.mond) * lage.hinterMond) / laenge(lage.achse.mond);
+  return laenge(lage.lot) - (ERDE_AEQUATORRADIUS_KM + halbschattenRadius);
 }
 
 /** Minimum von |gamma| im Fenster jd0 ± SUCHFENSTER_TAGE per goldenem Schnitt. */
 function minimumGamma(index: BodyIndex, jd0: number): number {
   const f = (jd: number) => Math.abs(lageAt(index, jd).achse.gamma);
-  let a = jd0 - SUCHFENSTER_TAGE;
-  let b = jd0 + SUCHFENSTER_TAGE;
-  let c = b - PHI * (b - a);
-  let d = a + PHI * (b - a);
-  let fc = f(c);
-  let fd = f(d);
-  while (b - a > GENAUIGKEIT_TAGE) {
-    if (fc < fd) {
-      b = d;
-      d = c;
-      fd = fc;
-      c = b - PHI * (b - a);
-      fc = f(c);
-    } else {
-      a = c;
-      c = d;
-      fc = fd;
-      d = a + PHI * (b - a);
-      fd = f(d);
-    }
-  }
-  return (a + b) / 2;
+  return goldenerSchnitt(f, jd0 - SUCHFENSTER_TAGE, jd0 + SUCHFENSTER_TAGE, GENAUIGKEIT_TAGE);
 }
 
 /**
@@ -217,19 +196,12 @@ export function groessteFinsternis(index: BodyIndex, jdNaeherung: number): Groes
  */
 export function halbschattenFenster(index: BodyIndex, jdMaximum: number): { beginn: number; ende: number } | null {
   if (halbschattenUeberschuss(index, jdMaximum) >= 0) return null;
-  const grenze = (innen: number, aussen: number): number => {
-    let a = innen;
-    let b = aussen;
-    while (Math.abs(b - a) > GENAUIGKEIT_TAGE) {
-      const mitte = (a + b) / 2;
-      if (halbschattenUeberschuss(index, mitte) < 0) a = mitte;
-      else b = mitte;
-    }
-    return (a + b) / 2;
-  };
+  const grenze = (aussen: number): number => bisektion(
+    (jd) => halbschattenUeberschuss(index, jd) < 0, jdMaximum, aussen, GENAUIGKEIT_TAGE,
+  );
   return {
-    beginn: grenze(jdMaximum, jdMaximum - HALBSCHATTEN_FENSTER_TAGE),
-    ende: grenze(jdMaximum, jdMaximum + HALBSCHATTEN_FENSTER_TAGE),
+    beginn: grenze(jdMaximum - HALBSCHATTEN_FENSTER_TAGE),
+    ende: grenze(jdMaximum + HALBSCHATTEN_FENSTER_TAGE),
   };
 }
 
@@ -248,9 +220,9 @@ const NEUMOND_WINKEL_MAX_DEG = 2;
 export function sonnenfinsternisMoeglich(index: BodyIndex, jdVon: number, jdBis: number): boolean {
   const winkelDeg = (jd: number): number => {
     const erde = positionAt('earth', index, jd);
-    const mond = sub(positionAt('moon', index, jd), erde);
-    const sonne: Vec3 = { x: -erde.x, y: -erde.y, z: -erde.z };
-    const c = punkt(mond, sonne) / (betrag(mond) * betrag(sonne));
+    const mond = minus(positionAt('moon', index, jd), erde);
+    const sonne = mal(erde, -1);
+    const c = punkt(mond, sonne) / (laenge(mond) * laenge(sonne));
     return Math.acos(Math.max(-1, Math.min(1, c))) / GRAD;
   };
   return winkelDeg(jdVon) <= NEUMOND_WINKEL_MAX_DEG || winkelDeg(jdBis) <= NEUMOND_WINKEL_MAX_DEG;

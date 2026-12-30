@@ -3,10 +3,11 @@ import { J2000, centuriesSinceJ2000, ttAusUtc } from './time';
 import { solveKepler, normalizeAngle } from './kepler';
 import { greenwichWinkelRad } from './erde';
 import { mondGeozentrischKm } from './mond';
-import { erdeHeliozentrischKm } from './erde-vsop';
+import { AU_KM, erdeHeliozentrischKm } from './erde-vsop';
+import { kreuz, laenge, mal, minus, plus, punkt } from './vektor';
 import { equatorToEcliptic, poleVector, icrfKnotenVersatzDeg, axialTiltDeg } from './frames';
 
-export const AU_KM = 149_597_870.7;
+export { AU_KM };
 
 const GRAD = Math.PI / 180;
 
@@ -112,11 +113,7 @@ export function positionAtTt(id: string, index: BodyIndex, jdTt: number): Vec3 {
   if (body.parent === null) return inEkliptik;
 
   const eltern = positionAtTt(body.parent, index, jdTt);
-  return {
-    x: eltern.x + inEkliptik.x,
-    y: eltern.y + inEkliptik.y,
-    z: eltern.z + inEkliptik.z,
-  };
+  return plus(eltern, inEkliptik);
 }
 
 /**
@@ -133,7 +130,7 @@ function ohneTrabantenanteil(
   const roh = positionInParentFrame(orbit, jdTt);
   const r = pol ? equatorToEcliptic(roh, pol) : roh;
   const mu = trabant.physical.massKg / (body.physical.massKg + trabant.physical.massKg);
-  return { x: schwerpunkt.x - mu * r.x, y: schwerpunkt.y - mu * r.y, z: schwerpunkt.z - mu * r.z };
+  return minus(schwerpunkt, mal(r, mu));
 }
 
 /**
@@ -297,8 +294,6 @@ export function umlaufzeitTage(body: Body, index: BodyIndex): number | null {
   return (2 * Math.PI * Math.sqrt(aKm ** 3 / mu)) / 86400;
 }
 
-const differenz = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-
 /**
  * Achsneigung gegen die eigene Bahn (Schiefe) in Grad, zur Epoche J2000.
  *
@@ -330,14 +325,14 @@ export function achsneigungDeg(body: Body, index: BodyIndex): number {
     const { p, q } = bahnBasis(elementsAt(orbit, J2000));
     const pe = bahnPol ? equatorToEcliptic(p, bahnPol) : p;
     const qe = bahnPol ? equatorToEcliptic(q, bahnPol) : q;
-    normale = { x: pe.y * qe.z - pe.z * qe.y, y: pe.z * qe.x - pe.x * qe.z, z: pe.x * qe.y - pe.y * qe.x };
+    normale = kreuz(pe, qe);
   } else {
-    const r = differenz(positionAt(body.id, index, J2000), positionAt(body.parent, index, J2000));
-    const v = differenz(velocityAt(body.id, index, J2000), velocityAt(body.parent, index, J2000));
-    normale = { x: r.y * v.z - r.z * v.y, y: r.z * v.x - r.x * v.z, z: r.x * v.y - r.y * v.x };
+    const r = minus(positionAt(body.id, index, J2000), positionAt(body.parent, index, J2000));
+    const v = minus(velocityAt(body.id, index, J2000), velocityAt(body.parent, index, J2000));
+    normale = kreuz(r, v);
   }
   const drehsinn = body.physical.rotationPeriodH < 0 ? -1 : 1;
-  const skalar = pol.x * normale.x + pol.y * normale.y + pol.z * normale.z;
-  const cos = (drehsinn * skalar) / (Math.hypot(pol.x, pol.y, pol.z) * Math.hypot(normale.x, normale.y, normale.z));
+  const skalar = punkt(pol, normale);
+  const cos = (drehsinn * skalar) / (laenge(pol) * laenge(normale));
   return Math.acos(Math.min(Math.max(cos, -1), 1)) / GRAD;
 }

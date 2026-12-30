@@ -1,7 +1,7 @@
 import type { Vec3 } from './types';
 import { centuriesSinceJ2000 } from './time';
 import { TAFEL_47A, TAFEL_47B } from './mond-tafeln';
-import { ekliptikDatumNachJ2000 } from './praezession';
+import { ekliptikDatumNachJ2000, normiere360 } from './praezession';
 
 /**
  * Geozentrische Mondposition nach Meeus, Astronomical Algorithms, Kap. 47
@@ -13,7 +13,6 @@ import { ekliptikDatumNachJ2000 } from './praezession';
  */
 
 const GRAD = Math.PI / 180;
-const normiere360 = (w: number): number => ((w % 360) + 360) % 360;
 
 export interface MondDatum {
   laengeGrad: number;
