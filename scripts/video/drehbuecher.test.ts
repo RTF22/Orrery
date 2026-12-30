@@ -24,9 +24,9 @@ const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d
 
 /** Videos zu den Wissensseiten: Texte und Dauern prüft drehbuch-fragen.test.ts an den Wissensseiten und Aufnahmen. */
 const FRAGEN = ['frage-mond', 'frage-io', 'frage-jahreszeiten', 'frage-ringe', 'frage-pluto'];
-/** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
 /** Aufnahmen liegen vor und sprechen schneller als geschätzt: Hier zählt allein „Dauern nach der Tonspur“. */
 const NACH_TONSPUR = ['jupiter-mars'];
+/** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
 const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
