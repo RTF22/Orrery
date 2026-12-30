@@ -357,7 +357,7 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
       // Die Kamera bleibt im Ursprung; sie schaut auf den kamerarelativen Blickpunkt.
       // Nahe und ferne Ebene richten sich nach der Zielentfernung.
       const blick = worldToRender(istBlick, istPosition);
-      ausrichten(blick, Math.hypot(blick.x, blick.y, blick.z));
+      ausrichten(blick, laenge(blick));
       merke({ positionKm: istPosition, blick: normiert(minus(istBlick, istPosition)), jd });
       return istPosition;
     },

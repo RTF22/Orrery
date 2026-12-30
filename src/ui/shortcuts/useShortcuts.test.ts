@@ -194,6 +194,11 @@ describe('handleShortcut', () => {
     expect(useStore.getState()).toBe(vorher);
   });
 
+  it('findet auch in der Bodenansicht keine Namen aus Object.prototype unter den Pfeilen', () => {
+    useStore.getState().setUi({ ereignis: { kennung: 'x', stopJd: null, ansicht: 'boden', blick: null, tempoDavor: null } });
+    expect(handleShortcut('constructor')).toBe(false);
+  });
+
   it('schaltet die Sprache mit L um', () => {
     handleShortcut('l');
     expect(useStore.getState().ui.language).toBe('en');

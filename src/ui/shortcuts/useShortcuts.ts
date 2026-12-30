@@ -161,13 +161,13 @@ export function handleShortcut(taste: string): boolean {
   const s = useStore.getState();
 
   // Vom Boden aus gibt der Ablauf das Tempo vor; die Pfeile schwenken den Blick.
-  const pfeil = PFEILE[taste];
-  if (pfeil !== undefined && bodenGilt()) {
-    bodenSchwenken(pfeil[0] * PFEIL_SCHWENK, pfeil[1] * PFEIL_SCHWENK);
+  // hasOwn: Namen wie „constructor“ sind weder Pfeil noch Belegung.
+  if (Object.hasOwn(PFEILE, taste) && bodenGilt()) {
+    const [rechts, hoch] = PFEILE[taste]!;
+    bodenSchwenken(rechts * PFEIL_SCHWENK, hoch * PFEIL_SCHWENK);
     return true;
   }
 
-  // hasOwn: Namen wie „constructor“ sind keine Belegung.
   return Object.hasOwn(KUERZEL, taste) && KUERZEL[taste]!(s) !== false;
 }
 
@@ -181,7 +181,7 @@ export function useShortcuts(): void {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (istEingabefeld(e.target)) return;
       if (e.key === ' ' && nimmtLeertaste(e.target)) return;
-      if (e.key in PFEILE && bodenGilt() && rolltMitPfeilen(e.target)) return;
+      if (Object.hasOwn(PFEILE, e.key) && bodenGilt() && rolltMitPfeilen(e.target)) return;
       if (handleShortcut(e.key)) e.preventDefault();
     };
     // Wer im Kino das Vollbild verlässt (Escape schluckt der Browser dort

@@ -423,23 +423,25 @@ export interface RingViews {
   dispose(): void;
 }
 
-/**
- * Dieselben Objekte, die das Material liest: ShaderMaterial übernimmt das
- * übergebene Uniform-Objekt, ohne es zu kopieren. Ein Typalias, weil ein
- * Interface nicht zum Indextyp von `uniforms` passt.
- */
-type RingUniforms = {
-  tRing: { value: THREE.Texture };
-  uSonne: { value: THREE.Vector3 };
-  uTag: { value: number };
-  uFuellung: { value: number };
-  uStreuung: { value: number };
-  uSchaerfe: { value: number };
-  uRestlicht: { value: number };
-  uPlanetOkkluder: { value: THREE.Vector4 };
-  uSonnenRichtung: { value: THREE.Vector3 };
-  uSonnenWinkel: { value: number };
-};
+/** ShaderMaterial kopiert das Objekt nicht, Schreiben in den Eintrag wirkt im Material. */
+function ringUniforms(tRing: THREE.Texture) {
+  return {
+    tRing: { value: tRing },
+    uSonne: { value: new THREE.Vector3() },
+    uTag: { value: 0 },
+    uFuellung: { value: 0 },
+    uStreuung: { value: RING_STREUUNG },
+    uSchaerfe: { value: RING_SCHAERFE },
+    uRestlicht: { value: RING_SCHATTEN_RESTLICHT },
+    // Schattenwurf des Ringträgers auf seine eigenen Ringe; w = 0 heißt
+    // „kein Schatten", siehe der Kommentar an RING_FRAGMENT_SHADER.
+    uPlanetOkkluder: { value: new THREE.Vector4() },
+    uSonnenRichtung: { value: new THREE.Vector3(1, 0, 0) },
+    uSonnenWinkel: { value: 0 },
+  };
+}
+
+type RingUniforms = ReturnType<typeof ringUniforms>;
 
 interface RingEintrag {
   bodyId: string;
@@ -479,22 +481,9 @@ export function createRingViews(scene: THREE.Scene): RingViews {
     geometrie.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
     geometrie.setIndex(new THREE.BufferAttribute(indices, 1));
 
-    const uniforms: RingUniforms = {
-      // Startbelegung: gerechnetes Profil, sonst Ersatzgrau; eine
-      // Bilddatei (ring.texture) ersetzt beides, sobald sie geladen ist.
-      tRing: { value: ring.profil !== undefined ? profilRingTextur(ring) : ersatzRingTextur() },
-      uSonne: { value: new THREE.Vector3() },
-      uTag: { value: 0 },
-      uFuellung: { value: 0 },
-      uStreuung: { value: RING_STREUUNG },
-      uSchaerfe: { value: RING_SCHAERFE },
-      uRestlicht: { value: RING_SCHATTEN_RESTLICHT },
-      // Schattenwurf des Ringträgers auf seine eigenen Ringe; w = 0 heißt
-      // „kein Schatten", siehe der Kommentar an RING_FRAGMENT_SHADER.
-      uPlanetOkkluder: { value: new THREE.Vector4() },
-      uSonnenRichtung: { value: new THREE.Vector3(1, 0, 0) },
-      uSonnenWinkel: { value: 0 },
-    };
+    // Startbelegung: gerechnetes Profil, sonst Ersatzgrau; eine
+    // Bilddatei (ring.texture) ersetzt beides, sobald sie geladen ist.
+    const uniforms = ringUniforms(ring.profil !== undefined ? profilRingTextur(ring) : ersatzRingTextur());
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,

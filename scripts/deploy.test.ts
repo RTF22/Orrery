@@ -362,6 +362,13 @@ describe('einstiegUmbenennen', () => {
     await expect(einstiegUmbenennen(c, '/o')).rejects.toThrow('421');
     expect(c.remove).not.toHaveBeenCalled();
   });
+  it('reicht einen Fehler ohne Code weiter, ohne nachzusehen oder zu löschen', async () => {
+    const fehler = new Error('kein FTP-Fehler');
+    const c = fake(['index.html', 'index.html.neu'], async () => { throw fehler; });
+    await expect(einstiegUmbenennen(c, '/o')).rejects.toBe(fehler);
+    expect(c.list).not.toHaveBeenCalled();
+    expect(c.remove).not.toHaveBeenCalled();
+  });
   it('wirft, wenn beide Dateien fehlen', async () => {
     const c = fake(['assets'], async () => { throw ftpFehler(550); });
     await expect(einstiegUmbenennen(c, '/o')).rejects.toThrow('550');

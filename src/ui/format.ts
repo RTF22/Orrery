@@ -13,7 +13,7 @@ function datumsfelder(l: string): Intl.DateTimeFormatOptions {
     : { day: '2-digit', month: '2-digit', year: 'numeric' };
 }
 
-/** Ein Formatierer je Locale und Ärajahr, beim ersten Gebrauch gebaut. */
+/** Ein Formatierer je Locale, mit und ohne Ära, beim ersten Gebrauch gebaut. */
 const datumsformate = new Map<string, Intl.DateTimeFormat>();
 
 /**

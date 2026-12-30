@@ -193,8 +193,9 @@ export async function zielAuflisten<E>(
  * FTP-Fehler (ab 500) entscheidet die Auflistung, was zu tun ist: Fehlt die
  * Zwischendatei und steht index.html da, hat ein früherer Versuch schon
  * umbenannt (nur die Antwort ging verloren). Liegt die Zwischendatei noch da,
- * benennt der Server nicht über eine vorhandene Datei hinweg um. Alle anderen
- * Fehler werden weitergereicht, ohne etwas zu löschen.
+ * wird index.html entfernt und erneut umbenannt, falls der Server nicht über
+ * eine vorhandene Datei hinweg umbenennt (eine Annahme). Alle anderen Fehler
+ * werden weitergereicht, ohne etwas zu löschen.
  */
 export async function einstiegUmbenennen(
   client: {

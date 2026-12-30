@@ -324,6 +324,7 @@ function einstellungBei(plan: BodenPlan, s: number, ohneFahrt: boolean): { weite
   while (i < liste.length - 1 && s > liste[i]!.bis) i++;
   const b = liste[i]!;
   const a = liste[i - 1] ?? b;
+  // Weicher Übergang mit stetiger zweiter Ableitung.
   let t = s >= b.von ? 1 : THREE.MathUtils.smootherstep((s - a.bis) / (b.von - a.bis), 0, 1);
   if (ohneFahrt) t = t < 0.5 ? 0 : 1;
   return {

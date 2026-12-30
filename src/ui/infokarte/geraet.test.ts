@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { GROB_ABFRAGE } from '../info/konstanten';
+import { GROB_ABFRAGE, istGrob } from '../info/konstanten';
 import { laeuftAlsApp } from './geraet';
-import { istGrob } from '../info/konstanten';
 
 /** Ersetzt matchMedia so, dass nur die angegebenen Abfragen zutreffen. */
 function stubMatchMedia(...zutreffend: string[]): void {

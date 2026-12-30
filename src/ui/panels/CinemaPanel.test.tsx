@@ -175,6 +175,8 @@ it('zeichnet sich beim Kinotakt nicht neu, bei einem sichtbaren Feld schon', () 
   gezeichnet = 0;
   act(() => { useStore.getState().setCinema({ elapsedSec: 1 }); });
   expect(gezeichnet).toBe(0);
-  act(() => { useStore.getState().setCinema({ tempo: 2 }); });
+  // Nicht `tempo`: Das zeichnet auch das Kind KinoTempo allein neu.
+  expect(useStore.getState().cinema.pauseOnInput).toBe(true);
+  act(() => { useStore.getState().setCinema({ pauseOnInput: false }); });
   expect(gezeichnet).toBeGreaterThan(0);
 });

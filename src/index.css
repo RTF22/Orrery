@@ -495,7 +495,7 @@ input[type="range"]:disabled { opacity: 0.4; cursor: default; }
 }
 
 /* Grober Zeiger (Entwurf Phase 5 §4.2): Bedienziele mindestens 44 × 44 px.
-   Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Griffe 24 px; ihre Zeilen werden über die Knöpfe hoch genug. */
+   Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Griffe 24 px. */
 @media (pointer: coarse) {
   .ui-ebene :is(button, select, input[type="number"], input[type="text"], input[type="date"]) {
     min-height: 44px;

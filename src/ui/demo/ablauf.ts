@@ -58,6 +58,7 @@ interface Vorher {
   thema: string | null;
 }
 let vorher: Vorher | null = null;
+
 /** Der Zustand `s` mit dem, was vor der Demo galt. */
 function zustandDavor(s: AppState, v: Vorher): AppState {
   return {
@@ -65,6 +66,7 @@ function zustandDavor(s: AppState, v: Vorher): AppState {
     ui: { ...s.ui, info: { ...s.ui.info, thema: v.thema } },
   };
 }
+
 /** Führt das Aufwachen zur vorherigen Ansicht zurück? Sonst bleibt der Nutzer am gezeigten Körper. */
 let zurueck = false;
 /** Ausdrücklich gestartet („Demo ansehen“), nicht beim Laden oder bei Ruhe. */

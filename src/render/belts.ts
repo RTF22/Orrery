@@ -282,20 +282,21 @@ export interface BeltViews {
   dispose(): void;
 }
 
-/**
- * Dieselben Objekte, die das Material liest: ShaderMaterial übernimmt das
- * übergebene Uniform-Objekt, ohne es zu kopieren. Ein Typalias, weil ein
- * Interface nicht zum Indextyp von `uniforms` passt.
- */
-type BeltUniforms = ReturnType<typeof punktUniforms> & {
-  uTage: { value: number };
-  uK: { value: number };
-  uKameraAE: { value: THREE.Vector3 };
-  uEinheitenProAE: { value: number };
-  uTag: { value: number };
-  uAlbedo: { value: number };
-  uPunkt: { value: number };
-};
+/** ShaderMaterial kopiert das Objekt nicht, Schreiben in den Eintrag wirkt im Material. */
+function beltUniforms(albedo: number) {
+  return {
+    uTage: { value: 0 },
+    uK: { value: 1 },
+    uKameraAE: { value: new THREE.Vector3() },
+    uEinheitenProAE: { value: EINHEITEN_PRO_AE },
+    uTag: { value: 0 },
+    uAlbedo: { value: albedo },
+    uPunkt: { value: PUNKT_BASIS_PX },
+    ...punktUniforms(),
+  };
+}
+
+type BeltUniforms = ReturnType<typeof beltUniforms>;
 
 interface BeltEintrag {
   spec: BeltSpec;
@@ -344,16 +345,7 @@ export function createBeltViews(scene: THREE.Scene): BeltViews {
       mittlererAbstandAE: KUIPERGUERTEL_ABSTAND_AE, albedo: KUIPERGUERTEL_ALBEDO,
     },
   ].map(({ spec, keim, mittlererAbstandAE, albedo }) => {
-    const uniforms: BeltUniforms = {
-      uTage: { value: 0 },
-      uK: { value: 1 },
-      uKameraAE: { value: new THREE.Vector3() },
-      uEinheitenProAE: { value: EINHEITEN_PRO_AE },
-      uTag: { value: 0 },
-      uAlbedo: { value: albedo },
-      uPunkt: { value: PUNKT_BASIS_PX },
-      ...punktUniforms(),
-    };
+    const uniforms = beltUniforms(albedo);
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
