@@ -312,7 +312,7 @@ export function ansichtenSchreiben(ablage: Ablage | null, liste: readonly Ansich
     ablage.setItem(SCHLUESSEL_ANSICHTEN, JSON.stringify(liste));
     return true;
   } catch {
-    // Voll oder gesperrt: still, die Liste lebt im Panel weiter.
+    // Voll oder gesperrt: Die Liste lebt im Panel weiter, der Aufrufer meldet den Rückgabewert.
     return false;
   }
 }

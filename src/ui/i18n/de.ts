@@ -266,6 +266,7 @@ export const de = {
   'views.importInvalid': 'Datei ist kein Ansichten-Export',
   'views.importEmpty': 'Datei enthält keine gültige Ansicht',
   'views.importSkipped': 'Verworfene Einträge: {n}',
+  'views.notSaved': 'Änderung nicht gespeichert: Der Browser-Speicher ist voll oder gesperrt.',
   'thema.finsternis.title': 'Finsternisse',
   'thema.ringe.title': 'Ringsysteme',
   'thema.gebundene-rotation.title': 'Gebundene Rotation',

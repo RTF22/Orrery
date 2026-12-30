@@ -372,3 +372,116 @@ describe('AnsichtenPanel: exportieren und importieren', () => {
     expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Saturn']);
   });
 });
+
+describe('AnsichtenPanel: der Browser speichert nicht', () => {
+  const NICHT_GESPEICHERT = 'Änderung nicht gespeichert: Der Browser-Speicher ist voll oder gesperrt.';
+
+  /** Ablage, deren Schreiben sich sperren lässt; das Lesen bleibt möglich. */
+  const sperrbar = (liste: Ansicht[]): ReturnType<typeof ablageFake> & { gesperrt: boolean } => {
+    const fake = mitAnsichten(liste);
+    const ablage = {
+      ...fake,
+      gesperrt: true,
+      setItem: (k: string, v: string): void => {
+        if (ablage.gesperrt) throw new Error('voll');
+        fake.setItem(k, v);
+      },
+    };
+    return ablage;
+  };
+  const status = (): string | null => screen.getByRole('status').textContent;
+  const speichereAls = (name: string): void => {
+    fireEvent.change(namensfeld(), { target: { value: name } });
+    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+  };
+  const importiere = async (container: HTMLElement, ansichten: unknown): Promise<void> => {
+    const text = JSON.stringify({ format: EXPORT_FORMAT, version: 1, ansichten });
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File([text], 'a.json')] },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    await act(async () => {});
+  };
+
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('meldet es beim Speichern und zeigt die Ansicht trotzdem', () => {
+    render(<AnsichtenPanel ablage={sperrbar([])} />);
+    speichereAls('Mars');
+    expect(status()).toBe(NICHT_GESPEICHERT);
+    expect(screen.getByRole('button', { name: 'Ansicht laden: Mars' })).toBeTruthy();
+  });
+
+  it('meldet es beim Umbenennen', () => {
+    render(<AnsichtenPanel ablage={sperrbar([{ name: 'Saturn', state: {} }])} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Umbenennen: Saturn' }));
+    const feld = screen.getByRole('textbox', { name: 'Neuer Name' });
+    fireEvent.change(feld, { target: { value: 'Titan' } });
+    fireEvent.keyDown(feld, { key: 'Enter' });
+    expect(status()).toBe(NICHT_GESPEICHERT);
+  });
+
+  it('meldet es beim Ablauf der Löschfrist', () => {
+    render(<AnsichtenPanel ablage={sperrbar([{ name: 'Saturn', state: {} }])} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(status()).toBe(NICHT_GESPEICHERT);
+  });
+
+  it('meldet es beim Import', async () => {
+    const { container } = render(<AnsichtenPanel ablage={sperrbar([])} />);
+    await importiere(container, [{ name: 'Erde', state: {} }]);
+    expect(screen.getByRole('button', { name: 'Ansicht laden: Erde' })).toBeTruthy();
+    expect(status()).toBe(NICHT_GESPEICHERT);
+  });
+
+  it('meldet es beim Import auch dann, wenn Einträge verworfen wurden', async () => {
+    const { container } = render(<AnsichtenPanel ablage={sperrbar([])} />);
+    await importiere(container, [{ name: 'Erde', state: {} }, { name: '', state: {} }]);
+    expect(status()).toBe(NICHT_GESPEICHERT);
+  });
+
+  it('meldet es auch, wenn die Demo eine laufende Löschfrist beendet', () => {
+    const ablage = sperrbar([{ name: 'Saturn', state: {} }]);
+    const panel = (mode: 'visible' | 'hidden'): React.JSX.Element => <Activity mode={mode}><AnsichtenPanel ablage={ablage} /></Activity>;
+    const { rerender } = render(panel('visible'));
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    rerender(panel('hidden'));
+    rerender(panel('visible'));
+    expect(status()).toBe(NICHT_GESPEICHERT);
+  });
+
+  it('leert die Meldung, sobald wieder gespeichert wird', () => {
+    const ablage = sperrbar([]);
+    render(<AnsichtenPanel ablage={ablage} />);
+    speichereAls('Mars');
+    expect(status()).toBe(NICHT_GESPEICHERT);
+    ablage.gesperrt = false;
+    speichereAls('Venus');
+    expect(status()).toBe('');
+    expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Mars', 'Venus']);
+  });
+
+  it('leert die Meldung auch, wenn erst der Ablauf einer Löschfrist wieder schreibt', () => {
+    const ablage = sperrbar([{ name: 'Saturn', state: {} }]);
+    render(<AnsichtenPanel ablage={ablage} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    speichereAls('Mars');
+    expect(status()).toBe(NICHT_GESPEICHERT);
+    ablage.gesperrt = false;
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(status()).toBe('');
+  });
+
+  it('lässt eine Importmeldung beim Ablauf der Löschfrist stehen, solange das Schreiben gelingt', async () => {
+    const ablage = sperrbar([{ name: 'Saturn', state: {} }]);
+    ablage.gesperrt = false;
+    const { container } = render(<AnsichtenPanel ablage={ablage} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen: Saturn' }));
+    await importiere(container, [{ name: 'Erde', state: {} }, { name: '', state: {} }]);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(status()).toBe('Verworfene Einträge: 1');
+    expect(gespeichert(ablage).map((a) => a.name)).toEqual(['Erde']);
+  });
+});

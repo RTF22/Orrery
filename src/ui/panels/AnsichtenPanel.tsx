@@ -35,6 +35,8 @@ interface Umbenennung { alt: string; neu: string; doppelt: boolean }
 /** Meldung unter den Knöpfen; Schlüssel statt Text, damit ein Sprachwechsel sie mitnimmt. */
 interface Meldung { schluessel: Key; anzahl?: number }
 
+const NICHT_GESPEICHERT: Meldung = { schluessel: 'views.notSaved' };
+
 /**
  * Abschnitt „Ansichten" im Teilen-Menü (Entwurf §5.3): benannte Einstellungen speichern, laden,
  * umbenennen und löschen (fünf Sekunden Rückgängig), als JSON-Datei exportieren
@@ -60,6 +62,16 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
   const [meldung, setMeldung] = useState<Meldung | null>(null);
   const dateiFeld = useRef<HTMLInputElement | null>(null);
 
+  // Misslungen: melden. Gelungen: Nur diese Meldung ist damit überholt, andere bleiben.
+  const schreiben = (neu: Ansicht[]): boolean => {
+    const gelungen = ansichtenSchreiben(ablage, neu);
+    setMeldung((m) => {
+      if (!gelungen) return NICHT_GESPEICHERT;
+      return m?.schluessel === NICHT_GESPEICHERT.schluessel ? null : m;
+    });
+    return gelungen;
+  };
+
   // Endet das Menü vor Ablauf einer Frist (geschlossen, Oberfläche mit H
   // ausgeblendet), gilt das Löschen sofort: Zurücknehmen lässt es sich dann
   // nicht mehr, und ein wieder auftauchender Eintrag überraschte.
@@ -70,7 +82,7 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
       for (const id of laufend.values()) clearTimeout(id);
       // Ein noch laufender Import liest den Ref nach dem Aushängen.
       listeRef.current = listeRef.current.filter((a) => !laufend.has(a.name));
-      ansichtenSchreiben(ablage, listeRef.current);
+      schreiben(listeRef.current);
       laufend.clear();
       // In der Demo bleibt das Menü erhalten und zeigte die Einträge sonst weiter als schwebend.
       setListe(listeRef.current);
@@ -79,13 +91,13 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
     // Nur beim Aushängen: Die Ablage steht für die Lebensdauer des Menüs fest.
   }, []);
 
-  const aktualisiere = (neu: Ansicht[]): void => {
+  const aktualisiere = (neu: Ansicht[]): boolean => {
     // Sofort nachführen, nicht erst beim nächsten Render: Laufen zwei Fristen
     // im selben Zug ab, filterte die zweite sonst die alte Liste und holte den
     // ersten gelöschten Eintrag zurück.
     listeRef.current = neu;
     setListe(neu);
-    ansichtenSchreiben(ablage, neu);
+    return schreiben(neu);
   };
 
   const bereinigt = nameBereinigen(name) ?? '';
@@ -190,7 +202,8 @@ export function AnsichtenPanel({ ablage = ablageHolen() }: Props): React.JSX.Ele
       });
       return;
     }
-    aktualisiere(ergebnis.liste);
+    // Kann der Browser nicht speichern, wiegt das schwerer als die verworfenen Einträge.
+    if (!aktualisiere(ergebnis.liste)) return;
     setMeldung(ergebnis.verworfen > 0 ? { schluessel: 'views.importSkipped', anzahl: ergebnis.verworfen } : null);
   };
 
