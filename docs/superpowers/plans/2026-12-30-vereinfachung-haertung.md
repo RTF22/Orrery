@@ -10,12 +10,12 @@ Stellen. Vor der ersten Änderung entstehen Referenzwerte und Referenzbilder des
 
 **Technik:** TypeScript 6, React 19, Three.js 0.186, Zustand 5, Vite 8, Vitest 5, Node 24.
 
-**Grundlage:** die Befundliste Nr. 1–31 der Durchsicht vom 30.12.2026, von Jens freigegeben (Nr. 1–27 und 31). Es gibt keinen
+**Grundlage:** die Befundliste Nr. 1–31 der Durchsicht vom 30.12.2026, von Jens freigegeben (Nr. 1–28 und 31). Es gibt keinen
 eigenen Entwurf; die Nummern stehen an jedem Task. Fundstellen gelten für Commit 35d80e2.
 
 ## Vorgaben für alle Tasks
 
-- Funktional ändert sich nichts. Einzige Ausnahme ist Task 17. Fällt beim Umbau ein Fehler auf, kommt er ins Protokoll.
+- Funktional ändert sich nichts. Einzige Ausnahme ist Task 18. Fällt beim Umbau ein Fehler auf, kommt er ins Protokoll.
 - Der Rechenkern (`src/sim/`) liefert bitgleiche Ergebnisse (Vergleich nach Task 1). Reihenfolge und Klammerung von
   Gleitkommarechnungen bleiben. Shadertexte und Programmschlüssel bleiben zeichengleich.
 - Schichten `ui → store → render → sim`, `data/` rein. Keine neuen Laufzeitabhängigkeiten, Browser-Speicher, Anfragen oder
@@ -36,7 +36,7 @@ Fälle, die heute kein Test abdeckt; jeder bekommt einen im genannten Task.
 
 1. Der Server antwortet beim Auflisten des Zielordners mit einem Fehler: Der Upload bricht ab und löscht nichts (Task 3).
 2. Die Antwort auf das Umbenennen von `index.html` geht verloren: Die neue Startseite bleibt stehen (Task 3).
-3. Speicher voll beim Import mit verworfenen Einträgen: Die Meldung über das Speichern gewinnt (Task 17).
+3. Speicher voll beim Import mit verworfenen Einträgen: Die Meldung über das Speichern gewinnt (Task 18).
 4. Eine Ansicht wird aus einer laufenden Ereignisansicht geladen: Tempo und Kamera der Ereignisansicht bleiben nicht hängen (Task 14).
 5. Eine Taste, deren Name eine geerbte Objekteigenschaft ist (`constructor`, `toString`), löst kein Kürzel aus (Task 15).
 
@@ -360,9 +360,30 @@ zwischengespeicherte alte Seiten am Leben.
 - [ ] Demo in Firefox: Start bei Ruhe (`window.demoRuheSek = 5`), Wecken mit Taste, Rad, Maus; der weckende Druck bewirkt sonst nichts.
 - [ ] Commit `Demo und Steuerung: Hörer und Eingaben ohne doppelte Listen`
 
+### Task 17: Kino-Bereich zeichnet sich nicht mehr in jedem Bild neu (Nr. 28)
+
+**Dateien:** `src/ui/panels/CinemaPanel.tsx:35`, `src/ui/KinoTempo.tsx:15`, `src/ui/panels/CinemaPanel.test.tsx`; neu `src/ui/KinoTempo.test.tsx`.
+
+Beide abonnieren den ganzen Zweig `cinema`. Der Kinotakt schreibt darin bei laufendem Film je Bild `elapsedSec`, das keines der beiden anzeigt; eine
+Probe zählt je Takt eine Neuzeichnung.
+
+- [ ] **Test je Bauteil** (`<Profiler>` aus React um das Bauteil, Zähler nach dem ersten Zeichnen auf 0):
+
+```tsx
+act(() => { useStore.getState().setCinema({ elapsedSec: 1 }); });
+expect(gezeichnet).toBe(0); // heute 1
+act(() => { useStore.getState().setCinema({ tempo: 2 }); });
+expect(gezeichnet).toBeGreaterThan(0);
+```
+
+- [ ] Selektoren mit `useShallow` aus `zustand/react/shallow` auf die gelesenen Felder beschränken: `CinemaPanel` `running`, `nummer`, `seed`, `shuffle`,
+  `tempo`, `pauseOnInput`; `KinoTempo` `nummer`, `seed`, `shuffle`, `tempo`. Ein Satz im Kommentar nennt `elapsedSec` als Grund.
+- [ ] In Firefox bei offenem Kino-Bereich: Szenenwechsel verschiebt die Markierung, Start, Pause durch Eingabe und Tempo erscheinen sofort.
+- [ ] Commit `Kino-Bereich: Neuzeichnen nur bei sichtbaren Änderungen`
+
 ## Neue Meldung
 
-### Task 17: „Nicht gespeichert“ bei Ansichten (Nr. 31)
+### Task 18: „Nicht gespeichert“ bei Ansichten (Nr. 31)
 
 **Dateien:** `src/ui/panels/AnsichtenPanel.tsx`, dessen Test, `src/ui/i18n/de.ts`, `src/ui/i18n/en.ts`, Kommentar in `store/persist.ts` (`ansichtenSchreiben`).
 
@@ -387,7 +408,7 @@ expect(screen.getByRole('status').textContent).toBe(NICHT_GESPEICHERT);
 
 ## Abschluss
 
-### Task 18: Gesamtprüfung und Protokoll
+### Task 19: Gesamtprüfung und Protokoll
 
 - [ ] Lint, Typprüfung, Tests, Bau mit Ausgabe. Zeilen je Ordner vorher und nachher, Hauptchunk, Dateiliste von `dist/` gegen `SDD/dist-vorher/`: Jede
   Abweichung ist erklärt.
@@ -400,6 +421,6 @@ expect(screen.getByRole('status').textContent).toBe(NICHT_GESPEICHERT);
 
 ## Zurückgestellt
 
-- **Nr. 28** (feinere Store-Abos in `CinemaPanel.tsx`, `KinoTempo.tsx`), **Nr. 29** (Content Security Policy), **Nr. 30** (Größengrenze beim Import).
+- **Nr. 29** (Content Security Policy), **Nr. 30** (Größengrenze beim Import).
 - Bewusst nicht: Zwischenspeicher im Rechenkern (35 Körper kosten 0,1 ms je Bild), Aufteilen langer Funktionen um der Länge willen, `exactOptionalPropertyTypes` und
   `noPropertyAccessFromIndexSignature`.
