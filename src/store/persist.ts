@@ -236,7 +236,7 @@ export function ansichtErstellen(name: string, state: AppState): Ansicht {
  * Sichtbarkeit, Zeitrate) kommen vollständig aus der Ansicht — was sie
  * nicht nennt, steht auf dem Standard. Vom aktuellen Zustand bleiben genau
  * die Zweige, die das Profil `ansicht` streicht: Zeitpunkt, Pause, Kino,
- * Qualität, Oberfläche. Ein Patch kennt keinen Unterschied zwischen
+ * Qualität, Oberfläche, Ton. Ein Patch kennt keinen Unterschied zwischen
  * „Standardwert" und „nicht enthalten"; würde man die Ansicht nur über den
  * aktuellen Zustand legen, hielte eine Ansicht mit Bahnlinien (Standard)
  * ausgeschaltete Bahnlinien nicht wieder an — siehe Ruling im Plan. Die

@@ -281,6 +281,16 @@ describe('Ansichten: erstellen und anwenden', () => {
     expect(mit.camera.distance).toBe(4e6);
   });
 
+  it('was das Profil ansicht streicht, kommt beim Anwenden aus dem aktuellen Zustand zurück', () => {
+    const aktuell = imBetrieb();
+    // Ein neu gestrichener Zweig fällt nur auf, wenn er hier vom Standard abweicht.
+    for (const zweig of Object.keys(DEFAULT_STATE) as (keyof AppState)[]) {
+      expect(aktuell[zweig], zweig).not.toEqual(DEFAULT_STATE[zweig]);
+    }
+    expect(aktuell.time.rateDaysPerSec).not.toBe(DEFAULT_STATE.time.rateDaysPerSec);
+    expect(ansichtAnwenden(aktuell, ansichtErstellen('x', aktuell))).toEqual(fromShareable(toShareable(aktuell)));
+  });
+
   it('patchFuer für eine Ansicht nennt weder Zeitpunkt, Pause, Kino, Qualität, Oberfläche noch Ton', () => {
     const p = patchFuer(imBetrieb(), 'ansicht');
     for (const zweig of ['cinema', 'quality', 'ui', 'ton']) expect(p).not.toHaveProperty(zweig);
