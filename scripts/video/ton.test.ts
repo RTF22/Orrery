@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Drehbuch, Einstellung } from './drehbuch';
 import { SRT_MAX_ZEICHEN } from './untertitel';
 import { TON_VORLAUF, alsMessung, anfrageFuer, ausrichtungAusWoertern, argsMusik, argsMux, argsTonspur, argsTonspurMessung, loudnormJson, cacheSchluessel, satzZeiten, schreibeTonlaengen, sprechIntervall, srtAusTon, tonplan, vertone } from './ton';
 import type { Ausrichtung, TonEintrag, Vertonung } from './ton';
+import { tempOrdner } from '../temp-ordner';
 
 const SCHLUESSEL = 'test-schluessel-123';
 
@@ -46,7 +46,7 @@ function aufbau(maxZeichen = 10000, status = 200): { v: Vertonung; aufrufe: stri
       return Promise.resolve(antwortFuer(text, status));
     },
     schluessel: () => { schluesselAufrufe.push(1); return SCHLUESSEL; },
-    ordner: mkdtempSync(join(tmpdir(), 'ton-')),
+    ordner: tempOrdner('ton-'),
     maxZeichen,
     protokoll: (z) => zeilen.push(z),
   };
@@ -198,7 +198,7 @@ describe('schreibeTonlaengen', () => {
     const { v } = aufbau();
     const d = buch(einstellung('a', 'Eins.'));
     const { aufnahmen } = await vertone(d, 'de', v);
-    const pfad = join(mkdtempSync(join(tmpdir(), 'laengen-')), 'tonlaengen.json');
+    const pfad = join(tempOrdner('laengen-'), 'tonlaengen.json');
     writeFileSync(pfad, JSON.stringify({ 'probe/a': { en: 9.9 }, 'x/y': { de: 1 } }));
     schreibeTonlaengen(pfad, d, 'de', aufnahmen);
     const j = JSON.parse(readFileSync(pfad, 'utf8')) as Record<string, Record<string, number>>;

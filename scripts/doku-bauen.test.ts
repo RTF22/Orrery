@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import {
   baue,
@@ -13,10 +12,11 @@ import {
   verweisUmschreiben,
 } from './doku-bauen.ts';
 import { seite } from './doku-vorlage.ts';
+import { tempOrdner } from './temp-ordner.ts';
 
 /** Eigene Beispieltexte: zwei Sprachen, je Dokument ein Bild und ein Querverweis mit Marke. */
 function quelle(): string {
-  const q = mkdtempSync(join(tmpdir(), 'doku-'));
+  const q = tempOrdner('doku-');
   mkdirSync(join(q, 'bilder', 'entstehung'), { recursive: true });
   writeFileSync(join(q, 'bilder', 'entstehung', 'a.jpg'), 'x');
   for (const s of ['de', 'en']) {
@@ -31,7 +31,7 @@ function quelle(): string {
  * Baut nach `stamm/doku` und legt an, was die Seitenvorlage außerhalb von
  * `baue` verlinkt: Stylesheet, Simulation und Symbol.
  */
-function gebaut(stamm = mkdtempSync(join(tmpdir(), 'dist-'))): { stamm: string; ziel: string } {
+function gebaut(stamm = tempOrdner('dist-')): { stamm: string; ziel: string } {
   const ziel = join(stamm, 'doku');
   baue(quelle(), ziel, seite);
   writeFileSync(join(ziel, 'making-of', 'doku.css'), '');
@@ -255,7 +255,7 @@ describe('sitemap', () => {
 
 describe('pruefeVerweise mit stamm (die Seitenvorlage verlinkt bewusst aus dist/doku/ hinaus)', () => {
   it('prüft Verweise, die aus wurzel hinausführen, gegen stamm statt gegen wurzel, und meldet auch, was zufällig außerhalb von stamm existiert', () => {
-    const basis = mkdtempSync(join(tmpdir(), 'stamm-'));
+    const basis = tempOrdner('stamm-');
     // Datei außerhalb des Stamms, die es zufällig gibt — ein Verweis dorthin
     // bleibt trotzdem ein Befund, weil er über den Stamm hinausführt.
     writeFileSync(join(basis, 'index.html'), '<html></html>');
@@ -283,7 +283,7 @@ describe('pruefeVerweise mit stamm (die Seitenvorlage verlinkt bewusst aus dist/
 
 describe('pruefeVerweise und Ordnerziele', () => {
   it('verlangt im Zielordner eine index.html und sucht Marken dort', () => {
-    const stamm = mkdtempSync(join(tmpdir(), 'ordner-'));
+    const stamm = tempOrdner('ordner-');
     for (const ordner of ['voll', 'leer', 'seite']) mkdirSync(join(stamm, ordner));
     writeFileSync(join(stamm, 'voll', 'index.html'), '<h2 id="da">x</h2>');
     writeFileSync(
@@ -296,26 +296,22 @@ describe('pruefeVerweise und Ordnerziele', () => {
 
 describe('pruefeVerweise und App-Fragmente', () => {
   it('behandelt ein Fragment mit Parametern (Deep Link) nicht als Seitenanker', () => {
-    const basis = mkdtempSync(join(tmpdir(), 'frag-'));
-    try {
-      const stamm = join(basis, 'dist');
-      const wurzel = join(stamm, 'ereignisse');
-      mkdirSync(wurzel, { recursive: true });
-      writeFileSync(join(stamm, 'index.html'), '<html></html>');
-      writeFileSync(
-        join(wurzel, 'seite.html'),
-        '<a href="../#event=sofi-2027-08-02&lang=de">App</a><a href="../index.html#fehlt">Anker fehlt</a>',
-      );
-      expect(pruefeVerweise(wurzel, stamm)).toEqual(['seite.html → ../index.html#fehlt']);
-    } finally {
-      rmSync(basis, { recursive: true, force: true });
-    }
+    const basis = tempOrdner('frag-');
+    const stamm = join(basis, 'dist');
+    const wurzel = join(stamm, 'ereignisse');
+    mkdirSync(wurzel, { recursive: true });
+    writeFileSync(join(stamm, 'index.html'), '<html></html>');
+    writeFileSync(
+      join(wurzel, 'seite.html'),
+      '<a href="../#event=sofi-2027-08-02&lang=de">App</a><a href="../index.html#fehlt">Anker fehlt</a>',
+    );
+    expect(pruefeVerweise(wurzel, stamm)).toEqual(['seite.html → ../index.html#fehlt']);
   });
 });
 
 describe('pruefeVerweise mit Abfrageteil', () => {
   it('prüft bei `datei?v=…` die Datei und ignoriert den Abfrageteil, auch vor einem Anker', () => {
-    const wurzel = mkdtempSync(join(tmpdir(), 'abfrage-'));
+    const wurzel = tempOrdner('abfrage-');
     writeFileSync(join(wurzel, 'stil.css'), '');
     writeFileSync(join(wurzel, 'ziel.html'), '<h2 id="a">A</h2>');
     writeFileSync(
