@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { einspaltigeSeite } from './doku-vorlage.ts';
 import { abschnitte } from './vorlesen/abschnitte.ts';
@@ -386,8 +386,8 @@ describe('Aufnahme: Ladefehler', () => {
   it('auch wenn der Abspielversuch abgelehnt wird; ein Abbruch zählt nicht', async () => {
     const s = laden({ abspielFehler: 'NotSupportedError' });
     s.anhoeren('kurz').click();
-    await warten();
-    expect(s.gesprochen.at(-1)!.text).toBe('Kurz erklärt');
+    // Die Ablehnung wird erst nach dem Klick verarbeitet; unter Last reicht eine feste Wartezeit nicht.
+    await vi.waitFor(() => expect(s.gesprochen.at(-1)?.text).toBe('Kurz erklärt'));
     const abbruch = laden({ abspielFehler: 'AbortError' });
     abbruch.anhoeren('kurz').click();
     await warten();
