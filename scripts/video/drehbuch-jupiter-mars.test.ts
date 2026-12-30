@@ -44,7 +44,7 @@ describe('Short Jupiter und Mars: Bild', () => {
   const laenge = (id: string, t: number): number => ekliptikaleLaengeGrad(positionAt(id, bodyIndex, t));
 
   it('der Zeiger trifft beim Halt Jupiter, am Ende Mars, und der Ring folgt', () => {
-    for (const [lokal, id] of [[4.8, 'jupiter'], [6, 'jupiter'], [8.2, 'mars'], [12, 'mars']] as const) {
+    for (const [lokal, id] of [[4.6, 'jupiter'], [5.4, 'jupiter'], [6.9, 'mars'], [11.6, 'mars']] as const) {
       const t = zustandFuer(ueberholen, lokal).time.jd;
       expect(Math.abs(laenge('earth', t) - laenge(id, t)), `${lokal}`).toBeLessThan(0.3);
       expect(ringZiel(t)).toBe(id);
@@ -52,9 +52,9 @@ describe('Short Jupiter und Mars: Bild', () => {
     expect(ringZiel(zustandFuer(ueberholen, 0).time.jd)).toBeNull();
   });
   it('die Uhr steht während der Treffer und läuft sonst nie rückwärts', () => {
-    expect(zustandFuer(ueberholen, 5.4).time.jd).toBe(JD_JUPITER);
+    expect(zustandFuer(ueberholen, 5).time.jd).toBe(JD_JUPITER);
     let davor = 0;
-    for (let t = 0; t <= 12; t += 0.1) {
+    for (let t = 0; t <= 11.6; t += 0.1) {
       const jetzt = zustandFuer(ueberholen, t).time.jd;
       expect(jetzt).toBeGreaterThanOrEqual(davor);
       davor = jetzt;

@@ -41,17 +41,18 @@ const AZIMUT = 326;
 const ABSTAND_KM = 9.4e8;
 
 const ueberholen: Einstellung = {
-  id: 'ueberholen', art: 'kamera', dauer: 12, jdStart: JD_JUPITER - 40, tageJeSekunde: 0, preset: 'schaubild',
+  id: 'ueberholen', art: 'kamera', dauer: 11.6, jdStart: JD_JUPITER - 40, tageJeSekunde: 0, preset: 'schaubild',
   zeit: [
-    { t: 0, jd: JD_JUPITER - 40 }, { t: 4.8, jd: JD_JUPITER }, { t: 6, jd: JD_JUPITER },
-    { t: 8.2, jd: JD_MARS }, { t: 12, jd: JD_MARS },
+    // Die Treffer liegen auf den gesprochenen Wörtern „Jupiter“ und „Mars“.
+    { t: 0, jd: JD_JUPITER - 40 }, { t: 4.6, jd: JD_JUPITER }, { t: 5.4, jd: JD_JUPITER },
+    { t: 6.9, jd: JD_MARS }, { t: 11.6, jd: JD_MARS },
   ],
   anzeige: { labels: false, markers: false, orbits: true, spuren: false, ekliptik: false, belts: false, milchstrasse: false },
   sichtbar: ['sun', 'earth', 'mars', 'jupiter'],
   leinwand: 2,
   versatzY: [0.28, 0.28],
   einblendung: 'zeiger',
-  punkte: [0, 12].map((t) => ({ t, ziel: 'sun', distanzKm: ABSTAND_KM, azGrad: AZIMUT, elGrad: 89, bezug: 'absolut' as const })),
+  punkte: [0, 11.6].map((t) => ({ t, ziel: 'sun', distanzKm: ABSTAND_KM, azGrad: AZIMUT, elGrad: 89, bezug: 'absolut' as const })),
   sprechtext: {
     de: 'Die Erde läuft innen und überholt: am 11. Februar den Jupiter, am 19. den Mars. Sonne, Erde und Planet stehen in einer Linie.',
     en: 'Earth runs on the inside and overtakes: Jupiter on 11 February, Mars on the 19th. Sun, Earth and planet are in line.',
@@ -61,9 +62,9 @@ const ueberholen: Einstellung = {
     en: 'Earth runs on the inside and overtakes: Jupiter on the eleventh of February, Mars on the nineteenth. Sun, Earth and planet are in line.',
   },
   bildtexte: [
-    titel(0, 4.4, 'Die Erde überholt', 'Earth overtakes'),
-    titel(4.6, 7, '11. Februar', '11 February'), zweite(zeile(4.6, 7, 'Jupiter in Opposition', 'Jupiter at opposition')),
-    titel(8, 12, '19. Februar', '19 February'), zweite(zeile(8, 12, 'Mars in Opposition', 'Mars at opposition')),
+    titel(0, 4.3, 'Die Erde überholt', 'Earth overtakes'),
+    titel(4.4, 6.1, '11. Februar', '11 February'), zweite(zeile(4.4, 6.1, 'Jupiter in Opposition', 'Jupiter at opposition')),
+    titel(6.6, 11.6, '19. Februar', '19 February'), zweite(zeile(6.6, 11.6, 'Mars in Opposition', 'Mars at opposition')),
   ],
   quellen: [],
 };
@@ -72,7 +73,7 @@ export const JUPITER_MARS: Drehbuch = {
   id: 'jupiter-mars', breite: 540, hoehe: 960, fps: 30,
   einstellungen: [
     {
-      id: 'auftakt', art: 'himmel', dauer: 5, jdStart: JD_JUPITER, tageJeSekunde: 0.01, preset: 'realistisch',
+      id: 'auftakt', art: 'himmel', dauer: 6.6, jdStart: JD_JUPITER, tageJeSekunde: 0.01, preset: 'realistisch',
       anzeige: HIMMEL, sichtbar: ['sun', 'earth', 'mars', 'jupiter'],
       himmel: { ziel: 'jupiter', fovGrad: FOV_AUFTAKT_JUPITER, fovBis: FOV_AUFTAKT_JUPITER * 0.95, nachfuehren: true },
       unten: { ziel: 'mars', jdStart: JD_MARS, fovGrad: FOV_AUFTAKT_MARS, fovBis: FOV_AUFTAKT_MARS * 0.95 },
@@ -87,14 +88,14 @@ export const JUPITER_MARS: Drehbuch = {
         en: 'In February twenty twenty-seven, Jupiter and Mars are at opposition.',
       },
       bildtexte: [
-        { ...titel(0, 5, 'Februar 2027', 'February 2027'), y: 0.473 },
+        { ...titel(0, 6.6, 'Februar 2027', 'February 2027'), y: 0.473 },
         // So groß, wie die englische Zeile mit Rand in die Breite passt.
-        { ...zeile(0, 5, 'Jupiter und Mars am größten', 'Jupiter and Mars at their biggest'), groesse: 1.27, y: 0.527 },
+        { ...zeile(0, 6.6, 'Jupiter und Mars am größten', 'Jupiter and Mars at their biggest'), groesse: 1.27, y: 0.527 },
       ],
       quellen: [],
     },
     {
-      id: 'himmel', art: 'himmel', dauer: 3, jdStart: JD_AUFTAKT, tageJeSekunde: 0.01, preset: 'realistisch',
+      id: 'himmel', art: 'himmel', dauer: 2.6, jdStart: JD_AUFTAKT, tageJeSekunde: 0.01, preset: 'realistisch',
       anzeige: HIMMEL, sichtbar: ['sun', 'earth', 'mars', 'jupiter'], einblendung: 'planetennamen',
       himmel: { ziel: 'jupiter', ziel2: 'mars', fovGrad: 28, fovBis: 26, nachfuehren: true },
       sprechtext: { de: 'Was heißt das?', en: 'What does that mean?' },
@@ -114,7 +115,7 @@ export const JUPITER_MARS: Drehbuch = {
       quellen: [],
     },
     {
-      id: 'vergleich', art: 'himmel', dauer: 9, jdStart: JD_JUPITER, tageJeSekunde: DREHUNG, preset: 'realistisch',
+      id: 'vergleich', art: 'himmel', dauer: 8, jdStart: JD_JUPITER, tageJeSekunde: DREHUNG, preset: 'realistisch',
       anzeige: HIMMEL, himmel: { ziel: 'jupiter', fovGrad: FOV_VERGLEICH, nachfuehren: true },
       // Ohne Phobos und Deimos: Als Lichtpunkte am Marsrand sähen sie wie Bildfehler aus.
       sichtbar: ['sun', 'earth', 'mars', 'jupiter', 'io', 'europa', 'ganymede', 'callisto'],
@@ -123,7 +124,7 @@ export const JUPITER_MARS: Drehbuch = {
         de: 'Im Fernrohr wirkt Jupiter gut dreimal so breit wie der Mars, obwohl er sechsmal so weit weg ist.',
         en: 'Through a telescope, Jupiter looks three times as wide as Mars, from six times as far.',
       },
-      bildtexte: [haelfte(0, 9, 'Jupiter\n652 Mio. km', 'Jupiter\n652 million km'), haelfte(1, 9, 'Mars\n101 Mio. km', 'Mars\n101 million km')],
+      bildtexte: [haelfte(0, 8, 'Jupiter\n652 Mio. km', 'Jupiter\n652 million km'), haelfte(1, 8, 'Mars\n101 Mio. km', 'Mars\n101 million km')],
       quellen: [],
     },
     {

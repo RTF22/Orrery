@@ -25,6 +25,8 @@ const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d
 /** Videos zu den Wissensseiten: Texte und Dauern prüft drehbuch-fragen.test.ts an den Wissensseiten und Aufnahmen. */
 const FRAGEN = ['frage-mond', 'frage-io', 'frage-jahreszeiten', 'frage-ringe', 'frage-pluto'];
 /** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
+/** Aufnahmen liegen vor und sprechen schneller als geschätzt: Hier zählt allein „Dauern nach der Tonspur“. */
+const NACH_TONSPUR = ['jupiter-mars'];
 const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
@@ -121,7 +123,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht für den Sprechtext', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         for (const s of SPRACHEN) expect(sprechzeit(d, i), `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
       }
@@ -130,7 +132,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         expect(sprechzeit(d, i), `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
         expect(sprechzeit(d, i), `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
@@ -430,7 +432,7 @@ describe('shortBGesamt', () => {
 
 describe('Dauern nach der Tonspur', () => {
   const laengen = JSON.parse(readFileSync(new URL('./tonlaengen.json', import.meta.url), 'utf8')) as Record<string, Partial<Record<Sprache, number>>>;
-  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()], ['sofi-ring', DREHBUECHER['sofi-ring']!], ['sofi-total', DREHBUECHER['sofi-total']!], ['sonnennaehe', DREHBUECHER['sonnennaehe']!], ['galilei', DREHBUECHER['galilei']!]];
+  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()], ['sofi-ring', DREHBUECHER['sofi-ring']!], ['sofi-total', DREHBUECHER['sofi-total']!], ['sonnennaehe', DREHBUECHER['sonnennaehe']!], ['galilei', DREHBUECHER['galilei']!], ['jupiter-mars', DREHBUECHER['jupiter-mars']!]];
 
   for (const [name, d] of buecher) {
     for (const s of ['de', 'en'] as const) {

@@ -372,5 +372,33 @@
   "wissen/einladung": {
     "de": 5.68,
     "en": 4.74
+  },
+  "jupiter-mars/auftakt": {
+    "de": 5.6,
+    "en": 4.8
+  },
+  "jupiter-mars/himmel": {
+    "de": 1.36,
+    "en": 1.28
+  },
+  "jupiter-mars/ueberholen": {
+    "de": 10.24,
+    "en": 10
+  },
+  "jupiter-mars/fernrohr": {
+    "de": 3.92,
+    "en": 3.76
+  },
+  "jupiter-mars/vergleich": {
+    "de": 6.48,
+    "en": 6.32
+  },
+  "jupiter-mars/mars-2035": {
+    "de": 4.8,
+    "en": 4.32
+  },
+  "jupiter-mars/schluss": {
+    "de": 1.36,
+    "en": 1.12
   }
 }
