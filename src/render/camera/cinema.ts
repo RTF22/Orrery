@@ -5,6 +5,7 @@ import type { CameraTarget } from './controller';
 import type { Scene } from '../../data/scenes';
 import { scaledPositionAt, scaledRadius } from '../../sim/scale';
 import { positionAt, velocityAt } from '../../sim/orbit';
+import { normiertGeteilt } from '../../sim/vektor';
 import { bodyIndex } from '../../data/index';
 
 const GRAD = Math.PI / 180;
@@ -23,11 +24,6 @@ export function systemRadiusKm(jd: number, s: ScaleSettings): number {
   const p = scaledPositionAt(AEUSSERSTER_PLANET, bodyIndex, jd, s);
   return Math.hypot(p.x, p.y, p.z);
 }
-
-const normiere = (v: Vec3): Vec3 => {
-  const l = Math.hypot(v.x, v.y, v.z) || 1;
-  return { x: v.x / l, y: v.y / l, z: v.z / l };
-};
 
 /** Kugelkoordinate um einen Anker, in Kilometern. */
 function aufKugel(anker: Vec3, radius: number, azimutGrad: number, elevationGrad: number): Vec3 {
@@ -77,7 +73,7 @@ export function cinemaTargetFor(
       // Hinter dem Körper, entgegen seiner Flugrichtung — dieselbe
       // Konstruktion wie der Handmodus „Verfolgung", nur mit dem Abstand
       // der Szene.
-      const v = normiere(velocityAt(scene.targetId, bodyIndex, jd));
+      const v = normiertGeteilt(velocityAt(scene.targetId, bodyIndex, jd));
       return {
         positionKm: {
           x: standort.x - v.x * radius,
@@ -95,7 +91,7 @@ export function cinemaTargetFor(
       const versatz = (0.5 - anteil) * 4 * radius;
       const nah = aufKugel(standort, radius, azimutJetzt, elevationDeg);
       // Querrichtung: senkrecht zur Verbindung Körper–Kamera, in der Ekliptik.
-      const quer = normiere({
+      const quer = normiertGeteilt({
         x: -(nah.y - standort.y), y: nah.x - standort.x, z: 0,
       });
       return {
@@ -114,7 +110,7 @@ export function cinemaTargetFor(
       // das Blickziel (Entwurf §4). Azimut und Elevation der Szene wirken
       // als Versatz auf die Kugelkoordinaten dieser Linie, wie bei den
       // übrigen Bahntypen additiv.
-      const richtung = normiere({
+      const richtung = normiertGeteilt({
         x: blickziel.x - standort.x, y: blickziel.y - standort.y, z: blickziel.z - standort.z,
       });
       const az0 = Math.atan2(richtung.y, richtung.x) / GRAD;

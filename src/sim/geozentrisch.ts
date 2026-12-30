@@ -1,7 +1,7 @@
 import type { BodyIndex, Vec3 } from './types';
 import { positionAt } from './orbit';
 import { bisektion } from './suche';
-import { minus, normiertGeteilt } from './vektor';
+import { laenge, minus, normiertGeteilt } from './vektor';
 
 /**
  * Geozentrische Richtungen für die Himmelsansicht (Entwurf
@@ -35,7 +35,7 @@ export function geozentrischeRichtung(id: string, index: BodyIndex, jd: number):
 }
 
 export function richtungZuWinkeln(v: Vec3): { yaw: number; pitch: number } {
-  const l = Math.hypot(v.x, v.y, v.z) || 1;
+  const l = laenge(v) || 1;
   const pitch = Math.asin(Math.min(Math.max(v.z / l, -1), 1));
   return { yaw: Math.atan2(v.y, v.x), pitch: Math.min(Math.max(pitch, -PITCH_GRENZE), PITCH_GRENZE) };
 }

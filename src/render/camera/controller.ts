@@ -4,6 +4,7 @@ import type { AppState } from '../../store/types';
 import type { ScaleSettings } from '../../sim/scale';
 import { scaledPositionAt } from '../../sim/scale';
 import { velocityAt } from '../../sim/orbit';
+import { normiertGeteilt } from '../../sim/vektor';
 import { bodyIndex } from '../../data/index';
 import { smoothDampVec3 } from './damping';
 import { plannedSceneAt } from '../../sim/director';
@@ -17,11 +18,6 @@ import { himmelsBlick } from './himmelsblick';
 import { KAMERA_FOV_GRAD } from '../renderer';
 
 export interface CameraTarget { positionKm: Vec3; lookAtKm: Vec3 }
-
-const normiere = (v: Vec3): Vec3 => {
-  const l = Math.hypot(v.x, v.y, v.z) || 1;
-  return { x: v.x / l, y: v.y / l, z: v.z / l };
-};
 
 /**
  * Ziel-Transform je Modus — hier steckt der ganze Modusunterschied. Der Flug
@@ -45,7 +41,7 @@ export function targetFor(state: AppState, jd: number, s: ScaleSettings): Camera
 
   if (mode === 'follow') {
     // Hinter dem Körper, ausgerichtet an seinem Geschwindigkeitsvektor.
-    const v = normiere(velocityAt(targetId, bodyIndex, jd));
+    const v = normiertGeteilt(velocityAt(targetId, bodyIndex, jd));
     return {
       positionKm: {
         x: anker.x - v.x * distance,
@@ -318,11 +314,7 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
       // In allen drei Modi ist der Blickpunkt zugleich der Anker, an dem die
       // Kamera hängt (Ursprung im freien Modus, sonst der Zielkörper).
       const anker = ziel.lookAtKm;
-      const zielOffset: Vec3 = {
-        x: ziel.positionKm.x - anker.x,
-        y: ziel.positionKm.y - anker.y,
-        z: ziel.positionKm.z - anker.z,
-      };
+      const zielOffset = minus(ziel.positionKm, anker);
 
       if (schnitt) istOffset = zielOffset;
 
@@ -351,11 +343,7 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
 
       const schluessel = schluesselVon(state);
       if (letzterAnker !== null && schluessel !== letzterSchluessel) {
-        versatz = {
-          x: versatz.x + letzterAnker.x - anker.x,
-          y: versatz.y + letzterAnker.y - anker.y,
-          z: versatz.z + letzterAnker.z - anker.z,
-        };
+        versatz = minus(plus(versatz, letzterAnker), anker);
       }
       letzterSchluessel = schluessel;
       letzterAnker = anker;
@@ -363,16 +351,8 @@ export function createCameraController(camera: THREE.PerspectiveCamera): CameraC
       istOffset = smoothDampVec3(istOffset, zielOffset, vOffset, 0.45, dt);
       versatz = smoothDampVec3(versatz, NULLPUNKT, vVersatz, 0.45, dt);
 
-      const istBlick: Vec3 = {
-        x: anker.x + versatz.x,
-        y: anker.y + versatz.y,
-        z: anker.z + versatz.z,
-      };
-      const istPosition: Vec3 = {
-        x: istBlick.x + istOffset.x,
-        y: istBlick.y + istOffset.y,
-        z: istBlick.z + istOffset.z,
-      };
+      const istBlick = plus(anker, versatz);
+      const istPosition = plus(istBlick, istOffset);
 
       // Die Kamera bleibt im Ursprung; sie schaut auf den kamerarelativen Blickpunkt.
       // Nahe und ferne Ebene richten sich nach der Zielentfernung.

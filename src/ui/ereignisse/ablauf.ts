@@ -2,7 +2,7 @@ import { useStore, kameraOhneEreignis, zeitOhneEreignis } from '../../store';
 import { bodyIndex } from '../../data/index';
 import { istSonnenfinsternis, maximumUtcMs, ereignisZuKennung } from '../../data/ereignisse';
 import type { Ereignis } from '../../data/ereignisse';
-import { ELEVATION_GRENZE } from '../../render/camera/flug';
+import { blickAus } from '../../render/camera/flug';
 import { bodenPlan, tempoZu } from '../../render/boden/regie';
 import { bildVergessen, bodenAngebot, bodenSperren } from '../../render/boden/blick';
 import { groessteFinsternis, halbschattenFenster, schattenachse } from '../../sim/sonnenfinsternis';
@@ -11,7 +11,8 @@ import { positionAt } from '../../sim/orbit';
 import type { EreignisZustand } from '../../store/types';
 import { SCALE_PRESETS, scaledRadius } from '../../sim/scale';
 import { dateToJd } from '../../sim/time';
-import type { BodyIndex, Vec3 } from '../../sim/types';
+import type { BodyIndex } from '../../sim/types';
+import { mal, minus, plus, punkt } from '../../sim/vektor';
 import { blenden } from '../blende';
 import { cinemaAktiv, stopCinema } from '../cinemaControl';
 
@@ -30,20 +31,6 @@ export interface EreignisPlan {
   azimuth: number;
   elevation: number;
   zentrallinie: boolean;
-}
-
-const einheit = (v: Vec3): Vec3 => {
-  const l = Math.hypot(v.x, v.y, v.z);
-  return { x: v.x / l, y: v.y / l, z: v.z / l };
-};
-
-/** Blickrichtung als Winkel; die Elevation bleibt unter der Grenze des Heftmodus. */
-function winkel(d: Vec3): { azimuth: number; elevation: number } {
-  const elevation = Math.asin(d.z);
-  return {
-    azimuth: Math.atan2(d.y, d.x),
-    elevation: Math.max(-ELEVATION_GRENZE, Math.min(ELEVATION_GRENZE, elevation)),
-  };
 }
 
 /**
@@ -67,34 +54,32 @@ export function planeEreignis(e: Ereignis, index: BodyIndex = bodyIndex): Ereign
     // Sonne hin bis zur Erdkugel zurück: dieser Punkt liegt bei zentralen
     // Finsternissen am Ort der größten Finsternis. Der Fußpunkt allein stünde
     // senkrecht zur Achse, bei gamma nahe 0 in der Erdmitte.
-    const p = { x: erde.x - a.mond.x, y: erde.y - a.mond.y, z: erde.z - a.mond.z };
-    const s = p.x * a.richtung.x + p.y * a.richtung.y + p.z * a.richtung.z;
-    const fuss = { x: a.mond.x + s * a.richtung.x, y: a.mond.y + s * a.richtung.y, z: a.mond.z + s * a.richtung.z };
-    const lot = { x: fuss.x - erde.x, y: fuss.y - erde.y, z: fuss.z - erde.z };
+    const p = minus(erde, a.mond);
+    const s = punkt(p, a.richtung);
+    const fuss = plus(a.mond, mal(a.richtung, s));
+    const lot = minus(fuss, erde);
     const rad = index['earth']!.physical.radiusKm;
-    const zurueck = Math.sqrt(Math.max(0, rad * rad - (lot.x * lot.x + lot.y * lot.y + lot.z * lot.z)));
-    const d = einheit({
-      x: lot.x - zurueck * a.richtung.x, y: lot.y - zurueck * a.richtung.y, z: lot.z - zurueck * a.richtung.z,
-    });
+    const zurueck = Math.sqrt(Math.max(0, rad * rad - punkt(lot, lot)));
+    const { yaw, pitch } = blickAus(minus(lot, mal(a.richtung, zurueck)));
     const start = f.beginn - rand;
     const stop = f.ende + rand;
     return {
       startJd: start, stopJd: stop, rateDaysPerSec: (stop - start) / ABLAUF_SEKUNDEN,
       targetId: 'earth', distance: 3.5 * scaledRadius(index['earth']!, SCALE_PRESETS.realistisch),
-      ...winkel(d), zentrallinie: true,
+      azimuth: yaw, elevation: pitch, zentrallinie: true,
     };
   }
   const f = naechsteMondfinsternis(index, naeherung - 1);
   if (!f) throw new Error(`Keine Mondfinsternis zu ${e.kennung}`);
   const mond = positionAt('moon', index, f.maximumJd);
   const erde = positionAt('earth', index, f.maximumJd);
-  const d = einheit({ x: erde.x - mond.x, y: erde.y - mond.y, z: erde.z - mond.z });
+  const { yaw, pitch } = blickAus(minus(erde, mond));
   const start = f.eintrittJd - rand;
   const stop = f.austrittJd + rand;
   return {
     startJd: start, stopJd: stop, rateDaysPerSec: (stop - start) / ABLAUF_SEKUNDEN,
     targetId: 'moon', distance: 4 * scaledRadius(index['moon']!, SCALE_PRESETS.realistisch),
-    ...winkel(d), zentrallinie: false,
+    azimuth: yaw, elevation: pitch, zentrallinie: false,
   };
 }
 
