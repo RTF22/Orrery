@@ -94,7 +94,7 @@ function laden(stimmen: Stimme[] | null) {
     },
   }).window;
   const el = (s: string) => fenster.document.querySelector(s) as HTMLElement;
-  const letzte = () => gesprochen[gesprochen.length - 1];
+  const letzte = () => gesprochen[gesprochen.length - 1]!;
   return { fenster, el, gesprochen, hoerer, letzte, abbrueche: () => abbrueche };
 }
 /** Das Skript setzt nach einem Abbruch per setTimeout(…, 0) neu an. */
@@ -350,7 +350,7 @@ describe('Vorlesen: Ablauf', () => {
     expect(knopf).not.toBeNull();
     expect(knopf![0]).toContain('aria-label="Vorlesen"');
     expect(knopf![1]).toMatch(/^<svg[^>]*aria-hidden="true"[\s\S]*<\/svg>$/);
-    expect(knopf![1].replace(/<[^>]*>/g, '').trim()).toBe('');
+    expect(knopf![1]!.replace(/<[^>]*>/g, '').trim()).toBe('');
   });
 });
 

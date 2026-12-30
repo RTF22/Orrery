@@ -10,7 +10,6 @@ describe('MILCHSTRASSE_STUFEN', () => {
   });
 
   it('jede Stufe liegt ausgeliefert in public/', async () => {
-    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { existsSync } = await import('node:fs');
     for (const s of MILCHSTRASSE_STUFEN) expect(existsSync(`public/${s.pfad}`)).toBe(true);
   });

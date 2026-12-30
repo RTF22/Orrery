@@ -19,7 +19,7 @@
  *   node scripts/doku-bauen.ts
  */
 import { Marked } from 'marked';
-import type { Token } from 'marked';
+import type { Token, Tokens } from 'marked';
 // (zwei Importe aus demselben Modul: `Token` ist ein reiner Typ und muss laut
 // Node-Type-Stripping als `import type` stehen, sonst schlägt der Lauf ohne
 // Compiler-Schritt fehl.)
@@ -130,7 +130,7 @@ function zeileBeiOffset(text: string, offset: number): number {
  */
 function verschachtelteUeberschriften(token: Token): Array<{ ebene: number; text: string }> {
   const kinder: Token[] =
-    token.type === 'blockquote' ? token.tokens : token.type === 'list' ? token.items.flatMap((e) => e.tokens) : [];
+    token.type === 'blockquote' ? token.tokens : token.type === 'list' ? token.items.flatMap((e: Tokens.ListItem) => e.tokens) : [];
   const ergebnis: Array<{ ebene: number; text: string }> = [];
   for (const kind of kinder) {
     if (kind.type === 'heading') ergebnis.push({ ebene: kind.depth, text: reinerText(kind.text) });
@@ -261,7 +261,7 @@ function ersteH1ZeileEntfernen(md: string): { md: string; titel: string } {
     if (inCode) continue;
     const treffer = /^#\s+(.*)$/.exec(zeile);
     if (treffer) {
-      const titel = reinerText(treffer[1]);
+      const titel = reinerText(treffer[1]!);
       zeilen.splice(i, 1);
       return { md: zeilen.join('\n'), titel };
     }

@@ -81,10 +81,10 @@ describe('Verzeichnis der Wissensseiten', () => {
       for (const ansicht of [seite.ansicht, seite.nebenansicht?.ansicht]) {
         if (ansicht === undefined) continue;
         const ergebnis = fragmentAuswerten(appLink(ansicht, sprache).replace(/^[^#]*/, ''));
-        expect(ergebnis?.patch?.ui?.language).toBe(sprache);
+        expect((ergebnis?.patch?.ui as { language?: string } | undefined)?.language).toBe(sprache);
         if (ansicht.parameter === 'event') expect(ergebnis?.ereignisId).toBe(ansicht.wert);
         if (ansicht.parameter === 'scene') expect(ergebnis?.szeneId).toBe(ansicht.wert);
-        if (ansicht.parameter === 'body') expect(ergebnis?.patch?.camera?.targetId).toBe(ansicht.wert);
+        if (ansicht.parameter === 'body') expect((ergebnis?.patch?.camera as { targetId?: string } | undefined)?.targetId).toBe(ansicht.wert);
       }
     }
   });

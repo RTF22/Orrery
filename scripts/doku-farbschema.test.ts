@@ -15,7 +15,7 @@ function leuchtdichte(hex: string): number {
 }
 function kontrast(a: string, b: string): number {
   const [hell, dunkel] = [leuchtdichte(a), leuchtdichte(b)].sort((x, y) => y - x);
-  return (hell + 0.05) / (dunkel + 0.05);
+  return (hell! + 0.05) / (dunkel! + 0.05);
 }
 /** Mischt `vorn` mit Anteil `anteil` über `hinten` (wie `color-mix(in srgb, …)`). */
 function mischen(vorn: string, hinten: string, anteil: number): string {

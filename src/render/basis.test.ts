@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 // passt — dieser Test fällt dann, statt dass der Transcoder still veraltet.
 describe('Basis-Transcoder', () => {
   it.each(['basis_transcoder.js', 'basis_transcoder.wasm'])('%s gleicht Byte für Byte der Fassung aus three', async (datei) => {
-    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { readFileSync } = await import('node:fs');
     const eigen = readFileSync(`public/basis/${datei}`);
     const three = readFileSync(`node_modules/three/examples/jsm/libs/basis/${datei}`);
@@ -13,7 +12,6 @@ describe('Basis-Transcoder', () => {
   });
 
   it('wird vom Webspace mit passenden Typen, Cache und Kompression ausgeliefert', async () => {
-    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { readFileSync } = await import('node:fs');
     const htaccess = readFileSync('public/.htaccess', 'utf8') as string;
     expect(htaccess).toContain('AddType image/ktx2 .ktx2');

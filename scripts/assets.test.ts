@@ -57,7 +57,7 @@ describe.each(DATEIEN)('%s', (datei) => {
 
 /** Pfad-Zellen der ersten Tabellenspalte, Form `| `pfad` | …`, in Vorkommensreihenfolge. */
 function pfadZellen(text: string): string[] {
-  return [...text.matchAll(/^\|\s*`([^`]+)`\s*\|/gm)].map((treffer) => treffer[1]);
+  return [...text.matchAll(/^\|\s*`([^`]+)`\s*\|/gm)].map((treffer) => treffer[1]!);
 }
 
 /** Alle URLs des Textes (Markdown-Linkziel oder spitze Klammern), als Menge ohne Reihenfolge. */
@@ -66,7 +66,7 @@ function urlMenge(text: string): Set<string> {
     ...text.matchAll(/\]\((https?:\/\/[^\s)]+)\)/g),
     ...text.matchAll(/<(https?:\/\/[^>\s]+)>/g),
   ];
-  return new Set(treffer.map((t) => t[1]));
+  return new Set(treffer.map((t) => t[1]!));
 }
 
 describe('Gleichlauf der beiden Sprachfassungen', () => {

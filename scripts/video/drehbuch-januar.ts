@@ -18,7 +18,7 @@ export const JD_APHEL = 2461591.7083;
 
 interface KameraAngaben {
   id: string; dauer: number; jdStart: number; tageJeSekunde: number;
-  preset?: Einstellung['preset']; anzeige?: Einstellung['anzeige'];
+  preset?: Einstellung['preset']; anzeige?: Einstellung['anzeige']; leinwand?: Einstellung['leinwand'];
   /** Anfang und Ende der Kamerafahrt. */
   von: Omit<Kamerapunkt, 't'>; nach: Omit<Kamerapunkt, 't'>;
   sprechtext: Text; aussprache?: Partial<Text>; bildtexte?: Bildtext[]; uebergang?: Einstellung['uebergang']; einblendung?: Einblendung;

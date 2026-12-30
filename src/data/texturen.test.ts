@@ -27,7 +27,6 @@ describe('TEXTUREN', () => {
   });
 
   it('legt jede Stufe unter textures/<koerper>/albedo-<breite>.ktx2 ab, und die Datei existiert', async () => {
-    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { existsSync } = await import('node:fs');
     for (const [id, stufen] of Object.entries(TEXTUREN)) {
       for (const s of stufen) {
@@ -47,7 +46,6 @@ describe('TEXTUREN', () => {
   });
 
   it('bleibt mit allen 1k-Stufen zusammen unter 4 MB', async () => {
-    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { statSync } = await import('node:fs');
     let summe = 0;
     for (const stufen of Object.values(TEXTUREN)) summe += statSync(`public/${stufen[0]!.pfad}`).size;
@@ -55,7 +53,6 @@ describe('TEXTUREN', () => {
   });
 
   it('liefert keine Albedo-JPEGs mehr aus', async () => {
-    // @ts-expect-error -- 'node:fs' hat ohne @types/node keine Typdeklaration (wie in src/data/index.test.ts).
     const { existsSync } = await import('node:fs');
     for (const id of Object.keys(TEXTUREN)) {
       expect(existsSync(`public/textures/${id}/albedo.jpg`), id).toBe(false);
