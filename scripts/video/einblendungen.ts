@@ -183,6 +183,102 @@ function zeichneMondseite(ctx: CanvasRenderingContext2D): void {
   ctx.restore();
 }
 
+/** Name eines Körpers in weißer Schrift mit dunklem Rand, damit er auch über Linien lesbar bleibt. */
+function zeichneName(ctx: CanvasRenderingContext2D, id: string, x: number, y: number): void {
+  const name = t(bodyIndex[id]!.info.nameKey);
+  ctx.font = '600 22px "Segoe UI", sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+  ctx.strokeText(name, x, y);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(name, x, y);
+}
+
+/** Farbe (RGB) und Radius des Scheins um die beiden Lichtpunkte. */
+const SCHEIN: Record<string, readonly [string, number]> = { jupiter: ['255, 236, 200', 18], mars: ['255, 140, 90', 15] };
+
+/**
+ * Jupiter und Mars am weiten Himmel: Name und ein heller Schein, denn die Lichtpunkte der App gehen auf dem
+ * Handy unter. Zum engen Bild hin (8° bis 3°) blendet beides aus.
+ */
+function zeichnePlanetennamen(ctx: CanvasRenderingContext2D): void {
+  const deckung = Math.min(1, (useStore.getState().camera.geo.fovDeg - 3) / 5);
+  if (deckung <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = deckung;
+  ctx.textAlign = 'center';
+  for (const [id, [farbe, radius]] of Object.entries(SCHEIN)) {
+    const p = bildschirmPunkt(id);
+    if (!p) continue;
+    const schein = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+    schein.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    schein.addColorStop(0.3, `rgba(${farbe}, 0.95)`);
+    schein.addColorStop(1, `rgba(${farbe}, 0)`);
+    ctx.fillStyle = schein;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+    zeichneName(ctx, id, p.x, p.y + 32);
+  }
+  ctx.restore();
+}
+
+/** 11.02.2027 und 19.02.2027: Oppositionen, um die der getroffene Planet einen Ring bekommt. */
+export const JD_JUPITER_OPPOSITION = 2461447.543;
+export const JD_MARS_OPPOSITION = 2461456.154;
+
+/** Farbe und Punktradius der Draufsicht. */
+const PUNKTE: Record<string, readonly [string, number]> = {
+  earth: ['#5b9dff', 8], mars: ['#e8693c', 8], jupiter: ['#e3c59a', 13],
+};
+
+export function ringZiel(jd: number): 'jupiter' | 'mars' | null {
+  if (Math.abs(jd - JD_JUPITER_OPPOSITION) < 1.5) return 'jupiter';
+  return jd > JD_MARS_OPPOSITION - 0.3 ? 'mars' : null;
+}
+
+/** Draufsicht: goldener Zeiger von der Sonne durch die Erde bis zum Bildrand, Planetenpunkte, Namen und Trefferring. */
+function zeichneZeiger(ctx: CanvasRenderingContext2D): void {
+  const jd = letztePose()?.jd;
+  const sonne = bildschirmPunkt('sun');
+  const erde = bildschirmPunkt('earth');
+  if (jd === undefined || !sonne || !erde) return;
+  const ende = verlaengereBisRand(sonne, erde, window.innerWidth, window.innerHeight);
+  ctx.save();
+  // Nach oben läuft der Zeiger aus, damit er nicht durch die Titel schneidet.
+  const verlauf = ctx.createLinearGradient(0, window.innerHeight * 0.19, 0, window.innerHeight * 0.3);
+  verlauf.addColorStop(0, 'rgba(255, 204, 77, 0)');
+  verlauf.addColorStop(1, 'rgba(255, 204, 77, 0.95)');
+  ctx.strokeStyle = verlauf;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(sonne.x, sonne.y);
+  ctx.lineTo(ende.x, ende.y);
+  ctx.stroke();
+  const treffer = ringZiel(jd);
+  ctx.textAlign = 'left';
+  for (const [id, [farbe, radius]] of Object.entries(PUNKTE)) {
+    const p = bildschirmPunkt(id);
+    if (!p) continue;
+    ctx.fillStyle = farbe;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+    if (id === treffer) {
+      ctx.strokeStyle = 'rgb(255, 204, 77)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius + 10, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    zeichneName(ctx, id, p.x + radius + 16, p.y);
+  }
+  zeichneName(ctx, 'sun', sonne.x + 28, sonne.y);
+  ctx.restore();
+}
+
 const GALILEISCHE_MONDE = ['io', 'europa', 'ganymede', 'callisto'] as const;
 
 function ebene(): HTMLCanvasElement {
@@ -212,6 +308,8 @@ export function aktualisiereEinblendung(art: Einblendung | null): void {
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
   if (art === 'erdachse') zeichneErdachse(ctx);
+  if (art === 'zeiger') zeichneZeiger(ctx);
+  if (art === 'planetennamen') zeichnePlanetennamen(ctx);
   if (art === 'mondseite') zeichneMondseite(ctx);
   if (art === 'monde') zeichneMonde(ctx, GALILEISCHE_MONDE, window.innerWidth);
   if (art === 'kallisto') zeichneMonde(ctx, ['callisto'], window.innerWidth);

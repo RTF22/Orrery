@@ -30,6 +30,8 @@ export interface Bildtext {
   groesse?: number;
   /** Zweite Zeile unter einem gleichzeitigen Bildtext desselben Orts. */
   zeile?: 2;
+  /** Mitte des Texts als Anteil der Bildhöhe; ersetzt dann `ort`. */
+  y?: number;
 }
 
 /** Uhrzeit (UTC als JD) bei `t` Sekunden seit Beginn der Einstellung. */
@@ -54,8 +56,11 @@ export interface BodenAngaben {
   uhr?: { name: Record<Sprache, string>; stunden: number; bis?: number };
 }
 
-/** Zeichnung über dem Bild: Sichtlinie Erde → Mars, Erdachse, Namen aller Galileischen Monde oder nur Kallisto, erdzugewandte Seite des Mondes. */
-export type Einblendung = 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto' | 'mondseite';
+/**
+ * Zeichnung über dem Bild: Sichtlinie Erde → Mars, Erdachse, Namen aller Galileischen Monde oder nur Kallisto,
+ * erdzugewandte Seite des Mondes, Zeiger Sonne → Erde in der Draufsicht, Namen von Jupiter und Mars am Himmel.
+ */
+export type Einblendung = 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto' | 'mondseite' | 'zeiger' | 'planetennamen';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {
@@ -98,8 +103,23 @@ export interface Einstellung {
   leinwand?: number;
   /** `zoom` vergrößert das Bild der Szene nur im Video, vom ersten zum zweiten Faktor (ohne Angabe 1). */
   szene?: { id: string; seed: number; startSek: number; zoom?: readonly [number, number] };
-  /** `lupe` = Größenüberhöhung der Himmelssicht (ohne Angabe 1). */
-  himmel?: { ziel: string; fovGrad: number; lupe?: number };
+  /**
+   * `lupe` = Größenüberhöhung der Himmelssicht (ohne Angabe 1). Ohne `nachfuehren` steht der Blick fest auf
+   * der Richtung zur Mitte der Einstellung; mit `nachfuehren` folgt er je Bild ohne Dämpfung dem Ziel
+   * (mit `ziel2` der Mitte zwischen beiden). `fovBis` zoomt im Zeitfenster `zoomSek` dorthin.
+   */
+  himmel?: {
+    ziel: string; fovGrad: number; lupe?: number;
+    nachfuehren?: boolean; ziel2?: string; fovBis?: number; zoomSek?: readonly [number, number];
+  };
+  /** Art `himmel`: zweigeteiltes Bild. Oben gilt die Einstellung, unten dieses Ziel zu dieser Uhrzeit, gleicher Bildwinkel. */
+  unten?: { ziel: string; jdStart: number };
+  /** Uhr mit eigenem Verlauf (samt Halten) statt `jdStart` und `tageJeSekunde`. */
+  zeit?: Zeitpunkt[];
+  /** Verschiebt das Bild um diesen Anteil der Höhe nach unten, vom ersten zum zweiten Wert (wie `zoomSek`). */
+  versatzY?: readonly [number, number];
+  /** Nur diese Körper zeigen (ohne Angabe alle). */
+  sichtbar?: readonly string[];
   /** Art `boden`: Sonnenfinsternis vom Boden; Uhrzeit und Blick stehen hier, nicht in `jdStart`. */
   boden?: BodenAngaben;
   /** Art `schluss`; die Variante wertet erst das Zusammensetzen aus. */

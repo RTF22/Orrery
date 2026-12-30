@@ -6,6 +6,7 @@ import type { Drehbuch } from './drehbuch.ts';
 import { FRAGE_SHORTS } from './drehbuch-fragen.ts';
 import { LANG, SCHLUSS_B } from './drehbuch-lang.ts';
 import { GALILEI, SONNENNAEHE } from './drehbuch-januar.ts';
+import { JUPITER_MARS } from './drehbuch-jupiter-mars.ts';
 import { SOFI_RING, SOFI_TOTAL } from './drehbuch-sofi.ts';
 import { SHORT_A, SHORT_B_OBEN, SHORT_B_UNTEN } from './drehbuch-short.ts';
 import { WISSEN } from './drehbuch-wissen.ts';
@@ -13,6 +14,7 @@ import { WISSEN } from './drehbuch-wissen.ts';
 export const DREHBUECHER: Record<string, Drehbuch> = {
   ...FRAGE_SHORTS,
   'galilei': GALILEI,
+  'jupiter-mars': JUPITER_MARS,
   'lang': LANG,
   'schluss-b': SCHLUSS_B,
   'short-a': SHORT_A,

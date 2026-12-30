@@ -20,6 +20,23 @@ export function argsClip(o: { bilder: string; fps: number; aus: string; ausgabe?
     '-crf', o.ausgabe ? '10' : '23', '-pix_fmt', 'yuv420p', o.aus];
 }
 
+/**
+ * Clip aus zwei Bildfolgen: aus beiden die Hälfte ab `oberkante` (Anteil der Höhe) ausschneiden, übereinander
+ * stapeln und mit einer feinen Linie trennen. Mit `ausgabe` wird wie in `argsClip` heruntergerechnet.
+ */
+export function argsGeteilt(
+  o: { oben: string; unten: string; fps: number; oberkante: number; aus: string; ausgabe?: { breite: number; hoehe: number } },
+): string[] {
+  const halb = `crop=iw:ih/2:0:ih*${o.oberkante}`;
+  const skala = o.ausgabe
+    ? `,scale=${o.ausgabe.breite}:${o.ausgabe.hoehe}:flags=area:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,setsar=1`
+    : '';
+  const filter = `[0:v]${halb}[a];[1:v]${halb}[b];[a][b]vstack=inputs=2,drawbox=x=0:y=ih/2-1:w=iw:h=2:color=white@0.35:t=fill${skala}[v]`;
+  return ['-y', '-framerate', String(o.fps), '-i', o.oben, '-framerate', String(o.fps), '-i', o.unten,
+    '-filter_complex', filter, '-map', '[v]', '-c:v', 'libx264', '-preset', 'fast',
+    '-crf', o.ausgabe ? '10' : '23', '-pix_fmt', 'yuv420p', o.aus];
+}
+
 export interface ClipInfo { datei: string; dauer: number; uebergang: 'schnitt' | 'blende' }
 
 /**

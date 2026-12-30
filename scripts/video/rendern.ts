@@ -22,7 +22,7 @@ import { formatFuer } from './format.ts';
 import type { Fassung, Format } from './format.ts';
 import { ausgabeName, mitSprache, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer as wurzelNach } from './hilfen.ts';
 import { oeffneSeite } from './seitenaufnahme.ts';
-import { argsClip, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
+import { argsClip, argsGeteilt, argsSchluss, argsStapeln, argsVerbinden, fuehreFfmpegAus } from './schnitt.ts';
 import type { ClipInfo, Rechteck } from './schnitt.ts';
 import { oeffneSitzung } from './sitzung.ts';
 import type { Sitzung } from './sitzung.ts';
@@ -85,15 +85,19 @@ async function ladeModule(sitzung: Sitzung): Promise<void> {
 }
 
 /** Wendet den Zustand der Einstellung `index` des Drehbuchs `schluessel` zur lokalen Zeit an. */
-function setzeZustand(seite: Page, schluessel: string, index: number, lokal: number): Promise<void> {
-  return seite.evaluate(([s, i, t]) => {
+function setzeZustand(seite: Page, schluessel: string, index: number, lokal: number, unten = false): Promise<void> {
+  return seite.evaluate(([s, i, t, u]) => {
     const w = window as unknown as {
-      __regie: { zustandFuer(e: unknown, t: number): unknown; wendeAn(z: unknown): void };
+      __regie: { zustandFuer(e: unknown, t: number): unknown; unterHaelfte(e: unknown): unknown; wendeAn(z: unknown): void };
       __buecher: Record<string, { einstellungen: unknown[] }>;
     };
-    w.__regie.wendeAn(w.__regie.zustandFuer(w.__buecher[s as string]!.einstellungen[i as number], t as number));
-  }, [schluessel, index, lokal] as const);
+    const e = w.__buecher[s as string]!.einstellungen[i as number];
+    w.__regie.wendeAn(w.__regie.zustandFuer(u ? w.__regie.unterHaelfte(e) : e, t as number));
+  }, [schluessel, index, lokal, unten] as const);
 }
+
+/** Oberkante des Ausschnitts je Hälfte: Das Ziel aus der Bildmitte landet bei 270 von 480 Zeilen. */
+const HAELFTE_OBERKANTE = 210 / 960;
 
 /** Fenstergröße der Monitor-Sitzung im Schlussbild; das Bild wird ins Monitorrechteck verkleinert. */
 const MONITOR_FENSTER = { breite: 1920, hoehe: 1080 } as const;
@@ -287,7 +291,37 @@ async function rendereEinstellungen(
         continue;
       }
       await sitzung.setzeLeinwand(e.leinwand);
-      await setze(index, 0);
+      if (e.unten) {
+        // Zweigeteiltes Bild: beide Hälften nacheinander als volle Bildfolge, dann stapeln.
+        const t0 = Date.now();
+        for (const unten of [false, true]) {
+          const teil = join(bilderDir, unten ? 'unten' : 'oben');
+          mkdirSync(teil, { recursive: true });
+          const setzeTeil = (t: number): Promise<void> => setzeZustand(sitzung.seite, schluessel, index, t, unten);
+          await setzeTeil(0);
+          await blendeEin(null);
+          await sitzung.warteAufTexturen(unten ? e.unten.ziel : e.himmel!.ziel);
+          for (let i = 0; i < 2 * fps; i++) { await setzeTeil(0); await sitzung.schritt(1000 / fps); }
+          for (let i = 0; i < bilder; i++) {
+            await setzeTeil(i / fps);
+            await sitzung.schritt(1000 / fps);
+            await sitzung.bild(join(teil, `${pad(i + 1)}.${ext}`));
+          }
+          await sitzung.pruefeOberflaeche(false);
+        }
+        renderMs += Date.now() - t0;
+        bilderGesamt += bilder;
+        await fuehreFfmpegAus(argsGeteilt({
+          oben: join(ordner, e.id, 'oben', `%05d.${ext}`), unten: join(ordner, e.id, 'unten', `%05d.${ext}`),
+          fps, oberkante: HAELFTE_OBERKANTE, aus: dateiClip, ausgabe: fmt.fassung === 'ende' ? fmt.ausgabe : undefined,
+        }), wurzel);
+        if (fmt.fassung === 'ende') rmSync(bilderDir, { recursive: true, force: true });
+        clips.push({ datei: dateiClip, dauer: bilder / fps, uebergang: e.uebergang ?? 'schnitt' });
+        console.log(`Einstellung ${n + 1}/${buch.einstellungen.length} ${e.id}: ${bilder} Bilder (zweigeteilt)`);
+        continue;
+      }
+      // Beim Zoom zuerst den Endausschnitt laden, damit mitten in der Fahrt keine Textur nachspringt.
+      await setze(index, e.himmel?.fovBis === undefined ? 0 : e.dauer);
       await blendeEin(null);
       // Der Shader der Bodenansicht wird in echter Zeit übersetzt.
       if (e.art === 'boden') for (let i = 0; i < 20; i++) { await sitzung.schritt(1000 / fps); await sitzung.seite.waitForTimeout(100); }

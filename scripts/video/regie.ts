@@ -9,6 +9,7 @@ import { SCALE_PRESETS, scaledPositionAt, scaledRadius } from '../../src/sim/sca
 import { bodyIndex } from '../../src/data/index';
 import { SCENES } from '../../src/data/scenes';
 import { geozentrischeRichtung, richtungZuWinkeln } from '../../src/sim/geozentrisch';
+import { kameraSchnittMelden } from '../../src/render/camera/controller';
 import { useStore, DEFAULT_STATE } from '../../src/store/index';
 import { kontakte, richtungAmOrt } from '../../src/sim/beobachter';
 import { bodenPlan } from '../../src/render/boden/regie';
@@ -27,6 +28,12 @@ export interface BildZustand {
   guertelFaktor: number;
   /** Vergrößerung des Kamerabilds (Art `szene`), sonst 1. */
   zoom: number;
+  /** Bildversatz nach unten als Anteil der Höhe. */
+  versatzY: number;
+  /** Ausgeblendete Körper. */
+  visible: Record<string, boolean>;
+  /** Himmel: Der Blick springt ohne Dämpfung auf die Lage dieses Bildes. */
+  nachfuehren: boolean;
   /** Art `boden`: Bodenansicht der Sonnenfinsternis samt Ort. */
   boden?: { ort: BodenAngaben['ort']; ereignis: EreignisZustand; glut: number };
 }
@@ -218,9 +225,26 @@ function verlegePlan(kennung: string, ort: BodenAngaben['ort']): void {
   Object.assign(plan, { ort, kontakte: k, sonneMinDeg: Math.max(0, Math.min(hoehe(k.c1), hoehe(k.c4))) });
 }
 
+/** Die untere Hälfte einer zweigeteilten Einstellung als eigene Einstellung. */
+export function unterHaelfte(e: Einstellung): Einstellung {
+  if (!e.unten || !e.himmel) throw new Error(`Einstellung ${e.id}: keine untere Hälfte`);
+  return { ...e, jdStart: e.unten.jdStart, himmel: { ...e.himmel, ziel: e.unten.ziel } };
+}
+
+/** Blickrichtung am Himmel: zum Ziel, mit `ziel2` zur Mitte zwischen beiden. */
+function himmelsRichtung(h: NonNullable<Einstellung['himmel']>, jd: number): { x: number; y: number; z: number } {
+  const a = geozentrischeRichtung(h.ziel, bodyIndex, jd);
+  if (h.ziel2 === undefined) return a;
+  const b = geozentrischeRichtung(h.ziel2, bodyIndex, jd);
+  return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+}
+
 /** App-Zustand zur Zeit `lokal` (Sekunden seit Beginn) der Einstellung. */
 export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
-  const jd = e.jdStart + e.tageJeSekunde * lokal;
+  const jd = e.zeit ? jdBei(e.zeit, lokal) : e.jdStart + e.tageJeSekunde * lokal;
+  /** Fortschritt von Zoom und Versatz. */
+  const [ab, bis] = e.himmel?.zoomSek ?? [0, e.dauer];
+  const fortschritt = glatt((lokal - ab) / (bis - ab));
   const preset: Preset = e.art === 'himmel' ? 'realistisch' : e.preset;
   const s = SCALE_PRESETS[preset];
   const z: BildZustand = {
@@ -232,6 +256,9 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     cinema: { running: false, shuffle: false },
     guertelFaktor: GUERTEL_FAKTOR,
     zoom: 1,
+    versatzY: e.versatzY ? e.versatzY[0] + (e.versatzY[1] - e.versatzY[0]) * fortschritt : 0,
+    visible: e.sichtbar ? Object.fromEntries(Object.keys(bodyIndex).filter((id) => !e.sichtbar!.includes(id)).map((id) => [id, false])) : {},
+    nachfuehren: false,
   };
 
   if (e.art === 'boden') {
@@ -248,14 +275,19 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
     if (e.szene.zoom) z.zoom = geometrisch(e.szene.zoom[0], e.szene.zoom[1], glatt(lokal / e.dauer));
   } else if (e.art === 'himmel') {
     if (!e.himmel) throw new Error(`Einstellung ${e.id}: Himmel fehlt`);
+    const h = e.himmel;
     const mitte = e.jdStart + e.tageJeSekunde * e.dauer / 2;
-    const w = richtungZuWinkeln(geozentrischeRichtung(e.himmel.ziel, bodyIndex, mitte));
+    const w = richtungZuWinkeln(himmelsRichtung(h, h.nachfuehren ? jd : mitte));
+    z.nachfuehren = h.nachfuehren ?? false;
     z.camera = {
       mode: 'geozentrisch',
       targetId: e.himmel.ziel,
-      geo: { yaw: w.yaw, pitch: w.pitch, fovDeg: e.himmel.fovGrad, lupe: e.himmel.lupe ?? 1 },
+      geo: {
+        yaw: w.yaw, pitch: w.pitch, lupe: h.lupe ?? 1,
+        fovDeg: h.fovBis === undefined ? h.fovGrad : geometrisch(h.fovGrad, h.fovBis, fortschritt),
+      },
     };
-    z.display = { ...z.display, spuren: true, ekliptik: true };
+    z.display = { ...z.display, spuren: true, ekliptik: true, ...e.anzeige };
   } else {
     if (!e.punkte) throw new Error(`Einstellung ${e.id}: Kamerapunkte fehlen`);
     const p = interpoliere(e.punkte, lokal);
@@ -270,9 +302,19 @@ export function zustandFuer(e: Einstellung, lokal: number): BildZustand {
 
 /** Schreibt den Bildzustand in den Store. */
 export function wendeAn(z: BildZustand): void {
-  const kamera = (globalThis as { kamera?: { zoom: number; updateProjectionMatrix(): void } }).kamera;
-  if (kamera && kamera.zoom !== z.zoom) {
+  const kamera = (globalThis as {
+    kamera?: {
+      zoom: number; updateProjectionMatrix(): void; clearViewOffset(): void;
+      setViewOffset(fw: number, fh: number, x: number, y: number, w: number, h: number): void;
+    };
+  }).kamera;
+  if (kamera) {
     kamera.zoom = z.zoom;
+    if (z.versatzY === 0) kamera.clearViewOffset();
+    else {
+      const { innerWidth: b, innerHeight: h } = window;
+      kamera.setViewOffset(b, h, 0, -z.versatzY * h, b, h);
+    }
     kamera.updateProjectionMatrix();
   }
   const st = useStore.getState();
@@ -291,6 +333,8 @@ export function wendeAn(z: BildZustand): void {
     return;
   }
   st.setCamera(z.camera as never);
+  useStore.setState({ visible: z.visible });
+  if (z.nachfuehren) kameraSchnittMelden();
   // Nur in der Seite (DEV-Build): im Test gibt es keine Szene.
   const szene = (globalThis as { scene?: GuertelSzene }).scene;
   if (szene) setzeGuertelFaktor(szene, z.guertelFaktor);

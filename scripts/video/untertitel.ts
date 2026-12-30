@@ -140,7 +140,8 @@ export function assAus(d: Drehbuch, sprache: Sprache): string {
       const rand2 = b.groesse === undefined ? 0
         : b.ort === 'unten' ? Math.round(d.hoehe * (b.zeile === 2 ? 0.215 : 0.25))
           : Math.round(d.hoehe * (b.zeile === 2 ? 0.155 : 0.09));
-      zeilen.push(`Dialogue: 1,${zeitstempelAss(start + b.von)},${zeitstempelAss(start + b.bis)},Bildtext,,0,0,${rand2},,${ORT_TAG[b.ort]}${schrift}${maskiere(text)}`);
+      const lage = b.y === undefined ? ORT_TAG[b.ort] : `{\\an5\\pos(${Math.round(d.breite / 2)},${Math.round(d.hoehe * b.y)})}`;
+      zeilen.push(`Dialogue: 1,${zeitstempelAss(start + b.von)},${zeitstempelAss(start + b.bis)},Bildtext,,0,0,${rand2},,${lage}${schrift}${maskiere(text)}`);
     }
     zeilen.push(...uhrzeilen(d, e, start, sprache, bildGroesse));
   });
