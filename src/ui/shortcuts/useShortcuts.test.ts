@@ -187,6 +187,13 @@ describe('handleShortcut', () => {
     expect(handleShortcut('x')).toBe(false);
   });
 
+  // Die Namen aus Object.prototype stehen in keiner Belegung und dürfen auch dort nicht gefunden werden.
+  it.each(['constructor', 'toString', '__proto__', 'q'])('%s ist unbelegt und lässt den Store, wie er ist', (taste) => {
+    const vorher = useStore.getState();
+    expect(handleShortcut(taste)).toBe(false);
+    expect(useStore.getState()).toBe(vorher);
+  });
+
   it('schaltet die Sprache mit L um', () => {
     handleShortcut('l');
     expect(useStore.getState().ui.language).toBe('en');

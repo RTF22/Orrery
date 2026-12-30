@@ -86,28 +86,24 @@ function App(): React.JSX.Element {
       ohneGrafikAbfangen();
       return;
     }
-    // Nur zur Messung im Entwicklungslauf: Über window.renderer lassen sich
-    // Geometrie- und Texturzahlen im Dauerlauf ablesen. Im Build fällt der
-    // Zweig weg, weil import.meta.env.DEV dort konstant false ist.
-    if (import.meta.env.DEV) {
-      const w = window as unknown as { renderer: unknown; store: unknown; scene: unknown };
-      w.renderer = ctx.renderer;
-      // Und die Szene selbst: Damit lassen sich Material-Uniforms (etwa
-      // uTag eines Rings) im laufenden Bild ablesen, statt sie nachzurechnen.
-      w.scene = ctx.scene;
-      // Ebenfalls nur zur Messung: Über window.store lässt sich jeder
-      // Blickwinkel ohne Klickweg einstellen — etwa die Nachtseite eines
-      // Planeten für die Prüfung der Beleuchtung.
-      w.store = useStore;
-    }
     const szene = buildScene(ctx, overlay, (key) => t(key));
+    // Nur zur Messung im Entwicklungslauf. Im Build fällt der Zweig weg, weil
+    // import.meta.env.DEV dort konstant false ist.
     if (import.meta.env.DEV) {
-      // Für die Abnahme der Klickflächen: Kamera und Szene ohne Klickweg
-      // abfragen, dazu den Stand der Texturstufen für die Ladezeitmessung.
       Object.assign(
         window as unknown as Record<string, unknown>,
         {
+          // Geometrie- und Texturzahlen im Dauerlauf.
+          renderer: ctx.renderer,
+          // Material-Uniforms (etwa uTag eines Rings) im laufenden Bild ablesen,
+          // statt sie nachzurechnen.
+          scene: ctx.scene,
+          // Jeder Blickwinkel ohne Klickweg, etwa die Nachtseite eines Planeten
+          // für die Prüfung der Beleuchtung.
+          store: useStore,
+          // Für die Abnahme der Klickflächen.
           kamera: ctx.camera, szene, letztePose,
+          // Stand der Texturstufen für die Ladezeitmessung.
           texturStand: () => szene.texturStand(), himmelStand: () => szene.himmelStand(),
           erdkartenStand: () => szene.erdkartenStand(),
         },
