@@ -22,7 +22,8 @@
  * noch eine Version lang. Die Markierung merkt sich dafür die Assets des
  * letzten Deploys. Ein Leeren des Zielverzeichnisses findet bewusst nicht
  * statt. Hochgeladen wird Datei für Datei; bei Netzfehlern wird mit neuer
- * Verbindung bis zu dreimal wiederholt.
+ * Verbindung bis zu dreimal wiederholt. Lässt sich der Zielordner nicht lesen
+ * (außer weil er fehlt), bricht der Lauf ab.
  *
  * Die reinen Funktionen sind exportiert und in deploy.test.ts geprüft; der
  * Hauptlauf startet nur beim direkten Aufruf der Datei.
@@ -169,6 +170,54 @@ export async function entfernenFallsDa(
   } catch (fehler) {
     if ((fehler as { code?: unknown }).code === 550) return false;
     throw fehler;
+  }
+}
+
+/**
+ * Listet einen Ordner; null nur, wenn er fehlt (FTP 550). Jeder andere Fehler
+ * wird geworfen, sonst gälte ein unlesbarer Ordner als leer.
+ */
+export async function zielAuflisten<E>(
+  client: { list(pfad: string): Promise<E[]> }, pfad: string,
+): Promise<E[] | null> {
+  try {
+    return await client.list(pfad);
+  } catch (fehler) {
+    if ((fehler as { code?: unknown }).code === 550) return null;
+    throw fehler;
+  }
+}
+
+/**
+ * Benennt `index.html.neu` in `index.html` um. Nur nach einem dauerhaften
+ * FTP-Fehler (ab 500) entscheidet die Auflistung, was zu tun ist: Fehlt die
+ * Zwischendatei und steht index.html da, hat ein früherer Versuch schon
+ * umbenannt (nur die Antwort ging verloren). Liegt die Zwischendatei noch da,
+ * benennt der Server nicht über eine vorhandene Datei hinweg um. Alle anderen
+ * Fehler werden weitergereicht, ohne etwas zu löschen.
+ */
+export async function einstiegUmbenennen(
+  client: {
+    rename(von: string, nach: string): Promise<unknown>;
+    remove(pfad: string, still?: boolean): Promise<unknown>;
+    list(pfad: string): Promise<{ name: string }[]>;
+  },
+  ordner: string,
+): Promise<void> {
+  const ziel = `${ordner}/index.html`;
+  const zwischen = `${ziel}.neu`;
+  try {
+    await client.rename(zwischen, ziel);
+  } catch (fehler) {
+    const code = (fehler as { code?: unknown }).code;
+    if (typeof code !== 'number' || code < 500) throw fehler;
+    const namen = new Set((await client.list(ordner)).map((e) => e.name));
+    if (namen.has('index.html.neu')) {
+      await client.remove(ziel, true);
+      await client.rename(zwischen, ziel);
+    } else if (!namen.has('index.html')) {
+      throw fehler;
+    }
   }
 }
 
@@ -366,12 +415,7 @@ async function hauptlauf(): Promise<void> {
 
     // Nur lesen: ensureDir würde das Zielverzeichnis anlegen. Fehlt es,
     // gilt es als leer und wird beim Hochladen angelegt.
-    let eintraege: Awaited<ReturnType<Client['list']>> | null = null;
-    try {
-      eintraege = await client.list(konfig.dir);
-    } catch {
-      eintraege = null;
-    }
+    const eintraege = await mitWiederholung(() => zielAuflisten(client, konfig.dir), verbinden);
     const stand = zielStand((eintraege ?? []).map((e) => e.name));
 
     if (trocken) {
@@ -430,18 +474,8 @@ async function hauptlauf(): Promise<void> {
       // Erst vollständig unter anderem Namen, dann umbenennen: Wer die Seite
       // während des Uploads lädt, bekommt das alte oder das neue index.html,
       // nie ein halbes.
-      const ziel = `${konfig.dir}/index.html`;
-      const zwischen = `${ziel}.neu`;
-      await hochladen(folge.einstieg, zwischen);
-      await mitWiederholung(async () => {
-        try {
-          await client.rename(zwischen, ziel);
-        } catch {
-          // Manche Server benennen nicht über eine vorhandene Datei hinweg um.
-          await client.remove(ziel, true);
-          await client.rename(zwischen, ziel);
-        }
-      }, verbinden);
+      await hochladen(folge.einstieg, `${konfig.dir}/index.html.neu`);
+      await mitWiederholung(() => einstiegUmbenennen(client, konfig.dir), verbinden);
     }
     console.log(`Hochgeladen: ${hochgeladen} von ${dateien.length} Dateien`);
     if (folge.musikAusgelassen > 0) {

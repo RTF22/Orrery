@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import {
   MARKE,
   dateienUnter,
+  einstiegUmbenennen,
   entfernenFallsDa,
   groesse,
   hochladeFolge,
@@ -18,6 +19,7 @@ import {
   uebersichtZeilen,
   veralteteNamen,
   verschluesselungPruefen,
+  zielAuflisten,
   zielStand,
   zuLoeschendeAssets,
 } from './deploy.ts';
@@ -28,6 +30,8 @@ const voll = {
   DEPLOY_PASSWORD: 'geheim',
   DEPLOY_DIR: '/example.org/Orrery',
 };
+
+const ftpFehler = (code: number): Error => Object.assign(new Error(`${code} nicht da`), { code });
 
 describe('konfigLesen', () => {
   it('liest alle vier Pflichtfelder', () => {
@@ -311,8 +315,6 @@ describe('schalterLesen und verschluesselungPruefen', () => {
 });
 
 describe('entfernenFallsDa', () => {
-  const ftpFehler = (code: number): Error => Object.assign(new Error(`${code} nicht da`), { code });
-
   it('meldet true, wenn die Datei entfernt wurde', async () => {
     const remove = vi.fn(async () => undefined);
     await expect(entfernenFallsDa({ remove }, '/Orrery/assets/a.js')).resolves.toBe(true);
@@ -327,5 +329,41 @@ describe('entfernenFallsDa', () => {
   it('wirft andere Fehler weiter', async () => {
     const remove = vi.fn(async () => { throw ftpFehler(530); });
     await expect(entfernenFallsDa({ remove }, '/Orrery/assets/a.js')).rejects.toThrow('530');
+  });
+});
+
+describe('zielAuflisten', () => {
+  it('liefert null nur, wenn der Ordner fehlt (550)', async () => {
+    await expect(zielAuflisten({ list: async () => { throw ftpFehler(550); } }, '/o')).resolves.toBeNull();
+  });
+  it.each([421, 450, 530])('wirft den Fehler %i weiter', async (code) => {
+    await expect(zielAuflisten({ list: async () => { throw ftpFehler(code); } }, '/o')).rejects.toThrow(String(code));
+  });
+});
+
+describe('einstiegUmbenennen', () => {
+  const fake = (namen: string[], rename: () => Promise<void>) => ({
+    rename: vi.fn(rename), remove: vi.fn(async () => undefined), list: vi.fn(async () => namen.map((name) => ({ name }))),
+  });
+  it('löscht nichts, wenn ein früherer Versuch schon umbenannt hat', async () => {
+    const c = fake(['index.html', 'assets'], async () => { throw ftpFehler(550); });
+    await einstiegUmbenennen(c, '/o');
+    expect(c.remove).not.toHaveBeenCalled();
+  });
+  it('ersetzt die alte Datei, wenn der Server nicht darüber umbenennt', async () => {
+    let versuch = 0;
+    const c = fake(['index.html', 'index.html.neu'], async () => { versuch += 1; if (versuch === 1) throw ftpFehler(553); });
+    await einstiegUmbenennen(c, '/o');
+    expect(c.remove).toHaveBeenCalledWith('/o/index.html', true);
+    expect(c.rename).toHaveBeenCalledTimes(2);
+  });
+  it('reicht einen Netzfehler weiter, ohne zu löschen', async () => {
+    const c = fake(['index.html', 'index.html.neu'], async () => { throw ftpFehler(421); });
+    await expect(einstiegUmbenennen(c, '/o')).rejects.toThrow('421');
+    expect(c.remove).not.toHaveBeenCalled();
+  });
+  it('wirft, wenn beide Dateien fehlen', async () => {
+    const c = fake(['assets'], async () => { throw ftpFehler(550); });
+    await expect(einstiegUmbenennen(c, '/o')).rejects.toThrow('550');
   });
 });
