@@ -37,6 +37,9 @@ export default defineConfig(({ command }) => ({
         // Renderläufe (scripts/video) schreiben Tausende Bilder nach .video/; am
         // 23.10.2026 brach der Watcher dabei mit „UNKNOWN: scandir“ ab.
         '**/.video/**',
+        // Werkzeuge und Quellen der Bauskripte, Zehntausende Dateien: Der Server antwortete nach
+        // dem Start rund 30 s lang nur stockend (30.12.2026).
+        '**/.cache/**',
       ],
     },
   },

@@ -82,19 +82,23 @@ die Cache-Dauer einer Datei von orrery3d.de; Umleitung und Sicherheits-Header bl
 
 ## 5. Handprüfung
 
-| Gerät | Handlung | Zu sehen sein soll | Ergebnis |
-|---|---|---|---|
-| Desktop | Ohne Link öffnen und der Demo zusehen | Fahrten fließend, ohne Sprünge; Vorhang und Blenden wie gewohnt | |
-| Desktop | Während der Demo die Maus bewegen, dann klicken | Erst nur der Hinweis, dann blendet es zum Zustand davor zurück | |
-| Desktop | `#event=sofi-2027-08-02` bis zum Ende ansehen | Bodenfahrt ohne Ruckeln, Diamantring, Korona; Schwenken mit Maus und Pfeilen | |
-| Desktop | Kino starten, einige Szenen laufen lassen, Kino-Bereich öffnen | Markierung der Szene und Tempo stimmen, das Bild läuft ruhig | |
-| Desktop | Website-Daten für die Adresse sperren, neu laden, eine Ansicht speichern | „Änderung nicht gespeichert: …“ im Menü, die Ansicht steht in der Liste | |
-| A55 | Ziehen, mit zwei Fingern zoomen, Körper antippen | Kamera folgt den Fingern, Antippen fährt zum Körper | |
-| A55 | Die Demo abwarten und durch Antippen wecken | Fahrt flüssig; danach der Zustand davor | |
-| A55 | Sonnenfinsternis ansehen, Ansicht wechseln, ziehen | Alles erreichbar und flüssig | |
-| A55 | Website-Daten sperren, eine Ansicht speichern | Die Meldung ist vollständig lesbar | |
-| Controller | Sticks, Fadenkreuz, A auf einen Körper, B | Flug und Auswahl wie gewohnt, B schließt eine Karte | |
-| Controller | In der Bodenansicht linker Stick und Steuerkreuz | Schwenken, Zurückspulen und wieder Regie | |
+Ergebnis (Jens, 30.12.2026): durchgeführt, alles in Ordnung. Einziger Befund war der verzögerte Start des Entwicklungsservers: Er
+überwachte rund 36 000 Dateien in `.cache/`, die mit dieser Arbeit nichts zu tun haben. `vite.config.ts` nimmt den Ordner jetzt aus;
+bis die App geladen ist, vergehen 2,9 s statt 25,7 s. Der Webspace war nie betroffen.
+
+| Gerät | Handlung | Zu sehen sein soll |
+|---|---|---|
+| Desktop | Ohne Link öffnen und der Demo zusehen | Fahrten fließend, ohne Sprünge; Vorhang und Blenden wie gewohnt |
+| Desktop | Während der Demo die Maus bewegen, dann klicken | Erst nur der Hinweis, dann blendet es zum Zustand davor zurück |
+| Desktop | `#event=sofi-2027-08-02` bis zum Ende ansehen | Bodenfahrt ohne Ruckeln, Diamantring, Korona; Schwenken mit Maus und Pfeilen |
+| Desktop | Kino starten, einige Szenen laufen lassen, Kino-Bereich öffnen | Markierung der Szene und Tempo stimmen, das Bild läuft ruhig |
+| Desktop | Website-Daten für die Adresse sperren, neu laden, eine Ansicht speichern | „Änderung nicht gespeichert: …“ im Menü, die Ansicht steht in der Liste |
+| A55 | Ziehen, mit zwei Fingern zoomen, Körper antippen | Kamera folgt den Fingern, Antippen fährt zum Körper |
+| A55 | Die Demo abwarten und durch Antippen wecken | Fahrt flüssig; danach der Zustand davor |
+| A55 | Sonnenfinsternis ansehen, Ansicht wechseln, ziehen | Alles erreichbar und flüssig |
+| A55 | Website-Daten sperren, eine Ansicht speichern | Die Meldung ist vollständig lesbar |
+| Controller | Sticks, Fadenkreuz, A auf einen Körper, B | Flug und Auswahl wie gewohnt, B schließt eine Karte |
+| Controller | In der Bodenansicht linker Stick und Steuerkreuz | Schwenken, Zurückspulen und wieder Regie |
 
 ## 6. Entscheidungen
 
@@ -129,7 +133,7 @@ die Cache-Dauer einer Datei von orrery3d.de; Umleitung und Sicherheits-Header bl
 
 ## Entscheidungen (30.12.2026, Jens)
 
-- Zusammenführen mit `master` und Push: ja. Die Handprüfung (§5) folgt.
+- Zusammenführen mit `master` und Push: ja. Handprüfung (§5) am selben Tag bestanden.
 - Trockenlauf des Uploads: gelaufen, ohne Befund (833 Dateien, Zielordner mit Orrerys Markierung erkannt, keine Reste).
 - `.wasm` lange zwischenspeichern: ja, ist eingebaut.
 
