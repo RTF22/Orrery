@@ -153,18 +153,18 @@ export function heftenUm(id: string, pose: GezeigtePose): void {
  * auf die Mitte seiner Schleife, nicht auf ihn (Handprüfung 30.09.2026).
  */
 function drehen(dt: number, absicht: Absicht, raten: Drehraten, u: SteuerungUmgebung): void {
-  const modus = useStore.getState().camera.mode;
+  const davor = useStore.getState();
+  const modus = davor.camera.mode;
   if (modus !== 'attached') {
     const pose = u.letztePose();
     if (pose === null) return;
     const neuWaehlen = modus === 'fly' || modus === 'free' || modus === 'cinema';
     // Der Maßstab des gezeigten Bildes gilt vor dem Kino-Ende: In einer
     // Himmelsszene ist es „realistisch“, danach wieder der eingestellte.
-    const gezeigt = dargestellterMassstab(useStore.getState());
+    const gezeigt = dargestellterMassstab(davor);
     // Ebenso vor dem Kino-Ende zu lesen: der Körper der Himmelsszene.
-    const zustand = useStore.getState();
-    const himmelsZiel = modus === 'cinema' && himmelsansicht(zustand)
-      ? plannedSceneAt(zustand.cinema.nummer, SCENES, zustand.cinema.seed, zustand.cinema.shuffle).scene.targetId
+    const himmelsZiel = modus === 'cinema' && himmelsansicht(davor)
+      ? plannedSceneAt(davor.cinema.nummer, SCENES, davor.cinema.seed, davor.cinema.shuffle).scene.targetId
       : null;
     // Das Kino zuerst beenden: stopCinema stellt die Kamera von vor dem Start
     // her, gewählt wird aber im gezeigten Bild.
@@ -292,16 +292,11 @@ const bewegt = (a: PadAbsicht): boolean => lenkt(a) || a.rechts.x !== 0 || a.rec
 interface PadTakt { bild: PadBild | null; getrennt: boolean }
 
 /**
- * Liest den Controller, führt Vorzustand und LB-Sperre und meldet Eingaben
- * (§5.5), weil der Controller keine Fensterereignisse auslöst: jede an den
- * Ruhewächter; jede außer Menü/Start und RB hält ein Kino an, wie C und N;
- * jede außer A, B, rechtem Stick und R3 bricht eine Kamerafahrt ab — A und B
- * starten selbst eine, und das Fadenkreuz darf wie die Maus während der Fahrt
- * weiterwandern (Abnahme Flug Etappe 2, §7 Frage 3, Jens 19.09.2026). Ohne
- * Controller und beim ersten Auftauchen ist das Bild null; `getrennt` meldet,
- * dass er in diesem Bild verschwand.
+ * Liest den Controller und führt padVorher. Ohne Controller und beim ersten
+ * Auftauchen ist das Bild null; `getrennt` meldet, dass er in diesem Bild
+ * verschwand.
  */
-function padTakt(u: SteuerungUmgebung): PadTakt {
+function padLesen(u: SteuerungUmgebung): PadTakt {
   const roh = u.pad?.() ?? null;
   if (roh === null) {
     const getrennt = padVorher !== null;
@@ -311,7 +306,21 @@ function padTakt(u: SteuerungUmgebung): PadTakt {
   const erstes = padVorher === null;
   const { bild, gedrueckt } = padAuswerten(roh, padVorher);
   padVorher = gedrueckt;
-  if (erstes) return { bild: null, getrennt: false };
+  return { bild: erstes ? null : bild, getrennt: false };
+}
+
+/**
+ * Liest den Controller (padLesen), führt die LB-Sperre und meldet Eingaben
+ * (§5.5), weil der Controller keine Fensterereignisse auslöst: jede an den
+ * Ruhewächter; jede außer Menü/Start und RB hält ein Kino an, wie C und N;
+ * jede außer A, B, rechtem Stick und R3 bricht eine Kamerafahrt ab — A und B
+ * starten selbst eine, und das Fadenkreuz darf wie die Maus während der Fahrt
+ * weiterwandern (Abnahme Flug Etappe 2, §7 Frage 3, Jens 19.09.2026).
+ */
+function padTakt(u: SteuerungUmgebung): PadTakt {
+  const takt = padLesen(u);
+  const { bild } = takt;
+  if (bild === null) return takt;
   const a = bild.absicht;
   if (lbVorher && !a.lb && lenkt(a)) padGesperrt = true;
   if (!lenkt(a)) padGesperrt = false;
@@ -321,19 +330,27 @@ function padTakt(u: SteuerungUmgebung): PadTakt {
     if (bewegt(a) || bild.flanken.some((t) => t !== PAD.MENUE && t !== PAD.RB)) noteUserInput();
     if (lenkt(a) || bild.flanken.some((t) => t !== PAD.A && t !== PAD.B && t !== PAD.R3)) fahrtAbbrechen();
   }
-  return { bild, getrennt: false };
+  return takt;
+}
+
+/**
+ * Schwenk und Zoom im Himmel und vom Boden: gehaltene Tasten, sonst linker
+ * Stick und Trigger, mit und ohne Shift/LB; null ohne beides.
+ */
+function blickAbsicht(u: SteuerungUmgebung, bild: PadBild | null): Absicht | null {
+  const { gehalten } = u.tasten();
+  if (gehalten.size > 0) return tastenAbsicht(gehalten);
+  const a = bild?.absicht;
+  if (a === undefined || !lenkt(a) || padGesperrt) return null;
+  // Stick oben = Blick hoch (die y-Achse der API zählt nach unten), RT heran.
+  return { vor: -a.links.y, seit: a.links.x, hoch: a.vor };
 }
 
 /** Bewegung eines Bildes, die Tastatur vor dem Controller. */
 function bewegen(jd: number, dt: number, u: SteuerungUmgebung, bild: PadBild | null): void {
   if (bodenGilt()) {
     // Sonnenfinsternis vom Boden: wie im Himmel schwenken und zoomen, kein Flug.
-    const { gehalten } = u.tasten();
-    const a = bild?.absicht;
-    let absicht = gehalten.size > 0 ? tastenAbsicht(gehalten) : null;
-    if (absicht === null && a !== undefined && lenkt(a) && !padGesperrt) {
-      absicht = { vor: -a.links.y, seit: a.links.x, hoch: a.vor };
-    }
+    const absicht = blickAbsicht(u, bild);
     if (absicht === null) return;
     if (absicht.seit !== 0 || absicht.vor !== 0) {
       bodenSchwenken(absicht.seit * BODEN_SCHWENK_JE_S * dt, absicht.vor * BODEN_SCHWENK_JE_S * dt);
@@ -342,18 +359,9 @@ function bewegen(jd: number, dt: number, u: SteuerungUmgebung, bild: PadBild | n
     return;
   }
   if (useStore.getState().camera.mode === 'geozentrisch') {
-    // Himmelsansicht (Entwurf geozentrische Sicht §10 Punkt 5): Tasten und
-    // linker Stick schwenken und zoomen, mit und ohne Shift/LB; kein Flug.
-    const stand = u.tasten();
-    if (stand.gehalten.size > 0) {
-      himmelSchwenken(dt, tastenAbsicht(stand.gehalten));
-      return;
-    }
-    const a = bild?.absicht;
-    // Stick oben = Blick hoch (die y-Achse der API zählt nach unten), RT heran.
-    if (a !== undefined && lenkt(a) && !padGesperrt) {
-      himmelSchwenken(dt, { vor: -a.links.y, seit: a.links.x, hoch: a.vor });
-    }
+    // Himmelsansicht (Entwurf geozentrische Sicht §10 Punkt 5): kein Flug.
+    const absicht = blickAbsicht(u, bild);
+    if (absicht !== null) himmelSchwenken(dt, absicht);
     return;
   }
   const stand = u.tasten();
@@ -376,6 +384,13 @@ function bewegen(jd: number, dt: number, u: SteuerungUmgebung, bild: PadBild | n
 
 /** Fadenkreuz bei vollem Ausschlag: eine Canvas-Höhe je Sekunde (Entwurf §5.2). */
 export const KREUZ_HOEHEN_JE_S = 1;
+
+/** Nimmt den Hover zurück, falls ihn zuletzt das Fadenkreuz gemeldet hat. */
+function hoverLoesen(u: SteuerungUmgebung): void {
+  if (!kreuzMeldeteZuletzt()) return;
+  u.zeiger?.(null);
+  zeigerVonMaus();
+}
 
 /**
  * Fadenkreuz eines Bildes (§5.4): Jede Controller-Eingabe zeigt es, der rechte
@@ -409,9 +424,8 @@ function kreuzTakt(dt: number, u: SteuerungUmgebung, pad: PadTakt): void {
   if (kreuzSichtbar()) {
     u.zeiger?.({ ...kreuzLage(leinwand), art: 'pad' });
     kreuzMeldet();
-  } else if (kreuzMeldeteZuletzt()) {
-    u.zeiger?.(null);
-    zeigerVonMaus();
+  } else {
+    hoverLoesen(u);
   }
   kreuzZeichnen(leinwand);
 }
@@ -459,7 +473,7 @@ function padTasten(bild: PadBild, u: SteuerungUmgebung, sichtbar: boolean): void
 /**
  * Bei offener Info- oder Steuerungskarte ausgewertetes Controller-Bild
  * (Kartensperre, wie `handleShortcut` in useShortcuts.ts): Nur der
- * Vorzustand (padVorher) wird fortgeschrieben, sonst entstünde beim
+ * Vorzustand (padLesen) wird fortgeschrieben, sonst entstünde beim
  * Schließen ein Nachläufer — ein im Folgebild noch gehaltenes B läse sich
  * sonst wieder als frische Flanke und löste `fahreZuSystem` aus. Pad-B
  * schließt dabei die offene Karte (übliche Zurück-Taste am Controller,
@@ -467,15 +481,8 @@ function padTasten(bild: PadBild, u: SteuerungUmgebung, sichtbar: boolean): void
  * bleibt wirkungslos.
  */
 function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
-  const roh = u.pad?.() ?? null;
-  if (roh === null) {
-    padZuruecksetzen();
-    return;
-  }
-  const erstes = padVorher === null;
-  const { bild, gedrueckt } = padAuswerten(roh, padVorher);
-  padVorher = gedrueckt;
-  if (erstes || !bild.flanken.includes(PAD.B)) return;
+  const { bild } = padLesen(u);
+  if (bild === null || !bild.flanken.includes(PAD.B)) return;
   if (useInfoKarte.getState().offen) useInfoKarte.getState().schliessen();
   else if (useSteuerKarte.getState().offen) useSteuerKarte.getState().schliessen();
 }
@@ -483,10 +490,7 @@ function padTaktKarteGesperrt(u: SteuerungUmgebung): void {
 /** Blendet das Fadenkreuz und seinen Hover aus. */
 function kreuzWeg(u: SteuerungUmgebung): void {
   kreuzAusblenden();
-  if (kreuzMeldeteZuletzt()) {
-    u.zeiger?.(null);
-    zeigerVonMaus();
-  }
+  hoverLoesen(u);
   const leinwand = u.leinwand?.();
   if (leinwand !== undefined) kreuzZeichnen(leinwand);
 }

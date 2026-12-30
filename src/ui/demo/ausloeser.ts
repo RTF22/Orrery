@@ -191,6 +191,9 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     }
   };
 
+  /** Löst alle Hörer am Fenster und am Dokument. */
+  const ende = new AbortController();
+  const { signal } = ende;
   const vergessen = (): void => { for (const m of [zeiger, tasten, gehalten, stumm]) m.clear(); };
   const onSichtbar = (): void => { eingabeVermerken(); };
 
@@ -202,7 +205,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     if (aktiv === radAktiv) return;
     radAktiv = aktiv;
     fenster.removeEventListener('wheel', onRad, { capture: true });
-    fenster.addEventListener('wheel', onRad, { capture: true, passive: !aktiv });
+    fenster.addEventListener('wheel', onRad, { capture: true, passive: !aktiv, signal });
   };
   const sperreGewechselt = (): void => {
     clearTimeout(radUhr);
@@ -211,14 +214,14 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
     else radUhr = setTimeout(() => { radHoerer(false); }, RAD_MAX_MS + RAD_PAUSE_MS);
   };
 
-  const fang = { capture: true, passive: true };
+  const fang = { capture: true, passive: true, signal };
   for (const typ of ZEIGER) fenster.addEventListener(typ, onZeiger, fang);
-  for (const typ of FOLGEN) fenster.addEventListener(typ, onFolge, { capture: true, passive: typ.startsWith('touch') });
-  for (const typ of TASTEN) fenster.addEventListener(typ, onTaste, { capture: true });
+  for (const typ of FOLGEN) fenster.addEventListener(typ, onFolge, { capture: true, passive: typ.startsWith('touch'), signal });
+  for (const typ of TASTEN) fenster.addEventListener(typ, onTaste, { capture: true, signal });
   fenster.addEventListener('wheel', onRad, fang);
   fenster.addEventListener('scroll', eingabeVermerken, fang);
-  fenster.addEventListener('blur', vergessen);
-  fenster.document.addEventListener('visibilitychange', onSichtbar);
+  fenster.addEventListener('blur', vergessen, { signal });
+  fenster.document.addEventListener('visibilitychange', onSichtbar, { signal });
   const abbestellen = [
     useDemo.subscribe((neu, alt) => { if (neu.laeuft !== alt.laeuft) sperreGewechselt(); }),
     useBlende.subscribe(() => {
@@ -237,13 +240,7 @@ export function ausloeserAnhaengen(fenster: Window = window): () => void {
   const uhr = setInterval(ruhePruefen, PRUEF_MS);
 
   return () => {
-    for (const typ of ZEIGER) fenster.removeEventListener(typ, onZeiger, fang);
-    for (const typ of FOLGEN) fenster.removeEventListener(typ, onFolge, { capture: true });
-    for (const typ of TASTEN) fenster.removeEventListener(typ, onTaste, { capture: true });
-    fenster.removeEventListener('wheel', onRad, { capture: true });
-    fenster.removeEventListener('scroll', eingabeVermerken, fang);
-    fenster.removeEventListener('blur', vergessen);
-    fenster.document.removeEventListener('visibilitychange', onSichtbar);
+    ende.abort();
     for (const ab of abbestellen) ab();
     bewegung?.removeEventListener('change', bewegungGewechselt);
     clearTimeout(radUhr);

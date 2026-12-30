@@ -8,7 +8,7 @@ import { demoStarten, demoTakt, demoZuruecksetzen, useDemo } from './ablauf';
 import { useDemoHinweis } from './hinweis';
 import { DEFAULT_STATE, useStore } from '../../store';
 import { startCinema, stopCinema } from '../cinemaControl';
-import { eingabeMelden } from '../idle';
+import { eingabeMelden, ruheMs } from '../idle';
 import { INFO_PANEL } from '../info/konstanten';
 import { useInfoWahl } from '../info/infoWahl';
 import { useInfoKarte } from '../infokarte/zustand';
@@ -277,6 +277,45 @@ it.each([[false, false], [true, true]])('Bewegungsarmut zur Laufzeit (von Hand g
   for (const f of hoerer) f();
   expect(useDemo.getState()).toMatchObject({ laeuft: weiter });
   expect(useBlende.getState().phase).toBe('aus');
+});
+
+describe('nach dem Lösen', () => {
+  it.each<[string, () => void]>([
+    ['während der laufenden Demo', () => {}],
+    ['nach einer beendeten Demo', () => {
+      taste('keydown', 'c');
+      taste('keyup', 'c');
+      vi.advanceTimersByTime(2000);
+      demoStarten({ merken: true });
+    }],
+  ])('%s zählt weder Taste, Rad noch Zeiger', (_, vorlauf) => {
+    demoStarten({ merken: true });
+    vorlauf();
+    expect(laeuft()).toBe(true);
+    loesen();
+    gesehen = [];
+    vi.advanceTimersByTime(5000);
+    expect(taste('keydown', 'c').defaultPrevented).toBe(false);
+    taste('keyup', 'c');
+    expect(rad().defaultPrevented).toBe(false);
+    klick();
+    zeiger('pointermove', { clientX: 200 });
+    zeiger('pointercancel');
+    for (const t of ['dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+      expect(maus(t).defaultPrevented).toBe(false);
+    }
+    taste('keypress', 'c');
+    document.body.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ruheMs()).toBeGreaterThanOrEqual(5000);
+    expect(laeuft()).toBe(true);
+    expect(useBlende.getState().phase).toBe('aus');
+    expect(gesehen).toEqual([
+      'keydown', 'keyup', 'wheel', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'pointermove',
+      'dblclick', 'contextmenu', 'touchstart', 'touchend',
+    ]);
+  });
 });
 
 describe('Ruhe', () => {

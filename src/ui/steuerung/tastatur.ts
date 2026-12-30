@@ -85,18 +85,17 @@ export function tastaturAnhaengen(fenster: Window = window): Tastatur {
   // capture entscheidet die Registrierreihenfolge der Effekte, und auf
   // Colemak, Neo 2 oder Bépo lösen Flugtasten (nach e.code) zugleich ein
   // Kürzel (nach e.key) aus. Mit capture läuft dieser Listener immer zuerst.
-  fenster.addEventListener('keydown', onKeyDown, { capture: true });
-  fenster.addEventListener('keyup', onKeyUp);
-  fenster.addEventListener('blur', vergessen);
-  fenster.document.addEventListener('visibilitychange', onSichtbarkeit);
+  const ende = new AbortController();
+  const { signal } = ende;
+  fenster.addEventListener('keydown', onKeyDown, { capture: true, signal });
+  fenster.addEventListener('keyup', onKeyUp, { signal });
+  fenster.addEventListener('blur', vergessen, { signal });
+  fenster.document.addEventListener('visibilitychange', onSichtbarkeit, { signal });
 
   return {
     stand: () => ({ gehalten, shift }),
     loesen: () => {
-      fenster.removeEventListener('keydown', onKeyDown, { capture: true });
-      fenster.removeEventListener('keyup', onKeyUp);
-      fenster.removeEventListener('blur', vergessen);
-      fenster.document.removeEventListener('visibilitychange', onSichtbarkeit);
+      ende.abort();
       vergessen();
     },
   };

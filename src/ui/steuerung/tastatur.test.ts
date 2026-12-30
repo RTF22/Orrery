@@ -144,6 +144,19 @@ describe('tastaturAnhaengen', () => {
     taste('keydown', 'KeyW');
     expect(tastatur.stand().gehalten.size).toBe(0);
   });
+
+  it('leert mit loesen() die gehaltenen Tasten; danach bleibt jeder Druck ohne Wirkung', () => {
+    tastatur = tastaturAnhaengen(window);
+    taste('keydown', 'KeyW', { shiftKey: true });
+    taste('keydown', 'KeyD', { shiftKey: true });
+    tastatur.loesen();
+    expect(tastatur.stand().gehalten.size).toBe(0);
+    expect(tastatur.stand().shift).toBe(false);
+    expect(taste('keydown', 'KeyW', { shiftKey: true }).defaultPrevented).toBe(false);
+    taste('keyup', 'ShiftLeft', { key: 'Shift', shiftKey: true });
+    expect(tastatur.stand().gehalten.size).toBe(0);
+    expect(tastatur.stand().shift).toBe(false);
+  });
 });
 
 describe('tastenAbsicht', () => {

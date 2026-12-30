@@ -58,6 +58,13 @@ interface Vorher {
   thema: string | null;
 }
 let vorher: Vorher | null = null;
+/** Der Zustand `s` mit dem, was vor der Demo galt. */
+function zustandDavor(s: AppState, v: Vorher): AppState {
+  return {
+    ...s, camera: v.camera, time: v.time, display: v.display, visible: v.visible,
+    ui: { ...s.ui, info: { ...s.ui.info, thema: v.thema } },
+  };
+}
 /** Führt das Aufwachen zur vorherigen Ansicht zurück? Sonst bleibt der Nutzer am gezeigten Körper. */
 let zurueck = false;
 /** Ausdrücklich gestartet („Demo ansehen“), nicht beim Laden oder bei Ruhe. */
@@ -266,10 +273,7 @@ function uebergeben(): void {
   // Ein noch geschlossener Vorhang blendet auf; darunter lädt die Szene womöglich noch.
   beendet();
   useDemo.setState((s) => ({ vorhang: s.vorhang === 'zu' ? 'auf' : s.vorhang }));
-  useStore.setState((s) => ({
-    camera: v.camera, time: v.time, display: v.display, visible: v.visible,
-    ui: { ...s.ui, info: { ...s.ui.info, thema: v.thema } },
-  }));
+  useStore.setState((s) => zustandDavor(s, v));
   if (!gesehen(ablageHolen())) {
     hinweisSpaeter('steuern', HINWEIS_STEUERN_NACH_MS, HINWEIS_STEUERN_MS);
   }
@@ -300,19 +304,12 @@ export function demoOhneBild(): void {
   demoVerwerfen();
   useDemo.setState({ vorhang: null });
   if (v === null) return;
-  useStore.setState((s) => ({
-    camera: v.camera, time: v.time, display: v.display, visible: v.visible,
-    ui: { ...s.ui, info: { ...s.ui.info, thema: v.thema } },
-  }));
+  useStore.setState((s) => zustandDavor(s, v));
 }
 
 /** Der Zustand, den die Sitzung sichern soll: während der Demo der davor. */
 export function zuSichern(state: AppState): AppState {
-  if (vorher === null) return state;
-  return {
-    ...state, camera: vorher.camera, time: vorher.time, display: vorher.display, visible: vorher.visible,
-    ui: { ...state.ui, info: { ...state.ui.info, thema: vorher.thema } },
-  };
+  return vorher === null ? state : zustandDavor(state, vorher);
 }
 
 /** Der Vorhang ist ganz aufgeblendet. */
@@ -336,12 +333,8 @@ export function sollDemoStarten(p: {
 
 /** Für Tests: alles vergessen, ohne den Store anzufassen. */
 export function demoZuruecksetzen(): void {
-  vorher = null;
-  nach = null;
-  bahnen = 1;
-  bahnenSoll = 1;
-  bereit = () => true;
   hinweisAus();
-  bildmitteSperren(false);
-  useDemo.setState({ laeuft: false, vorhang: null });
+  beendet();
+  bereit = () => true;
+  useDemo.setState({ vorhang: null });
 }
