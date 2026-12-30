@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { Profiler } from 'react';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { CinemaPanel } from './CinemaPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
@@ -166,4 +167,14 @@ it('schaltet die Demo beim Start und bei Ruhe', () => {
   expect(schalter.getAttribute('aria-checked')).toBe('true');
   fireEvent.click(schalter);
   expect(useStore.getState().ui.demoBeiRuhe).toBe(false);
+});
+
+it('zeichnet sich beim Kinotakt nicht neu, bei einem sichtbaren Feld schon', () => {
+  let gezeichnet = 0;
+  render(<Profiler id="kino" onRender={() => { gezeichnet += 1; }}><CinemaPanel /></Profiler>);
+  gezeichnet = 0;
+  act(() => { useStore.getState().setCinema({ elapsedSec: 1 }); });
+  expect(gezeichnet).toBe(0);
+  act(() => { useStore.getState().setCinema({ tempo: 2 }); });
+  expect(gezeichnet).toBeGreaterThan(0);
 });

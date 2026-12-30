@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
 import { SCENES } from '../data/scenes';
 import { sceneIndexFor } from '../sim/director';
@@ -12,7 +13,9 @@ import { Regler } from './Regler';
  * Szene gebaut ist, gleich ob dort Minuten oder Monate je Sekunde laufen.
  */
 export function KinoTempo(): React.JSX.Element {
-  const { nummer, seed, shuffle, tempo } = useStore((s) => s.cinema);
+  // Nur die angezeigten Felder: Der Kinotakt schreibt je Bild elapsedSec.
+  const { nummer, seed, shuffle, tempo } = useStore(useShallow(({ cinema: c }) =>
+    ({ nummer: c.nummer, seed: c.seed, shuffle: c.shuffle, tempo: c.tempo })));
   const rate = SCENES[sceneIndexFor(nummer, SCENES.length, seed, shuffle)]!.timeRateDaysPerSec * tempo;
   const text = `${formatZahl(tempo)}× · ${formatRate(rate)}`;
   return (

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../../store';
 import { t } from '../i18n';
 import { KINO_EREIGNISSE, SCENES, terminMs } from '../../data/scenes';
@@ -32,7 +33,10 @@ const TERMINE: readonly ({ ms: number } & ({ index: number } | { kennung: string
 ].sort((a, b) => a.ms - b.ms);
 
 export function CinemaPanel(): React.JSX.Element {
-  const cinema = useStore((s) => s.cinema);
+  // Nur die angezeigten Felder: Der Kinotakt schreibt je Bild elapsedSec.
+  const cinema = useStore(useShallow(({ cinema: c }) => ({
+    running: c.running, nummer: c.nummer, seed: c.seed, shuffle: c.shuffle, tempo: c.tempo, pauseOnInput: c.pauseOnInput,
+  })));
   const setCinema = useStore((s) => s.setCinema);
   const demoBeiRuhe = useStore((s) => s.ui.demoBeiRuhe);
   const setUi = useStore((s) => s.setUi);
