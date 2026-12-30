@@ -15,8 +15,9 @@ import { useStore, DEFAULT_STATE } from '../../store';
 import { bodies, bodyIndex } from '../../data';
 import { scaledPositionAt, scaledRadius, SCALE_PRESETS } from '../../sim/scale';
 import {
-  blickVektor, kreuz, laenge, mal, minus, normiert, plus, punkt, MINDESTABSTAND_RADIEN,
+  blickVektor, MINDESTABSTAND_RADIEN,
 } from '../../render/camera/flug';
+import { kreuz, laenge, mal, minus, normiert, plus, punkt } from '../../sim/vektor';
 import type { GezeigtePose } from '../../render/camera/flug';
 import { createCameraController, letztePose as controllerLetztePose } from '../../render/camera/controller';
 import type { AppState } from '../../store/types';

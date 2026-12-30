@@ -7,7 +7,8 @@ import { scaledPositionAt, scaledRadius } from '../../sim/scale';
 import { poleVector } from '../../sim/frames';
 import { AU_KM } from '../../sim/orbit';
 import { bodies, bodyIndex } from '../../data/index';
-import { ELEVATION_GRENZE, begrenze, blickAus, laenge, minus } from './flug';
+import { ELEVATION_GRENZE, begrenze, blickAus } from './flug';
+import { laenge, minus } from '../../sim/vektor';
 import type { GezeigtePose } from './flug';
 
 /**

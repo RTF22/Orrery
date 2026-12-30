@@ -3,7 +3,8 @@ import {
   FLUG_MAX_SEK, FLUG_MIN_SEK, abflug, flugDauer, flugLage, haltAusPose, stationsLage,
 } from './demofahrt';
 import type { DemoLage, FesterHalt, Halt } from './demofahrt';
-import { blickVektor, kreuz, laenge, minus, normiert, plus, punkt } from './flug';
+import { blickVektor } from './flug';
+import { kreuz, laenge, minus, normiert, plus, punkt } from '../../sim/vektor';
 import type { GezeigtePose } from './flug';
 import { DEMO_STATIONEN } from '../../data/demo';
 import { bodies, bodyIndex } from '../../data/index';

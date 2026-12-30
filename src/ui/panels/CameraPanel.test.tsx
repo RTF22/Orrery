@@ -5,7 +5,7 @@ import { CameraPanel } from './CameraPanel';
 import { useStore, DEFAULT_STATE } from '../../store';
 import * as THREE from 'three';
 import { createCameraController, letztePose } from '../../render/camera/controller';
-import { laenge } from '../../render/camera/flug';
+import { laenge } from '../../sim/vektor';
 import { formatZahl } from '../format';
 import { t } from '../i18n';
 import { blendeSofort, useBlende } from '../blende';

@@ -2,7 +2,7 @@ import type { Body, BodyIndex, Vec3 } from '../../sim/types';
 import type { ScaleSettings } from '../../sim/scale';
 import { scaledPositionAt, scaledRadius } from '../../sim/scale';
 import { AU_KM } from '../../sim/orbit';
-import { kreuz, laenge, mal, minus, normiert, plus, punkt } from '../../sim/vektor';
+import { kreuz, laenge, mal, minus, plus, punkt } from '../../sim/vektor';
 import { KAMERA_FOV_GRAD } from '../renderer';
 import { HIMMEL_FOV_MIN_GRAD, HIMMEL_FOV_MAX_GRAD } from '../../store/types';
 
@@ -54,8 +54,6 @@ export interface KoerperStand {
   mutter?: string | null;
   einfluss?: number;
 }
-
-export { kreuz, laenge, mal, minus, normiert, plus, punkt };
 
 export const begrenze = (wert: number, min: number, max: number): number =>
   Math.min(Math.max(wert, min), max);

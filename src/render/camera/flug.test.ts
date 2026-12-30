@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   blickVektor, rechtsVektor, obenVektor, blickAus, koerperStaende, waehleBezug, hoehe,
-  fluggeschwindigkeit, mindesthoehe, laenge, plus, mal, punkt, kreuz, ELEVATION_GRENZE,
-  koerperNaechstDerMitte, kugelUm, flugSchritt, blickDrehen, minus, normiert, himmelDrehen, himmelZoomen,
+  fluggeschwindigkeit, mindesthoehe, ELEVATION_GRENZE,
+  koerperNaechstDerMitte, kugelUm, flugSchritt, blickDrehen, himmelDrehen, himmelZoomen,
   MIN_DISTANCE_KM, MAX_DISTANCE_KM, EINFLUSS_DECKEL, MINDESTABSTAND_RADIEN, kleinsterAbstand,
 } from './flug';
+import { laenge, plus, mal, punkt, kreuz, minus, normiert } from '../../sim/vektor';
 import type { KoerperStand } from './flug';
 import type { Pose } from './flug';
 import { DEFAULT_STATE } from '../../store';

@@ -16,7 +16,7 @@ import { systemRadiusKm } from '../render/camera/cinema';
 import { KAMERA_FOV_GRAD } from '../render/renderer';
 import { noteUserInput, resumeIfIdle, startCinema, stopCinema } from './cinemaControl';
 import { SCALE_PRESETS, fokusAbstand, scaledPositionAt } from '../sim/scale';
-import { laenge, minus, plus } from '../render/camera/flug';
+import { laenge, minus, plus } from '../sim/vektor';
 import { createCameraController, letztePose } from '../render/camera/controller';
 import { PerspectiveCamera } from 'three';
 import type { GezeigtePose } from '../render/camera/flug';

@@ -5,8 +5,9 @@ import { SCENES } from '../../data/scenes';
 import { plannedSceneAt } from '../../sim/director';
 import {
   begrenze, blickAus, blickDrehen, flugSchritt, fluggeschwindigkeit, koerperNaechstDerMitte, koerperStaende, kugelUm,
-  laenge, mindesthoehe, minus, plus, waehleBezug, ELEVATION_GRENZE, MAX_DISTANCE_KM, kleinsterAbstand,
+  mindesthoehe, waehleBezug, ELEVATION_GRENZE, MAX_DISTANCE_KM, kleinsterAbstand,
 } from '../../render/camera/flug';
+import { laenge, minus, plus } from '../../sim/vektor';
 import type { Absicht, GezeigtePose } from '../../render/camera/flug';
 import { cinemaAktiv, noteUserInput, stopCinema } from '../cinemaControl';
 import { fahreZu, fahreZuSystem, fahrtAbbrechen } from '../kamerafahrt';

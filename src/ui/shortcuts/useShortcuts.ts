@@ -93,7 +93,7 @@ function zurueckStufe(s: Zustand): boolean {
 }
 
 /** Wirkung je Taste; `false` heißt: hier gerade unbelegt, der Browser behält die Taste. */
-const KUERZEL: Readonly<Record<string, (s: Zustand) => boolean | void>> = {
+const WIRKUNGEN: Readonly<Record<string, (s: Zustand) => boolean | void>> = {
   b: (s) => {
     // Nur bei einer Sonnenfinsternis belegt.
     if (s.ui.ereignis === null || bodenAngebot(s.ui.ereignis.kennung) === null) return false;
@@ -168,7 +168,7 @@ export function handleShortcut(taste: string): boolean {
     return true;
   }
 
-  return Object.hasOwn(KUERZEL, taste) && KUERZEL[taste]!(s) !== false;
+  return Object.hasOwn(WIRKUNGEN, taste) && WIRKUNGEN[taste]!(s) !== false;
 }
 
 /**

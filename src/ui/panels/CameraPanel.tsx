@@ -4,7 +4,7 @@ import { HIMMEL_FOV_MIN_GRAD, HIMMEL_FOV_MAX_GRAD, HIMMEL_LUPE_MAX, HIMMEL_LUPE_
 import { bodyIndex } from '../../data';
 import { scaledPositionAt } from '../../sim/scale';
 import { letztePose } from '../../render/camera/controller';
-import { laenge, minus } from '../../render/camera/flug';
+import { laenge, minus } from '../../sim/vektor';
 import { flugStarten, heftenUm } from '../steuerung/anwenden';
 import { ausEreignisBlenden } from '../ereignisse/ablauf';
 import { himmelStarten, himmelVerlassen } from '../himmelsmodus';

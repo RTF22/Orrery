@@ -12,7 +12,7 @@ import { bodyIndex } from '../data';
 import { startCinema, stopCinema, cinemaAktiv } from './cinemaControl';
 import { createCameraController } from '../render/camera/controller';
 import { dargestellterMassstab } from '../store/himmelsansicht';
-import { laenge, minus } from '../render/camera/flug';
+import { laenge, minus } from '../sim/vektor';
 
 const jd = DEFAULT_STATE.time.jd;
 beforeEach(() => {
