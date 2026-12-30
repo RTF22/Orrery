@@ -14,8 +14,7 @@
  * - `himmel` — Himmelsansicht aus dem Erdmittelpunkt (Entwurf geozentrische
  *   Sicht §4.5): Maßstab realistisch, Erde ausgeblendet, fester Blick auf die
  *   geozentrische Richtung von `lookAtId` (sonst `targetId`) zur Szenenmitte,
- *   Bildwinkel aus `himmel.fovDeg`; `params`, `distanceBasis` und `variation`
- *   wirken nicht.
+ *   Bildwinkel aus `himmel.fovDeg` (siehe `HIMMEL_OHNE_KUGEL`).
  */
 export type ScenePath = 'static' | 'orbit' | 'flyby' | 'chase' | 'system' | 'sichtlinie' | 'himmel';
 
@@ -93,6 +92,16 @@ export interface Scene {
     distanceFactor: readonly [number, number];
   };
 }
+
+/**
+ * Gemeinsame Felder der Szenen mit Bahntyp `himmel`. Sie sind Pflicht in
+ * `Scene`, wirken dort aber nicht: Die Kamera steht im Erdmittelpunkt.
+ */
+const HIMMEL_OHNE_KUGEL: Pick<Scene, 'distanceBasis' | 'params' | 'variation'> = {
+  distanceBasis: 'bodyRadius',
+  params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+  variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
+};
 
 /**
  * Phase 3a (Task 16) erweitert den Katalog auf 18 Szenen: Die ersten sieben
@@ -664,19 +673,16 @@ export const SCENES: readonly Scene[] = [
     // und liegt ganz in der Szene. Die
     // Schleife reicht dabei über 140,5° bis 160,0° ekliptikale Länge bei 1,8°
     // bis 4,5° Breite; 30° senkrechter Bildwinkel zeigt sie im Querformat mit
-    // Rand (waagerecht 51° bei 16:9). `params` und `variation` wirken beim
-    // Bahntyp `himmel` nicht.
+    // Rand (waagerecht 51° bei 16:9).
     id: 'marsschleife',
     titleKey: 'scene.marsschleife',
     targetId: 'mars',
     path: 'himmel',
-    distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    ...HIMMEL_OHNE_KUGEL,
     durationSec: 60,
     timeRateDaysPerSec: 2.7,
     himmel: { fovDeg: 30, querDeg: 36 },
     zeitpunkt: 'naechste-opposition',
-    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
   {
     // Beide Oppositionen fallen 2027 auf acht Tage; ihre Schleifen liegen im
@@ -685,14 +691,12 @@ export const SCENES: readonly Scene[] = [
     titleKey: 'scene.jupiterMars',
     targetId: 'mars',
     path: 'himmel',
-    distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    ...HIMMEL_OHNE_KUGEL,
     durationSec: 60,
     timeRateDaysPerSec: 2.7,
     himmel: { fovDeg: 24, querDeg: 38 },
     termin: ['2027-02-11T01:02', '2027-02-19T15:42'],
     textVon: { art: 'szene', kennung: 'marsschleife' },
-    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
   {
     // Vom Lichtpunkt zur Scheibe mit Ringen: 0,025° Bildhöhe sind
@@ -701,14 +705,12 @@ export const SCENES: readonly Scene[] = [
     titleKey: 'scene.saturnFernrohr',
     targetId: 'saturn',
     path: 'himmel',
-    distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    ...HIMMEL_OHNE_KUGEL,
     durationSec: 45,
     timeRateDaysPerSec: 0.25,
     himmel: { fovDeg: 0.025, querDeg: 0.018, fernrohr: { vonFovDeg: 25, zoomSec: 14 } },
     termin: ['2027-10-18T02:12'],
     textVon: { art: 'objekt', kennung: 'saturn' },
-    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
   {
     // Venus zieht in zwölf Tagen an Mars vorbei, am dichtesten 0,31°.
@@ -716,14 +718,12 @@ export const SCENES: readonly Scene[] = [
     titleKey: 'scene.venusMars',
     targetId: 'venus',
     path: 'himmel',
-    distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    ...HIMMEL_OHNE_KUGEL,
     durationSec: 40,
     timeRateDaysPerSec: 0.3,
     himmel: { fovDeg: 12, querDeg: 16 },
     termin: ['2027-11-25T01:00'],
     textVon: { art: 'objekt', kennung: 'venus' },
-    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
   {
     // Galileis Entdeckung der Jupitermonde, 7. bis 13. Januar 1610, jeweils zur ersten Nachtstunde in Padua.
@@ -733,14 +733,12 @@ export const SCENES: readonly Scene[] = [
     titleKey: 'scene.galilei',
     targetId: 'jupiter',
     path: 'himmel',
-    distanceBasis: 'bodyRadius',
-    params: { distanceInRadii: 1, elevationDeg: 0, azimuthDeg: 0, azimuthRateDegPerSec: 0 },
+    ...HIMMEL_OHNE_KUGEL,
     durationSec: 45,
     timeRateDaysPerSec: 0.28,
     himmel: { fovDeg: 0.2, querDeg: 0.36, fernrohr: { vonFovDeg: 25, zoomSec: 12 } },
     termin: ['1610-01-07T17:30', '1610-01-13T17:30'],
     textVon: { art: 'objekt', kennung: 'jupiter' },
-    variation: { azimuthDeg: [0, 0], elevationDeg: [0, 0], distanceFactor: [1, 1] },
   },
 ];
 

@@ -5,12 +5,11 @@
  * Stufen sind versioniert, der Build braucht es nicht. KTX-Software wie in
  * scripts/texturen-bauen.ts beschrieben; anderes Python über PYTHON.
  */
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kodierungFuer, type Quellliste } from './texturen-bauen.ts';
+import { holeQuelle, kodierungFuer, type Hochquelle, type Quellliste } from './texturen-bauen.ts';
 
 export const BREITEN = [1024, 2048, 8192] as const;
 
@@ -29,26 +28,15 @@ export function werteFehler(w: Schirmwerte): string[] {
   return fehler;
 }
 
-function sha256(pfad: string): string {
-  return createHash('sha256').update(readFileSync(pfad)).digest('hex');
-}
-
 async function main(): Promise<void> {
   const stamm = resolve(fileURLToPath(import.meta.url), '..', '..');
   const ktx = process.env['KTX'] ?? resolve(stamm, '.cache/werkzeuge/ktx/bin/ktx.exe');
   const python = process.env['PYTHON'] ?? 'python';
-  const quelle = JSON.parse(readFileSync(resolve(stamm, 'scripts/milchstrasse-quelle.json'), 'utf8')) as { url: string; sha256: string };
+  const quelle = JSON.parse(readFileSync(resolve(stamm, 'scripts/milchstrasse-quelle.json'), 'utf8')) as Hochquelle;
   const { kodierung } = JSON.parse(readFileSync(resolve(stamm, 'scripts/texturen-quellen.json'), 'utf8')) as Quellliste;
 
   const exr = resolve(stamm, '.cache/milchstrasse/milkyway_2020_8k.exr');
-  if (!existsSync(exr)) {
-    mkdirSync(dirname(exr), { recursive: true });
-    const antwort = await fetch(quelle.url);
-    if (!antwort.ok) throw new Error(`${quelle.url} liefert ${antwort.status}`);
-    writeFileSync(exr, Buffer.from(await antwort.arrayBuffer()));
-  }
-  const ist = sha256(exr);
-  if (ist !== quelle.sha256) throw new Error(`SHA-256 ${ist} statt ${quelle.sha256} (Quelle geändert?)`);
+  await holeQuelle(exr, 'milchstrasse', quelle);
 
   const zwischen = resolve(stamm, '.cache/milchstrasse/stufen');
   const ausgabe = execFileSync(

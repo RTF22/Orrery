@@ -10,6 +10,7 @@ import { ausEreignisBlenden } from '../ereignisse/ablauf';
 import { himmelStarten, himmelVerlassen } from '../himmelsmodus';
 import { t } from '../i18n';
 import { ReglerZeile } from '../ReglerZeile';
+import { logSkala } from '../logSkala';
 import { formatZahl } from '../format';
 import { ABSCHNITT_TITEL, WAHL, wahlKnopf } from '../stil';
 
@@ -17,29 +18,14 @@ import { ABSCHNITT_TITEL, WAHL, wahlKnopf } from '../stil';
 // tun das Kino-Panel und die Taste C.
 const MODI: readonly CameraMode[] = ['free', 'attached', 'follow', 'fly', 'geozentrisch', 'cinema'];
 
-const ABSTAND_MIN_KM = 1e3;
-const ABSTAND_MAX_KM = 1e10;
-
 /** Der Abstand reicht über sieben Dekaden — linear wäre er unbedienbar. */
-const reglerZuAbstand = (v: number): number =>
-  ABSTAND_MIN_KM * (ABSTAND_MAX_KM / ABSTAND_MIN_KM) ** v;
-const abstandZuRegler = (km: number): number =>
-  Math.log(Math.min(Math.max(km, ABSTAND_MIN_KM), ABSTAND_MAX_KM) / ABSTAND_MIN_KM)
-  / Math.log(ABSTAND_MAX_KM / ABSTAND_MIN_KM);
+const ABSTAND = logSkala(1e3, 1e10);
 
 /** Der Bildwinkel reicht über knapp zwei Dekaden — logarithmisch wie der Abstand. */
-const reglerZuFov = (v: number): number =>
-  HIMMEL_FOV_MIN_GRAD * (HIMMEL_FOV_MAX_GRAD / HIMMEL_FOV_MIN_GRAD) ** v;
-const fovZuRegler = (grad: number): number =>
-  Math.log(Math.min(Math.max(grad, HIMMEL_FOV_MIN_GRAD), HIMMEL_FOV_MAX_GRAD) / HIMMEL_FOV_MIN_GRAD)
-  / Math.log(HIMMEL_FOV_MAX_GRAD / HIMMEL_FOV_MIN_GRAD);
+const FOV = logSkala(HIMMEL_FOV_MIN_GRAD, HIMMEL_FOV_MAX_GRAD);
 
 /** Zwilling von 'camera.geo.lupe' in store/pruefer.ts; logarithmisch wie der Bildwinkel. */
-const reglerZuLupe = (v: number): number =>
-  HIMMEL_LUPE_MIN * (HIMMEL_LUPE_MAX / HIMMEL_LUPE_MIN) ** v;
-const lupeZuRegler = (l: number): number =>
-  Math.log(Math.min(Math.max(l, HIMMEL_LUPE_MIN), HIMMEL_LUPE_MAX) / HIMMEL_LUPE_MIN)
-  / Math.log(HIMMEL_LUPE_MAX / HIMMEL_LUPE_MIN);
+const LUPE = logSkala(HIMMEL_LUPE_MIN, HIMMEL_LUPE_MAX);
 
 /** Schreibt Bildwinkel oder Lupe in die aktuelle Himmelslage. */
 const setzeHimmel = (patch: Partial<AppState['camera']['geo']>): void => {
@@ -135,15 +121,15 @@ export function CameraPanel(): React.JSX.Element {
             titel={t('camera.fov')}
             wert={`${formatZahl(camera.geo.fovDeg, 1)}°`}
             min={0} max={1} step={0.001}
-            value={fovZuRegler(camera.geo.fovDeg)}
-            onChange={(wert) => { setzeHimmel({ fovDeg: reglerZuFov(wert) }); }}
+            value={FOV.zuRegler(camera.geo.fovDeg)}
+            onChange={(wert) => { setzeHimmel({ fovDeg: FOV.zuWert(wert) }); }}
           />
           <ReglerZeile
             titel={t('scale.lupe')}
             wert={`${formatZahl(camera.geo.lupe, 1)}×`}
             min={0} max={1} step={0.001}
-            value={lupeZuRegler(camera.geo.lupe)}
-            onChange={(wert) => { setzeHimmel({ lupe: reglerZuLupe(wert) }); }}
+            value={LUPE.zuRegler(camera.geo.lupe)}
+            onChange={(wert) => { setzeHimmel({ lupe: LUPE.zuWert(wert) }); }}
           />
         </div>
       ) : (
@@ -167,8 +153,8 @@ export function CameraPanel(): React.JSX.Element {
             titel={t('camera.distance')}
             wert={abstandText(abstand)}
             min={0} max={1} step={0.001}
-            value={abstandZuRegler(abstand)}
-            onChange={(wert) => { setzeUmlauf({ distance: reglerZuAbstand(wert) }); }}
+            value={ABSTAND.zuRegler(abstand)}
+            onChange={(wert) => { setzeUmlauf({ distance: ABSTAND.zuWert(wert) }); }}
           />
         </>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { useMedienabfrage } from '../fenster';
 import { fokusNachDemo } from '../demo/useDemoBlende';
+import { reiterZiel } from '../reiter';
 
 export interface KartenReiter<R extends string> {
   readonly id: R;
@@ -87,22 +88,10 @@ export function Kartendialog<R extends string>(p: KartendialogProps<R>): React.J
   };
 
   const tasteAufReiter = (e: React.KeyboardEvent): void => {
-    if (e.key === 'Home') {
-      e.preventDefault();
-      waehleReiter(p.reiter[0]!.id);
-      return;
-    }
-    if (e.key === 'End') {
-      e.preventDefault();
-      waehleReiter(p.reiter[p.reiter.length - 1]!.id);
-      return;
-    }
-    const richtung = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
-      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (richtung === 0) return;
+    // ↑/↓ gelten immer: Im flachen Fenster steht die Leiste senkrecht.
+    const neu = reiterZiel(e.key, p.reiter.map((r) => r.id), p.aktiv, true);
+    if (neu === null) return;
     e.preventDefault();
-    const i = p.reiter.findIndex((r) => r.id === p.aktiv);
-    const neu = p.reiter[(i + richtung + p.reiter.length) % p.reiter.length]!.id;
     waehleReiter(neu);
   };
 

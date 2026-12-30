@@ -22,30 +22,31 @@ export const SCHMAL_ABFRAGE = '(max-width: 899px), (max-height: 499px)';
 export const QUER_ABFRAGE = '(orientation: landscape)';
 
 /**
- * Gilt der Bildschirm als schmal? Ohne `window`/`matchMedia` (serverseitig,
- * ältere Testumgebungen) gilt „nicht schmal" als sicherer Rückfall.
+ * Trifft die Medienabfrage gerade zu? Ohne `window`/`matchMedia` (serverseitig,
+ * ältere Testumgebungen) gilt „nein" als sicherer Rückfall.
  */
-export function istSchmal(): boolean {
+export function passt(abfrage: string): boolean {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
-    && window.matchMedia(SCHMAL_ABFRAGE).matches;
+    && window.matchMedia(abfrage).matches;
 }
 
-/** Querformat (QUER_ABFRAGE)? Ohne `matchMedia` gilt „nein“. */
+/** Gilt der Bildschirm als schmal (SCHMAL_ABFRAGE)? */
+export function istSchmal(): boolean {
+  return passt(SCHMAL_ABFRAGE);
+}
+
+/** Querformat (QUER_ABFRAGE)? */
 export function istQuer(): boolean {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia(QUER_ABFRAGE).matches;
+  return passt(QUER_ABFRAGE);
 }
 
 /** Grober Zeiger (Finger) — Zwilling der Medienabfrage in `src/index.css` (Entwurf Phase 5 §4.2). */
 export const GROB_ABFRAGE = '(pointer: coarse)';
 
-/** Ist der Hauptzeiger grob? Ohne `matchMedia` gilt „nein". */
+/** Ist der Hauptzeiger grob? */
 export function istGrob(): boolean {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia(GROB_ABFRAGE).matches;
+  return passt(GROB_ABFRAGE);
 }
 
 /**

@@ -506,6 +506,14 @@ export function pruefeVerweise(wurzel: string, stamm: string = wurzel): string[]
   return befunde;
 }
 
+/** Nennt die Befunde aus `pruefeVerweise` und lässt den Bau dann scheitern. */
+export function meldeBefunde(zeilen: readonly string[]): void {
+  if (zeilen.length === 0) return;
+  console.error('Kaputte Verweise:');
+  for (const zeile of zeilen) console.error(`  ${zeile}`);
+  process.exitCode = 1;
+}
+
 /**
  * Sitemap für die App-Wurzel, die vier Doku-Seiten, die zwei Ereignisseiten und alle Wissensseiten samt
  * Übersichten. Die Sprachwahlseiten (`noindex`)
@@ -531,12 +539,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(join('dist/doku/making-of', 'index.html'), sprachwahlSeite(), 'utf8');
     writeFileSync(join('dist/doku/making-of', 'doku.css'), DOKU_CSS, 'utf8');
     writeFileSync(join('dist', 'sitemap.xml'), sitemap(), 'utf8');
-    const befunde = pruefeVerweise('dist/doku', 'dist');
-    if (befunde.length > 0) {
-      console.error('Kaputte Verweise:');
-      for (const zeile of befunde) console.error(`  ${zeile}`);
-      process.exitCode = 1;
-    }
+    meldeBefunde(pruefeVerweise('dist/doku', 'dist'));
   } catch (fehler) {
     console.error(fehler instanceof Error ? fehler.message : fehler);
     process.exitCode = 1;

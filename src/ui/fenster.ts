@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SCHMAL_ABFRAGE, GROB_ABFRAGE, QUER_ABFRAGE } from './info/konstanten';
+import { passt, SCHMAL_ABFRAGE, GROB_ABFRAGE, QUER_ABFRAGE } from './info/konstanten';
 
 /**
  * Fensterhelfer der Oberfläche: rem, Fensterbreite, Kompaktmodus und
@@ -31,9 +31,7 @@ export function useFensterbreite(): number | null {
 
 /** Folgt einer Medienabfrage und rendert bei jeder Änderung neu. */
 export function useMedienabfrage(abfrage: string): boolean {
-  const pruefe = (): boolean =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(abfrage).matches;
-  const [trifft, setTrifft] = useState(pruefe);
+  const [trifft, setTrifft] = useState(() => passt(abfrage));
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia(abfrage);

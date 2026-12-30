@@ -2,7 +2,8 @@ import { useStore } from '../store';
 import { t } from './i18n';
 import { Symbol } from './Symbol';
 import { useInfoKarte, startReiter } from './infokarte/zustand';
-import { grobJetzt, laeuftAlsApp } from './infokarte/geraet';
+import { laeuftAlsApp } from './infokarte/geraet';
+import { istGrob } from './info/konstanten';
 import { musikKippen, sollSpielen, useMusikStand } from './musikStand';
 import { useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
 import { wissenAdresse } from './wissen';
@@ -80,7 +81,7 @@ export function Ecke(): React.JSX.Element {
         type="button"
         aria-label={t('infokarte.knopf')}
         title={t('infokarte.knopf')}
-        onClick={() => { oeffnen(startReiter(grobJetzt(), laeuftAlsApp())); }}
+        onClick={() => { oeffnen(startReiter(istGrob(), laeuftAlsApp())); }}
         className={KNOPF}
       >
         ?

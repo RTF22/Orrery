@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { EREIGNISSE, ereignisFragment, ereignisZuKennung } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
-import { EREIGNISSE_CSS, ereignisSeite, ereignisSprachwahl, zeitText } from './ereignisse-bauen.ts';
+import { EREIGNISSE_CSS, ereignisSeite, zeitText } from './ereignisse-bauen.ts';
+import { sprachwahlSeite } from './doku-vorlage.ts';
 
 describe('ereignisSeite', () => {
   const seiteDe = ereignisSeite('de');
@@ -79,9 +80,9 @@ describe('ereignisSeite', () => {
   });
 });
 
-describe('ereignisSprachwahl', () => {
+describe('Sprachwahlseite der Ereignisse', () => {
   it('leitet nach der Browsersprache auf de/ oder en/ weiter und bleibt ohne Skript bedienbar', () => {
-    const h = ereignisSprachwahl();
+    const h = sprachwahlSeite('Orrery · Eclipses');
     expect(h).toContain("startsWith('de') ? 'de/' : 'en/'");
     expect(h).toContain('<a href="de/">');
     expect(h).toContain('<a href="en/">');

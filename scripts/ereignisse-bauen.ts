@@ -24,7 +24,8 @@ import type { Ereignis } from '../src/data/ereignisse.ts';
 import { de } from '../src/ui/i18n/de.ts';
 import { en } from '../src/ui/i18n/en.ts';
 import {
-  DOKU_CSS, OHNE_NAV_CSS, einspaltigeSeite, ereignisAdresse, maskieren, sprachwahlLinks, stylesheetKennung,
+  DOKU_CSS, OHNE_NAV_CSS, einspaltigeSeite, ereignisAdresse, maskieren, sprachwahlLinks,
+  sprachwahlSeite, stylesheetKennung,
 } from './doku-vorlage.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { wissenSeite } from './wissen-daten.ts';
@@ -157,27 +158,6 @@ ${abschnitte}
   });
 }
 
-/** Sprachwahlseite `ereignisse/index.html`: leitet per Skript nach der Browsersprache auf `de/` oder `en/` weiter. */
-export function ereignisSprachwahl(): string {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Orrery · Eclipses</title>
-<script>
-location.replace((navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase().startsWith('de') ? 'de/' : 'en/');
-</script>
-</head>
-<body>
-<p><a href="de/">Deutsch</a></p>
-<p><a href="en/">English</a></p>
-</body>
-</html>
-`;
-}
-
 /** Stylesheet: das der Making-of-Seiten, dazu die Liste; ohne Navigationsspalte ist der Inhalt zentriert. */
 export const EREIGNISSE_CSS = `${DOKU_CSS}
 ${OHNE_NAV_CSS}ul.ereignisse { list-style: none; margin: 0; padding: 0; }
@@ -195,7 +175,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       mkdirSync(join(wurzel, sprache), { recursive: true });
       writeFileSync(join(wurzel, sprache, 'index.html'), ereignisSeite(sprache), 'utf8');
     }
-    writeFileSync(join(wurzel, 'index.html'), ereignisSprachwahl(), 'utf8');
+    writeFileSync(join(wurzel, 'index.html'), sprachwahlSeite('Orrery · Eclipses'), 'utf8');
     writeFileSync(join(wurzel, 'ereignisse.css'), EREIGNISSE_CSS, 'utf8');
   } catch (fehler) {
     console.error(fehler instanceof Error ? fehler.message : fehler);

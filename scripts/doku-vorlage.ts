@@ -417,7 +417,7 @@ ${VORLESEN_SKRIPT}
 }
 
 /**
- * Sprachwahlseite `making-of/index.html` und, mit eigenem Titel, `wissen/index.html`: leitet per Skript auf `de/` oder
+ * Sprachwahlseite `making-of/index.html` und, mit eigenem Titel, `wissen/index.html` und `ereignisse/index.html`: leitet per Skript auf `de/` oder
  * `en/` weiter (Browsersprache, sonst Englisch), darunter beide Links sichtbar
  * für den Fall ohne JavaScript.
  */

@@ -5,7 +5,7 @@ import { dateToJd } from '../sim/time';
 import { lesbarerLink, einbettCode } from '../store/deeplink';
 import { t } from './i18n';
 import { cinemaAktiv, stopCinema } from './cinemaControl';
-import { grobJetzt } from './infokarte/geraet';
+import { istGrob } from './info/konstanten';
 import { useGrob } from './fenster';
 import { useSitzungMerken } from './useSitzungMerken';
 import { Schalter } from './Schalter';
@@ -23,7 +23,7 @@ const MELDUNG_MS = 2000;
 export function TeilenMenue(): React.JSX.Element {
   const replaceAll = useStore((s) => s.replaceAll);
   const eingebettet = useStore((s) => s.ui.eingebettet);
-  // Reaktiv (anders als grobJetzt() beim Klick auf „Link kopieren"): Der
+  // Reaktiv (anders als istGrob() beim Klick auf „Link kopieren"): Der
   // Knopf „Einbetten" muss verschwinden, sobald sich der Zeigertyp ändert,
   // nicht erst beim nächsten Klick.
   const grob = useGrob();
@@ -65,7 +65,7 @@ export function TeilenMenue(): React.JSX.Element {
     // Native Freigabe nur an Touchgeräten (dieselbe Abfrage wie useGrob in
     // ui/fenster.ts); am Desktop bleibt es bei der Zwischenablage, auch wenn
     // der Browser navigator.share anbietet.
-    if (grobJetzt() && typeof navigator.share === 'function') {
+    if (istGrob() && typeof navigator.share === 'function') {
       try {
         await navigator.share({ url: link, title: t('app.title') });
         return;

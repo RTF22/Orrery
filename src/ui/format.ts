@@ -13,45 +13,31 @@ function datumsfelder(l: string): Intl.DateTimeFormatOptions {
     : { day: '2-digit', month: '2-digit', year: 'numeric' };
 }
 
-/** Ein Formatierer je Locale, beim ersten Gebrauch gebaut. */
+/** Ein Formatierer je Locale und Ärajahr, beim ersten Gebrauch gebaut. */
 const datumsformate = new Map<string, Intl.DateTimeFormat>();
 
-function datumsformat(): Intl.DateTimeFormat {
-  const l = locale();
-  let f = datumsformate.get(l);
-  if (f === undefined) {
-    f = new Intl.DateTimeFormat(l, {
-      ...datumsfelder(l),
-      hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
-    });
-    datumsformate.set(l, f);
-  }
-  return f;
-}
-
 /**
- * Wie `datumsformat`, zusätzlich mit Ärajahr („v. Chr."/„BC") — ohne `era`
- * gäbe `Intl.DateTimeFormat` für Jahre vor 1 nur das Ärajahr aus, JD 0 läse
- * sich dann wie das Jahr 4714 n. Chr. statt 4714 v. Chr.
+ * Mit `mitAera` zusätzlich das Ärajahr („v. Chr."/„BC") — ohne `era` gäbe
+ * `Intl.DateTimeFormat` für Jahre vor 1 nur das Ärajahr aus, JD 0 läse sich
+ * dann wie das Jahr 4714 n. Chr. statt 4714 v. Chr.
  */
-const datumsformateVorChristus = new Map<string, Intl.DateTimeFormat>();
-
-function datumsformatVorChristus(): Intl.DateTimeFormat {
+function datumsformat(mitAera: boolean): Intl.DateTimeFormat {
   const l = locale();
-  let f = datumsformateVorChristus.get(l);
+  const schluessel = `${l}|${mitAera}`;
+  let f = datumsformate.get(schluessel);
   if (f === undefined) {
     f = new Intl.DateTimeFormat(l, {
-      ...datumsfelder(l), era: 'short',
+      ...datumsfelder(l), era: mitAera ? 'short' : undefined,
       hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
     });
-    datumsformateVorChristus.set(l, f);
+    datumsformate.set(schluessel, f);
   }
   return f;
 }
 
 export function formatJd(jd: number): string {
   const d = jdToDate(jd);
-  return (d.getUTCFullYear() < 1 ? datumsformatVorChristus() : datumsformat()).format(d);
+  return datumsformat(d.getUTCFullYear() < 1).format(d);
 }
 
 /** Nur das Datum (UTC), geschrieben wie in `formatJd`. */

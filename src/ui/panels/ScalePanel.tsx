@@ -5,6 +5,7 @@ import type { ScaleSettings } from '../../sim/scale';
 import { himmelsansicht } from '../../store/himmelsansicht';
 import { t } from '../i18n';
 import { ReglerZeile } from '../ReglerZeile';
+import { logSkala } from '../logSkala';
 import { Feineinstellung } from '../Feineinstellung';
 import { formatZahl } from '../format';
 import { ABSCHNITT_TITEL, WAHL, wahlKnopf } from '../stil';
@@ -16,15 +17,8 @@ type PresetName = typeof PRESET_NAMEN[number];
 /** Dauer des Preset-Übergangs; kurz genug zum Vergleichen, lang genug zum Folgen. */
 const UEBERGANG_MS = 700;
 
-const GROESSE_MIN = 1;
-const GROESSE_MAX = 1000;
-
 /** Der Größenregler ist logarithmisch — zwischen 1 und 1000 liegen drei Dekaden. */
-const reglerZuGroesse = (v: number): number =>
-  GROESSE_MIN * (GROESSE_MAX / GROESSE_MIN) ** v;
-const groesseZuRegler = (g: number): number =>
-  Math.log(Math.min(Math.max(g, GROESSE_MIN), GROESSE_MAX) / GROESSE_MIN)
-  / Math.log(GROESSE_MAX / GROESSE_MIN);
+const GROESSE = logSkala(1, 1000);
 
 export function ScalePanel(): React.JSX.Element {
   const scale = useStore((s) => s.scale);
@@ -95,8 +89,8 @@ export function ScalePanel(): React.JSX.Element {
               titel={t('scale.size')}
               wert={`${formatZahl(scale.sizeScale, 1)}×`}
               min={0} max={1} step={0.001}
-              value={groesseZuRegler(scale.sizeScale)}
-              onChange={(wert) => { vonHand({ sizeScale: reglerZuGroesse(wert) }); }}
+              value={GROESSE.zuRegler(scale.sizeScale)}
+              onChange={(wert) => { vonHand({ sizeScale: GROESSE.zuWert(wert) }); }}
             />
             <ReglerZeile
               titel={t('scale.distance')}

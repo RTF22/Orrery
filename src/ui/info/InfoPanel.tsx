@@ -30,6 +30,7 @@ import { kennungAus } from './kennung';
 import { infoSchliessen } from './infoWahl';
 import { useFokusWunsch } from './useFokusWunsch';
 import { useInfoSpalte } from './spalte';
+import { reiterZiel } from '../reiter';
 
 /** So lange bleibt eine Quellenkarte nach einem Verweis hervorgehoben. */
 const HERVORHEBUNG_MS = 1500;
@@ -196,22 +197,10 @@ export function InfoPanel(): React.JSX.Element | null {
   };
 
   const tabTasten = (e: KeyboardEvent<HTMLDivElement>): void => {
-    if (e.key === 'Home') {
-      e.preventDefault();
-      waehleNiveau(NIVEAUS[0]!);
-      return;
-    }
-    if (e.key === 'End') {
-      e.preventDefault();
-      waehleNiveau(NIVEAUS[NIVEAUS.length - 1]!);
-      return;
-    }
-    const i = NIVEAUS.indexOf(info.niveau);
-    const richtung = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (richtung === 0) return;
+    const neu = reiterZiel(e.key, NIVEAUS, info.niveau);
+    if (neu === null) return;
     e.preventDefault();
-    const neu = NIVEAUS[(i + richtung + NIVEAUS.length) % NIVEAUS.length];
-    if (neu !== undefined) waehleNiveau(neu);
+    waehleNiveau(neu);
   };
 
   if (!offen) return null;

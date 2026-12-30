@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { GROB_ABFRAGE } from '../info/konstanten';
-import { laeuftAlsApp, grobJetzt } from './geraet';
+import { laeuftAlsApp } from './geraet';
+import { istGrob } from '../info/konstanten';
 
 /** Ersetzt matchMedia so, dass nur die angegebenen Abfragen zutreffen. */
 function stubMatchMedia(...zutreffend: string[]): void {
@@ -42,15 +43,15 @@ describe('laeuftAlsApp', () => {
   });
 });
 
-describe('grobJetzt', () => {
+describe('istGrob', () => {
   it('folgt GROB_ABFRAGE', () => {
     stubMatchMedia(GROB_ABFRAGE);
-    expect(grobJetzt()).toBe(true);
+    expect(istGrob()).toBe(true);
     stubMatchMedia();
-    expect(grobJetzt()).toBe(false);
+    expect(istGrob()).toBe(false);
   });
 
   it('ist ohne window.matchMedia falsch', () => {
-    expect(grobJetzt()).toBe(false);
+    expect(istGrob()).toBe(false);
   });
 });

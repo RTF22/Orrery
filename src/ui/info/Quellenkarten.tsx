@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useStore } from '../../store';
 import { quellenFuer, QUELLEN_ART_REIHENFOLGE } from '../../data/quellen';
 import type { Quelle } from '../../data/quellen';
 import { t } from '../i18n';
-import { wenigerBewegung } from '../bewegung';
+import { useHinscrollen } from './useHinscrollen';
 
 interface Props {
   /** Text-Kennung wie 'objekt:earth'. */
@@ -25,11 +25,7 @@ export function Quellenkarten({ kennung, hervorgehoben }: Props): React.JSX.Elem
   const liste = useMemo(() => quellenFuer(kennung, language), [kennung, language]);
   const karten = useRef(new Map<string, HTMLAnchorElement>());
 
-  useEffect(() => {
-    if (hervorgehoben === null || !hervorgehoben.startsWith('quelle:')) return;
-    // jsdom kennt scrollIntoView nicht; im Browser ist es immer da.
-    karten.current.get(hervorgehoben.slice('quelle:'.length))?.scrollIntoView?.({ block: 'nearest', behavior: wenigerBewegung() ? 'auto' : 'smooth' });
-  }, [hervorgehoben]);
+  useHinscrollen(karten, hervorgehoben, 'quelle:');
 
   if (liste.length === 0) {
     return <p className="m-0 text-[13px] text-leise">{t('info.keineQuellen')}</p>;

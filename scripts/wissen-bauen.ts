@@ -53,7 +53,7 @@ import {
   SEITEN_STAMM, einspaltigeSeite, maskieren, sprachUmschalter, sprachwahlLinks,
   sprachwahlSeite, stylesheetKennung,
 } from './doku-vorlage.ts';
-import { pruefeVerweise } from './doku-bauen.ts';
+import { meldeBefunde, pruefeVerweise } from './doku-bauen.ts';
 import { nebelFarbe } from './doku-vorlesen.ts';
 import type { Sprache } from './doku-bauen.ts';
 import { zeitText } from './ereignisse-bauen.ts';
@@ -636,11 +636,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(join(wurzel, 'himmel-hell.svg'), himmelSvg('hell'), 'utf8');
     const befunde = ['dist/doku', 'dist/ereignisse', wurzel]
       .flatMap((bereich) => pruefeVerweise(bereich, 'dist').map((zeile) => `${bereich}: ${zeile}`));
-    if (befunde.length > 0) {
-      console.error('Kaputte Verweise:');
-      for (const zeile of befunde) console.error(`  ${zeile}`);
-      process.exitCode = 1;
-    }
+    meldeBefunde(befunde);
   } catch (fehler) {
     console.error(fehler instanceof Error ? fehler.message : fehler);
     process.exitCode = 1;

@@ -19,6 +19,7 @@ import { useWerkzeug } from './werkzeug';
 import { Datumswahl, aufJetzt } from './Datumswahl';
 import { Laufrichtung } from './Laufrichtung';
 import { Regler } from './Regler';
+import { logSkala } from './logSkala';
 import { KinoTempo } from './KinoTempo';
 import { Bodenzeile } from './Bodenzeile';
 import { Symbol } from './Symbol';
@@ -33,10 +34,7 @@ const RATE_MAX = 1000 * 365.25;
  * Der Regler arbeitet logarithmisch — sonst läge der gesamte nutzbare
  * Bereich unterhalb des ersten Prozents des Schiebewegs.
  */
-const reglerZuRate = (v: number): number => RATE_MIN * (RATE_MAX / RATE_MIN) ** v;
-const rateZuRegler = (rate: number): number =>
-  Math.log(Math.min(Math.max(Math.abs(rate), RATE_MIN), RATE_MAX) / RATE_MIN)
-  / Math.log(RATE_MAX / RATE_MIN);
+const RATE = logSkala(RATE_MIN, RATE_MAX);
 
 /** So viel Breite in px braucht die Leiste mit allen Bedienelementen. */
 const VOLLE_BREITE_PX = 690;
@@ -95,9 +93,9 @@ function Tempo(): React.JSX.Element {
         min={0}
         max={1}
         step={0.001}
-        value={rateZuRegler(rate)}
+        value={RATE.zuRegler(Math.abs(rate))}
         onChange={(wert) => {
-          const betrag = reglerZuRate(wert);
+          const betrag = RATE.zuWert(wert);
           useStore.getState().setTime({ rateDaysPerSec: rate < 0 ? -betrag : betrag });
         }}
       />

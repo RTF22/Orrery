@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { adsAdresse, arxivAdresse, autorenzeile, doiAdresse, istPreprint, jahrMitSuffix } from '../../data/literatur';
 import type { Publikation } from '../../data/literatur';
 import { t } from '../i18n';
-import { wenigerBewegung } from '../bewegung';
+import { useHinscrollen } from './useHinscrollen';
 
 interface Props {
   /** Die im Text zitierten Arbeiten, schon sortiert (zitate.ts). */
@@ -22,11 +22,7 @@ const LINK = 'text-sonne underline decoration-sonne/50 underline-offset-2 hover:
 export function Literaturkarten({ arbeiten, hervorgehoben }: Props): React.JSX.Element | null {
   const karten = useRef(new Map<string, HTMLElement>());
 
-  useEffect(() => {
-    if (hervorgehoben === null || !hervorgehoben.startsWith(PRAEFIX)) return;
-    // jsdom kennt scrollIntoView nicht; im Browser ist es immer da.
-    karten.current.get(hervorgehoben.slice(PRAEFIX.length))?.scrollIntoView?.({ block: 'nearest', behavior: wenigerBewegung() ? 'auto' : 'smooth' });
-  }, [hervorgehoben]);
+  useHinscrollen(karten, hervorgehoben, PRAEFIX);
 
   if (arbeiten.length === 0) return null;
 
