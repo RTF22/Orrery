@@ -670,3 +670,31 @@ describe('fragmentAuswerten: Start mit der übergebenen Zeit', () => {
     expect(z.time.jd).toBe(J2000);
   });
 });
+
+describe('fragmentAuswerten: Grenzfälle von Werten und Datum', () => {
+  const UNGUELTIG = { patch: null, szeneId: null, ereignisId: null };
+
+  it('ein sehr langer Wert aus Satzzeichen kostet keine Wartezeit', () => {
+    expect(fragmentAuswerten('#body=' + '!'.repeat(200_000) + 'a')).toEqual(UNGUELTIG);
+  }, 2000);
+
+  it.each(['saturn).', 'saturn“', 'saturn%20'])('body=%s ergibt Saturn', (wert) => {
+    const kamera = fragmentAuswerten(`#body=${wert}`)?.patch?.camera as { targetId: string };
+    expect(kamera.targetId).toBe('saturn');
+  });
+
+  it.each(['2026-02-30', '2026-01-01T24:00Z', '0000-05-05'])('date=%s ist ungültig', (wert) => {
+    expect(fragmentAuswerten(`#date=${wert}`)).toEqual(UNGUELTIG);
+  });
+
+  it('date=0050-06-15 liegt im Jahr 50, nicht 1950', () => {
+    const zeit = fragmentAuswerten('#date=0050-06-15')?.patch?.time as { jd: number };
+    expect(jdToDate(zeit.jd).getUTCFullYear()).toBe(50);
+  });
+
+  it('der Link auf 12:00:58,9 nennt T12:00Z', () => {
+    const state = structuredClone(DEFAULT_STATE);
+    state.time.jd = jdVon(2024, 2, 1, 12, 0, 58, 900);
+    expect(fragmentTeil(lesbarerLink(state, ORT))).toContain('#date=2024-03-01T12:00Z&');
+  });
+});

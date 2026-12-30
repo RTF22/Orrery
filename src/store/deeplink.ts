@@ -37,7 +37,9 @@ export interface FragmentErgebnis {
  * Feldprüfung durch. Bei doppeltem Schlüssel zählt der erste Eintrag, ein
  * Paar ohne „=" gilt als Schlüssel mit leerem Wert. Was beim Kopieren aus
  * einem Text an den Wert geraten ist (Leerzeichen, Satz- und
- * Anführungszeichen am Ende), fällt weg; kein gültiger Wert endet so.
+ * Anführungszeichen am Ende), fällt weg; kein gültiger Wert endet so. Der
+ * Rückblick im Ausdruck lässt die Suche nur am Anfang eines solchen Restes
+ * beginnen, sonst wüchse die Laufzeit mit dem Quadrat der Länge.
  */
 function paare(inhalt: string): Map<string, string> {
   const ergebnis = new Map<string, string>();
@@ -55,85 +57,41 @@ function paare(inhalt: string): Map<string, string> {
       }
     };
     const schluessel = dekodieren(rohSchluessel);
-    if (!ergebnis.has(schluessel)) ergebnis.set(schluessel, dekodieren(rohWert).trim().replace(/[^\w-]+$/, ''));
+    if (!ergebnis.has(schluessel)) ergebnis.set(schluessel, dekodieren(rohWert).trim().replace(/(?<![^\w-])[^\w-]+$/, ''));
   }
   return ergebnis;
 }
 
-const DATUM_NUR_TAG = /^(\d{4})-(\d{2})-(\d{2})$/;
-const DATUM_MIT_ZEIT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})Z$/;
+const DATUM = /^\d{4}-\d\d-\d\d(T\d\d:\d\dZ)?$/;
 
 /**
  * Julianisches Datum aus `date`, oder `null` bei ungültiger Schreibweise,
  * unmöglichem Kalenderdatum oder einem Zeitpunkt außerhalb des Zeitbereichs.
  * Ohne Uhrzeit gilt 12:00 UTC.
  *
- * `Date.UTC` bildet ein einstelliges bis zweistelliges Jahr (0–99) auf
- * 1900–1999 ab (Sprachregel, kein Fehler in der Engine) — für ein Datum wie
- * „0050-06-15" käme so das Jahr 1950 heraus. Die Funktion setzt das Jahr
- * deshalb über `setUTCFullYear`, das diese Abbildung nicht kennt.
- *
- * Ein unmögliches Datum wie „2026-02-30" schriebe JavaScript sonst still auf
- * den 2. März um; das Zurücklesen der gesetzten Felder deckt jede solche
- * Verschiebung auf (Monat, Tag, Stunde oder Minute außerhalb ihres Bereichs
- * wandert in den nächsten bzw. vorigen Kalenderteil und stimmt danach mit der
- * Eingabe nicht mehr überein).
+ * Ein unmögliches Datum wie „2026-02-30" oder „24:00" schriebe JavaScript
+ * sonst still auf den nächsten Kalenderteil um; der Vergleich des
+ * zurückgeschriebenen Datums mit der Eingabe deckt jede solche Verschiebung auf.
  */
 function datumZuJd(wert: string): number | null {
-  const nurTag = DATUM_NUR_TAG.exec(wert);
-  const mitZeit = nurTag === null ? DATUM_MIT_ZEIT.exec(wert) : null;
-  const treffer = nurTag ?? mitZeit;
+  const treffer = DATUM.exec(wert);
   if (treffer === null) return null;
-
-  const jahr = Number(treffer[1]);
-  const monat = Number(treffer[2]);
-  const tag = Number(treffer[3]);
-  const stunde = nurTag !== null ? 12 : Number(treffer[4]);
-  const minute = nurTag !== null ? 0 : Number(treffer[5]);
-
-  const probe = new Date(0);
-  probe.setUTCFullYear(jahr, monat - 1, tag);
-  probe.setUTCHours(stunde, minute, 0, 0);
-  if (probe.getUTCFullYear() !== jahr || probe.getUTCMonth() !== monat - 1
-      || probe.getUTCDate() !== tag || probe.getUTCHours() !== stunde
-      || probe.getUTCMinutes() !== minute) {
-    return null;
-  }
-
+  const voll = treffer[1] === undefined ? `${wert}T12:00Z` : wert;
+  const probe = new Date(voll);
+  if (Number.isNaN(probe.getTime())) return null;
   const jd = dateToJd(probe);
+  if (formatDatum(jd) !== voll) return null;
   return imZeitbereich(jd) === jd ? jd : null;
 }
 
-function zweistellig(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
 /**
- * Millisekunden des Anfangs der Minute, in der `jd` liegt — Sekunden und
+ * Gegenstück zu `datumZuJd`: `date`-Wert für den Knopf. Sekunden und
  * Millisekunden werden **abgeschnitten, nicht gerundet** (58,9 s bleiben in
- * ihrer Minute, 12:01:00 genau gehört schon zur nächsten). `formatDatum` und
- * der Minutenvergleich in `fragmentAuswerten` nutzen diese eine Funktion, damit
- * Schreiben und Vergleichen nie auseinanderlaufen können. Die Jahreszahl geht
- * über `setUTCFullYear` (nicht `Date.UTC`) ein, damit ein ein- bis
- * zweistelliges Jahr nicht auf 1900–1999 abgebildet wird (siehe `datumZuJd`).
+ * ihrer Minute). Auch der Minutenvergleich in `fragmentAuswerten` läuft über
+ * diese Funktion, damit Schreiben und Vergleichen nie auseinanderlaufen.
  */
-function minutenAnfangMs(jd: number): number {
-  const d = jdToDate(jd);
-  const anfang = new Date(0);
-  anfang.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-  anfang.setUTCHours(d.getUTCHours(), d.getUTCMinutes(), 0, 0);
-  return anfang.getTime();
-}
-
-/** Gegenstück zu `datumZuJd`: `date`-Wert für den Knopf, auf die Minute abgeschnitten. */
 function formatDatum(jd: number): string {
-  const d = new Date(minutenAnfangMs(jd));
-  return `${String(d.getUTCFullYear()).padStart(4, '0')}-${zweistellig(d.getUTCMonth() + 1)}`
-    + `-${zweistellig(d.getUTCDate())}T${zweistellig(d.getUTCHours())}:${zweistellig(d.getUTCMinutes())}Z`;
-}
-
-function gleicheMinute(jdA: number, jdB: number): boolean {
-  return minutenAnfangMs(jdA) === minutenAnfangMs(jdB);
+  return `${jdToDate(jd).toISOString().slice(0, 16)}Z`;
 }
 
 /** Wirksame Maßstabseinstellung: `p` überschreibt einzelne Felder des Standards. */
@@ -163,10 +121,15 @@ function koerperPatch(koerper: Body, massstab: ScaleSettings, jd: number, winkel
   };
 }
 
+/** Zeitpunkt eines Patches, oder `null`, wenn er keinen führt. */
+function jdAus(patch: Plain): number | null {
+  const zeit = patch.time;
+  return istPlain(zeit) && typeof zeit.jd === 'number' ? zeit.jd : null;
+}
+
 /** Zeitpunkt, der nach dem Einlesen gilt: aus dem Patch, sonst der Standard. */
 function wirksamesJd(patch: Plain): number {
-  const zeit = patch.time;
-  return istPlain(zeit) && typeof zeit.jd === 'number' ? zeit.jd : DEFAULT_STATE.time.jd;
+  return jdAus(patch) ?? DEFAULT_STATE.time.jd;
 }
 
 /**
@@ -230,6 +193,7 @@ function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgeb
   const patchGrundlage = pWert === undefined ? null : decodePatch(pWert);
   if (patchGrundlage !== null) gueltig = true;
   const grundlage = patchGrundlage ?? {};
+  const kamera: Plain = istPlain(grundlage.camera) ? grundlage.camera : {};
 
   const szeneWert = eintraege.get('scene');
   const szeneId = szeneWert !== undefined && SCENES.some((s) => s.id === szeneWert) ? szeneWert : null;
@@ -263,9 +227,8 @@ function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgeb
       // der Grundlage, bleibt p maßgeblich — auch für „paused" —, sonst
       // schnitte das abgeschnittene date die Sekunden aus dem gerade erst
       // geteilten, eigenen Link heraus.
-      const grundZeit = grundlage.time;
-      const basisJd = istPlain(grundZeit) && typeof grundZeit.jd === 'number' ? grundZeit.jd : null;
-      if (basisJd === null || !gleicheMinute(basisJd, jd)) {
+      const basisJd = jdAus(grundlage);
+      if (basisJd === null || formatDatum(basisJd) !== formatDatum(jd)) {
         overlay = mergePatch(overlay, { time: { jd, paused: true } });
       }
     }
@@ -284,13 +247,9 @@ function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgeb
       // (dieselbe Überlegung wie bei date). Ohne einen Körper in der
       // Grundlage (kein p, oder p ohne eigenes Ziel) gilt weiter die
       // Fokus-Regel: Kamera frisch auf den Körper ausrichten.
-      const grundKamera = grundlage.camera;
-      const basisZiel = istPlain(grundKamera) && typeof grundKamera.targetId === 'string'
-        ? grundKamera.targetId : null;
-      if (basisZiel !== koerper.id) {
+      if (kamera.targetId !== koerper.id) {
         const jdWirksam = wirksamesJd(mergePatch(grundlage, overlay));
-        const winkelVorhanden = istPlain(grundKamera)
-          && (grundKamera.azimuth !== undefined || grundKamera.elevation !== undefined);
+        const winkelVorhanden = kamera.azimuth !== undefined || kamera.elevation !== undefined;
         overlay = mergePatch(overlay, himmel
           ? himmelsKoerperPatch(koerper, jdWirksam)
           : koerperPatch(koerper, wirksamerMassstab(grundlage), jdWirksam, winkelVorhanden));
@@ -298,8 +257,7 @@ function fragmentLesen(hash: string, jetztJd: number | undefined): FragmentErgeb
     } else if (himmel) {
       // Weder body noch Blick in p: der Blick zeigt wie beim Knopf zur
       // Gegensonne (Richtung Sonne → Erde) des wirksamen Zeitpunkts.
-      const grundKamera = grundlage.camera;
-      if (!istPlain(grundKamera) || grundKamera.geo === undefined) {
+      if (kamera.geo === undefined) {
         const jdWirksam = wirksamesJd(mergePatch(grundlage, overlay));
         overlay = mergePatch(overlay, {
           camera: { geo: richtungZuWinkeln(positionAt('earth', bodyIndex, jdWirksam)) },
