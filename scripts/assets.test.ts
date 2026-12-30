@@ -34,7 +34,7 @@ describe.each(DATEIEN)('%s', (datei) => {
   });
 
   it('nennt den Basis-Transcoder mit seiner Lizenz', () => {
-    expect(assets).toContain('public/basis/basis_transcoder.wasm');
+    expect(assets).toContain('assets/basis_transcoder-*.wasm');
     expect(assets).toContain('Apache License 2.0');
   });
 
@@ -104,7 +104,6 @@ describe('public/', () => {
     // wissen/bilder/ gehört zu den Wissensseiten (scripts/wissen-bilder.ts).
     const erlaubt = new Set([
       '.htaccess',
-      'basis',
       'textures',
       'musik',
       'symbole',

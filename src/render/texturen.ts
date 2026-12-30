@@ -23,9 +23,9 @@ export interface TexturLader {
  * gespiegelt, weil KTX2 kein flipY kennt (scripts/textur-stufe.py).
  */
 export function erzeugeKtx2Lader(renderer: THREE.WebGLRenderer): TexturLader {
-  const lader = new KTX2Loader()
-    .setTranscoderPath(`${import.meta.env.BASE_URL}basis/`)
-    .detectSupport(renderer);
+  // Ohne eigenen Pfad nimmt der Loader den Transcoder aus three.js; der Bau legt
+  // ihn mit Hash im Namen unter assets/ ab.
+  const lader = new KTX2Loader().detectSupport(renderer);
   return {
     async lade(pfad, linear = false) {
       const textur = await lader.loadAsync(pfad);

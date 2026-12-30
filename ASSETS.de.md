@@ -414,12 +414,12 @@ im linearen Farbraum (`R8G8B8_UNORM`), mit Mipmaps.
 ## Basis-Transcoder
 
 Der KTX2-Lader (`three/examples/jsm/loaders/KTX2Loader.js`) braucht zur
-Laufzeit einen WebAssembly-Transcoder von Basis Universal. Die beiden Dateien
-`public/basis/basis_transcoder.js` und `public/basis/basis_transcoder.wasm`
-sind unverändert aus three.js 0.186 kopiert
-(`node_modules/three/examples/jsm/libs/basis/`); ein Test
-(`src/render/basis.test.ts`) vergleicht beide Dateien Byte für Byte mit der
-mitgelieferten Fassung, damit ein three-Update sie nicht still veralten lässt.
+Laufzeit einen WebAssembly-Transcoder von Basis Universal. Der Build übernimmt
+beide Dateien unverändert aus three.js 0.186
+(`node_modules/three/examples/jsm/libs/basis/`) und liefert sie als
+`assets/basis_transcoder-*.js` und `assets/basis_transcoder-*.wasm` aus (der
+Stern steht für den Inhalts-Hash); sie passen damit immer zum installierten
+Lader.
 
 Die README im three-Ordner nennt keine Lizenz für den Transcoder. Laut der
 Datei `LICENSE` des Ursprungsrepositorys

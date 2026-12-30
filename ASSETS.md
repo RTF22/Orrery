@@ -410,13 +410,12 @@ as UASTC with Zstandard post-compression, in linear colour space
 ## Basis transcoder
 
 The KTX2 loader (`three/examples/jsm/loaders/KTX2Loader.js`) needs a
-WebAssembly transcoder from Basis Universal at runtime. The two files
-`public/basis/basis_transcoder.js` and `public/basis/basis_transcoder.wasm`
-are copied unchanged from three.js 0.186
-(`node_modules/three/examples/jsm/libs/basis/`); a test
-(`src/render/basis.test.ts`) compares both files byte for byte with the
-bundled version, so that a three.js update cannot silently let them go
-stale.
+WebAssembly transcoder from Basis Universal at runtime. The build takes both
+files unchanged from three.js 0.186
+(`node_modules/three/examples/jsm/libs/basis/`) and ships them as
+`assets/basis_transcoder-*.js` and `assets/basis_transcoder-*.wasm` (the
+asterisk stands for the content hash), so they always match the installed
+loader.
 
 The README in the three.js folder names no licence for the transcoder.
 According to the `LICENSE` file of the original repository

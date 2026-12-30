@@ -3,10 +3,8 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    // public/basis/ enthält den unveränderten Basis-Transcoder aus three.js
-    // (Kopie, siehe render/basis.test.ts) — fremder Code, nicht unserer Regeln.
     // .superpowers/ ist lokales Arbeitsmaterial außerhalb des Repositorys.
-    ignores: ['dist/**', 'coverage/**', '.cache/**', 'public/basis/**', '.superpowers/**'],
+    ignores: ['dist/**', 'coverage/**', '.cache/**', '.superpowers/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

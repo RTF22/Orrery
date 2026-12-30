@@ -9,8 +9,8 @@
  * Welche Pakete: die Laufzeitabhängigkeiten aus `package.json` samt deren eigenen
  * Abhängigkeiten (react-dom bringt scheduler mit), dazu Tailwind, dessen Präflight
  * und Hilfsklassen im CSS landen, obwohl es nur Entwicklungsabhängigkeit ist.
- * Dazu kommt der Basis-Transcoder (`public/basis/`), den three.js als fertige
- * Datei mitbringt; seine Texte liegen unter `scripts/lizenzen/`: LICENSE und
+ * Dazu kommt der Basis-Transcoder (`assets/basis_transcoder-*`), den three.js als
+ * fertige Datei mitbringt; seine Texte liegen unter `scripts/lizenzen/`: LICENSE und
  * NOTICE unverändert, von der BSD-Datei nur der Zstandard-Teil (tinyexr gehört zum
  * Encoder), alle aus github.com/BinomialLLC/basis_universal, Stand 99f52d6
  * (27.09.2026). Dass der Transcoder Zstandard enthält, zeigen die UASTC-Stufen:
@@ -97,7 +97,7 @@ export function lizenzenText(pakete: readonly Paket[], stamm = 'scripts/lizenzen
   const teile = pakete.map((p) => abschnitt(`${p.name} ${p.version} (${p.lizenz})`, p.text));
   teile.push(
     abschnitt(
-      'Basis Universal Transcoder (Apache-2.0) – basis/basis_transcoder.js, basis/basis_transcoder.wasm\n' +
+      'Basis Universal Transcoder (Apache-2.0) – assets/basis_transcoder-*.js, assets/basis_transcoder-*.wasm\n' +
         'unverändert aus three.js übernommen / taken unchanged from three.js',
       `${lesen('basis-universal-NOTICE.txt')}\n\n${lesen('basis-universal-LICENSE.txt')}`,
     ),
