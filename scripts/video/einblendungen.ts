@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { bodyIndex } from '../../src/data/index';
 import { scaledPositionAt, scaledRadius } from '../../src/sim/scale';
 import { erdAchsenEkliptik } from '../../src/sim/erde';
-import { rotationAt } from '../../src/sim/orbit';
+import { positionAt, rotationAt } from '../../src/sim/orbit';
 import type { Vec3 } from '../../src/sim/types';
 import { t } from '../../src/ui/i18n';
 import { worldToRender } from '../../src/render/units';
@@ -198,19 +198,34 @@ function zeichneName(ctx: CanvasRenderingContext2D, id: string, x: number, y: nu
 /** Farbe (RGB) und Radius des Scheins um die beiden Lichtpunkte. */
 const SCHEIN: Record<string, readonly [string, number]> = { jupiter: ['255, 236, 200', 18], mars: ['255, 140, 90', 15] };
 
+/** Deckkraft von Schein und Name: voll bis 9 px Scheibenradius, bei 19 px ist die echte Scheibe so groß wie der Schein. */
+export function scheinDeckung(scheibenRadiusPx: number): number {
+  return Math.min(1, Math.max(0, (19 - scheibenRadiusPx) / 10));
+}
+
+/** Radius der Planetenscheibe im Bild, in CSS-Pixeln. */
+function scheibenRadiusPx(id: string, jd: number, fovGrad: number): number {
+  const p = positionAt(id, bodyIndex, jd);
+  const e = positionAt('earth', bodyIndex, jd);
+  const winkel = Math.asin(bodyIndex[id]!.physical.radiusKm / Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z));
+  return (Math.tan(winkel) / Math.tan((fovGrad * Math.PI) / 360)) * (window.innerHeight / 2);
+}
+
 /**
- * Jupiter und Mars am weiten Himmel: Name und ein heller Schein, denn die Lichtpunkte der App gehen auf dem
- * Handy unter. Zum engen Bild hin (8° bis 3°) blendet beides aus.
+ * Jupiter und Mars am Himmel: Name und ein heller Schein, denn die Lichtpunkte der App gehen auf dem Handy
+ * unter. Beim Zoom bleiben beide, bis die echte Scheibe so groß wie der Schein ist, und gehen in sie über.
  */
 function zeichnePlanetennamen(ctx: CanvasRenderingContext2D): void {
-  const deckung = Math.min(1, (useStore.getState().camera.geo.fovDeg - 3) / 5);
-  if (deckung <= 0) return;
+  const jd = letztePose()?.jd;
+  if (jd === undefined) return;
+  const { fovDeg } = useStore.getState().camera.geo;
   ctx.save();
-  ctx.globalAlpha = deckung;
   ctx.textAlign = 'center';
   for (const [id, [farbe, radius]] of Object.entries(SCHEIN)) {
     const p = bildschirmPunkt(id);
-    if (!p) continue;
+    const deckung = scheinDeckung(scheibenRadiusPx(id, jd, fovDeg));
+    if (!p || deckung <= 0) continue;
+    ctx.globalAlpha = deckung;
     const schein = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
     schein.addColorStop(0, 'rgba(255, 255, 255, 1)');
     schein.addColorStop(0.3, `rgba(${farbe}, 0.95)`);

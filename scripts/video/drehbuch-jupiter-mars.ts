@@ -87,8 +87,9 @@ export const JUPITER_MARS: Drehbuch = {
         en: 'In February twenty twenty-seven, Jupiter and Mars are at opposition.',
       },
       bildtexte: [
-        { ...titel(0, 5, 'Februar 2027', 'February 2027'), y: 0.475 },
-        { ...zeile(0, 5, 'Jupiter und Mars am größten', 'Jupiter and Mars at their biggest'), y: 0.53 },
+        { ...titel(0, 5, 'Februar 2027', 'February 2027'), y: 0.473 },
+        // So groß, wie die englische Zeile mit Rand in die Breite passt.
+        { ...zeile(0, 5, 'Jupiter und Mars am größten', 'Jupiter and Mars at their biggest'), groesse: 1.27, y: 0.527 },
       ],
       quellen: [],
     },
