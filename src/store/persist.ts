@@ -3,7 +3,7 @@ import { J2000, imZeitbereich } from '../sim/time';
 import { DEFAULT_STATE } from './index';
 import { istPlain, pruefeZustand } from './pruefer';
 import type { Plain } from './pruefer';
-import { fromShareable, mergePatch, toShareable } from './serialize';
+import { fromShareable, toShareable } from './serialize';
 import { SYSTEM_THEMA } from '../data/themen';
 
 /**
@@ -231,36 +231,6 @@ export function ansichtErstellen(name: string, state: AppState): Ansicht {
   return { name, state: patchFuer(state, 'ansicht') };
 }
 
-function holePfad(obj: Plain, pfad: readonly string[]): unknown {
-  let aktuell: unknown = obj;
-  for (const teil of pfad) {
-    if (!istPlain(aktuell) || !Object.hasOwn(aktuell, teil)) return undefined;
-    aktuell = aktuell[teil];
-  }
-  return aktuell;
-}
-
-function setzePfad(obj: Plain, pfad: readonly string[], wert: unknown): void {
-  const [kopf, ...rest] = pfad;
-  if (kopf === undefined) return;
-  if (rest.length === 0) { obj[kopf] = wert; return; }
-  const kind = obj[kopf];
-  const ziel = istPlain(kind) ? kind : {};
-  obj[kopf] = ziel;
-  setzePfad(ziel, rest, wert);
-}
-
-/** Gegenstück zu ohnePfad: Nur die genannten Pfade bleiben. */
-function nurPfade(patch: Plain, pfade: readonly string[]): Plain {
-  const out: Plain = {};
-  for (const pfad of pfade) {
-    const teile = pfad.split('.');
-    const wert = holePfad(patch, teile);
-    if (wert !== undefined) setzePfad(out, teile, wert);
-  }
-  return out;
-}
-
 /**
  * Ansicht laden: Die Einstellungen (Maßstab, Darstellung, Kamera,
  * Sichtbarkeit, Zeitrate) kommen vollständig aus der Ansicht — was sie
@@ -269,11 +239,19 @@ function nurPfade(patch: Plain, pfade: readonly string[]): Plain {
  * Qualität, Oberfläche. Ein Patch kennt keinen Unterschied zwischen
  * „Standardwert" und „nicht enthalten"; würde man die Ansicht nur über den
  * aktuellen Zustand legen, hielte eine Ansicht mit Bahnlinien (Standard)
- * ausgeschaltete Bahnlinien nicht wieder an — siehe Ruling im Plan.
+ * ausgeschaltete Bahnlinien nicht wieder an — siehe Ruling im Plan. Die
+ * übernommenen Zweige sind der Zwilling von GESTRICHEN.ansicht.
  */
 export function ansichtAnwenden(aktuell: AppState, ansicht: Ansicht): AppState {
-  const bleibt = nurPfade(toShareable(aktuell), GESTRICHEN.ansicht);
-  const neu = fromShareable(mergePatch(bleibt, ansicht.state));
+  const neu = fromShareable(ansicht.state);
+  // Über toShareable, damit nichts Flüchtiges mitkommt.
+  const bleibt = fromShareable(toShareable(aktuell));
+  neu.time.jd = bleibt.time.jd;
+  neu.time.paused = bleibt.time.paused;
+  neu.cinema = bleibt.cinema;
+  neu.quality = bleibt.quality;
+  neu.ui = bleibt.ui;
+  neu.ton = bleibt.ton;
   // Der Kameramodus „Kino" aus einer gespeicherten Ansicht wird als „frei"
   // übernommen (Entscheidung Jens 3, 25.09.2026): store/ kennt cinemaControl
   // aus ui/ nicht (Schichtentest), ein aktives Kino beendet der Aufrufer

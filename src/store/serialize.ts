@@ -48,8 +48,8 @@ function diff(ist: Plain, soll: Plain, pfad = ''): Plain {
 
 /**
  * Rekursives Übereinanderlegen zweier Patches; das Gegenstück zu diff.
- * Exportiert, weil ansichtAnwenden in persist.ts eine Ansicht über den
- * aktuellen Zustand legt, bevor fromShareable daraus den Zustand baut.
+ * Exportiert, weil deeplink.ts Grundlage und Parameter eines Links
+ * übereinanderlegt.
  */
 export function mergePatch(basis: Plain, patch: Plain): Plain {
   const out: Plain = { ...basis };

@@ -240,6 +240,53 @@ describe('Ansichten: erstellen und anwenden', () => {
     expect(s.ui).toEqual(aktuell.ui);
   });
 
+  /** Weicht auch in allem ab, was eine Ansicht nicht mitnimmt. */
+  const imBetrieb = (): AppState => {
+    const s = abgewandelt();
+    s.cinema.running = true;
+    s.ton = { modus: 'kino', lautstaerke: 0.3, stumm: true, nurEigene: true };
+    s.ui.demoBeiRuhe = false;
+    s.ui.info = { niveau: 'hochschule', breiteRem: 40, teilung: 0.3, thema: 'modell' };
+    return s;
+  };
+
+  it('ansichtAnwenden behält genau Zeitpunkt, Pause, Kino, Qualität, Oberfläche und Ton, alles andere steht auf dem Standard', () => {
+    const aktuell = imBetrieb();
+    const erwartet = structuredClone(DEFAULT_STATE);
+    erwartet.scale.sizeScale = 7;
+    erwartet.time.jd = aktuell.time.jd;
+    erwartet.time.paused = aktuell.time.paused;
+    erwartet.cinema = aktuell.cinema;
+    erwartet.quality = aktuell.quality;
+    erwartet.ui = aktuell.ui;
+    erwartet.ton = aktuell.ton;
+    expect(ansichtAnwenden(aktuell, { name: 'Groß', state: { scale: { sizeScale: 7 } } })).toEqual(erwartet);
+  });
+
+  it('ansichtAnwenden nimmt aus der Ereignisansicht weder Tempo noch Abstand mit', () => {
+    const aktuell = imBetrieb();
+    aktuell.ui.zentrallinie = true;
+    aktuell.ui.ereignis = { kennung: 'sofi-2027-08-02', stopJd: 2461000.5, ansicht: 'all', blick: null, tempoDavor: 3 };
+    aktuell.time.rateDaysPerSec = 0.001;
+    aktuell.camera.distance = 12345;
+    const ohne = ansichtAnwenden(aktuell, { name: 'Leer', state: {} });
+    expect(ohne.ui.ereignis).toBeNull();
+    expect(ohne.ui.zentrallinie).toBe(false);
+    expect(ohne.time.rateDaysPerSec).toBe(DEFAULT_STATE.time.rateDaysPerSec);
+    expect(ohne.camera).toEqual(DEFAULT_STATE.camera);
+    const mit = ansichtAnwenden(aktuell, {
+      name: 'Eigene', state: { time: { rateDaysPerSec: -5 }, camera: { distance: 4e6 } },
+    });
+    expect(mit.time.rateDaysPerSec).toBe(-5);
+    expect(mit.camera.distance).toBe(4e6);
+  });
+
+  it('patchFuer für eine Ansicht nennt weder Zeitpunkt, Pause, Kino, Qualität, Oberfläche noch Ton', () => {
+    const p = patchFuer(imBetrieb(), 'ansicht');
+    for (const zweig of ['cinema', 'quality', 'ui', 'ton']) expect(p).not.toHaveProperty(zweig);
+    expect(p.time).toEqual({ rateDaysPerSec: -30 });
+  });
+
   it('ansichtAnwenden beendet die Ereignisansicht und schaltet ui.zentrallinie aus', () => {
     const aktuell = abgewandelt();
     aktuell.ui.zentrallinie = true;
