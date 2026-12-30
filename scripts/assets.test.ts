@@ -165,6 +165,17 @@ describe('Web-App', () => {
 describe('public/.htaccess', () => {
   const regeln = readFileSync('public/.htaccess', 'utf8');
 
+  it('lässt nur Bündel mit Kennung im Namen unbegrenzt zwischenspeichern, auch den Transcoder', () => {
+    const muster = /<FilesMatch "([^"]+)">\s*Header set Cache-Control "[^"]*immutable"/.exec(regeln)?.[1];
+    const unbegrenzt = new RegExp(muster!);
+    for (const name of ['index-CLpYykRg.js', 'index-BuD54UGW.css', 'basis_transcoder-VXdx5NbI.wasm']) {
+      expect(unbegrenzt.test(name), name).toBe(true);
+    }
+    for (const name of ['index.html', 'basis_transcoder.wasm', 'wissen.css']) {
+      expect(unbegrenzt.test(name), name).toBe(false);
+    }
+  });
+
   it('leitet nur orrery3d.de auf die kanonische Adresse um', () => {
     // jensfricke.com/Orrery/ leitet die .htaccess der FTP-Wurzel um (Homepage-Projekt), nicht diese Datei.
     expect(regeln).toMatch(/RewriteCond %\{HTTP_HOST\} \^\(www\\.\)\?orrery3d\\.de\$ \[NC\]/);

@@ -4,7 +4,7 @@
 
 Plan `docs/superpowers/plans/2026-12-30-vereinfachung-haertung.md`. Der Code wird kürzer und robuster; funktional ändert sich
 nur, dass eine nicht gespeicherte Änderung an den Ansichten gemeldet wird. Basis `35d80e2` (= `master`), Branch
-`vereinfachung`; nicht gemergt, nicht gepusht, nicht hochgeladen. Der Plan selbst liegt in `1b61d74` und `cc38016`.
+`vereinfachung`; noch nicht hochgeladen. Der Plan selbst liegt in `1b61d74` und `cc38016`.
 
 - Task 1 (ohne Commit): Referenzwerte und Referenzbilder vom Stand vor dem Umbau aufgenommen.
 - Task 2 (`00be88a`): Pakete angehoben, 19 Sicherheitsmeldungen der Entwicklungswerkzeuge behoben.
@@ -26,6 +26,7 @@ nur, dass eine nicht gespeicherte Änderung an den Ansichten gemeldet wird. Basi
 - Task 18 (`cf8d01d`): Meldung, wenn der Browser Ansichten nicht speichern kann.
 - Nachlese aus den Prüfungen (`b1531b3`): Kommentare, Belege und kleine Kürzungen.
 - Nachlese der Schlussprüfung (`517f25a`): Vektoren direkt aus dem Rechenkern importiert, Kürzeltabelle eindeutig benannt.
+- Nach der Abnahme: Der Browser speichert die `.wasm`-Datei des Transcoders lange zwischen (`public/.htaccess`).
 
 ## 2. Prüfläufe (30.12.2026, Stand `517f25a`)
 
@@ -33,7 +34,7 @@ nur, dass eine nicht gespeicherte Änderung an den Ansichten gemeldet wird. Basi
 |---|---|
 | Lint samt Typprüfung der Skripte, `tsc -b` | ohne Befund |
 | Tests `src` | 6 819 bestanden (vorher 6 773) |
-| Tests `scripts` | 1 967 bestanden (vorher 1 958) |
+| Tests `scripts` | 1 967 bestanden (vorher 1 958), mit der Cache-Regel 1 968 |
 | Build | erfolgreich; Hauptchunk 1 716,85 kB (vorher 1 728,15 kB) |
 
 ## 3. Messungen
@@ -76,8 +77,8 @@ Rechenzeit eines Aufrufs: bester Ort 5,9–6,2 → 5,1–5,2 ms, nächste Mondfi
 
 ## 4. Datenschutz und Homepage-Projekt
 
-Gleicher Browser-Speicher, keine neuen Anfragen, keine neuen Browserfunktionen, `.htaccess` und Einbettung unverändert: keine
-Auswirkung.
+Gleicher Browser-Speicher, keine neuen Anfragen, keine neuen Browserfunktionen, Einbettung unverändert. Die `.htaccess` ändert nur
+die Cache-Dauer einer Datei von orrery3d.de; Umleitung und Sicherheits-Header bleiben. Keine Auswirkung.
 
 ## 5. Handprüfung
 
@@ -123,11 +124,16 @@ Auswirkung.
 - „Änderung nicht gespeichert“: Wird das Menü während einer Löschfrist geschlossen und das Schreiben scheitert, ist die Meldung
   nicht mehr zu sehen. Laden, Exportieren und Löschen leeren die Statuszeile wie bisher.
 - Der Durchgang lief unsichtbar in Firefox: Bewegung, Berührung und Controller sind damit nicht beurteilt.
-- Nicht gelaufen: die CI auf GitHub (kein Push) und der Trockenlauf des Uploads (startet nur Jens).
+- Der Trockenlauf des Uploads prüft nur Verbinden und Auflisten; Hochladen, Umbenennen und Aufräumen mit der neuen Fassung der
+  FTP-Bibliothek laufen erst beim nächsten Hochladen.
+
+## Entscheidungen (30.12.2026, Jens)
+
+- Zusammenführen mit `master` und Push: ja. Die Handprüfung (§5) folgt.
+- Trockenlauf des Uploads: gelaufen, ohne Befund (833 Dateien, Zielordner mit Orrerys Markierung erkannt, keine Reste).
+- `.wasm` lange zwischenspeichern: ja, ist eingebaut.
 
 ## 8. Fragen
 
-1. Zusammenführen mit `master` und Push?
-2. Vor dem nächsten Hochladen bitte einmal den Trockenlauf starten (neue Fassung der FTP-Bibliothek, neue Fehlerbehandlung).
-3. Soll `.htaccess` die `.wasm`-Datei des Transcoders lange zwischenspeichern lassen? Ihr Name trägt jetzt eine Kennung.
+1. bis 3. beantwortet, siehe Entscheidungen.
 4. Zurückgestellt bleiben die Inhaltsrichtlinie (Content Security Policy) und die Größengrenze beim Import.
