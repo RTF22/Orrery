@@ -113,7 +113,12 @@ export interface Einstellung {
     nachfuehren?: boolean; ziel2?: string; fovBis?: number; zoomSek?: readonly [number, number];
   };
   /** Art `himmel`: zweigeteiltes Bild. Oben gilt die Einstellung, unten dieses Ziel zu dieser Uhrzeit, gleicher Bildwinkel. */
-  unten?: { ziel: string; jdStart: number };
+  unten?: { ziel: string; jdStart: number; fovGrad?: number; fovBis?: number };
+  /**
+   * Zu `unten`: Oberkante des Ausschnitts je Hälfte als Anteil der vollen Bildhöhe (ohne Angabe liegt das
+   * Ziel bei 270 von 480 Zeilen) und ob eine feine Linie die Hälften trennt.
+   */
+  teilung?: { oben: number; unten: number; linie: boolean };
   /** Uhr mit eigenem Verlauf (samt Halten) statt `jdStart` und `tageJeSekunde`. */
   zeit?: Zeitpunkt[];
   /** Verschiebt das Bild um diesen Anteil der Höhe nach unten, vom ersten zum zweiten Wert (wie `zoomSek`). */

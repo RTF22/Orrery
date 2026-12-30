@@ -15,13 +15,16 @@ const haelfte = (nr: 0 | 1, bis: number, de: string, en: string): Bildtext =>
 /** 11.02.2027, 01:02 UTC, und 19.02.2027, 15:41 UTC. */
 export const JD_JUPITER = 2461447.543;
 export const JD_MARS = 2461456.154;
-/** 31.07.2018, 08:10 UTC: Mars am erdnächsten. */
-export const JD_MARS_2018 = 2458330.8403;
+/** 11.09.2035, 14:55 UTC: Mars am erdnächsten. */
+export const JD_MARS_2035 = 2464582.1215;
 /** 15.02.2027, 12:00 UTC: zwischen beiden Oppositionen. */
 const JD_AUFTAKT = 2461452;
 
 /** Senkrechter Bildwinkel im Vergleich: Jupiter ist dann rund 300 von 540 Pixeln breit. */
 export const FOV_VERGLEICH = 0.039;
+/** Im Auftakt ragen beide Scheiben mit rund 720 Pixeln über das Bild hinaus. */
+const FOV_AUFTAKT_JUPITER = 0.01637;
+const FOV_AUFTAKT_MARS = 0.00511;
 /** Enger, für den Vergleich des Mars mit sich selbst. */
 const FOV_MARS = 0.025;
 /** Eigendrehung im Fernrohr: rund 55° beim Jupiter in zehn Sekunden. */
@@ -58,6 +61,7 @@ const ueberholen: Einstellung = {
     en: 'Earth runs on the inside and overtakes: Jupiter on the eleventh of February, Mars on the nineteenth. Sun, Earth and planet are in line.',
   },
   bildtexte: [
+    titel(0, 4.4, 'Die Erde überholt', 'Earth overtakes'),
     titel(4.6, 7, '11. Februar', '11 February'), zweite(zeile(4.6, 7, 'Jupiter in Opposition', 'Jupiter at opposition')),
     titel(8, 12, '19. Februar', '19 February'), zweite(zeile(8, 12, 'Mars in Opposition', 'Mars at opposition')),
   ],
@@ -68,18 +72,31 @@ export const JUPITER_MARS: Drehbuch = {
   id: 'jupiter-mars', breite: 540, hoehe: 960, fps: 30,
   einstellungen: [
     {
-      id: 'auftakt', art: 'himmel', dauer: 7, jdStart: JD_AUFTAKT, tageJeSekunde: 0.01, preset: 'realistisch',
-      anzeige: HIMMEL, sichtbar: ['sun', 'earth', 'mars', 'jupiter'], einblendung: 'planetennamen',
-      himmel: { ziel: 'jupiter', ziel2: 'mars', fovGrad: 29, fovBis: 25, nachfuehren: true },
+      id: 'auftakt', art: 'himmel', dauer: 5, jdStart: JD_JUPITER, tageJeSekunde: 0.01, preset: 'realistisch',
+      anzeige: HIMMEL, sichtbar: ['sun', 'earth', 'mars', 'jupiter'],
+      himmel: { ziel: 'jupiter', fovGrad: FOV_AUFTAKT_JUPITER, fovBis: FOV_AUFTAKT_JUPITER * 0.95, nachfuehren: true },
+      unten: { ziel: 'mars', jdStart: JD_MARS, fovGrad: FOV_AUFTAKT_MARS, fovBis: FOV_AUFTAKT_MARS * 0.95 },
+      // Jupiter hängt von oben, Mars ragt von unten ins Bild; dazwischen bleibt Schwarz für den Titel.
+      teilung: { oben: 440 / 960, unten: 40 / 960, linie: false },
       sprechtext: {
-        de: 'Im Februar 2027 stehen Jupiter und Mars in Opposition. Was heißt das?',
-        en: 'In February 2027, Jupiter and Mars are at opposition. What does that mean?',
+        de: 'Im Februar 2027 stehen Jupiter und Mars in Opposition.',
+        en: 'In February 2027, Jupiter and Mars are at opposition.',
       },
       aussprache: {
-        de: 'Im Februar zweitausendsiebenundzwanzig stehen Jupiter und Mars in Opposition. Was heißt das?',
-        en: 'In February twenty twenty-seven, Jupiter and Mars are at opposition. What does that mean?',
+        de: 'Im Februar zweitausendsiebenundzwanzig stehen Jupiter und Mars in Opposition.',
+        en: 'In February twenty twenty-seven, Jupiter and Mars are at opposition.',
       },
-      bildtexte: [titel(0, 7, 'Februar 2027', 'February 2027'), zweite(zeile(0, 7, 'Jupiter und Mars am größten', 'Jupiter and Mars at their biggest'))],
+      bildtexte: [
+        { ...titel(0, 5, 'Februar 2027', 'February 2027'), y: 0.475 },
+        { ...zeile(0, 5, 'Jupiter und Mars am größten', 'Jupiter and Mars at their biggest'), y: 0.53 },
+      ],
+      quellen: [],
+    },
+    {
+      id: 'himmel', art: 'himmel', dauer: 3, jdStart: JD_AUFTAKT, tageJeSekunde: 0.01, preset: 'realistisch',
+      anzeige: HIMMEL, sichtbar: ['sun', 'earth', 'mars', 'jupiter'], einblendung: 'planetennamen',
+      himmel: { ziel: 'jupiter', ziel2: 'mars', fovGrad: 28, fovBis: 26, nachfuehren: true },
+      sprechtext: { de: 'Was heißt das?', en: 'What does that mean?' },
       quellen: [],
     },
     ueberholen,
@@ -96,32 +113,32 @@ export const JUPITER_MARS: Drehbuch = {
       quellen: [],
     },
     {
-      id: 'vergleich', art: 'himmel', dauer: 10.5, jdStart: JD_JUPITER, tageJeSekunde: DREHUNG, preset: 'realistisch',
+      id: 'vergleich', art: 'himmel', dauer: 9, jdStart: JD_JUPITER, tageJeSekunde: DREHUNG, preset: 'realistisch',
       anzeige: HIMMEL, himmel: { ziel: 'jupiter', fovGrad: FOV_VERGLEICH, nachfuehren: true },
       // Ohne Phobos und Deimos: Als Lichtpunkte am Marsrand sähen sie wie Bildfehler aus.
       sichtbar: ['sun', 'earth', 'mars', 'jupiter', 'io', 'europa', 'ganymede', 'callisto'],
       unten: { ziel: 'mars', jdStart: JD_MARS },
       sprechtext: {
         de: 'Im Fernrohr wirkt Jupiter gut dreimal so breit wie der Mars, obwohl er sechsmal so weit weg ist.',
-        en: 'In a telescope, Jupiter looks three times as wide as Mars, though it is six times as far away.',
+        en: 'Through a telescope, Jupiter looks three times as wide as Mars, from six times as far.',
       },
-      bildtexte: [haelfte(0, 10.5, 'Jupiter\n652 Mio. km', 'Jupiter\n652 million km'), haelfte(1, 10.5, 'Mars\n101 Mio. km', 'Mars\n101 million km')],
+      bildtexte: [haelfte(0, 9, 'Jupiter\n652 Mio. km', 'Jupiter\n652 million km'), haelfte(1, 9, 'Mars\n101 Mio. km', 'Mars\n101 million km')],
       quellen: [],
     },
     {
-      id: 'mars-damals', art: 'himmel', dauer: 8, jdStart: JD_MARS_2018, tageJeSekunde: DREHUNG, preset: 'realistisch',
+      id: 'mars-2035', art: 'himmel', dauer: 6, jdStart: JD_MARS, tageJeSekunde: DREHUNG, preset: 'realistisch',
       anzeige: HIMMEL, himmel: { ziel: 'mars', fovGrad: FOV_MARS, nachfuehren: true },
       sichtbar: ['sun', 'earth', 'mars'],
-      unten: { ziel: 'mars', jdStart: JD_MARS },
+      unten: { ziel: 'mars', jdStart: JD_MARS_2035 },
       sprechtext: {
-        de: '2018 kam uns der Mars viel näher. So nah wird er erst 2035 wieder.',
-        en: 'In 2018, Mars came much closer. It won’t be that near again until 2035.',
+        de: 'Im September 2035 kommt uns der Mars viel näher.',
+        en: 'In September 2035, Mars will come much closer.',
       },
       aussprache: {
-        de: 'Zweitausendachtzehn kam uns der Mars viel näher. So nah wird er erst zweitausendfünfunddreißig wieder.',
-        en: 'In twenty eighteen, Mars came much closer. It won’t be that near again until twenty thirty-five.',
+        de: 'Im September zweitausendfünfunddreißig kommt uns der Mars viel näher.',
+        en: 'In September twenty thirty-five, Mars will come much closer.',
       },
-      bildtexte: [haelfte(0, 8, 'Mars 2018\n58 Mio. km', 'Mars 2018\n58 million km'), haelfte(1, 8, 'Mars 2027\n101 Mio. km', 'Mars 2027\n101 million km')],
+      bildtexte: [haelfte(0, 6, 'Mars 2027\n101 Mio. km', 'Mars 2027\n101 million km'), haelfte(1, 6, 'Mars 2035\n57 Mio. km', 'Mars 2035\n57 million km')],
       quellen: [],
     },
     {

@@ -96,8 +96,8 @@ function setzeZustand(seite: Page, schluessel: string, index: number, lokal: num
   }, [schluessel, index, lokal, unten] as const);
 }
 
-/** Oberkante des Ausschnitts je Hälfte: Das Ziel aus der Bildmitte landet bei 270 von 480 Zeilen. */
-const HAELFTE_OBERKANTE = 210 / 960;
+/** Ohne eigene Angabe landet das Ziel aus der Bildmitte in jeder Hälfte bei 270 von 480 Zeilen. */
+const TEILUNG = { oben: 210 / 960, unten: 210 / 960, linie: true };
 
 /** Fenstergröße der Monitor-Sitzung im Schlussbild; das Bild wird ins Monitorrechteck verkleinert. */
 const MONITOR_FENSTER = { breite: 1920, hoehe: 1080 } as const;
@@ -313,7 +313,7 @@ async function rendereEinstellungen(
         bilderGesamt += bilder;
         await fuehreFfmpegAus(argsGeteilt({
           oben: join(ordner, e.id, 'oben', `%05d.${ext}`), unten: join(ordner, e.id, 'unten', `%05d.${ext}`),
-          fps, oberkante: HAELFTE_OBERKANTE, aus: dateiClip, ausgabe: fmt.fassung === 'ende' ? fmt.ausgabe : undefined,
+          fps, teilung: e.teilung ?? TEILUNG, aus: dateiClip, ausgabe: fmt.fassung === 'ende' ? fmt.ausgabe : undefined,
         }), wurzel);
         if (fmt.fassung === 'ende') rmSync(bilderDir, { recursive: true, force: true });
         clips.push({ datei: dateiClip, dauer: bilder / fps, uebergang: e.uebergang ?? 'schnitt' });

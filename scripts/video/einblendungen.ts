@@ -184,9 +184,9 @@ function zeichneMondseite(ctx: CanvasRenderingContext2D): void {
 }
 
 /** Name eines Körpers in weißer Schrift mit dunklem Rand, damit er auch über Linien lesbar bleibt. */
-function zeichneName(ctx: CanvasRenderingContext2D, id: string, x: number, y: number): void {
+function zeichneName(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, groesse = 22): void {
   const name = t(bodyIndex[id]!.info.nameKey);
-  ctx.font = '600 22px "Segoe UI", sans-serif';
+  ctx.font = `600 ${groesse}px "Segoe UI", sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 4;
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
@@ -238,6 +238,9 @@ export function ringZiel(jd: number): 'jupiter' | 'mars' | null {
   return jd > JD_MARS_OPPOSITION - 0.3 ? 'mars' : null;
 }
 
+/** Schriftgröße der Namen in der Draufsicht. */
+const NAME_DRAUFSICHT = 31;
+
 /** Draufsicht: goldener Zeiger von der Sonne durch die Erde bis zum Bildrand, Planetenpunkte, Namen und Trefferring. */
 function zeichneZeiger(ctx: CanvasRenderingContext2D): void {
   const jd = letztePose()?.jd;
@@ -250,6 +253,21 @@ function zeichneZeiger(ctx: CanvasRenderingContext2D): void {
   const verlauf = ctx.createLinearGradient(0, window.innerHeight * 0.19, 0, window.innerHeight * 0.3);
   verlauf.addColorStop(0, 'rgba(255, 204, 77, 0)');
   verlauf.addColorStop(1, 'rgba(255, 204, 77, 0.95)');
+  const punkte = Object.entries(PUNKTE).flatMap(([id, [farbe, radius]]) => {
+    const p = bildschirmPunkt(id);
+    return p ? [{ id, farbe, radius, p, x: p.x + radius + 16, y: p.y }] : [];
+  });
+  const namen = [...punkte, { id: 'sun', x: sonne.x + 28, y: sonne.y }];
+  // Der Zeiger setzt an den Namen aus, statt durch die Schrift zu laufen.
+  ctx.save();
+  ctx.font = `600 ${NAME_DRAUFSICHT}px "Segoe UI", sans-serif`;
+  const frei = new Path2D();
+  frei.rect(0, 0, window.innerWidth, window.innerHeight);
+  for (const n of namen) {
+    const breite = ctx.measureText(t(bodyIndex[n.id]!.info.nameKey)).width;
+    frei.rect(n.x - 5, n.y - NAME_DRAUFSICHT * 0.6, breite + 10, NAME_DRAUFSICHT * 1.2);
+  }
+  ctx.clip(frei, 'evenodd');
   ctx.strokeStyle = verlauf;
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
@@ -257,11 +275,10 @@ function zeichneZeiger(ctx: CanvasRenderingContext2D): void {
   ctx.moveTo(sonne.x, sonne.y);
   ctx.lineTo(ende.x, ende.y);
   ctx.stroke();
+  ctx.restore();
   const treffer = ringZiel(jd);
   ctx.textAlign = 'left';
-  for (const [id, [farbe, radius]] of Object.entries(PUNKTE)) {
-    const p = bildschirmPunkt(id);
-    if (!p) continue;
+  for (const { id, farbe, radius, p } of punkte) {
     ctx.fillStyle = farbe;
     ctx.beginPath();
     ctx.arc(p.x, p.y, radius, 0, 2 * Math.PI);
@@ -273,9 +290,8 @@ function zeichneZeiger(ctx: CanvasRenderingContext2D): void {
       ctx.arc(p.x, p.y, radius + 10, 0, 2 * Math.PI);
       ctx.stroke();
     }
-    zeichneName(ctx, id, p.x + radius + 16, p.y);
   }
-  zeichneName(ctx, 'sun', sonne.x + 28, sonne.y);
+  for (const n of namen) zeichneName(ctx, n.id, n.x, n.y, NAME_DRAUFSICHT);
   ctx.restore();
 }
 

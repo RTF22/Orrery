@@ -228,7 +228,8 @@ function verlegePlan(kennung: string, ort: BodenAngaben['ort']): void {
 /** Die untere Hälfte einer zweigeteilten Einstellung als eigene Einstellung. */
 export function unterHaelfte(e: Einstellung): Einstellung {
   if (!e.unten || !e.himmel) throw new Error(`Einstellung ${e.id}: keine untere Hälfte`);
-  return { ...e, jdStart: e.unten.jdStart, himmel: { ...e.himmel, ziel: e.unten.ziel } };
+  const { ziel, jdStart, fovGrad = e.himmel.fovGrad, fovBis = e.himmel.fovBis } = e.unten;
+  return { ...e, jdStart, himmel: { ...e.himmel, ziel, fovGrad, ...(fovBis === undefined ? {} : { fovBis }) } };
 }
 
 /** Blickrichtung am Himmel: zum Ziel, mit `ziel2` zur Mitte zwischen beiden. */

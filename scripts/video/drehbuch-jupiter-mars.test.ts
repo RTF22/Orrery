@@ -4,8 +4,9 @@ import { ekliptikaleLaengeGrad, naechsteOpposition } from '../../src/sim/geozent
 import { positionAt } from '../../src/sim/orbit';
 import { dateToJd } from '../../src/sim/time';
 import { JD_JUPITER_OPPOSITION, JD_MARS_OPPOSITION, ringZiel } from './einblendungen';
+import { gesamtdauer } from './drehbuch';
 import { zustandFuer } from './regie';
-import { FOV_VERGLEICH, JD_JUPITER, JD_MARS, JD_MARS_2018, JUPITER_MARS } from './drehbuch-jupiter-mars';
+import { FOV_VERGLEICH, JD_JUPITER, JD_MARS, JD_MARS_2035, JUPITER_MARS } from './drehbuch-jupiter-mars';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
 const abstandKm = (id: string, t: number): number => {
@@ -30,16 +31,11 @@ describe('Short Jupiter und Mars: Zahlen aus der Simulation', () => {
     expect(abstandKm('jupiter', JD_JUPITER) / abstandKm('mars', JD_MARS)).toBeCloseTo(6.4, 1);
     expect(scheibe('jupiter', JD_JUPITER) / (FOV_VERGLEICH * 3600) * 960).toBeCloseTo(302, -1);
   });
-  it('2018: 58 Mio. km; erst 2035 wieder so nah', () => {
-    expect(Math.abs(JD_MARS_2018 - jd('2018-07-31T08:10'))).toBeLessThan(0.001);
-    const damals = abstandKm('mars', JD_MARS_2018);
-    expect(Math.round(damals / 1e6)).toBe(58);
-    let naechste = Infinity;
-    for (let t = jd('2019-01-01T00:00'); t < jd('2035-01-01T00:00'); t += 1) naechste = Math.min(naechste, abstandKm('mars', t));
-    expect(naechste).toBeGreaterThan(damals * 1.05);
-    let im2035 = Infinity;
-    for (let t = jd('2035-08-01T00:00'); t < jd('2035-11-01T00:00'); t += 0.25) im2035 = Math.min(im2035, abstandKm('mars', t));
-    expect(im2035).toBeLessThan(damals);
+  it('2035: 57 Mio. km und 24,6 Bogensekunden, der erdnächste Punkt', () => {
+    expect(Math.abs(JD_MARS_2035 - jd('2035-09-11T14:55'))).toBeLessThan(0.001);
+    expect(Math.round(abstandKm('mars', JD_MARS_2035) / 1e6)).toBe(57);
+    expect(scheibe('mars', JD_MARS_2035)).toBeCloseTo(24.6, 1);
+    for (const d of [-2, 2]) expect(abstandKm('mars', JD_MARS_2035 + d)).toBeGreaterThan(abstandKm('mars', JD_MARS_2035));
   });
 });
 
@@ -64,6 +60,7 @@ describe('Short Jupiter und Mars: Bild', () => {
       davor = jetzt;
     }
   });
+  it('dauert höchstens 45 s', () => expect(gesamtdauer(JUPITER_MARS)).toBeLessThanOrEqual(45));
   it('der Zoom endet im Bildwinkel des Vergleichs', () => {
     const fernrohr = JUPITER_MARS.einstellungen.find((e) => e.id === 'fernrohr')!;
     const geo = zustandFuer(fernrohr, fernrohr.dauer).camera['geo'] as { fovDeg: number };
