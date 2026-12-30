@@ -63,11 +63,6 @@ float gegenlicht(float richtung) {
 }
 `;
 
-function smoothstep(a: number, b: number, x: number): number {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-}
-
 /**
  * Schimmer 0 bis 1. `rand` läuft von 0 (Außenkante der Hülle) bis 1
  * (Planetenrand), `sonne` ist der Kosinus zwischen Flächennormale und Sonne.
@@ -76,7 +71,7 @@ function smoothstep(a: number, b: number, x: number): number {
  */
 export function schimmer(rand: number, sonne: number): number {
   const dichte = Math.pow(Math.min(Math.max(rand, 0), 1), 2);
-  return dichte * smoothstep(-0.25, 0.3, sonne);
+  return dichte * THREE.MathUtils.smoothstep(sonne, -0.25, 0.3);
 }
 
 /**
@@ -102,7 +97,7 @@ export function gegenlicht(richtung: number): number {
  * `abstand` in Körperradien ab der Körpermitte.
  */
 export function kameraBlende(abstand: number, hoehe: number): number {
-  return smoothstep(1 + hoehe, 1 + 2 * hoehe, abstand);
+  return THREE.MathUtils.smoothstep(abstand, 1 + hoehe, 1 + 2 * hoehe);
 }
 
 const VERTEX_SHADER = `
@@ -232,7 +227,7 @@ export function createAtmosphaeren(
         const radius = netz.scale.x;
         const abstand = netz.position.length();
         const radiusPx = apparentRadiusPixels(radius, abstand, fovGrad, hoehePx);
-        const blende = smoothstep(HUELLE_AB_PX, HUELLE_VOLL_PX, radiusPx)
+        const blende = THREE.MathUtils.smoothstep(radiusPx, HUELLE_AB_PX, HUELLE_VOLL_PX)
           * kameraBlende(abstand / radius, e.hoehe);
         if (!(radiusPx >= HUELLE_AB_PX) || blende <= 0) continue;
 

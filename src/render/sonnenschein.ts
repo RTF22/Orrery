@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { radialTextur } from './radialTextur';
 
 /**
  * Blendschein der Sonne in der Himmelsansicht (Entwurf geozentrische Sicht
@@ -19,23 +20,11 @@ const HALO_R0 = 0.08;
 
 /** Radiales Profil 1/(1 + (r/r0)²)^1,5 mit weichem Rand bei r = 1. */
 function scheinTextur(): THREE.DataTexture {
-  const n = 128;
-  const daten = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const r = Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2);
-      const kern = (1 + (r / HALO_R0) ** 2) ** -1.5;
-      const rand = r >= 1 ? 0 : (1 - r) ** 2;
-      const i = (y * n + x) * 4;
-      daten[i] = 255; daten[i + 1] = 255; daten[i + 2] = 255;
-      daten[i + 3] = Math.round(255 * kern * rand);
-    }
-  }
-  const t = new THREE.DataTexture(daten, n, n);
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearFilter;
-  t.needsUpdate = true;
-  return t;
+  return radialTextur(128, (r) => {
+    const kern = (1 + (r / HALO_R0) ** 2) ** -1.5;
+    const rand = r >= 1 ? 0 : (1 - r) ** 2;
+    return kern * rand;
+  });
 }
 
 export function createSonnenschein(scene: THREE.Scene): {

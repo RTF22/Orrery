@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { bodyIndex } from '../../data/index';
 import { ereignisZuKennung, istSonnenfinsternis, maximumUtcMs } from '../../data/ereignisse';
 import { besterOrt, kontakte, richtungAmOrt } from '../../sim/beobachter';
@@ -278,8 +279,6 @@ export function sekundeZu(plan: BodenPlan, jd: number): number {
 
 const mische = (a: number, b: number, t: number): number => a + (b - a) * t;
 const begrenzt = (x: number): number => Math.min(1, Math.max(0, x));
-/** Weicher Übergang mit stetiger zweiter Ableitung. */
-const sanft = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
 
 /** Lage der Sonne im weiten Bild als Anteil der halben Bildhöhe über der Mitte: tiefe und hohe Sonne, Grenze. */
 const SONNE_TIEF = 0.2;
@@ -325,7 +324,7 @@ function einstellungBei(plan: BodenPlan, s: number, ohneFahrt: boolean): { weite
   while (i < liste.length - 1 && s > liste[i]!.bis) i++;
   const b = liste[i]!;
   const a = liste[i - 1] ?? b;
-  let t = s >= b.von ? 1 : sanft((s - a.bis) / (b.von - a.bis));
+  let t = s >= b.von ? 1 : THREE.MathUtils.smootherstep((s - a.bis) / (b.von - a.bis), 0, 1);
   if (ohneFahrt) t = t < 0.5 ? 0 : 1;
   return {
     weite: mische(a.weit ? 1 : 0, b.weit ? 1 : 0, t),

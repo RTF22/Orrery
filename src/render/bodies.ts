@@ -20,7 +20,7 @@ import {
 import { TEXTUREN } from '../data/texturen';
 import type { GebietUniforms } from './finsternisgebiet';
 import { baueErdoberflaecheEin, ERD_FUELLUNG, erdMaterialfaktor, type ErdUniforms } from './erdoberflaeche';
-import { apparentRadiusPixels } from './labels';
+import { scheibenRadiusPx } from './labels';
 
 /** Untergrenze, damit Geometrie nie auf null kollabiert. */
 export const MIN_RADIUS_UNITS = 1e-4;
@@ -118,15 +118,11 @@ export interface BodyViews {
     licht: LightingSettings,
     schatten: boolean,
     /**
-     * Körper, der berechnet wird und Okkluder bleibt, aber nicht gezeichnet
-     * wird — die Erde in der Himmelsansicht (Entwurf geozentrische Sicht §5.3).
+     * Himmelsansicht: Die Erde wird berechnet und bleibt Okkluder, aber nicht
+     * gezeichnet (Entwurf geozentrische Sicht §5.3); die Sonnenscheibe ist weiß
+     * statt in der Farbe aus appearance.color (§11.3).
      */
-    ohneNetz?: string | null,
-    /**
-     * Sonnenscheibe in der Himmelsansicht weiß statt in der Farbe aus
-     * appearance.color (Entwurf §11.3); sonst bleibt die bisherige Farbe.
-     */
-    sonneWeiss?: boolean,
+    himmel?: boolean,
   ): void;
   meshes: Map<string, THREE.Mesh>;
   /** Setzt eine geladene Stufe; eine Stufe, die nicht breiter ist als die sitzende, wird verworfen (dispose). */
@@ -374,7 +370,7 @@ ${GEBIET_GLSL_ANWENDUNG}`,
     schattenUniforms: (id) => eintraege.get(id)?.schatten ?? undefined,
     passeFeinheitAn(fovGrad, hoehePx) {
       for (const mesh of meshes.values()) {
-        const radiusPx = apparentRadiusPixels(mesh.scale.x, mesh.position.length(), fovGrad, hoehePx);
+        const radiusPx = scheibenRadiusPx(mesh, fovGrad, hoehePx);
         const fein = mesh.visible && feineKugelNoetig(radiusPx, mesh.geometry === feineKugel);
         mesh.geometry = fein ? feineKugel : grobeKugel;
       }
@@ -383,7 +379,7 @@ ${GEBIET_GLSL_ANWENDUNG}`,
       grobeKugel.dispose();
       feineKugel.dispose();
     },
-    update(jd, s, cameraKm, visible, licht, schatten, ohneNetz = null, sonneWeiss = false) {
+    update(jd, s, cameraKm, visible, licht, schatten, himmel = false) {
       positionen.clear();
       radien.clear();
 
@@ -394,7 +390,7 @@ ${GEBIET_GLSL_ANWENDUNG}`,
         mesh.visible = true;
         // Die Kamera sitzt in diesem Körper (Himmelsansicht): nicht zeichnen,
         // aber weiter rechnen — er bleibt Okkluder, der Mond verfinstert sich.
-        if (body.id === ohneNetz) mesh.visible = false;
+        if (himmel && body.id === 'earth') mesh.visible = false;
 
         // THREE.Vector3 erfüllt strukturell das Vec3-Interface der Sim-Schicht.
         const weltKm = scaledPositionAt(body.id, bodyIndex, jd, s);
@@ -416,7 +412,7 @@ ${GEBIET_GLSL_ANWENDUNG}`,
         // selbstleuchtend und bleibt davon unberührt.
         const eintrag = eintraege.get(body.id);
         if (body.kind === 'star' && eintrag !== undefined) {
-          eintrag.material.color.copy(sonneWeiss ? SONNE_HIMMEL_FARBE : sonnenGrundfarbe);
+          eintrag.material.color.copy(himmel ? SONNE_HIMMEL_FARBE : sonnenGrundfarbe);
         }
         if (eintrag !== undefined && body.kind !== 'star') {
           const sonnenabstandKm = Math.sqrt(weltKm.x ** 2 + weltKm.y ** 2 + weltKm.z ** 2);

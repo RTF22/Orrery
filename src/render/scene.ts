@@ -15,7 +15,7 @@ import { createLichtpunkte, fernrohrGewinn, zeigtLichtpunkt } from './lichtpunkt
 import { createSonnenschein } from './sonnenschein';
 import { scheinbareHelligkeit } from '../sim/helligkeit';
 import { szeneFreigeben } from './freigeben';
-import { createLabelOverlay, apparentRadiusPixels } from './labels';
+import { createLabelOverlay, scheibenRadiusPx } from './labels';
 import type { LabelEintrag } from './labels';
 import { createCameraController } from './camera/controller';
 import { HIMMEL_FOV_MIN_GRAD } from '../store/types';
@@ -108,7 +108,7 @@ export function buildScene(
       if (!mesh.visible) continue;
       bedarf.push({
         id,
-        durchmesserPx: 2 * apparentRadiusPixels(mesh.scale.x, mesh.position.length(), ctx.camera.fov, hoehePx),
+        durchmesserPx: 2 * scheibenRadiusPx(mesh, ctx.camera.fov, hoehePx),
       });
     }
     return bedarf;
@@ -183,9 +183,7 @@ export function buildScene(
     systemradien.leeren();
     for (const [id, mesh] of koerper.meshes) {
       if (!mesh.visible) continue;
-      systemradien.melde(
-        id, apparentRadiusPixels(mesh.scale.x, mesh.position.length(), ctx.camera.fov, hoehePx),
-      );
+      systemradien.melde(id, scheibenRadiusPx(mesh, ctx.camera.fov, hoehePx));
     }
   };
 
@@ -224,11 +222,11 @@ export function buildScene(
       const erde = koerper.meshes.get('earth');
       erdoberflaeche.update({
         durchmesserPx: erde === undefined || !erde.visible || erde.position.lengthSq() === 0 ? 0
-          : 2 * apparentRadiusPixels(erde.scale.x, erde.position.length(), ctx.camera.fov, geraeteHoehe()),
+          : 2 * scheibenRadiusPx(erde, ctx.camera.fov, geraeteHoehe()),
         obergrenze, startFertig: texturen.startFertig(), wolken: state.display.wolken, dt,
       });
 
-      koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel ? 'earth' : null, himmel);
+      koerper.update(jd, massstab, cameraKm, state.visible, belichtet, state.display.shadows, himmel);
       koerper.passeFeinheitAn(ctx.camera.fov, geraeteHoehe());
       atmosphaeren.update(
         jd, massstab, koerper.meshes, belichtet, ctx.camera.fov, overlay.clientHeight,
@@ -262,11 +260,7 @@ export function buildScene(
       // Ringe bekommen dieselben Argumente wie die Körper, dazu die
       // kamerarelative Sonnenposition für die Vorwärtsstreuung (siehe
       // rings.ts) — dasselbe Punktlicht, das gerade eben positioniert wurde.
-      ringe.update(
-        jd, massstab, cameraKm, state.visible, belichtet,
-        new THREE.Vector3(lichtRender.x, lichtRender.y, lichtRender.z),
-        state.display.shadows,
-      );
+      ringe.update(jd, massstab, cameraKm, state.visible, belichtet, licht.position, state.display.shadows);
 
       // Die Gürtel rechnen ihre Bahnen im Vertex-Shader (belts.ts) und
       // brauchen deshalb nur den Kompressionsexponenten, nicht den ganzen
@@ -312,17 +306,14 @@ export function buildScene(
       // Helligkeit; das Kästchen „Markierungen“ schaltet sie wie die Glyphen.
       const hoehe = overlay.clientHeight;
       const punkte = lichtpunkte.update(state.display.markers && himmel, himmel
-        ? bodies.flatMap((body) => {
-          const mesh = koerper.meshes.get(body.id);
-          if (mesh === undefined) return [];
-          const p = mesh.position;
-          return [{
-            id: body.id, kind: body.kind, renderPos: { x: p.x, y: p.y, z: p.z },
-            farbe: body.appearance.color,
-            radiusPixel: apparentRadiusPixels(mesh.scale.x, p.length(), ctx.camera.fov, hoehe),
-            m: zeigtLichtpunkt(body.id, body.kind, 0) ? scheinbareHelligkeit(body.id, bodyIndex, jd) : null,
-            sichtbar: mesh.visible,
-          }];
+        ? eintraege.map((e) => {
+          const { kind } = bodyIndex[e.id]!;
+          return {
+            id: e.id, kind, renderPos: e.renderPos, farbe: e.farbe,
+            radiusPixel: scheibenRadiusPx(koerper.meshes.get(e.id)!, ctx.camera.fov, hoehe),
+            m: zeigtLichtpunkt(e.id, kind, 0) ? scheinbareHelligkeit(e.id, bodyIndex, jd) : null,
+            sichtbar: e.sichtbar,
+          };
         })
         : [], fernrohrGewinn(ctx.camera.fov));
       for (const e of eintraege) {

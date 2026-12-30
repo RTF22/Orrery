@@ -150,7 +150,7 @@ describe('createBodyViews.update — Okkluder je Bild', () => {
   it('blendet das Netz der Erde aus und lässt sie Okkluder des Mondes', () => {
     const views = createBodyViews(new THREE.Scene());
     const { uniforms } = schattenEinbau(standardMaterial(views, 'moon'));
-    views.update(J2000, SCALE_PRESETS.realistisch, new THREE.Vector3(0, 0, 0), {}, LICHT, true, 'earth');
+    views.update(J2000, SCALE_PRESETS.realistisch, new THREE.Vector3(0, 0, 0), {}, LICHT, true, true);
     expect(views.meshes.get('earth')!.visible).toBe(false);
     expect(views.meshes.get('moon')!.visible).toBe(true);
     expect(uniforms['uOkkluderAnzahl']!.value).toBeGreaterThanOrEqual(1);
@@ -223,15 +223,15 @@ describe('createBodyViews.update — Lichtlaufzeit der Okkluder', () => {
 });
 
 describe('createBodyViews.update — Sonnenfarbe im Himmel', () => {
-  it('färbt die Sonne nur mit sonneWeiss weiß und lässt sie sonst unverändert', () => {
+  it('färbt die Sonne nur im Himmel weiß und lässt sie sonst unverändert', () => {
     const views = createBodyViews(new THREE.Scene());
     const sonne = views.meshes.get('sun')!.material as THREE.MeshBasicMaterial;
     const vorher = sonne.color.clone();
     const kamera = new THREE.Vector3(0, 0, 0);
-    views.update(J2000, SCALE_PRESETS.realistisch, kamera, {}, LICHT, true, 'earth', true);
+    views.update(J2000, SCALE_PRESETS.realistisch, kamera, {}, LICHT, true, true);
     expect(sonne.color.r).toBeCloseTo(sonne.color.b, 6);
     expect(sonne.color.r).toBeGreaterThan(1);
-    views.update(J2000, SCALE_PRESETS.realistisch, kamera, {}, LICHT, true, null, false);
+    views.update(J2000, SCALE_PRESETS.realistisch, kamera, {}, LICHT, true, false);
     expect(sonne.color.equals(vorher)).toBe(true);
   });
 });

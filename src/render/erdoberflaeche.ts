@@ -62,18 +62,13 @@ const WOLKEN_AUSGLEICH = 0.72;
  */
 export const ERD_FUELLUNG = 0.55;
 
-function smoothstep(a: number, b: number, x: number): number {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-}
-
 /**
  * Anteil der Stadtlichter: 0 auf der Tagseite, 1 in der Nacht, weich über den
  * Terminator. `sonne` ist der Kosinus zwischen Flächennormale und Sonne.
  * Zwilling in ERD_GLSL.
  */
 export function stadtlichtAnteil(sonne: number): number {
-  return 1 - smoothstep(LICHT_VOLL, LICHT_AUS, sonne);
+  return 1 - THREE.MathUtils.smoothstep(sonne, LICHT_VOLL, LICHT_AUS);
 }
 
 /**

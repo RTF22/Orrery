@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { AppState } from '../../store/types';
 import type { Body, Vec3 } from '../../sim/types';
 import type { ScaleSettings } from '../../sim/scale';
@@ -64,8 +65,6 @@ const misch = (a: number, b: number, t: number): number => a + (b - a) * t;
 const imPaar = (p: Paar, t: number): number => misch(p[0], p[1], t);
 /** Winkel in −180 … 180. */
 const wickle = (grad: number): number => grad - 360 * Math.round(grad / 360);
-/** Weicher Anlauf und Auslauf: Geschwindigkeit und Beschleunigung sind an beiden Enden null. */
-const weich = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10);
 const schmalFaktor = (bild: number): number => (bild < SCHMAL_AB ? (SCHMAL_AB / bild) ** 0.8 : 1);
 
 /** Sekunden, die ein Bogen im Flug noch weiterläuft: erst mit vollem Tempo, dann gleichmäßig langsamer. */
@@ -194,7 +193,8 @@ function weicheKoerper(ort: Vec3, h: Hindernis, jd: number, m: ScaleSettings, st
 }
 
 /** Stärke des Ausweichens an der Stelle e, gezählt ab diesem Ende des Flugs. */
-const einsatz = (h: Halt, e: number): number => (h.art === 'fest' ? weich(Math.min(1, e / EINSATZ)) : 1);
+const einsatz = (h: Halt, e: number): number =>
+  (h.art === 'fest' ? THREE.MathUtils.smootherstep(Math.min(1, e / EINSATZ), 0, 1) : 1);
 
 /** Hält `ort` von allen Körpern frei; Monde nur in Reichweite ihres Planeten. */
 function weicheAus(ort: Vec3, jd: number, m: ScaleSettings, staerke: number): void {
@@ -266,7 +266,8 @@ export function abflug(von: Halt, nach: Halt, jd: number, m: ScaleSettings, bild
 export function flugLage(von: Halt, nach: Halt, x: number, jd: number, m: ScaleSettings, bild: number): DemoLage {
   const dauer = von.abflug?.dauerSek ?? flugDauer(von, nach, jd, m, bild);
   const t = begrenze(x, 0, 1);
-  const e = weich(t);
+  // Weicher Anlauf und Auslauf: Geschwindigkeit und Beschleunigung sind an beiden Enden null.
+  const e = THREE.MathUtils.smootherstep(t, 0, 1);
   const a = bogenA;
   const b = bogenB;
   berechneBogen(von, auslauf(t * dauer), jd, m, bild, a);

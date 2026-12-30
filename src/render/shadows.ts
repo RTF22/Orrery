@@ -2,6 +2,7 @@ import type { Body, BodyIndex, Vec3 } from '../sim/types';
 import { positionAt } from '../sim/orbit';
 import { isSatellite } from '../sim/scale';
 import { poleVector } from '../sim/frames';
+import { srgbZuLinear } from './albedo';
 
 /**
  * Reine Rechnung des Schattenwurfs (Phase 3b-2, Entwurf
@@ -137,11 +138,6 @@ export function sonnenGeometrie(bodyId: string, index: BodyIndex, jd: number): S
   };
 }
 
-/** sRGB-Kanalwert 0–1 → lineare Reflexion 0–1 (IEC 61966-2-1), wie srgbZuLinear in render/albedo.ts. */
-function srgbKanalZuLinear(kanal: number): number {
-  return kanal <= 0.04045 ? kanal / 12.92 : Math.pow((kanal + 0.055) / 1.055, 2.4);
-}
-
 /**
  * Lineares RGB aus appearance.umbra, Farbe mal Stärke (Blutmond-Färbung, Entwurf §2);
  * Werte über 1 heben das Fülllicht an.
@@ -155,9 +151,9 @@ export function kernschattenFarbeLinear(body: Body): readonly [number, number, n
 
   const n = parseInt(umbra.color.replace('#', ''), 16);
   return [
-    umbra.staerke * srgbKanalZuLinear(((n >> 16) & 255) / 255),
-    umbra.staerke * srgbKanalZuLinear(((n >> 8) & 255) / 255),
-    umbra.staerke * srgbKanalZuLinear((n & 255) / 255),
+    umbra.staerke * srgbZuLinear((n >> 16) & 255),
+    umbra.staerke * srgbZuLinear((n >> 8) & 255),
+    umbra.staerke * srgbZuLinear(n & 255),
   ];
 }
 

@@ -16,6 +16,11 @@ export function apparentRadiusPixels(
   return (radiusUnits / sichtbareHoehe) * hoehePixel;
 }
 
+/** Scheibenradius eines Körpernetzes in Pixeln; die Kamera steht im Ursprung. */
+export function scheibenRadiusPx(mesh: THREE.Mesh, fovGrad: number, hoehePx: number): number {
+  return apparentRadiusPixels(mesh.scale.x, mesh.position.length(), fovGrad, hoehePx);
+}
+
 export const needsMarker = (radiusPixel: number): boolean => radiusPixel < MARKER_MIN_PIXEL;
 
 /**
