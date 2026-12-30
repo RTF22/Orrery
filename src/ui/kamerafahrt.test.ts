@@ -6,7 +6,7 @@ import { blendeSofort, useBlende } from './blende';
 import { starteEreignis } from './ereignisse/ablauf';
 import { useInfoWahl } from './info/infoWahl';
 import {
-  fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, fokusAbstand, systemAbstand, FAHRT_MS,
+  fahreZu, fahreZuSystem, fahrtAbbrechen, fahrtLaeuft, systemAbstand, FAHRT_MS,
   SYSTEM_RAND, DRAUFSICHT_ELEVATION,
 } from './kamerafahrt';
 import { ankunftsWinkel } from '../store/ankunft';
@@ -15,7 +15,7 @@ import { bodyIndex } from '../data';
 import { systemRadiusKm } from '../render/camera/cinema';
 import { KAMERA_FOV_GRAD } from '../render/renderer';
 import { noteUserInput, resumeIfIdle, startCinema, stopCinema } from './cinemaControl';
-import { SCALE_PRESETS, scaledPositionAt } from '../sim/scale';
+import { SCALE_PRESETS, fokusAbstand, scaledPositionAt } from '../sim/scale';
 import { laenge, minus, plus } from '../render/camera/flug';
 import { createCameraController, letztePose } from '../render/camera/controller';
 import { PerspectiveCamera } from 'three';

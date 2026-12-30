@@ -48,7 +48,13 @@ export function buildTree(liste: Body[]): TreeNode[] {
   return ebene;
 }
 
-/** Kennungen aller Körper einer Zeile und der Zeilen darunter. */
+/**
+ * Kennungen aller Körper einer Zeile und der Zeilen darunter; ihre Sichtbarkeit
+ * schaltet die Zeile mit um. Maßgeblich ist der angezeigte Baum, nicht
+ * `parent`: Die Sonne umfasst nur sich selbst, der Zweig „Zwergplaneten" alle
+ * Zwergplaneten samt Monden. Der Store kennt nur einzelne Körper, die Kaskade
+ * ist reine Baumlogik und lebt deshalb hier statt im Store.
+ */
 export function koerperImZweig(knoten: TreeNode): string[] {
   const ergebnis: string[] = [];
   const sammeln = (k: TreeNode): void => {
@@ -66,18 +72,6 @@ function zeileVon(id: string, liste: TreeNode[] = buildTree(bodies)): TreeNode |
     if (treffer !== undefined) return treffer;
   }
   return undefined;
-}
-
-/**
- * Sammelt die Körper, deren Sichtbarkeit eine Zeile mit umschaltet — entlang
- * des angezeigten Baums, nicht entlang `parent`: Die Sonne umfasst nur sich
- * selbst, der Zweig „Zwergplaneten" alle Zwergplaneten samt Monden. Der Store
- * kennt nur einzelne Körper, die Kaskade ist reine Baumlogik und lebt
- * deshalb hier statt im Store.
- */
-export function kaskadierendeSichtbarkeit(id: string): string[] {
-  const start = zeileVon(id);
-  return start === undefined ? [] : koerperImZweig(start);
 }
 
 /** Im Kompaktmodus gibt die Wahl eines Ziels das Bild frei. */

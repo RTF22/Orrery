@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import kanon from './__fixtures__/sonnenfinsternisse-kanon.json';
 import {
-  schattenachse, zentralpunkt, groessteFinsternis, halbschattenFenster, zentrallinie,
+  schattenachse, zentralpunkt, groessteFinsternis, halbschattenFenster,
   sonnenfinsternisMoeglich,
 } from './sonnenfinsternis';
 import { bodyIndex } from '../data/index';
@@ -21,6 +21,19 @@ function abstandKm(b1: number, l1: number, b2: number, l2: number): number {
 // Kanonzeiten sind TD; dateToJd liest die Zeichenkette als Julianisches Datum
 // in TD, utcAusTt rechnet auf die Uhrzeit der Anwendung um.
 const tdAlsJd = (e: Eintrag) => dateToJd(new Date(`${e.maximumTd}Z`));
+
+/** Zentralpunkte in Schritten von schrittMin Minuten von jdVon bis jdBis, nur wo die Achse die Erde trifft. */
+function zentrallinie(index: typeof bodyIndex, jdVon: number, jdBis: number, schrittMin: number) {
+  const ergebnis: { jd: number; breiteDeg: number; laengeDeg: number }[] = [];
+  const schritt = schrittMin / 1440;
+  const n = Math.floor((jdBis - jdVon) / schritt + 1e-9);
+  for (let i = 0; i <= n; i++) {
+    const jd = jdVon + i * schritt;
+    const z = zentralpunkt(index, jd);
+    if (z) ergebnis.push({ jd, breiteDeg: z.breiteDeg, laengeDeg: z.laengeDeg });
+  }
+  return ergebnis;
+}
 
 describe('groessteFinsternis gegen den NASA-Kanon', () => {
   it('enthält acht Finsternisse', () => expect(liste).toHaveLength(8));

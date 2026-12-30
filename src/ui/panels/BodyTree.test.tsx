@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { BodyTree, buildTree, kaskadierendeSichtbarkeit, ZWERGPLANETEN_ZWEIG } from './BodyTree';
+import { BodyTree, buildTree, ZWERGPLANETEN_ZWEIG } from './BodyTree';
 import { bodies, bodyIndex } from '../../data/index';
 import { useStore, DEFAULT_STATE } from '../../store';
 import { fahrtAbbrechen } from '../kamerafahrt';
@@ -37,24 +37,6 @@ describe('buildTree', () => {
     expect(ebene.find((k) => k.id === 'earth')!.children.map((k) => k.id)).toEqual(['moon']);
     const pluto = ebene.find((k) => k.id === ZWERGPLANETEN_ZWEIG)!.children.find((k) => k.id === 'pluto')!;
     expect(pluto.children.map((k) => k.id)).toContain('charon');
-  });
-});
-
-describe('kaskadierendeSichtbarkeit', () => {
-  it('umfasst bei der Sonne nur die Sonne', () => {
-    expect(kaskadierendeSichtbarkeit('sun')).toEqual(['sun']);
-  });
-
-  it('umfasst beim Zweig Zwergplaneten alle Zwergplaneten samt Monden', () => {
-    const erwartet = bodies
-      .filter((b) => b.kind === 'dwarf' || (b.parent !== null && bodyIndex[b.parent]?.kind === 'dwarf'))
-      .map((b) => b.id);
-    expect(erwartet).toContain('charon');
-    expect([...kaskadierendeSichtbarkeit(ZWERGPLANETEN_ZWEIG)].sort()).toEqual([...erwartet].sort());
-  });
-
-  it('liefert für unbekannte Kennungen nichts', () => {
-    expect(kaskadierendeSichtbarkeit('vulcan')).toEqual([]);
   });
 });
 
@@ -138,10 +120,14 @@ describe('BodyTree mit Zwergplaneten', () => {
   it('blendet über das Auge des Zweigs alle Zwergplaneten samt Monden aus und wieder ein', () => {
     render(<BodyTree />);
     const auge = screen.getByLabelText('Zwergplaneten anzeigen');
-    const ids = kaskadierendeSichtbarkeit(ZWERGPLANETEN_ZWEIG);
+    const ids = bodies
+      .filter((b) => b.kind === 'dwarf' || (b.parent !== null && bodyIndex[b.parent]?.kind === 'dwarf'))
+      .map((b) => b.id);
+    expect(ids).toContain('charon');
 
     fireEvent.click(auge); // ausblenden
     ids.forEach((id) => { expect(useStore.getState().visible[id]).toBe(false); });
+    expect(Object.keys(useStore.getState().visible).sort()).toEqual([...ids].sort());
     expect(useStore.getState().visible.neptune).toBeUndefined();
     expect(auge.getAttribute('aria-checked')).toBe('false');
 
@@ -176,15 +162,9 @@ describe('BodyTree mit Monden', () => {
     expect(screen.getByText('Europa')).toBeTruthy();
   });
 
-  it('blendet mit dem Planeten auch seine Monde aus', () => {
-    expect([...kaskadierendeSichtbarkeit('jupiter')].sort())
-      .toEqual(['callisto', 'europa', 'ganymede', 'io', 'jupiter']);
-  });
-
-  // Der Test oben prüft nur die reine Funktion. Der tatsächlich verdrahtete
-  // Weg — Klick auf das Auge, toggleVisible je Nachkomme, resultierender
-  // Store-Zustand — braucht einen echten Verhaltenstest, sonst bliebe ein
-  // Fehler wie "die Kaskade toggelt im UI gar nicht" unbemerkt.
+  // Der verdrahtete Weg — Klick auf das Auge, toggleVisible je Nachkomme,
+  // resultierender Store-Zustand — braucht einen echten Verhaltenstest, sonst
+  // bliebe ein Fehler wie "die Kaskade toggelt im UI gar nicht" unbemerkt.
   const galileischeMonde = ['io', 'europa', 'ganymede', 'callisto'];
 
   it('schaltet beim Ausblenden Jupiters über das Auge alle vier Galileischen Monde mit aus', () => {
@@ -193,6 +173,7 @@ describe('BodyTree mit Monden', () => {
     fireEvent.click(screen.getByLabelText(/Jupiter anzeigen/));
 
     const { visible } = useStore.getState();
+    expect(Object.keys(visible).sort()).toEqual(['jupiter', ...galileischeMonde].sort());
     expect(visible.jupiter).toBe(false);
     galileischeMonde.forEach((id) => { expect(visible[id]).toBe(false); });
   });

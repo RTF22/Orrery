@@ -26,7 +26,6 @@ describe('datenzeilen', () => {
     // gerundet „0,98 AE") — die untere Schranke ist deshalb inklusive.
     expect(ae).toBeGreaterThanOrEqual(0.98);
     expect(ae).toBeLessThan(1.02);
-    expect(zeile(liste, 'info.daten.abstandSonne')?.live).toBe(true);
   });
 
   it('Gymnasium: ergänzt Masse, Rotation, Achsneigung, Exzentrizität, Erdabstand und Geschwindigkeit', () => {

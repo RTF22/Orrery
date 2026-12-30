@@ -1,6 +1,5 @@
 import type { AppState } from '../../store/types';
 import type { TextKennung } from '../../data/texte';
-import { textSchluessel } from '../../data/texte';
 import { SCENES } from '../../data/scenes';
 import { THEMEN } from '../../data/themen';
 import { bodyIndex } from '../../data';
@@ -63,5 +62,3 @@ export function ausweichTitel(k: TextKennung): string {
     }
   }
 }
-
-export { textSchluessel };

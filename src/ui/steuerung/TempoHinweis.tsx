@@ -47,11 +47,9 @@ export function TempoHinweis(): React.JSX.Element {
   return (
     <div
       role="status"
-      className={
-        sichtbar
-          ? `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-schrift`
-          : `pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2`
-      }
+      className={`pointer-events-none fixed ${lage} left-1/2 -translate-x-1/2${
+        sichtbar ? ' rounded bg-black/60 px-3 py-1 text-sm text-schrift' : ''
+      }`}
     >
       {sichtbar ? `${t('fly.tempo')} ×${formatZahl(wert / TEMPO_START)}` : ''}
     </div>

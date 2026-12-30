@@ -12,7 +12,7 @@ import { textVorhanden } from '../../data/texte';
  * `ladeMitAusweich` lädt faul (dynamischer `import.meta.glob`-Zugriff) und
  * kann ablehnen — der Chunk fehlt nach einem Redeploy, oder das Netz bricht
  * mitten im Laden ab. Die übrigen Exporte (u. a. `textSchluessel`, von
- * `aktuellerText.ts` weitergereicht) bleiben die echten.
+ * `InfoPanel.tsx` genutzt) bleiben die echten.
  */
 vi.mock('../../data/texte', async (importOriginal) => {
   const echt = await importOriginal<typeof import('../../data/texte')>();

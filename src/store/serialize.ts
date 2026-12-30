@@ -109,10 +109,6 @@ export function encodePatch(patch: Plain): string {
   return toBase64Url(JSON.stringify(patch));
 }
 
-export function encodeState(state: AppState): string {
-  return encodePatch(toShareable(state));
-}
-
 /**
  * Geprüfter Patch aus dem Fragment. Leeres Fragment ergibt `{}` (gültig,
  * nichts weicht vom Standard ab); ein beschädigtes Fragment (Base64 oder
@@ -129,8 +125,4 @@ export function decodePatch(fragment: string): Plain | null {
   } catch {
     return null;
   }
-}
-
-export function decodeState(fragment: string): AppState {
-  return fromShareable(decodePatch(fragment) ?? {});
 }

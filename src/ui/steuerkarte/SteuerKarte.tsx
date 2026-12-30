@@ -16,11 +16,6 @@ function ReiterTastatur(): React.JSX.Element {
   return <Kuerzelliste eintraege={musik ? [...KUERZEL, ...MUSIK_KUERZEL] : KUERZEL} />;
 }
 
-/** Reiter „Controller“ — schematische Grafik mit beschrifteten Knöpfen. */
-function ReiterController(): React.JSX.Element {
-  return <ControllerBild />;
-}
-
 /** Karte „Steuerung“ (Entwurf Info-Karte §7). */
 export function SteuerKarte(): React.JSX.Element | null {
   const offen = useSteuerKarte((s) => s.offen);
@@ -39,7 +34,7 @@ export function SteuerKarte(): React.JSX.Element | null {
       kennung="steuerkarte"
       breite="w-[min(96vw,56rem)]"
     >
-      {reiter === 'tastatur' ? <ReiterTastatur /> : <ReiterController />}
+      {reiter === 'tastatur' ? <ReiterTastatur /> : <ControllerBild />}
     </Kartendialog>
   );
 }

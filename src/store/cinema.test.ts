@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useStore, DEFAULT_STATE } from './index';
-import { toShareable, fromShareable, encodeState, decodeState } from './serialize';
+import { toShareable, fromShareable, encodePatch, decodePatch } from './serialize';
 
 beforeEach(() => { useStore.getState().replaceAll(structuredClone(DEFAULT_STATE)); });
 
@@ -28,7 +28,7 @@ describe('Kino-Zustand', () => {
   it('übersteht den Rundlauf durch die URL-Kodierung', () => {
     useStore.getState().setCinema({ seed: 4711, shuffle: false, nummer: 12 });
     const zustand = useStore.getState();
-    const zurueck = decodeState(encodeState(zustand));
+    const zurueck = fromShareable(decodePatch(encodePatch(toShareable(zustand))) ?? {});
     expect(zurueck.cinema).toEqual(zustand.cinema);
   });
 

@@ -1,21 +1,13 @@
 /**
- * Albedo-Normierung als reine Pixelrechnung — ohne three, ohne DOM, damit
- * sie in der node-Testumgebung läuft. Die Canvas-Auswertung, die die Pixel
- * liefert, sitzt in bodies.ts.
+ * Albedo-Normierung als reine Rechnung — ohne three, ohne DOM, damit sie in
+ * der node-Testumgebung läuft. Die Mittel der Texturen misst vorab
+ * scripts/textur-mittel.py.
  *
  * Warum überhaupt: Die Albedo-Texturen sind kontrastnormierte Mosaike, keine
  * Reflexionskarten. Die Enceladus-Karte hat ein Mittel von 0,18 linear, der
  * Körper eine Albedo von 1,0 — ohne Normierung wäre der hellste Körper des
  * Sonnensystems so grau wie der Erdmond.
  */
-
-/**
- * Unter dieser linearen Reflexion zählt ein Pixel als Datenlücke: die
- * unbelichteten Kartenteile von Pluto (rund 30 % der Fläche) und Triton
- * (rund 38 %), siehe ASSETS.md. Die reale Albedo-Dichotomie von Iapetus
- * (dunkle Seite 0,05) liegt zehnmal darüber und zählt mit.
- */
-export const LUECKEN_SCHWELLE_LINEAR = 0.005;
 
 /**
  * Klemme des Albedofaktors — Zahlenwächter gegen eine nach dem
@@ -29,36 +21,6 @@ export const ALBEDO_FAKTOR_MAX = 30;
 export function srgbZuLinear(wert: number): number {
   const v = wert / 255;
   return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-}
-
-/**
- * Mittlere lineare Reflexion einer Rektangularkarte.
- *
- * `daten` sind RGBA-Pixel (wie `ImageData.data`), zeilenweise von +90° bis
- * −90° Breite. Jede Zeile wiegt mit dem Kosinus ihrer Breite — auf der
- * Kugel ist eine Polzeile fast nichts, in der Karte so breit wie der
- * Äquator. Pixel unter der Lückenschwelle zählen nicht. `null`, wenn kein
- * Pixel zählt.
- */
-export function mittlereReflexion(
-  daten: ArrayLike<number>, breite: number, hoehe: number,
-): number | null {
-  let summe = 0;
-  let gewichtSumme = 0;
-  for (let zeile = 0; zeile < hoehe; zeile++) {
-    const breiteGrad = 90 - ((zeile + 0.5) / hoehe) * 180;
-    const gewicht = Math.cos((breiteGrad * Math.PI) / 180);
-    for (let spalte = 0; spalte < breite; spalte++) {
-      const i = (zeile * breite + spalte) * 4;
-      const grau = (
-        srgbZuLinear(daten[i]!) + srgbZuLinear(daten[i + 1]!) + srgbZuLinear(daten[i + 2]!)
-      ) / 3;
-      if (grau < LUECKEN_SCHWELLE_LINEAR) continue;
-      summe += grau * gewicht;
-      gewichtSumme += gewicht;
-    }
-  }
-  return gewichtSumme > 0 ? summe / gewichtSumme : null;
 }
 
 /**

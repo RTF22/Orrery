@@ -470,23 +470,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 0 0 4px rgb(11 16 28 / .7);
 }
 
-input[type="checkbox"] {
-  appearance: none;
-  flex: none;
-  width: 13px;
-  height: 13px;
-  border: 1px solid var(--spur);
-  border-radius: 3px;
-  background: rgb(0 0 0 / .35) center / 100% no-repeat;
-  cursor: pointer;
-}
-input[type="checkbox"]:checked {
-  border-color: var(--akzent);
-  background-color: var(--akzent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7 9.5 3.5' fill='none' stroke='%232a1a00' stroke-width='2'/%3E%3C/svg%3E");
-}
-
-input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cursor: default; }
+input[type="range"]:disabled { opacity: 0.4; cursor: default; }
 
 /* Tastaturfokus. Die Griffe (role="separator") zeigen ihren eigenen Ring. */
 :is(.ui-ebene, .karte, .minileiste) :focus-visible:not([role="separator"]) {
@@ -505,14 +489,13 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
 
 /* Hochkontrast: die Elemente des Systems. */
 @media (forced-colors: active) {
-  input[type="range"], input[type="checkbox"] { appearance: auto; }
+  input[type="range"] { appearance: auto; }
   input[type="range"]::-webkit-slider-runnable-track,
   input[type="range"]::-webkit-slider-thumb { appearance: auto; }
 }
 
 /* Grober Zeiger (Entwurf Phase 5 §4.2): Bedienziele mindestens 44 × 44 px.
-   Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Kästchen 24 px und
-   Griffe 24 px; ihre Zeilen werden über die Knöpfe hoch genug. */
+   Zwilling von GROB_ABFRAGE in src/ui/info/konstanten.ts. Griffe 24 px; ihre Zeilen werden über die Knöpfe hoch genug. */
 @media (pointer: coarse) {
   .ui-ebene :is(button, select, input[type="number"], input[type="text"], input[type="date"]) {
     min-height: 44px;
@@ -532,7 +515,6 @@ input[type="range"]:disabled, input[type="checkbox"]:disabled { opacity: 0.4; cu
   /* Verweise im Fließtext: Die Zeilen bleiben gleichmäßig, der ausgeglichene Innenabstand
      vergrößert nur die Trefferfläche (nach oben und unten je halber Durchschuss). */
   .info-panel :is(p, li, td) :is(button, a)[data-verweis] { display: inline; min-width: 0; min-height: 0; margin-block: -8px; padding-block: 8px; }
-  .ui-ebene input[type="checkbox"] { width: 24px; height: 24px; }
   .ui-ebene [role="separator"][aria-orientation="vertical"] { width: 24px; }
 }
 

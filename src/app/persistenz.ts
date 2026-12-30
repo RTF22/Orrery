@@ -86,8 +86,6 @@ export interface EreignisZiel {
 export interface SicherungUmgebung {
   ablage: Ablage | null;
   ziel: EreignisZiel;
-  /** Mindestabstand zweier Schreibvorgänge; Standard 1000 ms. */
-  intervallMs?: number;
 }
 
 type Store = Pick<typeof useStore, 'getState' | 'subscribe'>;
@@ -119,7 +117,8 @@ function ohneUhr(patch: Plain): string {
  * Verbindung hierher braucht. Während der Demo gilt der Zustand davor.
  */
 export function sicherungStarten(store: Store, u: SicherungUmgebung): () => void {
-  const intervall = u.intervallMs ?? 1000;
+  // Mindestabstand zweier Schreibvorgänge in ms.
+  const intervall = 1000;
   let timer: ReturnType<typeof setTimeout> | null = null;
   // Der Startzustand gilt als gesichert: Ohne Nutzeraktion bleibt es still.
   let zuletzt = ohneUhr(sitzungsPatch(zuSichern(store.getState())));

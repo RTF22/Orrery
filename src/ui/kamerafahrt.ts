@@ -1,6 +1,6 @@
 import { useStore, ereignisNachKamera, kameraOhneEreignis, zeitOhneEreignis } from '../store';
 import { bodyIndex } from '../data';
-import { scaledPositionAt, FOKUS_FAKTOR, FOKUS_MIN_KM, fokusAbstand } from '../sim/scale';
+import { scaledPositionAt, fokusAbstand } from '../sim/scale';
 import type { ScaleSettings } from '../sim/scale';
 import { ankunftsWinkel } from '../store/ankunft';
 import { systemRadiusKm } from '../render/camera/cinema';
@@ -17,11 +17,6 @@ import { kugelUm } from '../render/camera/flug';
 import type { GezeigtePose } from '../render/camera/flug';
 import { useInfoWahl } from './info/infoWahl';
 import { infoVersatzJetzt } from './info/spalte';
-
-// FOKUS_FAKTOR, FOKUS_MIN_KM und fokusAbstand stehen in sim/scale.ts (dort
-// auch von store/deeplink.ts genutzt); hier nur durchgereicht, damit
-// bestehende Importe aus diesem Modul unverändert bleiben.
-export { FOKUS_FAKTOR, FOKUS_MIN_KM, fokusAbstand };
 
 /** Dauer der Fahrt (Entwurf 4c §5.3). */
 export const FAHRT_MS = 1500;

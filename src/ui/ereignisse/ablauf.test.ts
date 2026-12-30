@@ -15,7 +15,7 @@ import { naechsteMondfinsternis } from '../../sim/finsternis';
 import { erdAchsenEkliptik } from '../../sim/erde';
 import { fokusAbstand } from '../../sim/scale';
 import { startCinema, stopCinema, cinemaAktiv } from '../cinemaControl';
-import { toShareable, encodeState } from '../../store/serialize';
+import { toShareable, encodePatch } from '../../store/serialize';
 import { lesbarerLink } from '../../store/deeplink';
 import { kameraOhneEreignis, zeitOhneEreignis } from '../../store';
 import { scaledRadius } from '../../sim/scale';
@@ -355,7 +355,7 @@ describe('Abstand beim Verlassen der Ereignisansicht auf anderen Wegen', () => {
     // Der Abstand des Fokus weicht vom Standard (8e8) ab, steht also im Patch.
     expect(distanz).toBe(eigen());
     expect(kameraOhneEreignis(s).distance).toBe(eigen());
-    expect(encodeState(s)).toBe(encodeState({ ...s, ui: { ...s.ui, ereignis: null }, time: zeitOhneEreignis(s), camera: { ...s.camera, distance: eigen() } }));
+    expect(encodePatch(toShareable(s))).toBe(encodePatch(toShareable({ ...s, ui: { ...s.ui, ereignis: null }, time: zeitOhneEreignis(s), camera: { ...s.camera, distance: eigen() } })));
     const link = lesbarerLink(s, { origin: 'https://orrery3d.de', pathname: '/' });
     const p = link.split('p=')[1]!;
     const json = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (p.length % 4)) % 4))) as { camera?: { distance?: number } };

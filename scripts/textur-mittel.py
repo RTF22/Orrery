@@ -1,5 +1,5 @@
 """Mittlere lineare Reflexion jeder Albedo-Textur, breitengradgewichtet,
-ohne Datenluecken — dieselbe Rechnung wie src/render/albedo.ts, hier offline
+ohne Datenluecken — mit der sRGB-Umrechnung aus src/render/albedo.ts, offline
 fuer die Fixture src/render/__fixtures__/textur-mittel.json.
 
 Aufruf aus dem Projektstamm:  python scripts/textur-mittel.py
@@ -13,6 +13,10 @@ import numpy as np
 from PIL import Image
 
 MESS_BREITE, MESS_HOEHE = 256, 128
+# Darunter zaehlt ein Pixel als Datenluecke: die unbelichteten Kartenteile von
+# Pluto (rund 30 % der Flaeche) und Triton (rund 38 %), siehe ASSETS.md. Die reale
+# Albedo-Dichotomie von Iapetus (dunkle Seite 0,05) liegt zehnmal darueber und
+# zaehlt mit.
 LUECKEN_SCHWELLE_LINEAR = 0.005
 
 

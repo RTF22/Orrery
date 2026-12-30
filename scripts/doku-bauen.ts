@@ -524,37 +524,6 @@ export function sitemap(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${orte}\n</urlset>\n`;
 }
 
-/**
- * Platzhaltervorlage: ein gültiges Dokument mit Sprache, Titel, Beschreibung
- * und dem Inhaltsverzeichnis als Liste. Die eigentliche Seitenvorlage mit
- * Gestaltung folgt in einem eigenen Schritt und ersetzt diese Funktion.
- */
-export function seiteEinfach(d: SeitenDaten): string {
-  const eintraege = d.toc
-    .map((e) => `<li class="ebene-${e.ebene}"><a href="#${e.id}">${e.text}</a></li>`)
-    .join('\n');
-  return `<!doctype html>
-<html lang="${d.sprache}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${d.titel}</title>
-<meta name="description" content="${d.beschreibung}">
-</head>
-<body>
-<main>
-<nav>
-<ul>
-${eintraege}
-</ul>
-</nav>
-${d.html}
-</main>
-</body>
-</html>
-`;
-}
-
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     baue('docs', 'dist/doku', seite);

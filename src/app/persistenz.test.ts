@@ -250,7 +250,7 @@ describe('sicherungStarten', () => {
   it('schreibt höchstens einmal je Intervall, und zwar den letzten Stand', () => {
     // F1: sitzungSchreiben trägt ui.language immer ein, auch beim Standard
     // 'de' — die erwarteten Patches hier tragen es deshalb mit.
-    stop = sicherungStarten(useStore, { ablage, ziel, intervallMs: 1000 });
+    stop = sicherungStarten(useStore, { ablage, ziel });
     useStore.getState().setScale({ sizeScale: 2 });
     vi.advanceTimersByTime(500);
     useStore.getState().setScale({ sizeScale: 3 });

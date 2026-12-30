@@ -260,7 +260,7 @@ export function demoBeiRuheErlaubt(): boolean {
   if (useInfoKarte.getState().offen || useSteuerKarte.getState().offen) return false;
   if (useWerkzeug.getState().offen === 'teilen' || document.querySelector('.datumswahl') !== null) return false;
   const aktiv = document.activeElement;
-  const regler = aktiv instanceof HTMLInputElement && (aktiv.type === 'range' || aktiv.type === 'checkbox');
+  const regler = aktiv instanceof HTMLInputElement && aktiv.type === 'range';
   return regler || !istEingabefeld(aktiv);
 }
 

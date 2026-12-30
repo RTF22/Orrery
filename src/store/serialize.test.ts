@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_STATE, useStore } from './index';
-import { toShareable, fromShareable, encodeState, decodeState, encodePatch, decodePatch } from './serialize';
+import { toShareable, fromShareable, encodePatch, decodePatch } from './serialize';
 import type { AppState } from './types';
 import { bodyIndex } from '../data';
 import { fokusAbstand } from '../sim/scale';
@@ -92,17 +92,17 @@ describe('Round-Trip', () => {
 
   it('stellt den Zustand über die URL-Kodierung exakt wieder her', () => {
     const original = abgewandelt();
-    expect(decodeState(encodeState(original))).toEqual(original);
+    expect(gelesen(encodePatch(toShareable(original)))).toEqual(original);
   });
 
   it('kodiert URL-sicher', () => {
-    const fragment = encodeState(abgewandelt());
+    const fragment = encodePatch(toShareable(abgewandelt()));
     expect(fragment).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 
   it('fällt bei beschädigtem Fragment auf den Standardzustand zurück', () => {
-    expect(decodeState('kein-gueltiges-base64!!')).toEqual(DEFAULT_STATE);
-    expect(decodeState('')).toEqual(DEFAULT_STATE);
+    expect(gelesen('kein-gueltiges-base64!!')).toEqual(DEFAULT_STATE);
+    expect(gelesen('')).toEqual(DEFAULT_STATE);
   });
 
   // Ruling 2: Der Base64-Pfad läuft über TextEncoder/TextDecoder statt über
@@ -115,13 +115,16 @@ describe('Round-Trip', () => {
     // ließe ein frei erfundenes Nicht-ASCII-Ziel gar nicht mehr durch; visible
     // erlaubt dagegen freie Schlüssel und trägt das Zeichen hier stellvertretend.
     original.visible['körper-über'] = true;
-    expect(decodeState(encodeState(original))).toEqual(original);
+    expect(gelesen(encodePatch(toShareable(original)))).toEqual(original);
   });
 });
 
-/** Base64URL-Kodierung von rohem Text, unabhängig von encodeState — baut
- * Fragmente, die encodeState so nie erzeugen würde (etwa mit einem
- * __proto__-Schlüssel oder ungültigem JSON), um decodeState direkt gegen
+/** Zustand aus einem Fragment; ein beschädigtes ergibt den Standardzustand. */
+const gelesen = (fragment: string): AppState => fromShareable(decodePatch(fragment) ?? {});
+
+/** Base64URL-Kodierung von rohem Text, unabhängig von encodePatch — baut
+ * Fragmente, die encodePatch so nie erzeugen würde (etwa mit einem
+ * __proto__-Schlüssel oder ungültigem JSON), um das Lesen direkt gegen
  * beliebige Fragmente zu prüfen. */
 function zuFragment(text: string): string {
   const bytes = new TextEncoder().encode(text);
@@ -130,13 +133,13 @@ function zuFragment(text: string): string {
   return btoa(binaer).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-describe('decodeState — Robustheit gegen manipulierte Fragmente', () => {
+describe('gelesenes Fragment — Robustheit gegen manipulierte Fragmente', () => {
   it('lässt sich nicht per __proto__-Schlüssel im Fragment auf den Prototyp durchgreifen', () => {
     // Objektliteral-Syntax würde __proto__ selbst als Prototyp interpretieren
     // statt als Eigenschaft — deshalb hier ein wörtlicher JSON-Text, genauso
     // wie ein Angreifer ihn im URL-Fragment platzieren würde.
     const fragment = zuFragment('{"__proto__":{"polluted":true}}');
-    const ergebnis = decodeState(fragment);
+    const ergebnis = gelesen(fragment);
 
     expect(Object.getPrototypeOf(ergebnis)).toBe(Object.prototype);
     expect(Object.prototype.hasOwnProperty.call(ergebnis, 'polluted')).toBe(false);
@@ -147,7 +150,7 @@ describe('decodeState — Robustheit gegen manipulierte Fragmente', () => {
     // Unterscheidet sich vom Test oben mit ungültigen Base64-Zeichen: hier
     // ist die Base64-Dekodierung selbst erfolgreich, erst JSON.parse scheitert.
     const fragment = zuFragment('das ist kein JSON {');
-    expect(decodeState(fragment)).toEqual(DEFAULT_STATE);
+    expect(gelesen(fragment)).toEqual(DEFAULT_STATE);
   });
 });
 
@@ -190,39 +193,39 @@ describe('decodePatch', () => {
   });
 });
 
-describe('decodeState — Prüfung (Pflichtpunkt 4b)', () => {
+describe('gelesenes Fragment — Prüfung (Pflichtpunkt 4b)', () => {
   it('fällt bei unbekannter Sprache auf Deutsch zurück und behält den Rest', () => {
-    const s = decodeState(encodePatch({ ui: { language: 'fr' }, time: { paused: true } }));
+    const s = gelesen(encodePatch({ ui: { language: 'fr' }, time: { paused: true } }));
     expect(s.ui.language).toBe('de');
     expect(s.time.paused).toBe(true);
   });
 
   it('verwirft ein Feld mit falschem Typ, nicht das Fragment', () => {
-    const s = decodeState(encodePatch({ time: { jd: 'x', rateDaysPerSec: 7 } }));
+    const s = gelesen(encodePatch({ time: { jd: 'x', rateDaysPerSec: 7 } }));
     expect(s.time.jd).toBe(DEFAULT_STATE.time.jd);
     expect(s.time.rateDaysPerSec).toBe(7);
   });
 
   it('hat eine dunkle Nachtseite als Standard; alte Stände ohne eigenen Wert übernehmen ihn', () => {
     expect(DEFAULT_STATE.display.nightFill).toBe(0.12);
-    expect(decodeState(encodePatch({ display: { belts: false } })).display.nightFill).toBe(0.12);
+    expect(gelesen(encodePatch({ display: { belts: false } })).display.nightFill).toBe(0.12);
     for (const eigener of [0, 0.25, 0.4]) {
-      expect(decodeState(encodePatch({ display: { nightFill: eigener } })).display.nightFill).toBe(eigener);
+      expect(gelesen(encodePatch({ display: { nightFill: eigener } })).display.nightFill).toBe(eigener);
     }
   });
 
   it('ergänzt display.wolken bei alten Ständen als an und behält ein gespeichertes Aus', () => {
-    expect(decodeState(encodePatch({ display: { belts: false } })).display.wolken).toBe(true);
-    expect(decodeState(encodePatch({ display: { wolken: 1 } })).display.wolken).toBe(true);
-    expect(decodeState(encodePatch({ display: { wolken: false } })).display.wolken).toBe(false);
+    expect(gelesen(encodePatch({ display: { belts: false } })).display.wolken).toBe(true);
+    expect(gelesen(encodePatch({ display: { wolken: 1 } })).display.wolken).toBe(true);
+    expect(gelesen(encodePatch({ display: { wolken: false } })).display.wolken).toBe(false);
   });
 
   it('ergänzt display.milchstrasse bei alten Links und verwirft einen falschen Typ', () => {
-    expect(decodeState(encodePatch({ display: { belts: false } })).display.milchstrasse).toBe(true);
-    const s = decodeState(encodePatch({ display: { milchstrasse: 'ja', orbits: false } }));
+    expect(gelesen(encodePatch({ display: { belts: false } })).display.milchstrasse).toBe(true);
+    const s = gelesen(encodePatch({ display: { milchstrasse: 'ja', orbits: false } }));
     expect(s.display.milchstrasse).toBe(true);
     expect(s.display.orbits).toBe(false);
-    expect(decodeState(encodePatch({ display: { milchstrasse: false } })).display.milchstrasse).toBe(false);
+    expect(gelesen(encodePatch({ display: { milchstrasse: false } })).display.milchstrasse).toBe(false);
   });
 
   it('lässt Funktionen im Zustand nicht in den Patch', () => {

@@ -233,33 +233,12 @@ export function halbschattenFenster(index: BodyIndex, jdMaximum: number): { begi
   };
 }
 
-/**
- * Zentrallinie: der Zentralpunkt in Schritten von schrittMin Minuten von jdVon
- * bis jdBis (UTC); nur Zeitpunkte, an denen die Achse die Erde trifft.
- */
-export function zentrallinie(
-  index: BodyIndex,
-  jdVon: number,
-  jdBis: number,
-  schrittMin: number,
-): { jd: number; breiteDeg: number; laengeDeg: number }[] {
-  const ergebnis: { jd: number; breiteDeg: number; laengeDeg: number }[] = [];
-  if (!(schrittMin > 0)) return ergebnis;
-  const schritt = schrittMin / 1440;
-  const n = Math.floor((jdBis - jdVon) / schritt + 1e-9);
-  for (let i = 0; i <= n; i++) {
-    const jd = jdVon + i * schritt;
-    const z = zentralpunkt(index, jd);
-    if (z) ergebnis.push({ jd, breiteDeg: z.breiteDeg, laengeDeg: z.laengeDeg });
-  }
-  return ergebnis;
-}
-
 /** Größter Winkel zwischen Mond und Sonne (geozentrisch), bei dem eine Sonnenfinsternis möglich bleibt, Grad. */
 const NEUMOND_WINKEL_MAX_DEG = 2;
 
 /**
- * Schnellabweisung für `zentrallinie`: false, wenn der Mond am Anfang und am
+ * Schnellabweisung für die Suche in `render/finsternisgebiet.ts` und die Linie
+ * in `render/zentrallinie.ts`: false, wenn der Mond am Anfang und am
  * Ende des Fensters geozentrisch mehr als 2° von der Sonne entfernt steht.
  * Eine Sonnenfinsternis braucht Neumond; Halbschatten und Erdparallaxe
  * bleiben unter rund 1,6°. Der Mond bewegt sich relativ zur Sonne rund

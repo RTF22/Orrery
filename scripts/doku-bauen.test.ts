@@ -7,12 +7,12 @@ import {
   inhaltsverzeichnis,
   kuerzen,
   pruefeVerweise,
-  seiteEinfach,
   sitemap,
   slug,
   umwandeln,
   verweisUmschreiben,
 } from './doku-bauen.ts';
+import { seite } from './doku-vorlage.ts';
 
 /** Eigene Beispieltexte: zwei Sprachen, je Dokument ein Bild und ein Querverweis mit Marke. */
 function quelle(): string {
@@ -25,6 +25,20 @@ function quelle(): string {
     writeFileSync(join(q, `chronik.${s}.md`), `# C ${s}\n\n<a id="p1"></a>\n## Eins\n`);
   }
   return q;
+}
+
+/**
+ * Baut nach `stamm/doku` und legt an, was die Seitenvorlage außerhalb von
+ * `baue` verlinkt: Stylesheet, Simulation und Symbol.
+ */
+function gebaut(stamm = mkdtempSync(join(tmpdir(), 'dist-'))): { stamm: string; ziel: string } {
+  const ziel = join(stamm, 'doku');
+  baue(quelle(), ziel, seite);
+  writeFileSync(join(ziel, 'making-of', 'doku.css'), '');
+  writeFileSync(join(stamm, 'index.html'), '');
+  mkdirSync(join(stamm, 'symbole'));
+  writeFileSync(join(stamm, 'symbole', 'orrery-192.png'), '');
+  return { stamm, ziel };
 }
 
 describe('slug', () => {
@@ -186,29 +200,26 @@ describe('umwandeln', () => {
 
 describe('baue und pruefeVerweise', () => {
   it('schreibt vier Seiten, kopiert Bilder und findet keine toten Verweise', () => {
-    const ziel = mkdtempSync(join(tmpdir(), 'dist-'));
-    baue(quelle(), ziel, seiteEinfach);
+    const { stamm, ziel } = gebaut();
     for (const p of ['de/index.html', 'de/chronik.html', 'en/index.html', 'en/chronik.html', 'bilder/entstehung/a.jpg'])
       expect(existsSync(join(ziel, 'making-of', p))).toBe(true);
-    expect(pruefeVerweise(ziel)).toEqual([]);
+    expect(pruefeVerweise(ziel, stamm)).toEqual([]);
   });
   it('meldet tote Verweise und fehlende Marken', () => {
-    const ziel = mkdtempSync(join(tmpdir(), 'dist-'));
-    baue(quelle(), ziel, seiteEinfach);
+    const { stamm, ziel } = gebaut();
     const p = join(ziel, 'making-of', 'de', 'index.html');
     writeFileSync(p, readFileSync(p, 'utf8') + '<a href="fehlt.html">x</a><a href="chronik.html#nichts">y</a>');
-    expect(pruefeVerweise(ziel)).toHaveLength(2);
+    expect(pruefeVerweise(ziel, stamm)).toHaveLength(2);
   });
   it('findet auch bei relativer Wurzel keine toten Verweise (Regressionstest: alleDateien() lieferte relative, resolve() aber absolute Pfade)', () => {
     // Muss unterhalb des Arbeitsverzeichnisses liegen, damit relative() unten
     // tatsächlich einen relativen (nicht laufwerksübergreifenden) Pfad liefert.
-    const ziel = mkdtempSync(join(process.cwd(), 'doku-rel-'));
+    const stamm = mkdtempSync(join(process.cwd(), 'doku-rel-'));
     try {
-      baue(quelle(), ziel, seiteEinfach);
-      const zielRelativ = relative(process.cwd(), ziel);
-      expect(pruefeVerweise(zielRelativ)).toEqual([]);
+      const { ziel } = gebaut(stamm);
+      expect(pruefeVerweise(relative(process.cwd(), ziel), relative(process.cwd(), stamm))).toEqual([]);
     } finally {
-      rmSync(ziel, { recursive: true, force: true });
+      rmSync(stamm, { recursive: true, force: true });
     }
   });
 });

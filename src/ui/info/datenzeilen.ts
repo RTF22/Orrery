@@ -5,8 +5,8 @@ import { ttAusUtc } from '../../sim/time';
 import { t } from '../i18n';
 import { formatAbstand, formatMasse, formatZahl } from '../format';
 
-/** Eine Zeile des Datenblocks; `live` markiert Werte, die mit der Uhr laufen. */
-export interface Datenzeile { schluessel: string; wert: string; hinweis?: string; live?: boolean }
+/** Eine Zeile des Datenblocks. */
+export interface Datenzeile { schluessel: string; wert: string; hinweis?: string }
 
 const betrag = (v: Vec3): number => Math.hypot(v.x, v.y, v.z);
 const abstand = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -35,7 +35,7 @@ export function datenzeilen(body: Body, niveau: Niveau, jd: number, index: BodyI
       : { schluessel: 'info.daten.umlaufzeit', wert });
   }
   if (body.orbit !== null) {
-    zeilen.push({ schluessel: 'info.daten.abstandSonne', wert: formatAbstand(betrag(positionAt(body.id, index, jd))), live: true });
+    zeilen.push({ schluessel: 'info.daten.abstandSonne', wert: formatAbstand(betrag(positionAt(body.id, index, jd))) });
   }
   if (niveau === 'grundschule') return zeilen;
 
@@ -55,11 +55,11 @@ export function datenzeilen(body: Body, niveau: Niveau, jd: number, index: BodyI
     if (body.id !== 'earth' && Object.hasOwn(index, 'earth')) {
       const hier = positionAt(body.id, index, jd);
       const erde = positionAt('earth', index, jd);
-      zeilen.push({ schluessel: 'info.daten.abstandErde', wert: formatAbstand(abstand(hier, erde)), live: true });
+      zeilen.push({ schluessel: 'info.daten.abstandErde', wert: formatAbstand(abstand(hier, erde)) });
     }
     const v = velocityAt(body.id, index, jd);
     const vMutter = umMutter ? velocityAt(mutter.id, index, jd) : NULLVEKTOR;
-    zeilen.push({ schluessel: 'info.daten.geschwindigkeit', wert: `${formatZahl(abstand(v, vMutter), 1)} km/s`, live: true });
+    zeilen.push({ schluessel: 'info.daten.geschwindigkeit', wert: `${formatZahl(abstand(v, vMutter), 1)} km/s` });
   }
   if (niveau === 'gymnasium') return zeilen;
 
