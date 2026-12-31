@@ -45,9 +45,9 @@ export const HIMMEL_FOV: Record<Lage, number> = { hoch: 48, quer: 24 };
 /** Himmelsbild mit Mars und Sirius: Uhr, Blickmitte und senkrechter Bildwinkel. */
 export const JD_HELL = 2461445.5;
 export const HELL_MITTE: Record<Lage, { laengeDeg: number; breiteDeg: number }> = {
-  hoch: { laengeDeg: 132, breiteDeg: -19 }, quer: { laengeDeg: 133, breiteDeg: -18 },
+  hoch: { laengeDeg: 132, breiteDeg: -19 }, quer: { laengeDeg: 133, breiteDeg: -16.5 },
 };
-export const HELL_FOV: Record<Lage, number> = { hoch: 95, quer: 76 };
+export const HELL_FOV: Record<Lage, number> = { hoch: 95, quer: 84 };
 
 const RUHIG = { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false } as const;
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
