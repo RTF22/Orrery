@@ -374,7 +374,7 @@ export function zeichneAufgang(ctx: CanvasRenderingContext2D): void {
   const jd = mondaufgang(o.ort) + mische(4, 70, p) / 1440;
   const m = richtungAmOrt(bodyIndex, o.ort, jd, 'moon');
   const { innerWidth: b, innerHeight: h } = window;
-  const horizont = hoch ? 640 : 410;
+  const horizont = hoch ? 640 : 320;
   // Waagrecht der Azimut von 20° bis 105°, senkrecht dieselbe Teilung mal 1,8, damit der Aufgang auffällt.
   const x = (az: number): number => (az - 20) / 85 * b;
   const jeGrad = b / 85;

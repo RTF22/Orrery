@@ -9,8 +9,8 @@ import { mondAbstandKm, mondVonErde } from './einblendungen-mond-helfer';
 import { freiKm, mitteKm, REIHE, reiheKm } from './einblendungen-mond-reihe';
 import { breitenVerhaeltnis, helligkeitsVerhaeltnis, sonnenuntergang } from './einblendungen-mond-super';
 import { PERIGAEUM_KM } from './einblendungen-mond-naehe';
-import { neigungVonDerSonne, schemaHoehe, tagbogen } from './einblendungen-mond-winter';
 import { amEkliptikhimmel, ABEND, entfernungen, jupitermonde, mondUndJupiter } from './einblendungen-mond-jupiter';
+import { neigungVonDerSonne, schemaHoehe, tagbogen } from './einblendungen-mond-winter';
 import { neigungBei, schattenblick } from './einblendungen-mond-vollmond';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 

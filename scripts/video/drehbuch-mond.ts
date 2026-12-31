@@ -33,6 +33,8 @@ export const JD_JUPITER = 2461429.472;
  */
 export const JD_BILD = 2461400.5;
 
+/** Der Mond ist dunkel wie Asphalt; für das Schlussbild heller belichtet. */
+const MOND_HELL = 2.2;
 const RUHIG = { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false } as const;
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
 
@@ -45,7 +47,7 @@ const titel = (lage: Lage, bis: number, text: Text, groesse = 1.6, y = 0.14): Bi
   });
 
 const adresse = (lage: Lage, bis: number): Bildtext =>
-  ({ von: 0, bis, ort: 'unten', y: lage === 'hoch' ? 0.76 : 0.82, groesse: 1.3, text: { de: 'orrery3d.de', en: 'orrery3d.de' } });
+  ({ von: 0, bis, ort: 'unten', y: lage === 'hoch' ? 0.76 : 0.815, groesse: 1.3, text: { de: 'orrery3d.de', en: 'orrery3d.de' } });
 
 type Grundbild = Pick<Einstellung, 'art' | 'preset' | 'anzeige' | 'sichtbar' | 'punkte' | 'jdStart' | 'tageJeSekunde' | 'zeit' | 'quellen'>;
 
@@ -144,7 +146,7 @@ function neu(lage: Lage, sprache: Sprache): Einstellung {
 function ort(lage: Lage, sprache: Sprache): Einstellung {
   const dauer = dauerThema('mond-ort', 7, sprache);
   const punkt = (t: number): Kamerapunkt =>
-    ({ t, ziel: 'earth', radien: lage === 'hoch' ? 5.6 : 3.9, azGrad: 30, elGrad: -16, bezug: 'sonne' });
+    ({ t, ziel: 'earth', radien: lage === 'hoch' ? 4.7 : 3.55, azGrad: 30, elGrad: -16, bezug: 'sonne' });
   return {
     id: 'mond-ort', dauer, art: 'kamera', preset: 'realistisch', anzeige: GRUND, sichtbar: ['sun', 'earth', 'moon'], quellen: [],
     jdStart: JD_FINSTERNIS, tageJeSekunde: 0,
@@ -177,7 +179,8 @@ function mehr(lage: Lage, sprache: Sprache): Einstellung {
   const dauer = dauerThema('mond-mehr', 3.5, sprache);
   return {
     id: 'mond-mehr', dauer,
-    ...nah(lage, dauer, { ziel: 'moon', jd: JD_VOLLMOND_JANUAR, radien: { hoch: 6.2, quer: 4.6 }, az: 40, dreh: -16 }),
+    ...nah(lage, dauer, { ziel: 'moon', jd: JD_VOLLMOND_JANUAR, radien: { hoch: 6.2, quer: 4.6 }, az: 14, dreh: -10 }),
+    anzeige: { ...GRUND, brightness: MOND_HELL },
     sprechtext: { de: 'Wie das zusammenhängt, zeigt das ganze Video.', en: 'The full video shows how it all fits together.' },
     bildtexte: [titel(lage, dauer, { de: 'Das ganze Video', en: 'The full video' }, 1.75, 0.15)],
   };
@@ -407,7 +410,10 @@ const hochfassung = (id: string, einstellungen: Einstellung[]): Drehbuch =>
 
 /** Short: das Kapitel und der gemeinsame Schluss „Sehen Sie selbst“. */
 const short = (sprache: Sprache, id: string, kapitel: Einstellung[], jd: number, ziel = 'moon'): Drehbuch =>
-  hochfassung(id, [...kapitel, selbst(sprache, ziel, jd, {}, 40)]);
+  hochfassung(id, [...kapitel, ziel === 'moon'
+    // Sonne fast im Rücken und heller belichtet: der Mond soll als heller Vollmond dastehen.
+    ? selbst(sprache, ziel, jd, { brightness: MOND_HELL }, 14)
+    : selbst(sprache, ziel, jd, {}, 40)]);
 
 const kapitel = (einstellungen: Einstellung[], de: string, en: string): Einstellung[] =>
   einstellungen.map((e, i) => (i === 0 ? { ...e, kapitel: { de, en } } : e));
