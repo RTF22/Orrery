@@ -18,6 +18,7 @@ import { letztePose } from '../../src/render/camera/controller';
 import type { Einblendung } from './drehbuch';
 import { zeichneThema } from './einblendungen-themen';
 import { zeichneMond } from './einblendungen-mond';
+import { zeichneRiesen } from './einblendungen-riesen';
 
 export interface Punkt { x: number; y: number }
 
@@ -344,6 +345,7 @@ export function aktualisiereEinblendung(art: Einblendung | null): void {
   ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
   zeichneThema(art, ctx);
   zeichneMond(art, ctx);
+  zeichneRiesen(art, ctx);
   if (art === 'erdachse') zeichneErdachse(ctx);
   if (art === 'zeiger') zeichneZeiger(ctx);
   if (art === 'planetennamen') zeichnePlanetennamen(ctx);
