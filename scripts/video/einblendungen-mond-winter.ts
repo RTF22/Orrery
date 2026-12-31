@@ -249,8 +249,13 @@ function zeichneGegenueber(ctx: CanvasRenderingContext2D): void {
   scheibe(ctx, 'mond', mp, 58);
   schrift(ctx, jeSprache('Sommersonne, mittags', 'summer Sun at noon'), window.innerWidth / 2, oben - 62,
     { groesse: 30, farbe: sonnenfarbe, lage: 'center' });
-  schrift(ctx, jeSprache('Wintervollmond, nachts', 'winter full Moon at night'), window.innerWidth / 2, mp.y + 92,
-    { groesse: 30, farbe: gold, lage: 'center' });
+  // Im Hochformat zwei Zeilen: In einer läge der Text auf der Mondbahn.
+  const zeilen = hochformat()
+    ? [jeSprache('Wintervollmond,', 'winter full Moon'), jeSprache('nachts', 'at night')]
+    : [jeSprache('Wintervollmond, nachts', 'winter full Moon at night')];
+  zeilen.forEach((zeile, i) => {
+    schrift(ctx, zeile, window.innerWidth / 2, mp.y + 92 + i * 38, { groesse: 30, farbe: gold, lage: 'center' });
+  });
 }
 
 /** Januar- und Junivollmond übereinander, mit den gesprochenen (gerundeten) Höhen. */

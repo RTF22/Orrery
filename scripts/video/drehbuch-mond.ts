@@ -315,7 +315,7 @@ export function erdnaehe(lage: Lage, sprache: Sprache): Einstellung[] {
   const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
     kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   return [
-    v('naehe-heute', 5, { de: 'Heute so nah\nwie nie', en: 'Closest\ntonight' }, {
+    v('naehe-heute', 5, { de: 'So nah wie nie\nin diesem Jahr', en: 'Closest\nthis year' }, {
       de: 'Heute, am 21. Januar, kommt uns der Mond so nah wie sonst nie in diesem Jahr.',
       en: 'Today, 21 January, the Moon comes closer than at any other time this year.',
     }, {

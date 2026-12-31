@@ -332,8 +332,14 @@ function zeichneOrt(ctx: CanvasRenderingContext2D): void {
     if (o) schrift(ctx, jeSprache(land.de, land.en), o.x, o.y, { groesse: 26, lage: 'center' });
   }
   const { innerWidth: b } = window;
-  schrift(ctx, jeSprache('Gold: hier ist der Ring zu sehen', 'Gold: where the ring is visible'), b / 2, hochformat() ? 750 : 462,
-    { groesse: 23, farbe: `rgb(${GOLD})`, lage: 'center' });
+  const stil = { groesse: 23, farbe: `rgb(${GOLD})`, lage: 'center' } as const;
+  if (hochformat()) {
+    schrift(ctx, jeSprache('Gold: hier ist der Ring zu sehen', 'Gold: where the ring is visible'), b / 2, 750, stil);
+    return;
+  }
+  // Im Querformat neben dem Globus, darunter läge der Text auf der Kugel.
+  schrift(ctx, jeSprache('Gold: hier ist', 'Gold: where the'), 805, 350, stil);
+  schrift(ctx, jeSprache('der Ring zu sehen', 'ring is visible'), 805, 380, stil);
 }
 
 /* ---------- Mondaufgang ---------- */
