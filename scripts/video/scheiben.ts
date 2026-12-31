@@ -4,7 +4,7 @@
  * werden auf ihren Rand beschnitten und unter `.video/standbilder/` abgelegt; `einblendungen-groesse.ts`
  * lädt sie.
  *
- * Aufruf (Entwicklungsserver auf Port 5173 läuft): node scripts/video/scheiben.ts [mond] [mars] [erde]
+ * Aufruf (Entwicklungsserver auf Port 5173 läuft): node scripts/video/scheiben.ts [mond] [mars] [erde] [merkur] [venus] …
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,7 +18,18 @@ const KANTE = 1200;
 const GRUND = { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false, milchstrasse: false };
 const basis = { id: 'x', dauer: 1, tageJeSekunde: 0, preset: 'realistisch' as const, anzeige: GRUND, sprechtext: { de: '', en: '' }, quellen: [] };
 
+/** Planet oder Erde von der Sonnenseite, ganz beleuchtet (Mond-Woche, Planetenreihe; Saturn ohne Ringe). */
+const voll = (ziel: string): { ziel: string; radien: number; e: Einstellung } => ({
+  ziel, radien: 40,
+  e: {
+    ...basis, art: 'kamera', jdStart: 2461413.0, sichtbar: ['sun', ziel], anzeige: { ...GRUND, shadows: false },
+    punkte: [{ t: 0, ziel, radien: 40, azGrad: 0, elGrad: 0, bezug: 'sonne' }],
+  },
+});
+
 const AUFNAHMEN: Record<string, { ziel: string; radien?: number; e: Einstellung }> = {
+  merkur: voll('mercury'), venus: voll('venus'), erdevoll: voll('earth'), jupiter: voll('jupiter'),
+  saturn: voll('saturn'), uranus: voll('uranus'), neptun: voll('neptune'),
   // 20.02.2027, 08:00 UTC: fast voll, noch vor der Halbschattenfinsternis am Abend.
   mond: {
     ziel: 'moon',
@@ -72,6 +83,11 @@ try {
       if (n !== null) z.zoom = 0.84 * Math.tan((w.kamera.fov * Math.PI) / 360) / Math.tan(Math.asin(1 / (n as number)));
       w.__regie.wendeAn(z);
       w.__regie.kameraSchnittMelden();
+      // Ringscheiben ausblenden: Sie zählen nicht zur Breite des Planeten.
+      (window as unknown as { scene: { traverse(f: (o: unknown) => void): void } }).scene.traverse((o) => {
+        const m = o as { material?: { uniforms?: Record<string, unknown> }; geometry?: { setDrawRange(a: number, b: number): void } };
+        if (m.material?.uniforms?.['tRing'] && m.material.uniforms['uSonnenWinkel']) m.geometry?.setDrawRange(0, 0);
+      });
     }, [e, radien ?? null] as const);
     await setze();
     await sitzung.warteAufTexturen(ziel).catch((f: Error) => console.warn(f.message));
