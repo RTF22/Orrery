@@ -125,8 +125,8 @@ function komet(ctx: CanvasRenderingContext2D, p: Punkt, sonne: Punkt, lang: numb
 export const schweifPx = (abstandAe: number, grund: number): number => Math.min(190, grund * abstandAe ** -1.5);
 
 /** Legende der Bahnfarben: nebeneinander unten, im Querformat untereinander rechts. */
-function legende(ctx: CanvasRenderingContext2D): void {
-  const namen = [...PLANETEN.map(([id, farbe]) => [koerperName(id), farbe] as const), ['Encke', gold] as const];
+function legende(ctx: CanvasRenderingContext2D, planeten: number = PLANETEN.length): void {
+  const namen = [...PLANETEN.slice(0, planeten).map(([id, farbe]) => [koerperName(id), farbe] as const), ['Encke', gold] as const];
   if (!hochformat()) {
     namen.forEach(([name, farbe], i) => {
       punktMitName(ctx, { x: 808, y: 160 + 40 * i }, farbe, 7);
@@ -177,10 +177,11 @@ function zeichneBahn(ctx: CanvasRenderingContext2D): void {
   const t = mische(JD_APHEL, JD_PERIHEL, weich(p, 0.05, 0.95));
   const d = bahnsicht();
   const hoch = hochformat();
-  grundriss(ctx, d, t);
+  // Ohne Jupiter: dessen Bahn liefe durch die Beschriftung der Sonnenferne.
+  grundriss(ctx, d, t, 4);
   const ort = enckeOrt(t);
   komet(ctx, d.bild(ort), d.sonne, schweifPx(laenge(ort), 14) * 0.6);
-  legende(ctx);
+  legende(ctx, 4);
   const fern = d.bild(enckeBahnpunkt(Math.PI));
   ring(ctx, fern, 12, '#ffffff', 2.5);
   const fernText = [jeSprache('jenseits des Mars:', 'beyond Mars:'), jeSprache(`${zahl(ENCKE.aAe * (1 + ENCKE.e), 1)} × Erde–Sonne`, `${zahl(ENCKE.aAe * (1 + ENCKE.e), 1)} × Earth–Sun`)];

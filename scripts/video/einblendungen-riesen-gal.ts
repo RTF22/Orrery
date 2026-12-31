@@ -81,7 +81,8 @@ function zeichneFrage(ctx: CanvasRenderingContext2D): void {
   const n = f.bei(ABENDE[0].neptun);
   if (p > 0.3) {
     ring(ctx, n, 20 + 6 * Math.max(0, Math.sin(20 * p)), gold, 4);
-    schrift(ctx, p > 0.55 ? koerperName('neptune') : '?', n.x, n.y + 48, { groesse: 36, farbe: gold, lage: 'center' });
+    // Rechts neben dem Ring: darunter liegt der Rand des Gesichtsfelds.
+    schrift(ctx, p > 0.55 ? koerperName('neptune') : '?', n.x + 36, n.y, { groesse: 36, farbe: gold });
   }
   if (p > 0.6) {
     if (hoch) {
@@ -236,7 +237,8 @@ function zeichneEntdeckt(ctx: CanvasRenderingContext2D): void {
     fernrohr(ctx, a);
     ring(ctx, n, 18 / z, gold, 3 / z);
     ctx.restore();
-    schrift(ctx, koerperName('neptune'), mische(n.x, f.mitte.x, u), mische(n.y, f.mitte.y, u) + 52, { groesse: 36, farbe: gold, lage: 'center' });
+    // Erst rechts neben dem Ring, beim Heranfahren darunter.
+    schrift(ctx, koerperName('neptune'), mische(n.x + 105, f.mitte.x, u), mische(n.y, f.mitte.y + 52, u), { groesse: 36, farbe: gold, lage: 'center' });
     return;
   }
   nachthimmel(ctx);

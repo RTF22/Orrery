@@ -149,7 +149,7 @@ function zeichnePol(ctx: CanvasRenderingContext2D): void {
     const jetztHier = s.bild(jahresbeginn(jahr));
     // Unter dem wandernden Planeten liegt keine zweite Kugel.
     if (Math.hypot(q.x - jetztHier.x, q.y - jetztHier.y) > 60) uranusOben(ctx, q, sonne, 17, 0.6);
-    const unter = q.y < sonne.y - r / 2 ? -40 : 40;
+    const unter = q.y < sonne.y - r / 2 ? -40 : 48;
     ctx.fillStyle = '#000000';
     ctx.fillRect(q.x - 34, q.y + unter - 15, 68, 30);
     schrift(ctx, String(Math.floor(j)), q.x, q.y + unter, { groesse: 24, lage: 'center' });
