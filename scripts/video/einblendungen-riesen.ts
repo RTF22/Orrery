@@ -7,6 +7,9 @@ import { GOLD, jeSprache, schrift } from './einblendungen-helfer';
 import { ENCKE_EINBLENDUNGEN } from './einblendungen-riesen-encke';
 import { GALILEI_EINBLENDUNGEN } from './einblendungen-riesen-gal';
 import { NACHT_EINBLENDUNGEN } from './einblendungen-riesen-nacht';
+import { PLUTO_EINBLENDUNGEN } from './einblendungen-riesen-pluto';
+import { TRITON_EINBLENDUNGEN } from './einblendungen-riesen-triton';
+import { VOYAGER_EINBLENDUNGEN } from './einblendungen-riesen-voyager';
 
 /** Deutlich als vorläufig erkennbar, damit kein Platzhalter in eine Endfassung gerät. */
 function zeichnePlatzhalter(ctx: CanvasRenderingContext2D): void {
@@ -26,7 +29,8 @@ function zeichnePlatzhalter(ctx: CanvasRenderingContext2D): void {
 export function zeichneRiesen(art: string | null, ctx: CanvasRenderingContext2D): void {
   if (art === null) return;
   const alle: Record<string, ((ctx: CanvasRenderingContext2D) => void) | undefined> = {
-    ...ENCKE_EINBLENDUNGEN, ...NACHT_EINBLENDUNGEN, ...GALILEI_EINBLENDUNGEN, riesenplatzhalter: zeichnePlatzhalter,
+    ...ENCKE_EINBLENDUNGEN, ...NACHT_EINBLENDUNGEN, ...GALILEI_EINBLENDUNGEN, ...TRITON_EINBLENDUNGEN, ...PLUTO_EINBLENDUNGEN,
+    ...VOYAGER_EINBLENDUNGEN, riesenplatzhalter: zeichnePlatzhalter,
   };
   if (Object.hasOwn(alle, art)) alle[art]!(ctx);
 }

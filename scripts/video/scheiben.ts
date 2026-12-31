@@ -29,7 +29,12 @@ const voll = (ziel: string): { ziel: string; radien: number; e: Einstellung } =>
 
 const AUFNAHMEN: Record<string, { ziel: string; radien?: number; e: Einstellung }> = {
   merkur: voll('mercury'), venus: voll('venus'), erdevoll: voll('earth'), jupiter: voll('jupiter'),
-  saturn: voll('saturn'), uranus: voll('uranus'), neptun: voll('neptune'),
+  saturn: voll('saturn'), uranus: voll('uranus'), neptun: voll('neptune'), 
+  // Von der Sonne aus, aber von unten: Den Norden Tritons hat Voyager nicht aufgenommen, er bliebe schwarz.
+  triton: {
+    ...voll('triton'),
+    e: { ...voll('triton').e, punkte: [{ t: 0, ziel: 'triton', radien: 40, azGrad: 0, elGrad: -40, bezug: 'sonne' }] },
+  },
   // 20.02.2027, 08:00 UTC: fast voll, noch vor der Halbschattenfinsternis am Abend.
   mond: {
     ziel: 'moon',

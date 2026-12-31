@@ -4,10 +4,9 @@
  * `einblendungen-riesen*.ts`, die Zahlen prüft drehbuch-riesen.test.ts.
  *
  * Kapitel (je eine Funktion `(lage, sprache) => Einstellung[]`, ohne `selbst`): `encke`, `uranusnacht`,
- * `neptun1613`, `triton`, `plutoneptun`. Die Bilder zu `riesen-*`, `triton-*`, `stoss-*` und `feb-*` sind
- * vorerst Platzhalter.
+ * `neptun1613`, `triton`, `plutoneptun`. Die Bilder zu `feb-*` sind vorerst Platzhalter.
  */
-import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
+import type { Drehbuch, Einstellung, Kamerapunkt, Sprache } from './drehbuch.ts';
 import { TON_THEMEN, dauerThema } from './drehbuch-fragen.ts';
 import { type Lage, adresse, bild, kapitelbild, nah, titel } from './drehbuch-mond.ts';
 import { selbst } from './drehbuch-themen.ts';
@@ -125,7 +124,7 @@ export function neptun1613(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/* ---------- Platzhalter (Triton, Neptun und Pluto, Anfang und Schluss, Februar) ---------- */
+/* ---------- Platzhalter (Februar) ---------- */
 
 /** Vorläufiges Bild mit klarer Kennzeichnung; die Zeichnung nennt, dass hier noch das Bild fehlt. */
 function platzhalter(
@@ -139,7 +138,8 @@ function platzhalter(
 }
 
 export function triton(lage: Lage, sprache: Sprache): Einstellung[] {
-  const v = (id: string, ohne: number, kopf: Text, text: Text): Einstellung => platzhalter(lage, sprache, id, ohne, kopf, text);
+  const v = (id: string, ohne: number, kopf: Text, text: Text): Einstellung =>
+    kapitelbild(lage, sprache, id, ohne, kopf, text);
   const herum = v('triton-frage', 5.5, { de: 'Falsch herum', en: 'The wrong way' }, {
     de: 'Dieser Mond läuft falsch herum: Triton, der größte Mond des Neptun.',
     en: 'This moon orbits the wrong way: Triton, the biggest moon of Neptune.',
@@ -163,7 +163,7 @@ export function triton(lage: Lage, sprache: Sprache): Einstellung[] {
 
 export function plutoneptun(lage: Lage, sprache: Sprache): Einstellung[] {
   const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
-    platzhalter(lage, sprache, id, ohne, kopf, text, aussprache);
+    kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   return [
     v('stoss-frage', 3.5, { de: 'Ein Zusammenstoß?', en: 'A collision?' }, {
       de: 'Können Neptun und Pluto zusammenstoßen?',
@@ -190,7 +190,7 @@ export function plutoneptun(lage: Lage, sprache: Sprache): Einstellung[] {
 /* ---------- Anfang und Schluss der Riesen-Woche ---------- */
 
 function voyager(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'riesen-voyager', 7, { de: '24. Januar 1986', en: '24 January 1986' }, {
+  return kapitelbild(lage, sprache, 'riesen-voyager', 7, { de: '24. Januar 1986', en: '24 January 1986' }, {
     de: 'Heute vor 41 Jahren flog zum ersten und bis heute einzigen Mal eine Sonde am Uranus vorbei: Voyager 2.',
     en: 'Forty-one years ago today, a spacecraft flew past Uranus for the first and only time: Voyager 2.',
   }, {
@@ -200,14 +200,14 @@ function voyager(lage: Lage, sprache: Sprache): Einstellung {
 }
 
 function riesenNeptun(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'riesen-neptun', 5.5, { de: '25. August 1989', en: '25 August 1989' }, {
+  return kapitelbild(lage, sprache, 'riesen-neptun', 5.5, { de: '25. August 1989', en: '25 August 1989' }, {
     de: 'Dreieinhalb Jahre später erreichte sie auch den Neptun. Seitdem war niemand mehr dort.',
     en: 'Three and a half years later, it reached Neptune as well. Nobody has been back since.',
   });
 }
 
 function weit(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'riesen-weit', 9, { de: 'Zwei Riesen', en: 'Two giants' }, {
+  return kapitelbild(lage, sprache, 'riesen-weit', 9, { de: 'Zwei Riesen', en: 'Two giants' }, {
     de: 'Dabei sind es Riesen: Jeder von beiden ist viermal so breit wie die Erde. Aber sie sind 19- und 30-mal so weit von der Sonne entfernt wie wir.',
     en: 'Yet they are giants: each is four times as wide as the Earth. But they are 19 and 30 times as far from the Sun as we are.',
   }, {
@@ -216,25 +216,38 @@ function weit(lage: Lage, sprache: Sprache): Einstellung {
   });
 }
 
+/** Ruhiges Bild der App: die Kamera nähert sich dem Neptun. */
 function riesenSchluss(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'riesen-schluss', 7, { de: 'Wann wieder?', en: 'When again?' }, {
-    de: 'Wann wieder jemand hinfliegt, ist offen. Auf orrery3d.de sind Sie in ein paar Sekunden dort.',
-    en: 'When anyone will go back is an open question. At orrery3d.de, you can be there in seconds.',
-  }, {
-    de: 'Wann wieder jemand hinfliegt, ist offen. Auf Orrerie drei Deh, Punkt, Deh, Eh, sind Sie in ein paar Sekunden dort.',
-    en: 'When anyone will go back is an open question. At Orrery three D dot D E, you can be there in seconds.',
-  }, true);
+  const dauer = dauerThema('riesen-schluss', 7, sprache);
+  const radien = lage === 'hoch' ? [16, 7] : [11, 5];
+  const punkt = (t: number, i: 0 | 1): Kamerapunkt =>
+    ({ t, ziel: 'neptune', radien: radien[i]!, azGrad: 52 - 18 * i, elGrad: 8, bezug: 'sonne' });
+  return {
+    ...nah(lage, dauer, { ziel: 'neptune', jd: JD_RIESEN, radien: { hoch: 16, quer: 11 }, az: 52, dreh: -18, sichtbar: ['sun', 'neptune', 'triton'] }),
+    id: 'riesen-schluss', dauer, punkte: [punkt(0, 0), punkt(dauer, 1)],
+    sprechtext: {
+      de: 'Wann wieder jemand hinfliegt, ist offen. Auf orrery3d.de sind Sie in ein paar Sekunden dort.',
+      en: 'When anyone will go back is an open question. At orrery3d.de, you can be there in seconds.',
+    },
+    aussprache: {
+      de: 'Wann wieder jemand hinfliegt, ist offen. Auf Orrerie drei Deh, Punkt, Deh, Eh, sind Sie in ein paar Sekunden dort.',
+      en: 'When anyone will go back is an open question. At Orrery three D dot D E, you can be there in seconds.',
+    },
+    bildtexte: [titel(lage, dauer, { de: 'Wann wieder?', en: 'When again?' }, 1.6, 0.13), adresse(lage, dauer)],
+  };
 }
 
+/* ---------- Februar-Vorschau ---------- */
+
 function kurz(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'riesen-kurz', 6.5, { de: 'Was sie sah', en: 'What it saw' }, {
+  return kapitelbild(lage, sprache, 'riesen-kurz', 6.5, { de: 'Was sie sah', en: 'What it saw' }, {
     de: 'Was sie sah: einen Planeten, der auf der Seite liegt, mit Ringen und einer Schar von Monden.',
     en: 'What it saw: a planet lying on its side, with rings and a crowd of moons.',
   });
 }
 
 function mehr(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'riesen-mehr', 4.5, { de: 'Das ganze Video', en: 'The full video' }, {
+  return kapitelbild(lage, sprache, 'riesen-mehr', 4.5, { de: 'Das ganze Video', en: 'The full video' }, {
     de: 'Mehr über die beiden vergessenen Riesen zeigt das ganze Video.',
     en: 'The full video has more about the two forgotten giants.',
   });

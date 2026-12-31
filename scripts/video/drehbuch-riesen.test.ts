@@ -12,6 +12,13 @@ import { ABENDE, JD_BEGEGNUNG, laengeGrad, paar } from './einblendungen-riesen-g
 import { AUFGANG } from './einblendungen-mond';
 import { NEIGUNG, nordpol, sonnenbreite, STELLUNGEN } from './einblendungen-riesen-nacht';
 import { ENCKE, ENCKE_UMLAUF_TAGE, enckeBahnpunkt, enckeOrt } from './komet-encke';
+import { gedreht, hoeheUeber, JD_KREUZUNG, ortAe, TAKT_TAGE, umlaufTage } from './einblendungen-riesen-pluto';
+import { drehachse, projiziere, umlaufsinn } from './einblendungen-riesen-raum';
+import { einfangWeg, JUPITERMONDE } from './einblendungen-riesen-triton';
+import {
+  bahnradiusAe, breiteJeErde, flugSicht, flugZeit, JD_VOYAGER, liegeSicht, naehe,
+} from './einblendungen-riesen-voyager';
+import { flugEnde, sondenOrt, VOYAGER_NEPTUN, VOYAGER_URANUS } from './voyager-bahn';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
 const GRAD = Math.PI / 180;
@@ -159,8 +166,99 @@ describe.each(['de', 'en'] as const)('Riesen-Woche: Bücher (%s)', (sprache) => 
       for (const e of b.einstellungen) {
         expect(e.uebergang, e.id).not.toBe('blende');
         if (e.id === 'selbst') continue;
-        expect(e.einblendung === 'riesenplatzhalter', e.id).toBe(/^(riesen|triton|stoss|feb)-/.test(e.id));
+        expect(e.einblendung === 'riesenplatzhalter', e.id).toBe(e.id.startsWith('feb-'));
       }
     }
+  });
+});
+
+describe('Riesen-Woche: Triton', () => {
+  it('Triton läuft gegen die Drehung, die Galileischen Monde und Titan mit ihr', () => {
+    for (const t of [JD_RIESEN, JD_RIESEN + 1.3, JD_RIESEN + 4]) {
+      expect(umlaufsinn('triton', t)).toBe(-1);
+      for (const id of [...JUPITERMONDE, 'titan']) expect(umlaufsinn(id, t), id).toBe(1);
+    }
+  });
+  it('der Einfang endet im Uhrzeigersinn auf der Bahn (wie Triton von Norden gesehen)', () => {
+    const m = { x: 0, y: 0 };
+    const oben = einfangWeg(m, 100, { x: -300, y: -200 }, 1);
+    const weiter = einfangWeg(m, 100, { x: -300, y: -200 }, 1.1);
+    expect(oben.x).toBeCloseTo(0);
+    expect(oben.y).toBeCloseTo(-100);
+    expect(weiter.x).toBeGreaterThan(0);
+    expect(Math.hypot(weiter.x, weiter.y)).toBeCloseTo(100);
+  });
+});
+
+describe('Riesen-Woche: Neptun und Pluto', () => {
+  it('scheinbare Kreuzungen 1971 und 2003: Pluto 8,0 und 4,1 AE über der Neptunbahn (auf 0,1 AE)', () => {
+    for (const [i, soll] of [8.0, 4.1].entries()) {
+      const k = hoeheUeber(i as 0 | 1);
+      expect(Math.abs(k.ae - soll)).toBeLessThan(0.1);
+      // Von oben gesehen liegen die beiden Punkte aufeinander.
+      expect(Math.hypot(k.pluto.x - k.neptun.x, k.pluto.y - k.neptun.y)).toBeLessThan(0.3);
+    }
+    // Die Verbindung der Kreuzungen liegt waagrecht, unter der Sonne.
+    const [a, b] = JD_KREUZUNG.map((t) => gedreht(ortAe('pluto', t)));
+    expect(Math.abs(a!.y - b!.y)).toBeLessThan(0.05);
+    expect(a!.y).toBeLessThan(0);
+    expect(a!.x).toBeLessThan(b!.x);
+  });
+  it('Pluto von 1979 bis 1999 näher an der Sonne als Neptun (Ränder je unter fünf Monate)', () => {
+    const naeher = (t: number): boolean => laenge(ortAe('pluto', t)) < laenge(ortAe('neptune', t));
+    for (let jahr = 1980; jahr <= 1998; jahr++) expect(naeher(jd(`${jahr}-06-01T00:00`)), String(jahr)).toBe(true);
+    expect(naeher(jd('1978-09-01T00:00'))).toBe(false);
+    expect(naeher(jd('1999-08-01T00:00'))).toBe(false);
+  });
+  it('im gezeigten Takt kommen sie sich nie näher als 17 AE; drei Neptun- sind rund 495 Jahre', () => {
+    expect(TAKT_TAGE / 365.25).toBeGreaterThan(490);
+    expect(TAKT_TAGE / 365.25).toBeLessThan(500);
+    expect(Math.abs(2 * umlaufTage('pluto') / TAKT_TAGE - 1)).toBeLessThan(0.01);
+    for (let i = 0; i <= 2000; i++) {
+      const u = i / 2000;
+      const d = laenge(minus(ortAe('neptune', JD_RIESEN + u * TAKT_TAGE), ortAe('pluto', JD_RIESEN + u * 2 * umlaufTage('pluto'))));
+      expect(d).toBeGreaterThan(17);
+    }
+  });
+});
+
+describe('Riesen-Woche: Voyager 2 und die Riesen', () => {
+  it('größte Annäherung wie bekannt', () => {
+    const u = naehe(VOYAGER_URANUS);
+    expect(Math.abs(jd(u.utc.slice(0, 19)) - JD_VOYAGER) * 1440).toBeLessThan(3);
+    expect(u.km).toBeGreaterThan(106000);
+    expect(u.km).toBeLessThan(108500);
+    const n = naehe(VOYAGER_NEPTUN);
+    expect(n.utc.slice(0, 10)).toBe('1989-08-25');
+    // Rund 29 000 km von der Mitte.
+    expect(Math.abs(n.km - 29200)).toBeLessThan(500);
+  });
+  it('die Bahn hat keine Sprünge', () => {
+    for (const f of [VOYAGER_URANUS, VOYAGER_NEPTUN]) {
+      for (let t = f.jdVon; t < flugEnde(f); t += 1 / 1440) {
+        // Höchstens 30 km/s.
+        expect(laenge(minus(sondenOrt(f, t + 1 / 1440), sondenOrt(f, t)))).toBeLessThan(1800);
+      }
+    }
+  });
+  it('die Sonde zieht quer unter, hoch links am Planeten vorbei', () => {
+    for (const f of [VOYAGER_URANUS, VOYAGER_NEPTUN]) {
+      const t = flugZeit(f, 0.5, 0.1);
+      for (const hoch of [false, true]) {
+        const b = flugSicht(f, hoch);
+        const p = projiziere(b, { x: 0, y: 0 }, 1, sondenOrt(f, t));
+        if (hoch) expect(p.x).toBeLessThan(0);
+        else expect(p.y).toBeGreaterThan(0);
+      }
+    }
+  });
+  it('viermal so breit wie die Erde, 19 und 30 mal so weit von der Sonne', () => {
+    for (const id of ['uranus', 'neptune'] as const) expect(Math.round(breiteJeErde(id))).toBe(4);
+    expect(Math.round(bahnradiusAe('uranus'))).toBe(19);
+    expect(Math.round(bahnradiusAe('neptune'))).toBe(30);
+  });
+  it('im Teaser liegt Uranus auf der Seite', () => {
+    const p = projiziere(liegeSicht(), { x: 0, y: 0 }, 1, drehachse('uranus'));
+    expect(Math.abs(p.x)).toBeGreaterThan(5 * Math.abs(p.y));
   });
 });

@@ -72,9 +72,12 @@ export type Einblendung =
   | 'marsspur' | 'marsueberholt' | 'musterfrage' | 'musterfest' | 'musterjahre' | 'musterwahr' | 'musterjetzt'
   // Kapitel „Größe“ (`einblendungen-groesse.ts`): Märchen, wahre Größe, Kette, Fernrohr, heller Mars.
   | 'groessefrage' | 'groessenein' | 'groessevergleich' | 'groessefernrohr' | 'groessehell'
-  // Woche der Riesen (`einblendungen-riesen*.ts`): Encke, Uranusnacht, Neptun 1613 und Platzhalter.
+  // Woche der Riesen (`einblendungen-riesen*.ts`): Encke, Uranusnacht, Neptun 1613, Triton, Neptun und Pluto,
+  // Voyager und Platzhalter.
   | 'enckefrage' | 'enckebahn' | 'enckeschweif' | 'enckejetzt'
   | 'nachtfrage' | 'nachtachse' | 'nachtpol' | 'nachtjetzt'
+  | 'tritonfrage' | 'tritonrichtung' | 'tritonherkunft' | 'tritonende' | 'stossfrage' | 'stossbahnen' | 'stossseite' | 'stosstakt'
+  | 'riesenvoyager' | 'riesenneptun' | 'riesenweit' | 'riesenkurz' | 'riesenmehr'
   | 'galfrage' | 'galnacht' | 'galbewegt' | 'galentdeckt'
   | 'riesenplatzhalter'
   // Kapitel „Phobos“ (`einblendungen-phobos.ts`): Überholen in der Draufsicht und Flughöhe.

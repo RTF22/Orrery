@@ -13,7 +13,7 @@ import { GOLD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrif
 
 /* ---------- Aufnahmen und Maße ---------- */
 
-const NAMEN = ['mond', 'mars', 'erde', 'merkur', 'venus', 'erdevoll', 'jupiter', 'saturn', 'uranus', 'neptun'] as const;
+const NAMEN = ['mond', 'mars', 'erde', 'merkur', 'venus', 'erdevoll', 'jupiter', 'saturn', 'uranus', 'neptun', 'triton'] as const;
 export type Scheibe = (typeof NAMEN)[number];
 const scheiben: Partial<Record<Scheibe, HTMLImageElement>> = {};
 
