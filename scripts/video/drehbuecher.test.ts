@@ -24,10 +24,12 @@ const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d
 
 /** Videos zu den Wissensseiten: Texte und Dauern prüft drehbuch-fragen.test.ts an den Wissensseiten und Aufnahmen. */
 const FRAGEN = ['frage-mond', 'frage-io', 'frage-jahreszeiten', 'frage-ringe', 'frage-pluto'];
+/** Themen-Shorts: Zahlen prüft drehbuch-themen.test.ts; die Stimme der Wissensseiten spricht schneller als hier geschätzt. */
+const THEMEN = ['thema-venus'];
 /** Aufnahmen liegen vor und sprechen schneller als geschätzt: Hier zählt allein „Dauern nach der Tonspur“. */
 const NACH_TONSPUR = ['jupiter-mars'];
 /** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
-const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN];
+const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN, ...THEMEN];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
@@ -70,7 +72,7 @@ function ziel(e: Einstellung): string {
 
 describe('Drehbücher: Schlüssel', () => {
   it('enthält alle Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, 'wissen', 'jupiter-mars', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
+    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, ...THEMEN, 'wissen', 'jupiter-mars', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
   });
   it('Schlussbild: eine Einstellung mit Oberfläche, Variante B, Versatz wandert um 10°', () => {
     const e = DREHBUECHER['schluss-b']!.einstellungen;
@@ -123,7 +125,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht für den Sprechtext', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || THEMEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         for (const s of SPRACHEN) expect(sprechzeit(d, i), `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
       }
@@ -132,7 +134,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || THEMEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         expect(sprechzeit(d, i), `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
         expect(sprechzeit(d, i), `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));

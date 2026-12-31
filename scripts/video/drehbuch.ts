@@ -60,7 +60,10 @@ export interface BodenAngaben {
  * Zeichnung über dem Bild: Sichtlinie Erde → Mars, Erdachse, Namen aller Galileischen Monde oder nur Kallisto,
  * erdzugewandte Seite des Mondes, Zeiger Sonne → Erde in der Draufsicht, Namen von Jupiter und Mars am Himmel.
  */
-export type Einblendung = 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto' | 'mondseite' | 'zeiger' | 'planetennamen';
+export type Einblendung =
+  | 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto' | 'mondseite' | 'zeiger' | 'planetennamen'
+  // Themen-Shorts (`einblendungen-themen.ts`): Venus in der Draufsicht, am Morgenhimmel und im Fernrohr.
+  | 'venuspendel' | 'venusnacht' | 'venusmorgen' | 'venusscheibe';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {
