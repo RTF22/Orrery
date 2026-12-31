@@ -18,6 +18,7 @@ import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { sprechfassung } from './drehbuch.ts';
 import { FRAGE_SHORTS } from './drehbuch-fragen.ts';
 import { marsBuecher } from './drehbuch-mars.ts';
+import { mondBuecher } from './drehbuch-mond.ts';
 import { themenShorts } from './drehbuch-themen.ts';
 import { WISSEN } from './drehbuch-wissen.ts';
 import { aufnahmeBasis, ausrichtungAusWoertern, schreibeTonlaengen } from './ton.ts';
@@ -177,7 +178,8 @@ export function schreibeDauern(buecher: Drehbuch[]): void {
 
 /** Alle Bücher, deren Stimme von hier kommt. */
 export const stimmBuecher = (): Drehbuch[] =>
-  [...Object.values(FRAGE_SHORTS), ...Object.values(themenShorts('de')), ...Object.values(marsBuecher('de')), WISSEN];
+  [...Object.values(FRAGE_SHORTS), ...Object.values(themenShorts('de')), ...Object.values(marsBuecher('de')),
+    ...Object.values(mondBuecher('de')), WISSEN];
 
 function main(): void {
   const args = process.argv.slice(2);

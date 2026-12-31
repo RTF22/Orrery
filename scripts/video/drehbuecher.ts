@@ -11,6 +11,7 @@ import { JUPITER_MARS } from './drehbuch-jupiter-mars.ts';
 import { SOFI_RING, SOFI_TOTAL } from './drehbuch-sofi.ts';
 import { SHORT_A, SHORT_B_OBEN, SHORT_B_UNTEN } from './drehbuch-short.ts';
 import { marsBuecher } from './drehbuch-mars.ts';
+import { mondBuecher } from './drehbuch-mond.ts';
 import { themenShorts } from './drehbuch-themen.ts';
 import { WISSEN } from './drehbuch-wissen.ts';
 
@@ -18,6 +19,7 @@ export const drehbuecherFuer = (sprache: Sprache): Record<string, Drehbuch> => (
   ...FRAGE_SHORTS,
   ...themenShorts(sprache),
   ...marsBuecher(sprache),
+  ...mondBuecher(sprache),
   'galilei': GALILEI,
   'jupiter-mars': JUPITER_MARS,
   'lang': LANG,

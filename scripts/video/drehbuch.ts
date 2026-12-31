@@ -77,7 +77,13 @@ export type Einblendung =
   // Kapitel „Startfenster“ (`einblendungen-fenster.ts`): Draufsicht mit Beispielbahn.
   | 'fensterfrage' | 'fensterbahn' | 'fensterziel' | 'fenstertakt'
   // Kapitel „Erdblick“ (`einblendungen-erdblick.ts`): Marsabend und Fernrohr.
-  | 'erdblickfrage' | 'erdblickabend' | 'erdblickmond' | 'erdblicksichel' | 'erdblickalle';
+  | 'erdblickfrage' | 'erdblickabend' | 'erdblickmond' | 'erdblicksichel' | 'erdblickalle'
+  // Mond-Woche: Anfang und Schluss (`einblendungen-mond.ts`).
+  | 'mondzwei' | 'mondbahn' | 'mondvoll' | 'mondneu' | 'mondkurz' | 'mondort' | 'mondaufgang'
+  // Kapitel „Planetenreihe“ (`einblendungen-mond-reihe.ts`).
+  | 'reihefrage' | 'reihelegen' | 'reihefern' | 'reihenah'
+  // Kapitel „Vollmond ohne Finsternis“ (`einblendungen-mond-vollmond.ts`).
+  | 'vollmondfrage' | 'vollmondschatten' | 'vollmondneigung' | 'vollmondjanuar' | 'vollmondknoten';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {

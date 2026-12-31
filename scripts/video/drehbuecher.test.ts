@@ -31,10 +31,14 @@ const THEMEN = ['thema-venus', 'thema-ceres', 'thema-doppelschatten', 'thema-mon
 const MARS_QUER = 'thema-mars-lang';
 const MARS_HOCH = ['thema-mars-teaser', 'thema-muster', 'thema-marsgroesse', 'thema-phobos', 'thema-startfenster', 'thema-erdblick'];
 const MARS = [MARS_QUER, ...MARS_HOCH];
+/** Mond-Woche: Aufbau wie die Mars-Woche; Zahlen prüft drehbuch-mond.test.ts. */
+const MOND_QUER = 'thema-mond-lang';
+const MOND_HOCH = ['thema-mond-teaser', 'thema-planetenreihe', 'thema-vollmond', 'thema-supermond', 'thema-erdnaehe', 'thema-wintermond', 'thema-mondjupiter'];
+const MOND = [MOND_QUER, ...MOND_HOCH];
 /** Aufnahmen liegen vor und sprechen schneller als geschätzt: Hier zählt allein „Dauern nach der Tonspur“. */
 const NACH_TONSPUR = ['jupiter-mars'];
 /** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
-const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN, ...THEMEN, ...MARS];
+const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN, ...THEMEN, ...MARS, ...MOND];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
@@ -77,7 +81,7 @@ function ziel(e: Einstellung): string {
 
 describe('Drehbücher: Schlüssel', () => {
   it('enthält alle Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, ...THEMEN, ...MARS, 'wissen', 'jupiter-mars', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
+    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, ...THEMEN, ...MARS, ...MOND, 'wissen', 'jupiter-mars', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
   });
   it('Schlussbild: eine Einstellung mit Oberfläche, Variante B, Versatz wandert um 10°', () => {
     const e = DREHBUECHER['schluss-b']!.einstellungen;
@@ -91,7 +95,7 @@ describe('Drehbücher: Schlüssel', () => {
   it('Auflösung und Bildrate', () => {
     for (const [id, d] of alle()) {
       expect(d.fps).toBe(30);
-      const soll = id !== MARS_QUER && (id === 'short-a' || EIGENE_PRUEFUNG.includes(id)) ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
+      const soll = id !== MARS_QUER && id !== MOND_QUER && (id === 'short-a' || EIGENE_PRUEFUNG.includes(id)) ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
       expect([d.breite, d.hoehe], id).toEqual(soll);
     }
   });
@@ -130,7 +134,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht für den Sprechtext', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || THEMEN.includes(id) || MARS.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || THEMEN.includes(id) || MARS.includes(id) || MOND.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         for (const s of SPRACHEN) expect(sprechzeit(d, i), `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
       }
@@ -139,7 +143,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || THEMEN.includes(id) || MARS.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || THEMEN.includes(id) || MARS.includes(id) || MOND.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         expect(sprechzeit(d, i), `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
         expect(sprechzeit(d, i), `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
@@ -417,7 +421,7 @@ describe('Drehbücher: Sprechfassung für die Stimme', () => {
 
   it('nur die Langfassungen und das Hauptvideo zu den Wissensseiten haben Kapitel', () => {
     for (const [schluessel, buch] of alle()) {
-      if (schluessel === 'lang' || schluessel === 'wissen' || schluessel === MARS_QUER) continue;
+      if (schluessel === 'lang' || schluessel === 'wissen' || schluessel === MOND_QUER || schluessel === MARS_QUER) continue;
       expect(buch.einstellungen.every((e) => e.kapitel === undefined)).toBe(true);
     }
   });
