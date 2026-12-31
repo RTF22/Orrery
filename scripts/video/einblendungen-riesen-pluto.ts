@@ -241,7 +241,7 @@ function zeichneSeite(ctx: CanvasRenderingContext2D): void {
   const hochPunkt = bei(a, ortAe('pluto', jd('1989-09-01T00:00')));
   schrift(ctx, koerperName('pluto'), hochPunkt.x, hochPunkt.y - 34, { groesse: 30, farbe: PLUTO, lage: 'center' });
   const tief = bei(a, ortAe('neptune', jd('2010-01-01T00:00')));
-  schrift(ctx, koerperName('neptune'), mische(tief.x, hoch ? 262 : 480, u), mische(tief.y + 34, bei(a, kreuz[0].neptun).y + 30, u),
+  schrift(ctx, koerperName('neptune'), mische(Math.min(window.innerWidth - 80, tief.x), hoch ? 262 : 480, u), mische(tief.y + 34, bei(a, kreuz[0].neptun).y + 30, u),
     { groesse: 30, farbe: BLAU, lage: 'center' });
   if (u > 0.9) {
     schrift(ctx, jeSprache('Plutos Bahn ist gekippt', 'Pluto’s orbit is tilted'), hoch ? 262 : 480, hoch ? 300 : 125,

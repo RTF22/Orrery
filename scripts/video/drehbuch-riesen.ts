@@ -330,6 +330,12 @@ const buch = (id: string, lage: Lage, einstellungen: Einstellung[]): Drehbuch =>
 const short = (sprache: Sprache, id: string, kapitel: Einstellung[], ziel: string, jd: number, az = 40): Drehbuch =>
   buch(id, 'hoch', [...kapitel, selbst(sprache, ziel, jd, {}, az)]);
 
+/** Schlussbild von unten: Den Norden Tritons hat Voyager nicht aufgenommen, er bliebe schwarz. */
+const vonUnten = (b: Drehbuch): Drehbuch => ({
+  ...b,
+  einstellungen: b.einstellungen.map((e) => (e.id === 'selbst' ? { ...e, punkte: e.punkte!.map((p) => ({ ...p, elGrad: -35 })) } : e)),
+});
+
 const kapitel = (einstellungen: Einstellung[], de: string, en: string): Einstellung[] =>
   einstellungen.map((e, i) => (i === 0 ? { ...e, kapitel: { de, en } } : e));
 
@@ -347,7 +353,7 @@ export const riesenBuecher = (sprache: Sprache): Record<string, Drehbuch> => ({
   'thema-encke': short(sprache, 'thema-encke', encke('hoch', sprache), 'mercury', JD_ENCKE_PERIHEL),
   'thema-uranusnacht': short(sprache, 'thema-uranusnacht', uranusnacht('hoch', sprache), 'uranus', JD_RIESEN),
   'thema-neptun1613': short(sprache, 'thema-neptun1613', neptun1613('hoch', sprache), 'neptune', JD_RIESEN),
-  'thema-triton': short(sprache, 'thema-triton', triton('hoch', sprache), 'triton', JD_RIESEN),
+  'thema-triton': vonUnten(short(sprache, 'thema-triton', triton('hoch', sprache), 'triton', JD_RIESEN)),
   'thema-plutoneptun': short(sprache, 'thema-plutoneptun', plutoneptun('hoch', sprache), 'pluto', JD_RIESEN),
   'thema-februar-lang': buch('thema-februar-lang', 'quer', februar('quer', sprache)),
   'thema-februar-teaser': buch('thema-februar-teaser', 'hoch', [februarStart('hoch', sprache), februarMehr('hoch', sprache)]),

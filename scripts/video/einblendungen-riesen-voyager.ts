@@ -12,7 +12,7 @@ import { JD_RIESEN } from './drehbuch-riesen';
 import { nachthimmel, scheibe } from './einblendungen-groesse';
 import { GOLD, GRAD, jeSprache, koerperName, linie, punktMitName, schrift, type Punkt } from './einblendungen-helfer';
 import { anteil, hinweis, hochformat, mische, weich } from './einblendungen-mond-helfer';
-import { zahl, MONATE } from './einblendungen-riesen-encke';
+import { zahl } from './einblendungen-riesen-encke';
 import { basis, drehachse, ebene, kreis, mondOrt, projiziere, zug, type Basis } from './einblendungen-riesen-raum';
 import { naechsteNaehe, sondenOrt, VOYAGER_NEPTUN, VOYAGER_URANUS, type Flug } from './voyager-bahn';
 
@@ -73,11 +73,6 @@ export function flugSicht(f: Flug, hoch: boolean, kipp = 20): Basis {
   return probe(normiert(plus(mal(n, Math.cos(kipp * GRAD)), mal(v, Math.sin(kipp * GRAD)))));
 }
 
-const datum = (t: number): string => {
-  const d = jdToDate(t);
-  const [tag, monat] = [d.getUTCDate(), d.getUTCMonth()];
-  return jeSprache(`${tag}. ${MONATE.de[monat]} ${d.getUTCFullYear()}`, `${tag} ${MONATE.en[monat]} ${d.getUTCFullYear()}`);
-};
 const uhrzeit = (t: number): string => {
   // Auf die Minute gerundet.
   const d = jdToDate(t + 0.5 / 1440);
@@ -98,6 +93,11 @@ function flug(
   const { jd } = naechsteNaehe(f);
   const ganz = Array.from({ length: 241 }, (_, i) => bei(jd - halb * 1.6 + 3.2 * halb * i / 240));
   ctx.save();
+  // Der Titelstreifen bleibt frei.
+  ctx.beginPath();
+  ctx.rect(0, hochformat() ? 200 : 82, window.innerWidth, window.innerHeight);
+  ctx.clip();
+  ctx.save();
   ctx.setLineDash([5, 9]);
   zug(ctx, ganz, 'rgba(255, 255, 255, 0.35)', 2);
   ctx.restore();
@@ -105,6 +105,7 @@ function flug(
   const sonde = bei(t);
   punktMitName(ctx, sonde, 'rgba(255, 255, 255, 0.35)', 14);
   punktMitName(ctx, sonde, '#ffffff', 6);
+  ctx.restore();
   return { sonde, nah: bei(jd) };
 }
 
@@ -128,7 +129,7 @@ function zeichneVoyager(ctx: CanvasRenderingContext2D): void {
   uranusMitRingen(ctx, b, m, rPx, false);
   const t = flugZeit(VOYAGER_URANUS, p, HALB_URANUS);
   const { sonde } = flug(ctx, VOYAGER_URANUS, b, m, rPx, 'uranus', t, HALB_URANUS);
-  if (sonde.y > (hoch ? 215 : 90) && sonde.y < window.innerHeight - 70) sondenName(ctx, sonde);
+  if (sonde.y > (hoch ? 215 : 90) && sonde.y < window.innerHeight - (hoch ? 200 : 40)) sondenName(ctx, sonde);
   schrift(ctx, koerperName('uranus'), m.x, m.y + 2.1 * rPx + (hoch ? 34 : 24), { groesse: 30, farbe: BLAU, lage: 'center' });
   const nah = naechsteNaehe(VOYAGER_URANUS);
   if (t >= nah.jd) {
@@ -149,11 +150,10 @@ function zeichneNeptun(ctx: CanvasRenderingContext2D): void {
   scheibe(ctx, 'neptun', m, 2 * rPx);
   const t = flugZeit(VOYAGER_NEPTUN, p, HALB_NEPTUN);
   const { sonde } = flug(ctx, VOYAGER_NEPTUN, b, m, rPx, 'neptune', t, HALB_NEPTUN);
-  if (sonde.y > (hoch ? 215 : 90) && sonde.y < window.innerHeight - 70) sondenName(ctx, sonde);
+  if (sonde.y > (hoch ? 215 : 90) && sonde.y < window.innerHeight - (hoch ? 200 : 40)) sondenName(ctx, sonde);
   // Hoch unten rechts: Oben und links zieht die Sonde mit ihrem Namen vorbei.
   schrift(ctx, koerperName('neptune'), hoch ? m.x + 40 : m.x, hoch ? m.y + rPx + 34 : m.y - rPx - 30, { groesse: 30, farbe: '#8fc3ff', lage: 'center' });
-  hinweis(ctx, 'Sonde vergrößert', 'probe enlarged', hoch ? 350 : 936, hoch ? 776 : 466, hoch ? 'center' : 'right');
-  schrift(ctx, datum(naechsteNaehe(VOYAGER_NEPTUN).jd), hoch ? 350 : 140, hoch ? 735 : 130, { groesse: 26, farbe: gold, lage: 'center' });
+  hinweis(ctx, 'Sonde vergrößert', 'probe enlarged', hoch ? 270 : 936, hoch ? 790 : 466, hoch ? 'center' : 'right');
 }
 
 /* ---------- Größe und Abstand ---------- */
