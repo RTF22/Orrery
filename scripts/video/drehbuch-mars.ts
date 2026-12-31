@@ -98,7 +98,7 @@ function heute(lage: Lage): Einstellung {
   return {
     id: 'mars-heute',
     ...himmel(lage, dauer, [
-      { t: 0, jd: JD_NOVEMBER + 14 }, { t: dauer * 0.66, jd: JD_STILLSTAND }, { t: dauer, jd: JD_STILLSTAND + 1 },
+      { t: 0, jd: JD_NOVEMBER + 14 }, { t: dauer * 0.66, jd: JD_STILLSTAND }, { t: dauer, jd: JD_STILLSTAND + 0.3 },
     ], 'marsspur'),
     sprechtext: {
       de: 'Heute, am 10. Januar 2027, bleibt der Mars am Himmel stehen. Und dann läuft er rückwärts.',

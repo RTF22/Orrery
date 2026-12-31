@@ -15,6 +15,7 @@ import {
   zeichneFinsternisOrt, zeichneIoFernrohr, zeichneIoKurve, zeichneJupiterSchatten, zeichneMondBahnen, zeichneMondSchatten,
   zeichneMondTakt,
 } from './einblendungen-jupiter';
+import { MARS_EINBLENDUNGEN } from './einblendungen-mars';
 
 /* ---------- Venus: Draufsicht ---------- */
 
@@ -323,6 +324,7 @@ export const THEMEN_EINBLENDUNGEN = {
   mondschatten: zeichneMondSchatten,
   iokurve: zeichneIoKurve,
   iofernrohr: zeichneIoFernrohr,
+  ...MARS_EINBLENDUNGEN,
 } satisfies Record<string, (ctx: CanvasRenderingContext2D) => void>;
 
 export type ThemenEinblendung = keyof typeof THEMEN_EINBLENDUNGEN;

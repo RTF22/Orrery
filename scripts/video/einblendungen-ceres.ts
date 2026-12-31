@@ -46,7 +46,7 @@ export const ceres1801 = (jd: number): Vec3 =>
 /* ---------- Spur am Himmel ---------- */
 
 /** Eine Richtung (ekliptikal) auf dem Bildschirm; null hinter der Kamera. */
-function richtungImBild(d: Vec3): Punkt | null {
+export function richtungImBild(d: Vec3): Punkt | null {
   const kamera = (window as unknown as { kamera?: THREE.PerspectiveCamera }).kamera;
   const pose = letztePose();
   if (!kamera || !pose) return null;
@@ -69,7 +69,7 @@ function amHimmel(jd: number): Punkt | null {
 }
 
 /** Die Sterne des Katalogs der App, für das enge Bild größer gezeichnet. */
-function zeichneSterne(ctx: CanvasRenderingContext2D): void {
+export function zeichneSterne(ctx: CanvasRenderingContext2D): void {
   for (const stern of sterne as StarRecord[]) {
     const p = richtungImBild(equatorialToEcliptic(stern.ra, stern.dec));
     if (!p || p.x < 0 || p.y < 0 || p.x > window.innerWidth || p.y > window.innerHeight) continue;
