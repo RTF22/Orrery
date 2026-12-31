@@ -123,11 +123,14 @@ function zeichneLoewe(ctx: CanvasRenderingContext2D): void {
   }
 }
 
+/** Vom Beginn des 10. Januar (UTC) an ein paar Tage lang. */
+export const stehtStill = (jd: number): boolean => jd >= JD_STILLSTAND - 0.5 && jd < JD_STILLSTAND + 4;
+
 /** Richtungspfeil unter der Schleife: nach Osten (links) oder zurück nach Westen (rechts). */
 function zeichneRichtung(ctx: CanvasRenderingContext2D, jd: number, y: number): void {
   const { b } = bild();
-  // In den ersten und letzten Tagen um die Wende steht er.
-  const steht = Math.min(Math.abs(jd - JD_STILLSTAND), Math.abs(jd - JD_WIEDER_VOR)) < 4;
+  // Um die Wenden steht er; „Stillstand“ aber erst ab dem Tag, den das Video nennt.
+  const steht = stehtStill(jd) || Math.abs(jd - JD_WIEDER_VOR) < 4;
   const zurueck = rueckwaerts(jd);
   const farbe = steht || zurueck ? `rgb(${GOLD})` : '#ffffff';
   const text = steht ? jeSprache('Stillstand', 'Standstill')
@@ -175,7 +178,7 @@ function zeichneMarsSpur(ctx: CanvasRenderingContext2D): void {
   // Nach der Schleife steht der Name unter dem Punkt, sonst läge er auf der früheren Spur.
   punktMitName(ctx, jetzt, '#ffb08a', 11,
     { text: koerperName('mars'), dx: 0, dy: jd > JD_WIEDER_VOR + 30 ? 46 : -46, lage: 'center', groesse: 38 });
-  if (jd > JD_STILLSTAND - 3 && jd < JD_STILLSTAND + 3) ring(ctx, jetzt, 27, `rgb(${GOLD})`, 4);
+  if (stehtStill(jd)) ring(ctx, jetzt, 27, `rgb(${GOLD})`, 4);
 
   schrift(ctx, datum(jd), b / 2, h * (hoch ? 0.64 : 0.7), { groesse: 32, lage: 'center' });
   zeichneRichtung(ctx, jd, h * (hoch ? 0.7 : 0.78));
@@ -286,7 +289,7 @@ function zeichneMarsUeberholt(ctx: CanvasRenderingContext2D): void {
 
   const zurueck = rueckwaerts(jd);
   schrift(ctx, zurueck ? jeSprache('scheinbar rückwärts', 'seems to go backwards') : jeSprache('vorwärts', 'forwards'),
-    hoch ? mitte : 150, hoch ? streifen.unten + 28 : 260, { groesse: 30, farbe: zurueck ? `rgb(${GOLD})` : '#ffffff', lage: 'center' });
+    hoch ? mitte : 150, hoch ? streifen.unten + 28 : 260, { groesse: hoch ? 30 : 26, farbe: zurueck ? `rgb(${GOLD})` : '#ffffff', lage: 'center' });
 }
 
 /* ---------- Das Muster um die festgehaltene Erde ---------- */

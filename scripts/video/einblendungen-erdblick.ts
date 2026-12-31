@@ -1,12 +1,13 @@
 /**
  * Zeichnungen des Kapitels „Erdblick“ der Mars-Woche: der Marsabend mit der Erde als Abendstern, der Blick
  * durchs Fernrohr auf Erde und Mond und die Erdsichel. Richtungen, Winkelabstände, Phase und Entfernung
- * kommen aus `positionAt`, der Horizont aus dem Marspol. Die Erdscheibe ist eine Aufnahme aus der App
+ * kommen aus `positionAt`, der Horizont aus dem Marspol, die Sterne aus dem Katalog der App. Die Erdscheibe ist eine Aufnahme aus der App
  * (`scheiben.ts`, Blick aus der Richtung des Mars, Norden der Ekliptik oben). Die Zeit seit Beginn der
  * Einstellung steckt in der Uhr: `JD_ERDBLICK + lokal * KAPITEL_RATE`.
  */
 import { bodyIndex } from '../../src/data/index';
-import { equatorialToEcliptic } from '../../src/render/starfield';
+import sterne from '../../src/data/stars/hyg.json';
+import { equatorialToEcliptic, type StarRecord } from '../../src/render/starfield';
 import { positionAt } from '../../src/sim/orbit';
 import type { Vec3 } from '../../src/sim/types';
 import { JD_ERDBLICK, KAPITEL_RATE } from './drehbuch-mars';
@@ -85,6 +86,19 @@ export function vomOrt(id: 'sun' | 'earth', jd = JD_ERDBLICK): AmHimmel {
   return { azimutDeg: (Math.atan2(mal(d, h.ost), mal(d, h.nord)) / GRAD + 360) % 360, hoeheDeg: Math.asin(mal(d, h.oben)) / GRAD };
 }
 
+let sternenhimmel: (AmHimmel & { mag: number })[] | undefined;
+/** Die Sterne des Katalogs über dem Horizont desselben Orts zur selben Zeit. */
+export function sterneVomOrt(): readonly (AmHimmel & { mag: number })[] {
+  if (sternenhimmel) return sternenhimmel;
+  const h = horizont(JD_ERDBLICK);
+  return (sternenhimmel = (sterne as StarRecord[]).flatMap((stern) => {
+    const d = einheit(equatorialToEcliptic(stern.ra, stern.dec));
+    const hoeheDeg = Math.asin(mal(d, h.oben)) / GRAD;
+    if (hoeheDeg <= 0) return [];
+    return [{ azimutDeg: (Math.atan2(mal(d, h.ost), mal(d, h.nord)) / GRAD + 360) % 360, hoeheDeg, mag: stern.mag }];
+  }));
+}
+
 /** Rechts und oben im Bild, wenn man auf die Erde blickt und der Horizont waagerecht liegt. */
 function blickachsen(jd: number): { blick: Vec3; rechts: Vec3; oben: Vec3 } {
   const blick = einheit(vomMars('earth', jd));
@@ -144,19 +158,44 @@ const zufall = (n: number): number => {
   return x - Math.floor(x);
 };
 
-interface Abend { erde: Punkt; sonne: Punkt; horizont: number; mio: string }
+interface Abend {
+  erde: Punkt; sonne: Punkt; horizont: number; mio: string;
+  /** Pixel je Grad und Azimut in der Bildmitte. */
+  jeGrad: number; mitte: number;
+  /** 0: der nahe Blick, 1: der weite Himmel. */
+  weit: number;
+}
 
-function lage(): Abend {
+const zwischen = (a: number, b: number, u: number): number => a + (b - a) * u;
+
+/** `weit` weicht vom Abendbild zurück: ein größerer Ausschnitt desselben Himmels. */
+function lage(weit = 0): Abend {
   const hoch = hochformat();
   const erde = vomOrt('earth');
   const sonne = vomOrt('sun');
-  const jeGrad = hoch ? 15 : 12.5;
-  const horizontY = hoch ? 668 : 408;
+  const jeGrad = hoch ? zwischen(15, 6.5, weit) : zwischen(12.5, 6, weit);
+  const horizontY = hoch ? zwischen(668, 700, weit) : zwischen(408, 430, weit);
   const mitte = (erde.azimutDeg + sonne.azimutDeg) / 2;
   const punkt = (a: AmHimmel): Punkt =>
     ({ x: window.innerWidth / 2 + (a.azimutDeg - mitte) * jeGrad, y: horizontY - a.hoeheDeg * jeGrad });
   const mio = Math.round(erdblickWerte().abstandKm / 1e6);
-  return { erde: punkt(erde), sonne: punkt(sonne), horizont: horizontY, mio: jeSprache(`${mio} Mio. km`, `${mio} million km`) };
+  return {
+    erde: punkt(erde), sonne: punkt(sonne), horizont: horizontY, mio: jeSprache(`${mio} Mio. km`, `${mio} million km`),
+    jeGrad, mitte, weit,
+  };
+}
+
+/** Die Sterne an ihren Plätzen; im weiten Bild kommen die schwächeren dazu. Am Horizont schluckt sie der Staub. */
+function abendsterne(ctx: CanvasRenderingContext2D, a: Abend): void {
+  const grenze = zwischen(4.3, 6, a.weit);
+  for (const stern of sterneVomOrt()) {
+    if (stern.mag > grenze) continue;
+    const x = window.innerWidth / 2 + ((stern.azimutDeg - a.mitte + 540) % 360 - 180) * a.jeGrad;
+    const y = a.horizont - stern.hoeheDeg * a.jeGrad;
+    if (x < 0 || x > window.innerWidth || y < 0) continue;
+    const deckung = Math.min(1, stern.hoeheDeg / 14) * Math.min(0.9, 0.3 + 0.2 * (grenze - stern.mag));
+    punktMitName(ctx, { x, y }, `rgba(255, 252, 245, ${deckung})`, Math.max(0.8, 3.2 - 0.48 * stern.mag));
+  }
 }
 
 /** Staubhimmel mit blauem Schein über der untergegangenen Sonne, flache Ebene mit Felsen, die Erde als Stern. */
@@ -175,22 +214,20 @@ function abendbild(ctx: CanvasRenderingContext2D, a: Abend): void {
   blau.addColorStop(1, 'rgba(90, 130, 190, 0)');
   ctx.fillStyle = blau;
   ctx.fillRect(0, 0, b, a.horizont);
-  for (let i = 0; i < 70; i++) {
-    const y = zufall(i + 500) * a.horizont * 0.55;
-    punktMitName(ctx, { x: zufall(i) * b, y }, `rgba(255, 255, 255, ${0.15 + 0.3 * zufall(i + 900)})`, 0.6 + 0.8 * zufall(i + 300) ** 3);
-  }
+  abendsterne(ctx, a);
 
   const p = a.erde;
-  const schein = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 34);
+  const hof = zwischen(34, 9, a.weit);
+  const schein = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, hof);
   schein.addColorStop(0, 'rgba(235, 245, 255, 1)');
   schein.addColorStop(0.18, 'rgba(160, 200, 255, 0.75)');
   schein.addColorStop(1, 'rgba(140, 185, 255, 0)');
-  punktMitName(ctx, p, schein as unknown as string, 34);
-  punktMitName(ctx, p, '#eaf3ff', 5.5);
+  punktMitName(ctx, p, schein as unknown as string, hof);
+  punktMitName(ctx, p, '#eaf3ff', zwischen(5.5, 3.6, a.weit));
 
   // Ferne Hügel, Ebene und flache Felsen.
   const kamm = (x: number): number => a.horizont - 6 - 7 * Math.sin(x / 93 + 2) - 4 * Math.sin(x / 37);
-  ctx.fillStyle = '#241512';
+  ctx.fillStyle = '#48291c';
   ctx.beginPath();
   ctx.moveTo(0, h);
   for (let x = 0; x <= b + 6; x += 6) ctx.lineTo(x, kamm(x));
@@ -198,8 +235,8 @@ function abendbild(ctx: CanvasRenderingContext2D, a: Abend): void {
   ctx.closePath();
   ctx.fill();
   const boden = ctx.createLinearGradient(0, a.horizont + 6, 0, h);
-  boden.addColorStop(0, '#1d100d');
-  boden.addColorStop(1, '#0d0706');
+  boden.addColorStop(0, '#41261a');
+  boden.addColorStop(1, '#22130d');
   ctx.fillStyle = boden;
   ctx.fillRect(0, a.horizont + 6, b, h - a.horizont);
   for (let i = 0; i < 46; i++) {
@@ -207,11 +244,11 @@ function abendbild(ctx: CanvasRenderingContext2D, a: Abend): void {
     const x = zufall(i + 70) * b;
     const y = a.horizont + 14 + tief * (h - a.horizont);
     const gross = 6 + 38 * tief * (0.4 + zufall(i + 120));
-    ctx.fillStyle = '#2b1914';
+    ctx.fillStyle = '#6b4330';
     ctx.beginPath();
     ctx.ellipse(x, y, gross, gross * 0.36, 0, Math.PI, 2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = '#120a08';
+    ctx.fillStyle = '#291710';
     ctx.beginPath();
     ctx.ellipse(x, y, gross, gross * 0.14, 0, 0, Math.PI);
     ctx.fill();
@@ -256,15 +293,18 @@ function zeichneErdblickAbend(ctx: CanvasRenderingContext2D): void {
   sonnenmarke(ctx, a);
 }
 
+/** Zurückweichen: Die Erde wird ein Punkt unter vielen; erst am Ende steht wieder ihr Name daran. */
 function zeichneErdblickAlle(ctx: CanvasRenderingContext2D): void {
   const t = lokal();
   if (t === undefined) return;
-  const a = lage();
+  const a = lage(stufe(t, 0.2, 3));
   abendbild(ctx, a);
+  const u = stufe(t, 3, 3.4);
+  if (u === 0) return;
   ctx.save();
-  ctx.globalAlpha = stufe(t, 1.2, 2.2);
-  schrift(ctx, jeSprache(`Die Erde, ${a.mio} entfernt`, `Earth, ${a.mio} away`), window.innerWidth / 2,
-    a.horizont + (hochformat() ? 60 : 50), { groesse: hochformat() ? 26 : 24, farbe: gold, lage: 'center' });
+  ctx.globalAlpha = u;
+  ring(ctx, a.erde, 17, `rgb(${GOLD})`, 3);
+  schrift(ctx, koerperName('earth'), a.erde.x + 28, a.erde.y, { groesse: 34, farbe: gold });
   ctx.restore();
 }
 
@@ -319,11 +359,11 @@ function zeichneErdblickMond(ctx: CanvasRenderingContext2D): void {
   const mond = { x: mitte.x + richtung.x * halb, y: mitte.y + richtung.y * halb };
   okular(ctx, mitte, r, () => {
     gluehen(ctx, erde, 46, '190, 220, 255', 11);
-    gluehen(ctx, mond, 18, '150, 148, 145', 4.5);
+    gluehen(ctx, mond, 30, '176, 172, 166', 8);
   });
   if (u < 1) return;
   schrift(ctx, koerperName('earth'), erde.x, erde.y + 56, { groesse: 36, lage: 'center' });
-  schrift(ctx, jeSprache('Mond', 'Moon'), mond.x, mond.y - 34, { groesse: 30, lage: 'center' });
+  schrift(ctx, jeSprache('Mond', 'Moon'), mond.x, mond.y - 44, { groesse: 30, lage: 'center' });
   const grad = (erdblickWerte().mondMinuten / 60).toFixed(1);
   const x = hoch ? 270 : 814;
   const zeilen = hoch

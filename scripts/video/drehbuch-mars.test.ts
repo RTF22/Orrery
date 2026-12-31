@@ -9,7 +9,7 @@ import { erdblickWerte, mondRichtung, SONNE_HOEHE_DEG, vomOrt } from './einblend
 import { monateSeitStart, naechstesFenster, polar, sonde, transfer, verfehlt } from './einblendungen-fenster';
 import { KETTE, mondJeMars, VERGROESSERUNG } from './einblendungen-groesse';
 import { flughoeheKm, marsDrehungH, phobosuhr, phobosUmlaufH } from './einblendungen-phobos';
-import { marsAbstandMio, marsLaenge, schleifenZeiten } from './einblendungen-mars';
+import { marsAbstandMio, marsLaenge, schleifenZeiten, stehtStill } from './einblendungen-mars';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
 
@@ -26,6 +26,10 @@ describe('Mars-Woche: behauptete Zahlen', () => {
     expect(Math.abs(t - jd('2027-01-10T12:00'))).toBeLessThan(0.5);
     expect(Math.abs(JD_STILLSTAND - t)).toBeLessThan(0.5);
     expect(marsLaenge(JD_STILLSTAND + 20)).toBeLessThan(marsLaenge(JD_STILLSTAND));
+  });
+  it('„Stillstand“ steht erst vom 10. Januar an im Bild', () => {
+    expect(stehtStill(jd('2027-01-09T23:00'))).toBe(false);
+    expect(stehtStill(jd('2027-01-10T01:00'))).toBe(true);
   });
   it('rückläufig bis Anfang April, dann wieder nach Osten', () => {
     const t = wende(jd('2027-03-01T00:00'), jd('2027-05-10T00:00'), -1);

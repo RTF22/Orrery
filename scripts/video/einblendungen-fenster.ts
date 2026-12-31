@@ -202,7 +202,7 @@ function zeichneFensterFrage(ctx: CanvasRenderingContext2D): void {
   const m = ort(polar('mars', jd));
   zug(ctx, [e, m], 'rgba(255, 255, 255, 0.5)', 2, [6, 10]);
   erde(ctx, jd);
-  mars(ctx, jd, hochformat() ? 84 : 72);
+  mars(ctx, jd);
   schrift(ctx, jeSprache('Blick von Norden', 'Seen from the north'), hochformat() ? 270 : 825, hochformat() ? 772 : 440,
     { groesse: 20, farbe: '#8e99b0', lage: 'center' });
 }
@@ -219,8 +219,9 @@ function zeichneFensterBahn(ctx: CanvasRenderingContext2D): void {
   const a = ort(polar('earth', JD_START));
   const b = ort(polar('mars', JD_START));
   const u = stufe(0.2, 1.1);
+  // Ist der falsche Weg gezeigt, verschwindet er ganz: Er soll nicht neben der fliegenden Sonde stehen bleiben.
   ctx.save();
-  ctx.globalAlpha = 1 - 0.4 * stufe(2.6, BAHN_VORLAUF);
+  ctx.globalAlpha = 1 - stufe(2.4, 3.0);
   if (u > 0) zug(ctx, [a, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }], '#ffffff', 3, [8, 10]);
   if (t > 1.3) {
     const mitte = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -309,13 +310,19 @@ function zeichneFensterTakt(ctx: CanvasRenderingContext2D): void {
   const monat = new Intl.DateTimeFormat(jeSprache('de-DE', 'en-GB'), { month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(jdToDate(jd));
   schrift(ctx, ende ? jeSprache('Ende 2028', 'Late 2028') : monat, z.x, z.y, { groesse: 30, lage: 'center' });
+  // Der Abstand schwankt, weil die Bahnen keine Kreise sind; darum steht hier das Mittel und zählt nicht hoch.
+  // Im Hochformat stehen zwei Zeilen unter der Marsbahn und noch über dem unteren Fünftel.
   const n = zeile(1);
-  const zahl = Math.round(monateSeitStart(jd));
-  schrift(ctx, `${zahl} ${jeSprache(zahl === 1 ? 'Monat' : 'Monate', zahl === 1 ? 'month' : 'months')}`, n.x, n.y,
-    { groesse: hoch ? 52 : 40, farbe: gold, lage: 'center' });
-  // Der Abstand schwankt, weil die Bahnen keine Kreise sind.
-  if (ende) {
-    schrift(ctx, jeSprache('im Mittel 26', '26 on average'), n.x, n.y + (hoch ? 40 : 38), { groesse: 24, lage: 'center' });
+  // Im Querformat über der Höhe, auf der am Ende der Name „Mars“ rechts neben der Bahn steht.
+  const [oben, unten] = hoch ? [n.y + 14, n.y + 54] : [n.y - 74, n.y - 30];
+  const gross = { groesse: hoch ? 46 : 36, farbe: gold, lage: 'center' as const };
+  const klein = { groesse: hoch ? 28 : 26, lage: 'center' as const };
+  if (jeSprache('de', 'en') === 'de') {
+    schrift(ctx, 'im Mittel alle', n.x, oben, klein);
+    schrift(ctx, '26 Monate', n.x, unten, gross);
+  } else {
+    schrift(ctx, 'every 26 months', n.x, oben, { ...gross, groesse: hoch ? 42 : 27 });
+    schrift(ctx, 'on average', n.x, unten, klein);
   }
 }
 
