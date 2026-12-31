@@ -17,6 +17,7 @@ import { useStore } from '../../src/store/index';
 import { letztePose } from '../../src/render/camera/controller';
 import type { Einblendung } from './drehbuch';
 import { zeichneThema } from './einblendungen-themen';
+import { zeichneMond } from './einblendungen-mond';
 
 export interface Punkt { x: number; y: number }
 
@@ -342,6 +343,7 @@ export function aktualisiereEinblendung(art: Einblendung | null): void {
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
   zeichneThema(art, ctx);
+  zeichneMond(art, ctx);
   if (art === 'erdachse') zeichneErdachse(ctx);
   if (art === 'zeiger') zeichneZeiger(ctx);
   if (art === 'planetennamen') zeichnePlanetennamen(ctx);

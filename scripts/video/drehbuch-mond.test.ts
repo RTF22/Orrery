@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+import { bodyIndex } from '../../src/data/index';
+import { dateToJd } from '../../src/sim/time';
+import {
+  JD_APOGAEUM, JD_FINSTERNIS, JD_HALBSCHATTEN, JD_PERIGAEUM, JD_VOLLMOND_JANUAR, mondBuecher,
+} from './drehbuch-mond';
+import { AUFGANG, durchmesserMinuten, draufsicht, feuerring, mondaufgang, ringspur, vergleichsKm } from './einblendungen-mond';
+import { mondAbstandKm, mondVonErde } from './einblendungen-mond-helfer';
+import { freiKm, mitteKm, REIHE, reiheKm } from './einblendungen-mond-reihe';
+import { neigungBei, schattenblick } from './einblendungen-mond-vollmond';
+import { richtungAmOrt } from '../../src/sim/beobachter';
+
+const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
+
+describe('Mond-Woche: behauptete Zahlen', () => {
+  it('Erdferne am 7. Januar und Erdnähe am 21. Januar sind die Grenzen des Monats', () => {
+    for (const [t, soll, sinn] of [[JD_APOGAEUM, 406607, 1], [JD_PERIGAEUM, 357283, -1]] as const) {
+      expect(Math.abs(mondAbstandKm(t) - soll)).toBeLessThan(600);
+      for (const d of [-2, 2]) expect(sinn * mondAbstandKm(t + d)).toBeLessThan(sinn * mondAbstandKm(t));
+    }
+  });
+  it('Vollmond 22.1. rund 14 Stunden nach der Erdnähe', () => {
+    expect(Math.abs(JD_VOLLMOND_JANUAR - jd('2027-01-22T12:17'))).toBeLessThan(0.01);
+    expect(Math.round((JD_VOLLMOND_JANUAR - JD_PERIGAEUM) * 24)).toBe(14);
+    expect(Math.abs(schattenblick(JD_VOLLMOND_JANUAR).ost)).toBeLessThan(0.3);
+  });
+  it('Planetenreihe: 380 000 km, passt am 7.1., am 21.1. erst ohne Neptun', () => {
+    expect(Math.abs(reiheKm() - 380016)).toBeLessThan(100);
+    expect(reiheKm()).toBeLessThan(freiKm(JD_APOGAEUM));
+    expect(reiheKm()).toBeGreaterThan(freiKm(JD_PERIGAEUM));
+    expect(reiheKm() - 2 * bodyIndex['neptune']!.physical.radiusKm).toBeLessThan(freiKm(JD_PERIGAEUM));
+    const letzter = REIHE.length - 1;
+    expect(mitteKm(letzter) + bodyIndex['neptune']!.physical.radiusKm).toBeCloseTo(reiheKm() + 6371, 0);
+  });
+  it('Schattenbild 22.1.: Mond 1,65° nördlich, knapp am Halbschatten vorbei', () => {
+    const s = schattenblick(jd('2027-01-22T12:35'));
+    expect(s.nord).toBeCloseTo(1.65, 1);
+    expect(s.kernDeg).toBeCloseTo(0.77, 1);
+    expect(s.halbDeg).toBeCloseTo(1.32, 1);
+    const rand = Math.hypot(s.ost, s.nord) - s.mondDeg - s.halbDeg;
+    expect(rand).toBeGreaterThan(0.01);
+    expect(rand).toBeLessThan(0.12);
+  });
+  it('20./21.2.: fast ganz im Halbschatten, nicht im Kernschatten', () => {
+    const s = schattenblick(JD_HALBSCHATTEN);
+    const d = Math.hypot(s.ost, s.nord);
+    // Größe im Halbschatten 0,927.
+    expect((s.halbDeg + s.mondDeg - d) / (2 * s.mondDeg)).toBeCloseTo(0.93, 1);
+    expect(d - s.mondDeg).toBeGreaterThan(s.kernDeg);
+  });
+  it('Feuerring: Mond kleiner als die Sonne, der Vollmond vom 22.1. breiter', () => {
+    const f = feuerring();
+    expect(f.mond / f.sonne).toBeCloseTo(0.93, 1);
+    expect(durchmesserMinuten('moon', JD_VOLLMOND_JANUAR)).toBeCloseTo(33.4, 0);
+    expect(mondAbstandKm(JD_FINSTERNIS)).toBeGreaterThan(400000);
+  });
+  it('die Ringspur führt von Südamerika über den Atlantik nach Westafrika, nicht nach Europa', () => {
+    const s = ringspur();
+    expect(s.some((p) => p.laengeDeg < -55 && p.breiteDeg < -25)).toBe(true);
+    expect(s.some((p) => p.laengeDeg > -8 && p.laengeDeg < 10 && p.breiteDeg > 0 && p.breiteDeg < 12)).toBe(true);
+    expect(s.every((p) => p.breiteDeg < 15)).toBe(true);
+  });
+  it('Aufgang am 22.1. im Nordosten bei Sonnenuntergang', () => {
+    for (const [sprache, utc] of [['de', '2027-01-22T15:54'], ['en', '2027-01-22T22:25']] as const) {
+      const { ort } = AUFGANG[sprache];
+      const t = mondaufgang(ort);
+      expect(Math.abs(t - jd(utc)) * 1440).toBeLessThan(12);
+      const az = richtungAmOrt(bodyIndex, ort, t, 'moon').azimutDeg;
+      expect(az).toBeGreaterThan(50);
+      expect(az).toBeLessThan(70);
+    }
+  });
+  it('Mondbahn: gegen den Vergleichskreis innen und außen sichtbar, die Erdnähe zeigt nach unten bzw. rechts', () => {
+    expect(vergleichsKm() - mondAbstandKm(JD_PERIGAEUM)).toBeGreaterThan(20000);
+    for (const hoch of [true, false]) {
+      const d = draufsicht(hoch);
+      const p = d.bild(mondVonErde(JD_PERIGAEUM));
+      expect(hoch ? p.y > d.erde.y : p.x > d.erde.x).toBe(true);
+      expect(Math.abs(hoch ? p.x - d.erde.x : p.y - d.erde.y)).toBeLessThan(25);
+    }
+  });
+  it('die gezeichnete Bahn kippt erst nach oben, später nach unten', () => {
+    expect(neigungBei(0)).toBe(0);
+    expect(neigungBei(0.45)).toBeGreaterThan(10);
+    expect(neigungBei(1)).toBeLessThan(-10);
+  });
+});
+
+describe.each(['de', 'en'] as const)('Mond-Woche: Bücher (%s)', (sprache) => {
+  const buecher = mondBuecher(sprache);
+  const lang = buecher['thema-mond-lang']!.einstellungen;
+  it('gleiche Kennung heißt gleiche Aufnahme und Dauer', () => {
+    const alle = Object.values(buecher).flatMap((b) => b.einstellungen).filter((e) => e.id !== 'selbst');
+    for (const e of alle) {
+      const erste = alle.find((x) => x.id === e.id)!;
+      expect([e.sprechtext, e.aussprache, e.dauer], e.id).toEqual([erste.sprechtext, erste.aussprache, erste.dauer]);
+    }
+  });
+  it('`selbst` nur am Ende der sechs Kapitel-Shorts, am passenden Körper', () => {
+    for (const [id, b] of Object.entries(buecher)) {
+      const mit = !['thema-mond-lang', 'thema-mond-teaser'].includes(id);
+      expect(b.einstellungen.filter((e) => e.id === 'selbst'), id).toHaveLength(mit ? 1 : 0);
+      if (mit) expect(b.einstellungen.at(-1)!.punkte![0]!.ziel).toBe(id === 'thema-mondjupiter' ? 'jupiter' : 'moon');
+    }
+  });
+  it('Kapitel zu je mindestens 10 s', () => {
+    let start = 0;
+    const starts: number[] = [];
+    for (const e of lang) { if (e.kapitel) starts.push(start); start += e.dauer; }
+    expect(starts).toHaveLength(5);
+    for (const [i, s] of starts.entries()) expect((starts[i + 1] ?? start) - s).toBeGreaterThanOrEqual(10);
+  });
+});

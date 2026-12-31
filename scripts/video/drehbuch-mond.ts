@@ -132,7 +132,7 @@ function neu(lage: Lage, sprache: Sprache): Einstellung {
 function ort(lage: Lage, sprache: Sprache): Einstellung {
   const dauer = dauerThema('mond-ort', 7, sprache);
   const punkt = (t: number): Kamerapunkt =>
-    ({ t, ziel: 'earth', radien: lage === 'hoch' ? 6.4 : 4, azGrad: 30, elGrad: -16, bezug: 'sonne' });
+    ({ t, ziel: 'earth', radien: lage === 'hoch' ? 5.6 : 3.9, azGrad: 30, elGrad: -16, bezug: 'sonne' });
   return {
     id: 'mond-ort', dauer, art: 'kamera', preset: 'realistisch', anzeige: GRUND, sichtbar: ['sun', 'earth', 'moon'], quellen: [],
     jdStart: JD_FINSTERNIS, tageJeSekunde: 0,
