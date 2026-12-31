@@ -353,10 +353,11 @@ export function erdnaehe(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/** VORLÄUFIG (Bilder). */
+/* ---------- Kapitel „Wintermond“ ---------- */
+
 export function wintermond(lage: Lage, sprache: Sprache): Einstellung[] {
   const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
-    vorlaeufig(lage, sprache, id, ohne, 'moon', JD_VOLLMOND_JANUAR, kopf, text, aussprache);
+    kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   return [
     v('winter-frage', 3.5, { de: 'So hoch\nim Winter?', en: 'So high\nin winter?' }, {
       de: 'Warum steht der Vollmond im Winter so hoch?',
@@ -370,7 +371,7 @@ export function wintermond(lage: Lage, sprache: Sprache): Einstellung[] {
       de: 'Der Vollmond steht der Sonne immer gegenüber. Er ist nachts etwa dort, wo im Sommer mittags die Sonne steht.',
       en: 'The full Moon is always opposite the Sun. At night, it is about where the summer Sun is at noon.',
     }),
-    v('winter-hoehe', 7.5, { de: 'Januar: rund 60°\nJuni: etwa 10°', en: 'January: about 65°\nJune: about 20°' }, {
+    v('winter-hoehe', 7.5, { de: 'Wie hoch?', en: 'How high?' }, {
       de: 'Heute um Mitternacht sind das in Deutschland rund 60 Grad. Im Juni schafft er nur etwa zehn.',
       en: 'Tonight around midnight, that means about 65 degrees in New York. In June, it only reaches about 20.',
     }, {

@@ -9,6 +9,7 @@ import { mondAbstandKm, mondVonErde } from './einblendungen-mond-helfer';
 import { freiKm, mitteKm, REIHE, reiheKm } from './einblendungen-mond-reihe';
 import { breitenVerhaeltnis, helligkeitsVerhaeltnis, sonnenuntergang } from './einblendungen-mond-super';
 import { PERIGAEUM_KM } from './einblendungen-mond-naehe';
+import { neigungVonDerSonne, schemaHoehe, tagbogen } from './einblendungen-mond-winter';
 import { neigungBei, schattenblick } from './einblendungen-mond-vollmond';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 
@@ -100,6 +101,18 @@ describe('Mond-Woche: behauptete Zahlen', () => {
   it('Erdnähe: die gesprochene Zahl und die 49 000 km passen zur Simulation', () => {
     expect(Math.abs(mondAbstandKm(JD_PERIGAEUM) - PERIGAEUM_KM)).toBeLessThan(600);
     expect(Math.round((mondAbstandKm(JD_APOGAEUM) - mondAbstandKm(JD_PERIGAEUM)) / 1000)).toBe(49);
+  });
+  it('Wintermond: Höhen wie in der Faktensammlung (Kassel und New York)', () => {
+    for (const [name, de, en] of [
+      ['wintermond', 57, 66], ['sommermond', 11, 22], ['wintersonne', 19, 30], ['sommersonne', 62, 73],
+    ] as const) {
+      expect(Math.abs(tagbogen(name, 'de').gipfel.hoeheDeg - de), name).toBeLessThan(0.7);
+      expect(Math.abs(tagbogen(name, 'en').gipfel.hoeheDeg - en), name).toBeLessThan(0.7);
+    }
+    // Das Schema mit der geneigten Achse ergibt dieselben Höhen bis auf die Lage des Monds zur Ekliptik.
+    expect(neigungVonDerSonne()).toBeCloseTo(19.6, 0);
+    expect(schemaHoehe(51.3, neigungVonDerSonne(), false)).toBeCloseTo(19, 0);
+    expect(Math.abs(schemaHoehe(51.3, neigungVonDerSonne(), true) - 57)).toBeLessThan(3);
   });
 });
 
