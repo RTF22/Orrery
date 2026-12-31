@@ -162,6 +162,8 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
     async warteAufTexturen(ziel) {
       // Auch die übrigen Körper im Bild, der Himmel und die Erdkarten (Wolken, Lichter) sollen fertig sein.
       const mitErde = ziel === 'earth' || ziel === 'moon';
+      // Beim Mond ist die Erde oft gar nicht im Bild; dann werden ihre Karten nie geladen.
+      const ohneErdeReicht = ziel === 'moon' ? 5 * STABIL : Infinity;
       let letzte = '';
       let breite = 0;
       let gleich = 0;
@@ -177,7 +179,7 @@ async function baueSitzung(browser: Browser, o: SitzungsOptionen, basisUrl: stri
         breite = stand.breite;
         gleich = stand.alles === letzte ? gleich + 1 : 0;
         letzte = stand.alles;
-        if (breite > 0 && (!mitErde || stand.erde > 0) && gleich >= STABIL) return breite;
+        if (breite > 0 && (!mitErde || stand.erde > 0 || gleich >= ohneErdeReicht) && gleich >= STABIL) return breite;
       }
       throw new Error(`Texturen von „${ziel}“ nach ${MAX_SCHRITTE} Schritten nicht stabil geladen (letzte Breite ${breite}).`);
     },
