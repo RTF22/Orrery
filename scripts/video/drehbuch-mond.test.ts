@@ -10,6 +10,7 @@ import { freiKm, mitteKm, REIHE, reiheKm } from './einblendungen-mond-reihe';
 import { breitenVerhaeltnis, helligkeitsVerhaeltnis, sonnenuntergang } from './einblendungen-mond-super';
 import { PERIGAEUM_KM } from './einblendungen-mond-naehe';
 import { neigungVonDerSonne, schemaHoehe, tagbogen } from './einblendungen-mond-winter';
+import { amEkliptikhimmel, ABEND, entfernungen, jupitermonde, mondUndJupiter } from './einblendungen-mond-jupiter';
 import { neigungBei, schattenblick } from './einblendungen-mond-vollmond';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 
@@ -113,6 +114,31 @@ describe('Mond-Woche: behauptete Zahlen', () => {
     expect(neigungVonDerSonne()).toBeCloseTo(19.6, 0);
     expect(schemaHoehe(51.3, neigungVonDerSonne(), false)).toBeCloseTo(19, 0);
     expect(Math.abs(schemaHoehe(51.3, neigungVonDerSonne(), true) - 57)).toBeLessThan(3);
+  });
+  it('Mond und Jupiter am 23.1.: 1,8° in Kassel, rund 2,5° in New York, Jupiter 1800-mal so weit', () => {
+    expect(mondUndJupiter('de').abstandDeg).toBeCloseTo(1.79, 1);
+    expect(mondUndJupiter('en').abstandDeg).toBeCloseTo(2.55, 0);
+    for (const s of ['de', 'en'] as const) expect(mondUndJupiter(s).hoeheDeg).toBeGreaterThan(10);
+    const e = entfernungen();
+    expect(Math.round(e.jupiterKm / e.mondKm / 100) * 100).toBe(1800);
+  });
+  it('Jupitermonde wie bei JPL Horizons, keiner vor oder hinter der Scheibe', () => {
+    const horizons = { de: [[75, 106], [70, 103], [192, 272], [-180, -262]], en: [[33, 104], [45, 150], [97, 314], [-93, -325]] } as const;
+    for (const s of ['de', 'en'] as const) {
+      jupitermonde(s).forEach((m, i) => {
+        expect(Math.hypot(m.rechts - horizons[s][i]![0], m.oben - horizons[s][i]![1]), m.id).toBeLessThan(15);
+        expect(Math.hypot(m.rechts, m.oben)).toBeGreaterThan(40);
+      });
+    }
+  });
+  it('der Mond läuft an diesen Tagen rund 15 Grad je Tag nach Osten', () => {
+    for (const s of ['de', 'en'] as const) {
+      for (const n of [0, 1]) {
+        const weg = amEkliptikhimmel('moon', ABEND[s] + n + 1).laengeDeg - amEkliptikhimmel('moon', ABEND[s] + n).laengeDeg;
+        expect((weg + 360) % 360).toBeGreaterThan(14);
+        expect((weg + 360) % 360).toBeLessThan(15.6);
+      }
+    }
   });
 });
 

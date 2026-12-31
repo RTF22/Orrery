@@ -268,22 +268,6 @@ export function vollmond(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/* ---------- VORLÄUFIG: Erdnähe, Wintermond, Mond und Jupiter ---------- */
-
-/**
- * VORLÄUFIG: schlichtes Platzhalterbild (Fahrt am Körper mit Titel), damit Ton und Bücher schon laufen. Die
- * Bilder dieser Kapitel entstehen noch; Kennung und Texte sind endgültig.
- */
-function vorlaeufig(
-  lage: Lage, sprache: Sprache, id: string, ohne: number, ziel: string, jd: number, kopf: Text, sprechtext: Text, aussprache?: Text,
-): Einstellung {
-  const dauer = dauerThema(id, ohne, sprache);
-  return {
-    id, dauer, ...nah(lage, dauer, { ziel, jd, radien: { hoch: 6.4, quer: 4.8 }, az: 36, dreh: -14 }),
-    sprechtext, ...(aussprache ? { aussprache } : {}), bildtexte: [titel(lage, dauer, kopf, 1.45, 0.13)],
-  };
-}
-
 /* ---------- Kapitel „Supermond“ ---------- */
 
 export function supermond(lage: Lage, sprache: Sprache): Einstellung[] {
@@ -381,31 +365,32 @@ export function wintermond(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/** VORLÄUFIG (Bilder). */
+/* ---------- Kapitel „Mond und Jupiter“ ---------- */
+
 export function mondjupiter(lage: Lage, sprache: Sprache): Einstellung[] {
-  const v = (id: string, ohne: number, ziel: string, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
-    vorlaeufig(lage, sprache, id, ohne, ziel, JD_JUPITER, kopf, text, aussprache);
+  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
+    kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   return [
-    v('neben-frage', 3.5, 'moon', { de: 'Was leuchtet da?', en: 'What is that light?' }, {
+    v('neben-frage', 3.5, { de: 'Was leuchtet da?', en: 'What is that light?' }, {
       de: 'Was leuchtet da heute Nacht neben dem Mond?',
       en: 'What is that bright light next to the Moon tonight?',
     }),
-    v('neben-jupiter', 4.5, 'jupiter', { de: 'Jupiter', en: 'Jupiter' }, {
+    v('neben-jupiter', 4.5, { de: 'Jupiter', en: 'Jupiter' }, {
       de: 'Das ist der Jupiter, der größte Planet im Sonnensystem.',
       en: 'It is Jupiter, the biggest planet in the solar system.',
     }),
-    v('neben-weit', 6, 'jupiter', { de: '1800-mal so weit', en: '1,800 times farther' }, {
+    v('neben-weit', 6, { de: '1800-mal so weit', en: '1,800 times farther' }, {
       de: 'Nah sind sie sich nur am Himmel. Der Jupiter ist 1800-mal so weit weg wie der Mond.',
       en: 'They are only close in the sky. Jupiter is 1,800 times farther away than the Moon.',
     }, {
       de: 'Nah sind sie sich nur am Himmel. Der Jupiter ist eintausendachthundertmal so weit weg wie der Mond.',
       en: 'They are only close in the sky. Jupiter is one thousand eight hundred times farther away than the Moon.',
     }),
-    v('neben-monde', 4, 'jupiter', { de: 'Seine großen Monde', en: 'Its big moons' }, {
+    v('neben-monde', 4, { de: 'Seine großen Monde', en: 'Its big moons' }, {
       de: 'Mit einem Fernglas sehen Sie auch seine großen Monde.',
       en: 'With binoculars, you can also see its big moons.',
     }),
-    v('neben-taeglich', 6.5, 'moon', { de: '15° je Tag', en: '15° a day' }, {
+    v('neben-taeglich', 6.5, { de: '15° je Tag', en: '15° a day' }, {
       de: 'Morgen ist der Mond schon weitergezogen. Er läuft gerade jeden Tag um rund 15 Grad nach Osten.',
       en: 'Tomorrow, the Moon will have moved on. Right now, it travels about 15 degrees east every day.',
     }, {
