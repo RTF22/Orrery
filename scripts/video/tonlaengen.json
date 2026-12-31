@@ -400,5 +400,101 @@
   "jupiter-mars/schluss": {
     "de": 1.36,
     "en": 1.12
+  },
+  "thema-venus/venus-frage": {
+    "de": 2.51,
+    "en": 2.56
+  },
+  "thema-venus/venus-pendel": {
+    "de": 6.22,
+    "en": 6.65
+  },
+  "thema-venus/venus-mitternacht": {
+    "de": 4.47,
+    "en": 3.81
+  },
+  "thema-venus/venus-morgen": {
+    "de": 5.41,
+    "en": 6.03
+  },
+  "thema-venus/venus-halb": {
+    "de": 2.9,
+    "en": 3.09
+  },
+  "thema-venus/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-ceres/ceres-auftakt": {
+    "de": 2.37,
+    "en": 2.33
+  },
+  "thema-ceres/ceres-piazzi": {
+    "de": 6.16,
+    "en": 5.65
+  },
+  "thema-ceres/ceres-verloren": {
+    "de": 6.95,
+    "en": 6.46
+  },
+  "thema-ceres/ceres-gauss": {
+    "de": 5.2,
+    "en": 5.1
+  },
+  "thema-ceres/ceres-gefunden": {
+    "de": 5.39,
+    "en": 5.15
+  },
+  "thema-ceres/ceres-heute": {
+    "de": 5.23,
+    "en": 3.96
+  },
+  "thema-ceres/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-doppelschatten/doppelschatten-auftakt": {
+    "de": 4.3,
+    "en": 4.17
+  },
+  "thema-doppelschatten/doppelschatten-finsternis": {
+    "de": 7.11,
+    "en": 6.65
+  },
+  "thema-doppelschatten/doppelschatten-takt": {
+    "de": 7.51,
+    "en": 6.73
+  },
+  "thema-doppelschatten/doppelschatten-termin": {
+    "de": 6.62,
+    "en": 5.93
+  },
+  "thema-doppelschatten/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-mondschatten/mondschatten-auftakt": {
+    "de": 2.74,
+    "en": 3.17
+  },
+  "thema-mondschatten/mondschatten-kante": {
+    "de": 4.45,
+    "en": 4.12
+  },
+  "thema-mondschatten/mondschatten-schatten": {
+    "de": 3.13,
+    "en": 2.65
+  },
+  "thema-mondschatten/mondschatten-termin": {
+    "de": 9.01,
+    "en": 8.67
+  },
+  "thema-mondschatten/mondschatten-fernrohr": {
+    "de": 1.98,
+    "en": 2.11
+  },
+  "thema-mondschatten/selbst": {
+    "de": 0.8,
+    "en": 0.86
   }
 }
