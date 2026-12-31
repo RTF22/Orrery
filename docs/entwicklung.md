@@ -196,13 +196,22 @@ Entwicklungsserver liefert sie nicht aus (ansehen mit `npm run build` und
 | `/wissen/<sprache>/`         | Übersicht |
 | `/wissen/<sprache>/<slug>/`  | eine Seite je Thema oder Himmelskörper |
 
-In der App führt das Buch-Symbol oben rechts dorthin (`src/ui/Ecke.tsx`), in
-`index.html` stehen die Links zusätzlich fest im HTML.
+In der App führt das Buch-Symbol oben rechts zu der Seite, die zum gerade
+Gezeigten passt (`src/ui/Ecke.tsx`, Auswahl in `src/ui/wissen.ts`): im freien
+Flug der Körper, bei dem man ist, sonst gewähltes Thema, sonst in der
+Ereignisansicht die Finsternisse, sonst Kinoszene oder Zielkörper. Der Hinweis ohne 3D-Grafik und die Links, die in `index.html` fest
+im HTML stehen, führen zur Übersicht.
+
+**Neue Szene oder neues Thema:** Eine Szene führt von selbst zur Seite ihres
+`targetId`, ein Thema zu seiner eigenen. Liegt eine andere Seite näher oder hat
+das Thema keine, gehört das Ziel in `WISSEN_ERSATZ` (`src/data/wissen.ts`). Die
+erwartete Zuordnung je Szene steht in `src/ui/wissen.test.ts`.
 
 **Herkunft der Inhalte:** Der Seitentext kommt wortgleich aus
 `src/data/texte/<sprache>/{grundschule,gymnasium}/`, zerlegt vom Parser der App
 (`src/ui/info/markdownParser.ts`); nur die Überschrift der Textdatei entfällt.
-Slug, Seitentitel, Beschreibung und Ziel von „In Orrery ansehen“ stehen in
+Die Slugs stehen in `src/data/wissen.ts` (auch das Buch-Symbol nutzt diese
+Tabelle), Seitentitel, Beschreibung und Ziel von „In Orrery ansehen“ in
 `scripts/wissen-daten.ts`, die Namen der Körper und Themen in
 `src/ui/i18n/{de,en}.ts`, die Quellenliste am Seitenende in
 `src/data/quellen.ts`. Die Seiten selbst baut `scripts/wissen-bauen.ts`, das
@@ -223,7 +232,8 @@ Mond keine Bahnlage eingetragen ist, und bei kaputten Verweisen in Doku-,
 Ereignis- oder Wissensseiten. Ob jede Bilddatei vorhanden ist und keine übrig
 bleibt, prüft `npm test`.
 
-**Seite ergänzen:** Texte in beiden Sprachen und beiden Stufen anlegen, dann in
+**Seite ergänzen:** Texte in beiden Sprachen und beiden Stufen anlegen, den
+Slug in `src/data/wissen.ts` eintragen, dann in
 `scripts/wissen-daten.ts` einen Eintrag in der passenden Gruppe von
 `WISSEN_GRUPPEN` ergänzen. Slugs bestehen aus Kleinbuchstaben a–z und
 Bindestrichen, Titel haben höchstens 70 Zeichen, Beschreibungen 70 bis 160

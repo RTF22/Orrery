@@ -6,7 +6,9 @@ import { laeuftAlsApp } from './infokarte/geraet';
 import { istGrob } from './info/konstanten';
 import { musikKippen, sollSpielen, useMusikStand } from './musikStand';
 import { useWerkzeug, werkzeugKnopfId, WERKZEUGFENSTER_ID } from './werkzeug';
-import { wissenAdresse } from './wissen';
+import { ausweichTitel } from './info/aktuellerText';
+import { kennungAus } from './info/kennung';
+import { wissenAdresse, wissenKennung } from './wissen';
 
 const KNOPF = 'grid min-h-8 min-w-9.5 place-items-center rounded-full px-2.5 hover:bg-white/10 hover:text-schrift';
 
@@ -41,6 +43,9 @@ export function Ecke(): React.JSX.Element {
   const offen = useWerkzeug((s) => s.offen === 'teilen');
   const kippen = useWerkzeug((s) => s.kippen);
   const oeffnen = useInfoKarte((s) => s.oeffnen);
+  // Das Buch führt zur Seite des Gezeigten und nennt sie.
+  const wissen = useStore(wissenKennung);
+  const wissenName = wissen === null ? t('wissen.knopf') : `${t('wissen.knopf')}: ${ausweichTitel(kennungAus(wissen))}`;
   // Ein Sprachcode ist kein übersetzbarer Text und steht nicht in den Sprachdateien.
   const code = language.toUpperCase();
   return (
@@ -68,11 +73,11 @@ export function Ecke(): React.JSX.Element {
         <Symbol name="teilen" />
       </button>
       <a
-        href={wissenAdresse(language)}
+        href={wissenAdresse(language, wissen)}
         target="_blank"
         rel="noopener"
-        aria-label={t('wissen.knopf')}
-        title={t('wissen.knopf')}
+        aria-label={wissenName}
+        title={wissenName}
         className={KNOPF}
       >
         <Symbol name="buch" />

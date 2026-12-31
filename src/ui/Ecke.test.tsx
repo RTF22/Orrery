@@ -53,17 +53,19 @@ describe('Ecke', () => {
     expect(useInfoKarte.getState()).toMatchObject({ offen: true, reiter: 'bedienung' });
   });
 
-  it('führt neben „?“ in einem neuen Tab zu den Wissensseiten der Sprache', () => {
+  it('führt neben „?“ in einem neuen Tab zur passenden Wissensseite der Sprache', () => {
     render(<Probe />);
-    const link = screen.getByRole('link', { name: 'Wissen' });
-    expect(link.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/de/`);
+    const link = screen.getByRole('link', { name: 'Wissen: Sonne' });
+    expect(link.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/de/sonne/`);
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener');
-    expect(link.title).toBe('Wissen');
+    expect(link.title).toBe('Wissen: Sonne');
     expect(link.nextElementSibling?.textContent).toBe('?');
+    act(() => { useStore.getState().setCamera({ targetId: 'saturn' }); });
+    expect(link.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/de/saturn/`);
     act(() => { useStore.getState().setUi({ language: 'en' }); });
-    const englisch = screen.getByRole('link', { name: 'Knowledge' });
-    expect(englisch.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/en/`);
+    const englisch = screen.getByRole('link', { name: 'Knowledge: Saturn' });
+    expect(englisch.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}wissen/en/saturn/`);
   });
 
   it('kippt das Menü „Teilen“', () => {

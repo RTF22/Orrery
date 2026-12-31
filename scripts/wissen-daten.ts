@@ -3,9 +3,9 @@
  * Ansicht in der App, zu der jede Seite führt. Der Seitentext selbst kommt wortgleich aus
  * src/data/texte/ (wissen-bauen.ts); hier stehen nur die Angaben, die es in der App nicht gibt.
  *
- * Ein Slug ist Teil einer öffentlichen Adresse und wird nach der Veröffentlichung nicht mehr
- * geändert: Der Upload löscht alte Ordner nicht, die Seite läge sonst doppelt auf dem Server.
+ * Die Slugs stehen in src/data/wissen.ts, weil auch die App sie braucht.
  */
+import { WISSEN_SLUGS } from '../src/data/wissen.ts';
 import { wissenStartAdresse } from './doku-vorlage.ts';
 import type { Sprache } from './doku-bauen.ts';
 
@@ -52,7 +52,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'thema:sonnensystem',
-        slug: { de: 'sonnensystem', en: 'solar-system' },
+        slug: WISSEN_SLUGS['thema:sonnensystem'],
         titel: {
           de: 'Das Sonnensystem: Aufbau, Planeten und was ein Orrery ist',
           en: 'The Solar System: its structure, its planets and what an orrery is',
@@ -65,7 +65,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:finsternis',
-        slug: { de: 'finsternisse', en: 'eclipses' },
+        slug: WISSEN_SLUGS['thema:finsternis'],
         titel: {
           de: 'Wie entsteht eine Sonnen- oder Mondfinsternis?',
           en: 'How do solar and lunar eclipses happen?',
@@ -82,7 +82,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:achsneigung',
-        slug: { de: 'achsneigung', en: 'axial-tilt' },
+        slug: WISSEN_SLUGS['thema:achsneigung'],
         titel: {
           de: 'Achsneigung: Warum gibt es Jahreszeiten?',
           en: 'Axial tilt: why are there seasons?',
@@ -95,7 +95,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:gebundene-rotation',
-        slug: { de: 'gebundene-rotation', en: 'tidal-locking' },
+        slug: WISSEN_SLUGS['thema:gebundene-rotation'],
         titel: {
           de: 'Warum sehen wir immer dieselbe Seite des Mondes?',
           en: 'Why do we always see the same side of the Moon?',
@@ -108,7 +108,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:ringe',
-        slug: { de: 'planetenringe', en: 'planetary-rings' },
+        slug: WISSEN_SLUGS['thema:ringe'],
         titel: {
           de: 'Welche Planeten haben Ringe und woraus bestehen sie?',
           en: 'Which planets have rings, and what are they made of?',
@@ -121,7 +121,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:zwergplaneten',
-        slug: { de: 'zwergplaneten', en: 'dwarf-planets' },
+        slug: WISSEN_SLUGS['thema:zwergplaneten'],
         titel: {
           de: 'Warum ist Pluto kein Planet mehr? Zwergplaneten erklärt',
           en: 'Why is Pluto no longer a planet? Dwarf planets explained',
@@ -134,7 +134,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:kirkwood-luecken',
-        slug: { de: 'kirkwood-luecken', en: 'kirkwood-gaps' },
+        slug: WISSEN_SLUGS['thema:kirkwood-luecken'],
         titel: {
           de: 'Kirkwood-Lücken: Warum hat der Asteroidengürtel Lücken?',
           en: 'Kirkwood gaps: why are there gaps in the asteroid belt?',
@@ -147,7 +147,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:bahnelemente',
-        slug: { de: 'bahnelemente', en: 'orbital-elements' },
+        slug: WISSEN_SLUGS['thema:bahnelemente'],
         titel: {
           de: 'Bahnelemente: Wie beschreibt man die Bahn eines Planeten?',
           en: "Orbital elements: how is a planet's orbit described?",
@@ -160,7 +160,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'thema:modell',
-        slug: { de: 'grenzen-des-modells', en: 'limits-of-the-model' },
+        slug: WISSEN_SLUGS['thema:modell'],
         titel: {
           de: 'Wie genau ist Orrery? Die Grenzen des Modells',
           en: 'How accurate is Orrery? The limits of the model',
@@ -178,7 +178,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:sun',
-        slug: { de: 'sonne', en: 'sun' },
+        slug: WISSEN_SLUGS['objekt:sun'],
         titel: {
           de: 'Die Sonne: Wie groß, wie heiß und wie alt ist sie?',
           en: 'The Sun: how big, how hot and how old is it?',
@@ -191,7 +191,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:mercury',
-        slug: { de: 'merkur', en: 'mercury' },
+        slug: WISSEN_SLUGS['objekt:mercury'],
         titel: {
           de: 'Merkur: Warum ist es dort tags so heiß und nachts so kalt?',
           en: 'Mercury: why are its days so hot and its nights so cold?',
@@ -204,7 +204,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:venus',
-        slug: { de: 'venus', en: 'venus' },
+        slug: WISSEN_SLUGS['objekt:venus'],
         titel: {
           de: 'Venus: Warum ist sie der heißeste Planet?',
           en: 'Venus: why is it the hottest planet?',
@@ -217,7 +217,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:earth',
-        slug: { de: 'erde', en: 'earth' },
+        slug: WISSEN_SLUGS['objekt:earth'],
         titel: {
           de: 'Die Erde: Größe, Umlaufbahn und Jahreszeiten',
           en: 'The Earth: size, orbit and seasons',
@@ -230,7 +230,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:mars',
-        slug: { de: 'mars', en: 'mars' },
+        slug: WISSEN_SLUGS['objekt:mars'],
         titel: {
           de: 'Mars: Warum ist er rot, und gab es dort Wasser?',
           en: 'Mars: why is it red, and was there ever water?',
@@ -243,7 +243,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:jupiter',
-        slug: { de: 'jupiter', en: 'jupiter' },
+        slug: WISSEN_SLUGS['objekt:jupiter'],
         titel: {
           de: 'Jupiter: Wie groß ist der größte Planet?',
           en: 'Jupiter: how big is the largest planet?',
@@ -256,7 +256,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:saturn',
-        slug: { de: 'saturn', en: 'saturn' },
+        slug: WISSEN_SLUGS['objekt:saturn'],
         titel: {
           de: 'Saturn: Ringe, Monde und warum er schwimmen würde',
           en: 'Saturn: rings, moons and why it would float',
@@ -269,7 +269,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:uranus',
-        slug: { de: 'uranus', en: 'uranus' },
+        slug: WISSEN_SLUGS['objekt:uranus'],
         titel: {
           de: 'Uranus: der Planet, der auf der Seite liegt',
           en: 'Uranus: the planet that lies on its side',
@@ -282,7 +282,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:neptune',
-        slug: { de: 'neptun', en: 'neptune' },
+        slug: WISSEN_SLUGS['objekt:neptune'],
         titel: {
           de: 'Neptun: der Planet, der erst berechnet und dann gefunden wurde',
           en: 'Neptune: the planet that was calculated before it was found',
@@ -300,7 +300,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:moon',
-        slug: { de: 'mond', en: 'moon' },
+        slug: WISSEN_SLUGS['objekt:moon'],
         titel: {
           de: 'Der Mond: Entfernung, Größe und Entstehung',
           en: 'The Moon: distance, size and origin',
@@ -313,7 +313,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:phobos',
-        slug: { de: 'phobos', en: 'phobos' },
+        slug: WISSEN_SLUGS['objekt:phobos'],
         titel: {
           de: 'Phobos: Was passiert mit dem Marsmond in Zukunft?',
           en: 'Phobos: what will happen to this moon of Mars?',
@@ -326,7 +326,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:deimos',
-        slug: { de: 'deimos', en: 'deimos' },
+        slug: WISSEN_SLUGS['objekt:deimos'],
         titel: {
           de: 'Deimos: der kleine, äußere Mond des Mars',
           en: 'Deimos: the small outer moon of Mars',
@@ -344,7 +344,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:io',
-        slug: { de: 'io', en: 'io' },
+        slug: WISSEN_SLUGS['objekt:io'],
         titel: {
           de: 'Io: Warum hat der Jupitermond so viele Vulkane?',
           en: "Io: why does Jupiter's moon have so many volcanoes?",
@@ -357,7 +357,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:europa',
-        slug: { de: 'europa', en: 'europa' },
+        slug: WISSEN_SLUGS['objekt:europa'],
         titel: {
           de: 'Europa: Gibt es unter dem Eis einen Ozean?',
           en: 'Europa: is there an ocean beneath the ice?',
@@ -370,7 +370,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:ganymede',
-        slug: { de: 'ganymed', en: 'ganymede' },
+        slug: WISSEN_SLUGS['objekt:ganymede'],
         titel: {
           de: 'Ganymed: der größte Mond im Sonnensystem',
           en: 'Ganymede: the largest moon in the Solar System',
@@ -383,7 +383,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:callisto',
-        slug: { de: 'kallisto', en: 'callisto' },
+        slug: WISSEN_SLUGS['objekt:callisto'],
         titel: {
           de: 'Kallisto: Warum ist der Jupitermond voller Krater?',
           en: "Callisto: why is Jupiter's moon covered in craters?",
@@ -401,7 +401,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:mimas',
-        slug: { de: 'mimas', en: 'mimas' },
+        slug: WISSEN_SLUGS['objekt:mimas'],
         titel: {
           de: 'Mimas: der Saturnmond mit dem riesigen Krater',
           en: "Mimas: Saturn's moon with the giant crater",
@@ -414,7 +414,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:enceladus',
-        slug: { de: 'enceladus', en: 'enceladus' },
+        slug: WISSEN_SLUGS['objekt:enceladus'],
         titel: {
           de: 'Enceladus: Woher kommen die Fontänen aus Eis?',
           en: 'Enceladus: where do its fountains of ice come from?',
@@ -427,7 +427,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:tethys',
-        slug: { de: 'tethys', en: 'tethys' },
+        slug: WISSEN_SLUGS['objekt:tethys'],
         titel: {
           de: 'Tethys: Saturnmond mit Riesenkrater und Riesengraben',
           en: "Tethys: Saturn's moon with a huge crater and a huge trench",
@@ -440,7 +440,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:dione',
-        slug: { de: 'dione', en: 'dione' },
+        slug: WISSEN_SLUGS['objekt:dione'],
         titel: {
           de: 'Dione: Was sind die hellen Streifen auf dem Saturnmond?',
           en: "Dione: what are the bright streaks on Saturn's moon?",
@@ -453,7 +453,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:rhea',
-        slug: { de: 'rhea', en: 'rhea' },
+        slug: WISSEN_SLUGS['objekt:rhea'],
         titel: {
           de: 'Rhea: der zweitgrößte Mond des Saturn',
           en: "Rhea: Saturn's second-largest moon",
@@ -466,7 +466,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:titan',
-        slug: { de: 'titan', en: 'titan' },
+        slug: WISSEN_SLUGS['objekt:titan'],
         titel: {
           de: 'Titan: der Mond mit Atmosphäre, Seen und Flüssen',
           en: 'Titan: the moon with an atmosphere, lakes and rivers',
@@ -479,7 +479,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:iapetus',
-        slug: { de: 'iapetus', en: 'iapetus' },
+        slug: WISSEN_SLUGS['objekt:iapetus'],
         titel: {
           de: 'Iapetus: Warum hat der Saturnmond zwei Gesichter?',
           en: "Iapetus: why does Saturn's moon have two faces?",
@@ -497,7 +497,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:miranda',
-        slug: { de: 'miranda', en: 'miranda' },
+        slug: WISSEN_SLUGS['objekt:miranda'],
         titel: {
           de: 'Miranda: Warum sieht der Uranusmond so zerklüftet aus?',
           en: "Miranda: why does Uranus's moon look so jumbled?",
@@ -510,7 +510,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:ariel',
-        slug: { de: 'ariel', en: 'ariel' },
+        slug: WISSEN_SLUGS['objekt:ariel'],
         titel: {
           de: 'Ariel: der hellste Mond des Uranus',
           en: 'Ariel: the brightest moon of Uranus',
@@ -523,7 +523,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:umbriel',
-        slug: { de: 'umbriel', en: 'umbriel' },
+        slug: WISSEN_SLUGS['objekt:umbriel'],
         titel: {
           de: 'Umbriel: der dunkelste große Mond des Uranus',
           en: 'Umbriel: the darkest large moon of Uranus',
@@ -536,7 +536,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:titania',
-        slug: { de: 'titania', en: 'titania' },
+        slug: WISSEN_SLUGS['objekt:titania'],
         titel: {
           de: 'Titania: der größte Mond des Uranus',
           en: 'Titania: the largest moon of Uranus',
@@ -549,7 +549,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:oberon',
-        slug: { de: 'oberon', en: 'oberon' },
+        slug: WISSEN_SLUGS['objekt:oberon'],
         titel: {
           de: 'Oberon: der äußerste große Mond des Uranus',
           en: 'Oberon: the outermost large moon of Uranus',
@@ -567,7 +567,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:triton',
-        slug: { de: 'triton', en: 'triton' },
+        slug: WISSEN_SLUGS['objekt:triton'],
         titel: {
           de: 'Triton: Warum läuft der Neptunmond rückwärts?',
           en: "Triton: why does Neptune's moon orbit backwards?",
@@ -580,7 +580,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:charon',
-        slug: { de: 'charon', en: 'charon' },
+        slug: WISSEN_SLUGS['objekt:charon'],
         titel: {
           de: 'Charon: der Mond, der halb so groß ist wie Pluto',
           en: 'Charon: the moon that is half the size of Pluto',
@@ -598,7 +598,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
     seiten: [
       {
         kennung: 'objekt:ceres',
-        slug: { de: 'ceres', en: 'ceres' },
+        slug: WISSEN_SLUGS['objekt:ceres'],
         titel: {
           de: 'Ceres: der Zwergplanet im Asteroidengürtel',
           en: 'Ceres: the dwarf planet in the asteroid belt',
@@ -611,7 +611,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:pluto',
-        slug: { de: 'pluto', en: 'pluto' },
+        slug: WISSEN_SLUGS['objekt:pluto'],
         titel: {
           de: 'Pluto: Größe, Umlaufbahn und das helle Herz',
           en: 'Pluto: its size, its orbit and the bright heart',
@@ -624,7 +624,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:haumea',
-        slug: { de: 'haumea', en: 'haumea' },
+        slug: WISSEN_SLUGS['objekt:haumea'],
         titel: {
           de: 'Haumea: Warum sieht der Zwergplanet aus wie ein Ei?',
           en: 'Haumea: why is this dwarf planet shaped like an egg?',
@@ -637,7 +637,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:makemake',
-        slug: { de: 'makemake', en: 'makemake' },
+        slug: WISSEN_SLUGS['objekt:makemake'],
         titel: {
           de: 'Makemake: der rötliche Zwergplanet im Kuipergürtel',
           en: 'Makemake: the reddish dwarf planet in the Kuiper Belt',
@@ -650,7 +650,7 @@ export const WISSEN_GRUPPEN: readonly WissenGruppe[] = [
       },
       {
         kennung: 'objekt:eris',
-        slug: { de: 'eris', en: 'eris' },
+        slug: WISSEN_SLUGS['objekt:eris'],
         titel: {
           de: 'Eris: der Zwergplanet, der die Planeten-Debatte auslöste',
           en: 'Eris: the dwarf planet that started the planet debate',
