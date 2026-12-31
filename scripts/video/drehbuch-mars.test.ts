@@ -3,8 +3,9 @@ import { bodyIndex } from '../../src/data/index';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { dateToJd } from '../../src/sim/time';
 import {
-  JD_KAPITEL, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
+  JD_ANKUNFT, JD_FENSTER_2028, JD_KAPITEL, JD_START, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
 } from './drehbuch-mars';
+import { monateSeitStart, naechstesFenster, polar, sonde, transfer, verfehlt } from './einblendungen-fenster';
 import { KETTE, mondJeMars, VERGROESSERUNG } from './einblendungen-groesse';
 import { flughoeheKm, marsDrehungH, phobosuhr, phobosUmlaufH } from './einblendungen-phobos';
 import { marsAbstandMio, marsLaenge, schleifenZeiten } from './einblendungen-mars';
@@ -78,6 +79,35 @@ describe('Mars-Woche: Kapitel „Phobos“', () => {
       vorher = u;
     }
     expect(aufgaenge).toBe(3);
+  });
+});
+
+describe('Mars-Woche: Kapitel „Startfenster“', () => {
+  it('die Beispielbahn: a 1,281 AE, e 0,226, gut acht Monate', () => {
+    const b = transfer();
+    expect(b.a).toBeCloseTo(1.281, 2);
+    expect(b.e).toBeCloseTo(0.226, 2);
+    expect(JD_ANKUNFT - JD_START).toBe(265);
+    // Die Kepler-Flugzeit passt zu den Kalendertagen: Es ist keine zurechtgebogene Bahn.
+    expect(Math.abs(b.tage - (JD_ANKUNFT - JD_START))).toBeLessThan(1.5);
+    expect((JD_ANKUNFT - JD_START) / (365.25 / 12)).toBeGreaterThan(8);
+  });
+  it('Start an der Erde, Ankunft beim Mars, dazwischen nicht gleichmäßig', () => {
+    for (const [t, id] of [[JD_START, 'earth'], [JD_ANKUNFT, 'mars']] as const) {
+      expect(sonde(t).r).toBeCloseTo(polar(id, t).r, 3);
+      expect(sonde(t).laenge).toBeCloseTo(polar(id, t).laenge, 2);
+    }
+    // Anfangs, nahe der Sonne, ist sie schneller als am Ende.
+    expect(sonde(JD_START + 60).laenge - sonde(JD_START).laenge)
+      .toBeGreaterThan(1.3 * (sonde(JD_ANKUNFT).laenge - sonde(JD_ANKUNFT - 60).laenge));
+  });
+  it('das Fenster liegt Anfang November 2026, das nächste Ende 2028 (diesmal 25 Monate, im Mittel 26)', () => {
+    expect(Math.abs(verfehlt(JD_START))).toBeLessThan(0.7);
+    expect(Math.abs(naechstesFenster() - JD_FENSTER_2028)).toBeLessThan(1);
+    expect(naechstesFenster()).toBeGreaterThan(jd('2028-11-01T00:00'));
+    expect(naechstesFenster()).toBeLessThan(jd('2029-01-01T00:00'));
+    expect(Math.round(monateSeitStart(JD_FENSTER_2028))).toBe(25);
+    expect(Math.round(779.94 / (365.25 / 12))).toBe(26);
   });
 });
 

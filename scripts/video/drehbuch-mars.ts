@@ -51,6 +51,14 @@ export const HELL_MITTE: Record<Lage, { laengeDeg: number; breiteDeg: number }> 
 };
 export const HELL_FOV: Record<Lage, number> = { hoch: 95, quer: 84 };
 
+/** Kapitel „Startfenster“: Start 05.11.2026 und Ankunft 28.07.2027 der energiearmen Beispielbahn (12:00 UTC). */
+export const JD_START = 2461350.0;
+export const JD_ANKUNFT = 2461615.0;
+/** Das nächste Startfenster derselben Art: 05.12.2028. */
+export const JD_FENSTER_2028 = 2462111.0;
+/** Vorlauf der Uhr in „fenster-bahn“: Bis zum Start zählt sie einen Tag je Sekunde, so kennt die Zeichnung die Zeit. */
+export const BAHN_VORLAUF = 3.4;
+
 /** Eine Drehung des Mars in Tagen (24 h 37 min). */
 const MARSTAG = 24.6229 / 24;
 
@@ -271,7 +279,7 @@ export function muster(lage: Lage): Einstellung[] {
   ];
 }
 
-/* ---------- Vorläufige Bilder der übrigen Kapitel ---------- */
+/* ---------- Vorläufiges Bild des letzten Kapitels ---------- */
 
 interface Satz {
   id: string; schaetzung: number; text: Text; stimme?: Text; titel: Text;
@@ -449,44 +457,63 @@ export function phobos(lage: Lage): Einstellung[] {
 }
 
 export function startfenster(lage: Lage): Einstellung[] {
-  return platzhalter(lage, 'mars', [
+  const frage = dauerFuer('fenster-frage', 4);
+  const bahn = dauerFuer('fenster-bahn', 8.5);
+  const ziel = dauerFuer('fenster-ziel', 5.5);
+  const takt = dauerFuer('fenster-takt', 8.5);
+  /** Bis hierhin fliegt die Sonde in „fenster-bahn“, dort macht „fenster-ziel“ weiter. */
+  const unterwegs = JD_START + 110;
+  return [
     {
-      id: 'fenster-frage', schaetzung: 4, titel: { de: 'Nur alle\n26 Monate', en: 'Only every\n26 months' },
-      text: {
+      id: 'fenster-frage', dauer: frage, ...draufsicht(frage), jdStart: JD_START - 130,
+      zeit: [{ t: 0, jd: JD_START - 130 }, { t: frage, jd: JD_START - BAHN_VORLAUF }],
+      einblendung: 'fensterfrage',
+      sprechtext: {
         de: 'Warum fliegt man nur alle 26 Monate zum Mars?',
         en: 'Why can we only fly to Mars every 26 months?',
       },
-      stimme: {
+      aussprache: {
         de: 'Warum fliegt man nur alle sechsundzwanzig Monate zum Mars?',
         en: 'Why can we only fly to Mars every twenty-six months?',
       },
+      bildtexte: [titel(lage, frage, { de: 'Nur alle\n26 Monate?', en: 'Only every\n26 months?' }, 1.6, 0.135)],
     },
     {
-      id: 'fenster-bahn', schaetzung: 8.5, titel: { de: 'Eine halbe Bahn', en: 'Half an orbit' },
-      text: {
+      id: 'fenster-bahn', dauer: bahn, ...draufsicht(bahn), jdStart: JD_START - BAHN_VORLAUF,
+      zeit: [{ t: 0, jd: JD_START - BAHN_VORLAUF }, { t: BAHN_VORLAUF, jd: JD_START }, { t: bahn, jd: unterwegs }],
+      einblendung: 'fensterbahn',
+      sprechtext: {
         de: 'Eine Sonde fliegt nicht geradeaus. Sie folgt rund einer halben Bahn um die Sonne, von der Erdbahn hinaus zur Marsbahn.',
         en: 'A probe does not fly straight. It coasts about halfway round the Sun, from Earth’s orbit out to that of Mars.',
       },
+      bildtexte: [titel(lage, bahn, { de: 'Eine halbe Bahn', en: 'Half an orbit' }, 1.6, 0.11)],
     },
     {
-      id: 'fenster-ziel', schaetzung: 5.5, titel: { de: 'Gut 8 Monate', en: 'Over 8 months' },
-      text: {
+      id: 'fenster-ziel', dauer: ziel, ...draufsicht(ziel), jdStart: unterwegs,
+      zeit: [{ t: 0, jd: unterwegs }, { t: ziel - 1.8, jd: JD_ANKUNFT }, { t: ziel, jd: JD_ANKUNFT }],
+      einblendung: 'fensterziel',
+      sprechtext: {
         de: 'Das dauert gut acht Monate. Und genau dann muss auch der Mars dort ankommen.',
         en: 'That takes more than eight months. And Mars has to arrive there at exactly the same time.',
       },
+      bildtexte: [titel(lage, ziel, { de: 'Gut 8 Monate', en: 'Over 8 months' }, 1.6, 0.11)],
     },
     {
-      id: 'fenster-takt', schaetzung: 8.5, titel: { de: 'Nächstes Fenster\nEnde 2028', en: 'Next window\nlate 2028' },
-      text: {
+      id: 'fenster-takt', dauer: takt, ...draufsicht(takt), jdStart: JD_START,
+      // Bis eine halbe Bahn wieder beim Mars endet (05.12.2028).
+      zeit: [{ t: 0, jd: JD_START }, { t: 0.8, jd: JD_START + 5 }, { t: takt - 2.2, jd: JD_FENSTER_2028 }, { t: takt, jd: JD_FENSTER_2028 }],
+      einblendung: 'fenstertakt',
+      sprechtext: {
         de: 'So stehen die beiden nur alle 26 Monate. Das letzte Startfenster war Ende 2026, das nächste kommt Ende 2028.',
         en: 'The two line up like this only every 26 months. The last launch window was in late 2026, the next one comes in late 2028.',
       },
-      stimme: {
+      aussprache: {
         de: 'So stehen die beiden nur alle sechsundzwanzig Monate. Das letzte Startfenster war Ende zweitausendsechsundzwanzig, das nächste kommt Ende zweitausendachtundzwanzig.',
         en: 'The two line up like this only every twenty-six months. The last launch window was in late twenty twenty-six, the next one comes in late twenty twenty-eight.',
       },
+      bildtexte: [titel(lage, takt, { de: 'Nächstes Fenster\nEnde 2028', en: 'Next window\nlate 2028' }, 1.45, 0.12)],
     },
-  ]);
+  ];
 }
 
 export function erdblick(lage: Lage): Einstellung[] {

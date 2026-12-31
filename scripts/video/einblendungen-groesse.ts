@@ -13,7 +13,8 @@ import { GOLD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrif
 
 /* ---------- Aufnahmen und Maße ---------- */
 
-const scheiben: Partial<Record<'mond' | 'mars', HTMLImageElement>> = {};
+type Scheibe = 'mond' | 'mars';
+const scheiben: Partial<Record<Scheibe, HTMLImageElement>> = {};
 
 /** Lädt die Scheiben, soweit sie vorliegen; `rendern.ts` wartet darauf vor dem ersten Bild. */
 export async function ladeScheiben(): Promise<void> {
@@ -29,7 +30,7 @@ export async function ladeScheiben(): Promise<void> {
   }
 }
 
-export function scheibe(ctx: CanvasRenderingContext2D, name: 'mond' | 'mars', mitte: Punkt, durchmesser: number): void {
+export function scheibe(ctx: CanvasRenderingContext2D, name: Scheibe, mitte: Punkt, durchmesser: number): void {
   const bild = scheiben[name];
   if (!bild) throw new Error(`Scheibe „${name}“ fehlt: erst node scripts/video/scheiben.ts`);
   ctx.drawImage(bild, mitte.x - durchmesser / 2, mitte.y - durchmesser / 2, durchmesser, durchmesser);
