@@ -8,6 +8,7 @@ import { AUFGANG, durchmesserMinuten, draufsicht, feuerring, mondaufgang, ringsp
 import { mondAbstandKm, mondVonErde } from './einblendungen-mond-helfer';
 import { freiKm, mitteKm, REIHE, reiheKm } from './einblendungen-mond-reihe';
 import { breitenVerhaeltnis, helligkeitsVerhaeltnis, sonnenuntergang } from './einblendungen-mond-super';
+import { PERIGAEUM_KM } from './einblendungen-mond-naehe';
 import { neigungBei, schattenblick } from './einblendungen-mond-vollmond';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 
@@ -95,6 +96,10 @@ describe('Mond-Woche: behauptete Zahlen', () => {
   it('Sonnenuntergang am 22.1.: Kassel 16:54 MEZ, New York 17:01 EST', () => {
     expect(Math.abs(sonnenuntergang('de') - jd('2027-01-22T15:54')) * 1440).toBeLessThan(5);
     expect(Math.abs(sonnenuntergang('en') - jd('2027-01-22T22:01')) * 1440).toBeLessThan(5);
+  });
+  it('Erdnähe: die gesprochene Zahl und die 49 000 km passen zur Simulation', () => {
+    expect(Math.abs(mondAbstandKm(JD_PERIGAEUM) - PERIGAEUM_KM)).toBeLessThan(600);
+    expect(Math.round((mondAbstandKm(JD_APOGAEUM) - mondAbstandKm(JD_PERIGAEUM)) / 1000)).toBe(49);
   });
 });
 

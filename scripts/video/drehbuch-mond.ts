@@ -81,6 +81,16 @@ function nah(lage: Lage, dauer: number, k: Kamera): Grundbild & Pick<Einstellung
   };
 }
 
+/** Gezeichnetes Bild eines Kapitels: Die Einblendung heißt wie die Kennung ohne Bindestrich. */
+function kapitelbild(
+  lage: Lage, sprache: Sprache, id: string, ohne: number, kopf: Text, sprechtext: Text, aussprache?: Text,
+): Einstellung {
+  const dauer = dauerThema(id, ohne, sprache);
+  const zwei = kopf.de.includes('\n');
+  return bild(id, dauer, id.replace('-', '') as Einblendung, sprechtext,
+    [titel(lage, dauer, kopf, zwei ? 1.5 : 1.6, zwei ? 0.135 : 0.13)], aussprache);
+}
+
 /* ---------- Anfang und Schluss ---------- */
 
 function zwei(lage: Lage, sprache: Sprache): Einstellung {
@@ -277,12 +287,8 @@ function vorlaeufig(
 /* ---------- Kapitel „Supermond“ ---------- */
 
 export function supermond(lage: Lage, sprache: Sprache): Einstellung[] {
-  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung => {
-    const dauer = dauerThema(id, ohne, sprache);
-    const zwei = kopf.de.includes('\n');
-    return bild(id, dauer, id.replace('-', '') as Einblendung, text,
-      [titel(lage, dauer, kopf, zwei ? 1.5 : 1.6, zwei ? 0.135 : 0.13)], aussprache);
-  };
+  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
+    kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   return [
     v('super-frage', 4.5, { de: 'Supermond', en: 'Supermoon' }, {
       de: 'Am 22. Januar steht der größte Vollmond des Jahres am Himmel.',
@@ -316,10 +322,11 @@ export function supermond(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/** VORLÄUFIG (Bilder). */
+/* ---------- Kapitel „Erdnähe“ ---------- */
+
 export function erdnaehe(lage: Lage, sprache: Sprache): Einstellung[] {
   const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
-    vorlaeufig(lage, sprache, id, ohne, 'moon', JD_PERIGAEUM, kopf, text, aussprache);
+    kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   return [
     v('naehe-heute', 5, { de: 'Heute so nah\nwie nie', en: 'Closest\ntonight' }, {
       de: 'Heute, am 21. Januar, kommt uns der Mond so nah wie sonst nie in diesem Jahr.',
@@ -328,7 +335,7 @@ export function erdnaehe(lage: Lage, sprache: Sprache): Einstellung[] {
       de: 'Heute, am einundzwanzigsten Januar, kommt uns der Mond so nah wie sonst nie in diesem Jahr.',
       en: 'Today, the twenty-first of January, the Moon comes closer than at any other time this year.',
     }),
-    v('naehe-zahl', 9, { de: '357 283 km', en: '357,283 km' }, {
+    v('naehe-zahl', 9, { de: 'So nah ist er', en: 'This close' }, {
       de: 'Um 22 Uhr 50 sind es 357283 Kilometer. Vor zwei Wochen waren es 49000 Kilometer mehr.',
       en: 'At 4:50 pm Eastern Time, it will be 357,283 kilometres away. Two weeks ago, it was 49,000 kilometres farther.',
     }, {
@@ -339,7 +346,7 @@ export function erdnaehe(lage: Lage, sprache: Sprache): Einstellung[] {
       de: 'Das spürt das Meer: Kommt er uns so nah und ist zugleich Vollmond, steigt die Flut höher als sonst.',
       en: 'The sea can feel it: when the Moon is this close and full at the same time, tides run higher than usual.',
     }),
-    v('naehe-weg', 6, { de: '3,8 cm im Jahr', en: '3.8 cm a year' }, {
+    v('naehe-weg', 6, { de: 'Er entfernt sich', en: 'It is moving away' }, {
       de: 'Dabei entfernt sich der Mond im Lauf der Zeit von uns, knapp vier Zentimeter im Jahr.',
       en: 'Over the long run, though, the Moon is moving away from us, by almost four centimetres a year.',
     }),
