@@ -968,5 +968,233 @@
   "thema-mondjupiter/selbst": {
     "de": 0.8,
     "en": 0.86
+  },
+  "thema-riesen-lang/riesen-voyager": {
+    "de": 6.85,
+    "en": 6.25
+  },
+  "thema-riesen-lang/riesen-neptun": {
+    "de": 5.37,
+    "en": 4.72
+  },
+  "thema-riesen-lang/riesen-weit": {
+    "de": 9.45,
+    "en": 7.27
+  },
+  "thema-riesen-lang/nacht-frage": {
+    "de": 3.72,
+    "en": 3
+  },
+  "thema-riesen-lang/nacht-achse": {
+    "de": 6.94,
+    "en": 6.74
+  },
+  "thema-riesen-lang/nacht-pol": {
+    "de": 7.17,
+    "en": 6.96
+  },
+  "thema-riesen-lang/nacht-jetzt": {
+    "de": 6.8,
+    "en": 6.86
+  },
+  "thema-riesen-lang/gal-frage": {
+    "de": 7.68,
+    "en": 6.26
+  },
+  "thema-riesen-lang/gal-nacht": {
+    "de": 7.39,
+    "en": 7.64
+  },
+  "thema-riesen-lang/gal-bewegt": {
+    "de": 5.21,
+    "en": 4.63
+  },
+  "thema-riesen-lang/gal-entdeckt": {
+    "de": 9.55,
+    "en": 7.44
+  },
+  "thema-riesen-lang/triton-frage": {
+    "de": 4.7,
+    "en": 4.49
+  },
+  "thema-riesen-lang/triton-richtung": {
+    "de": 5.75,
+    "en": 4.99
+  },
+  "thema-riesen-lang/triton-herkunft": {
+    "de": 7.38,
+    "en": 6.26
+  },
+  "thema-riesen-lang/triton-ende": {
+    "de": 6.57,
+    "en": 6.09
+  },
+  "thema-riesen-lang/stoss-frage": {
+    "de": 2.29,
+    "en": 2.02
+  },
+  "thema-riesen-lang/stoss-bahnen": {
+    "de": 8.76,
+    "en": 8.55
+  },
+  "thema-riesen-lang/stoss-seite": {
+    "de": 7.25,
+    "en": 5.52
+  },
+  "thema-riesen-lang/stoss-takt": {
+    "de": 8.26,
+    "en": 7.36
+  },
+  "thema-riesen-lang/riesen-schluss": {
+    "de": 6.39,
+    "en": 5.98
+  },
+  "thema-riesen-teaser/riesen-voyager": {
+    "de": 6.85,
+    "en": 6.25
+  },
+  "thema-riesen-teaser/riesen-kurz": {
+    "de": 5.07,
+    "en": 4.62
+  },
+  "thema-riesen-teaser/riesen-mehr": {
+    "de": 3.44,
+    "en": 3.1
+  },
+  "thema-encke/encke-frage": {
+    "de": 3.44,
+    "en": 3.83
+  },
+  "thema-encke/encke-bahn": {
+    "de": 8.01,
+    "en": 7.17
+  },
+  "thema-encke/encke-schweif": {
+    "de": 5.63,
+    "en": 6.13
+  },
+  "thema-encke/encke-jetzt": {
+    "de": 8.46,
+    "en": 8.69
+  },
+  "thema-encke/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-uranusnacht/nacht-frage": {
+    "de": 3.72,
+    "en": 3
+  },
+  "thema-uranusnacht/nacht-achse": {
+    "de": 6.94,
+    "en": 6.74
+  },
+  "thema-uranusnacht/nacht-pol": {
+    "de": 7.17,
+    "en": 6.96
+  },
+  "thema-uranusnacht/nacht-jetzt": {
+    "de": 6.8,
+    "en": 6.86
+  },
+  "thema-uranusnacht/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-neptun1613/gal-frage": {
+    "de": 7.68,
+    "en": 6.26
+  },
+  "thema-neptun1613/gal-nacht": {
+    "de": 7.39,
+    "en": 7.64
+  },
+  "thema-neptun1613/gal-bewegt": {
+    "de": 5.21,
+    "en": 4.63
+  },
+  "thema-neptun1613/gal-entdeckt": {
+    "de": 9.55,
+    "en": 7.44
+  },
+  "thema-neptun1613/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-triton/triton-frage": {
+    "de": 4.7,
+    "en": 4.49
+  },
+  "thema-triton/triton-richtung": {
+    "de": 5.75,
+    "en": 4.99
+  },
+  "thema-triton/triton-herkunft": {
+    "de": 7.38,
+    "en": 6.26
+  },
+  "thema-triton/triton-ende": {
+    "de": 6.57,
+    "en": 6.09
+  },
+  "thema-triton/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-plutoneptun/stoss-frage": {
+    "de": 2.29,
+    "en": 2.02
+  },
+  "thema-plutoneptun/stoss-bahnen": {
+    "de": 8.76,
+    "en": 8.55
+  },
+  "thema-plutoneptun/stoss-seite": {
+    "de": 7.25,
+    "en": 5.52
+  },
+  "thema-plutoneptun/stoss-takt": {
+    "de": 8.26,
+    "en": 7.36
+  },
+  "thema-plutoneptun/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-februar-lang/feb-start": {
+    "de": 6.75,
+    "en": 6.06
+  },
+  "thema-februar-lang/feb-merkur": {
+    "de": 8.66,
+    "en": 8.91
+  },
+  "thema-februar-lang/feb-ring": {
+    "de": 6.31,
+    "en": 6.25
+  },
+  "thema-februar-lang/feb-jupiter": {
+    "de": 6,
+    "en": 5.57
+  },
+  "thema-februar-lang/feb-mars": {
+    "de": 5.58,
+    "en": 5.26
+  },
+  "thema-februar-lang/feb-mond": {
+    "de": 8.55,
+    "en": 9.45
+  },
+  "thema-februar-lang/feb-schluss": {
+    "de": 4.18,
+    "en": 3.09
+  },
+  "thema-februar-teaser/feb-start": {
+    "de": 6.75,
+    "en": 6.06
+  },
+  "thema-februar-teaser/feb-mehr": {
+    "de": 3.46,
+    "en": 2.64
   }
 }
