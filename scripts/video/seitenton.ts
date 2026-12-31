@@ -17,6 +17,7 @@ import { lautschrift, satzTeile, sprechfassung as vorlesefassung } from '../vorl
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { sprechfassung } from './drehbuch.ts';
 import { FRAGE_SHORTS } from './drehbuch-fragen.ts';
+import { MARS_BUECHER } from './drehbuch-mars.ts';
 import { THEMEN_SHORTS } from './drehbuch-themen.ts';
 import { WISSEN } from './drehbuch-wissen.ts';
 import { aufnahmeBasis, ausrichtungAusWoertern, schreibeTonlaengen } from './ton.ts';
@@ -173,7 +174,7 @@ function main(): void {
   const wert = (flag: string): string | undefined => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
   const sprache = wert('--sprache');
   if (sprache !== 'de' && sprache !== 'en') throw new Error('Aufruf: node scripts/video/seitenton.ts --sprache de|en [--nur <drehbuch>] [--ohne-neue]');
-  const alle = [...Object.values(FRAGE_SHORTS), ...Object.values(THEMEN_SHORTS), WISSEN];
+  const alle = [...Object.values(FRAGE_SHORTS), ...Object.values(THEMEN_SHORTS), ...Object.values(MARS_BUECHER), WISSEN];
   const nur = wert('--nur');
   const buecher = alle.filter((d) => nur === undefined || d.id === nur);
   if (buecher.length === 0) throw new Error(`Unbekanntes Drehbuch „${nur}“.`);

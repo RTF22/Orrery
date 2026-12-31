@@ -26,10 +26,14 @@ const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d
 const FRAGEN = ['frage-mond', 'frage-io', 'frage-jahreszeiten', 'frage-ringe', 'frage-pluto'];
 /** Themen-Shorts: Zahlen prüft drehbuch-themen.test.ts; die Stimme der Wissensseiten spricht schneller als hier geschätzt. */
 const THEMEN = ['thema-venus', 'thema-ceres', 'thema-doppelschatten', 'thema-mondschatten'];
+/** Mars-Woche: wie die Themen-Shorts, dazu eine Langfassung im Querformat mit Kapiteln; Zahlen prüft drehbuch-mars.test.ts. */
+const MARS_QUER = 'thema-mars-lang';
+const MARS_HOCH = ['thema-mars-teaser', 'thema-muster', 'thema-marsgroesse', 'thema-phobos', 'thema-startfenster', 'thema-erdblick'];
+const MARS = [MARS_QUER, ...MARS_HOCH];
 /** Aufnahmen liegen vor und sprechen schneller als geschätzt: Hier zählt allein „Dauern nach der Tonspur“. */
 const NACH_TONSPUR = ['jupiter-mars'];
 /** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
-const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN, ...THEMEN];
+const EIGENE_PRUEFUNG = ['sofi-ring', 'sofi-total', 'galilei', 'sonnennaehe', 'jupiter-mars', ...FRAGEN, ...THEMEN, ...MARS];
 
 const REIHENFOLGE = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const VERBOTEN = [/umkreisen einander/i, /orbit each other/i, /Harald/i, /Lesch/i];
@@ -72,7 +76,7 @@ function ziel(e: Einstellung): string {
 
 describe('Drehbücher: Schlüssel', () => {
   it('enthält alle Drehbücher', () => {
-    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, ...THEMEN, 'wissen', 'jupiter-mars', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
+    expect(Object.keys(DREHBUECHER).sort()).toEqual([...FRAGEN, ...THEMEN, ...MARS, 'wissen', 'jupiter-mars', 'galilei', 'lang', 'schluss-b', 'short-a', 'short-b-oben', 'short-b-unten', 'sofi-ring', 'sofi-total', 'sonnennaehe'].sort());
   });
   it('Schlussbild: eine Einstellung mit Oberfläche, Variante B, Versatz wandert um 10°', () => {
     const e = DREHBUECHER['schluss-b']!.einstellungen;
@@ -86,7 +90,7 @@ describe('Drehbücher: Schlüssel', () => {
   it('Auflösung und Bildrate', () => {
     for (const [id, d] of alle()) {
       expect(d.fps).toBe(30);
-      const soll = id === 'short-a' || EIGENE_PRUEFUNG.includes(id) ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
+      const soll = id !== MARS_QUER && (id === 'short-a' || EIGENE_PRUEFUNG.includes(id)) ? [540, 960] : id.startsWith('short-b') ? [540, 480] : [960, 540];
       expect([d.breite, d.hoehe], id).toEqual(soll);
     }
   });
@@ -125,7 +129,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht für den Sprechtext', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || THEMEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || THEMEN.includes(id) || MARS.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         for (const s of SPRACHEN) expect(sprechzeit(d, i), `${id}/${e.id} ${s}`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext[s]));
       }
@@ -134,7 +138,7 @@ describe('Drehbücher: Sprechtext', () => {
 
   it('Dauer reicht auch beim gemessenen Sprechtempo der Stimmen (Deutsch 124, Englisch 113 Wörter je Minute)', () => {
     for (const [id, d] of alle()) {
-      if (FRAGEN.includes(id) || THEMEN.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
+      if (FRAGEN.includes(id) || THEMEN.includes(id) || MARS.includes(id) || NACH_TONSPUR.includes(id) || id === 'wissen') continue;
       for (const [i, e] of d.einstellungen.entries()) {
         expect(sprechzeit(d, i), `${id}/${e.id} de`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.de, 124));
         expect(sprechzeit(d, i), `${id}/${e.id} en`).toBeGreaterThanOrEqual(sprechdauer(e.sprechtext.en, 113));
@@ -410,9 +414,9 @@ describe('Drehbücher: Sprechfassung für die Stimme', () => {
     expect(lang.einstellungen.find((e) => e.id === 'leitsatz')!.kapitel).toBeUndefined();
   });
 
-  it('nur Langfassung und Hauptvideo zu den Wissensseiten haben Kapitel', () => {
+  it('nur die Langfassungen und das Hauptvideo zu den Wissensseiten haben Kapitel', () => {
     for (const [schluessel, buch] of alle()) {
-      if (schluessel === 'lang' || schluessel === 'wissen') continue;
+      if (schluessel === 'lang' || schluessel === 'wissen' || schluessel === MARS_QUER) continue;
       expect(buch.einstellungen.every((e) => e.kapitel === undefined)).toBe(true);
     }
   });
@@ -434,7 +438,7 @@ describe('shortBGesamt', () => {
 
 describe('Dauern nach der Tonspur', () => {
   const laengen = JSON.parse(readFileSync(new URL('./tonlaengen.json', import.meta.url), 'utf8')) as Record<string, Partial<Record<Sprache, number>>>;
-  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()], ['sofi-ring', DREHBUECHER['sofi-ring']!], ['sofi-total', DREHBUECHER['sofi-total']!], ['sonnennaehe', DREHBUECHER['sonnennaehe']!], ['galilei', DREHBUECHER['galilei']!], ['jupiter-mars', DREHBUECHER['jupiter-mars']!]];
+  const buecher: [string, Drehbuch][] = [['lang', DREHBUECHER['lang']!], ['short-b', shortBGesamt()], ['sofi-ring', DREHBUECHER['sofi-ring']!], ['sofi-total', DREHBUECHER['sofi-total']!], ['sonnennaehe', DREHBUECHER['sonnennaehe']!], ['galilei', DREHBUECHER['galilei']!], ['jupiter-mars', DREHBUECHER['jupiter-mars']!], ...MARS.map((n): [string, Drehbuch] => [n, DREHBUECHER[n]!])];
 
   for (const [name, d] of buecher) {
     for (const s of ['de', 'en'] as const) {

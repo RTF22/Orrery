@@ -63,7 +63,7 @@ function draufsicht(dauer: number): Pick<Einstellung, 'art' | 'preset' | 'anzeig
 
 /** Schluss aller Themen-Shorts: ruhige Fahrt am Hauptkörper. */
 /** `az` ist die Lage der Kamera ab der Sonnenrichtung zu Beginn; kleiner zeigt mehr Tagseite. */
-function selbst(ziel: string, jd: number, anzeige: Einstellung['anzeige'] = {}, az = 48): Einstellung {
+export function selbst(ziel: string, jd: number, anzeige: Einstellung['anzeige'] = {}, az = 48): Einstellung {
   const dauer = dauerFuer('selbst', 2.5);
   return {
     id: 'selbst', art: 'kamera', dauer, jdStart: jd, tageJeSekunde: 0.01, preset: 'realistisch',

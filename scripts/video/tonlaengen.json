@@ -496,5 +496,237 @@
   "thema-mondschatten/selbst": {
     "de": 0.8,
     "en": 0.86
+  },
+  "thema-mars-lang/mars-heute": {
+    "de": 7.58,
+    "en": 6.2
+  },
+  "thema-mars-lang/mars-schleife": {
+    "de": 7.84,
+    "en": 6.77
+  },
+  "thema-mars-lang/mars-warum": {
+    "de": 10.57,
+    "en": 10.02
+  },
+  "thema-mars-lang/muster-frage": {
+    "de": 2.96,
+    "en": 2.54
+  },
+  "thema-mars-lang/muster-fest": {
+    "de": 7.34,
+    "en": 5.67
+  },
+  "thema-mars-lang/muster-jahre": {
+    "de": 7.48,
+    "en": 6.55
+  },
+  "thema-mars-lang/muster-wahr": {
+    "de": 5.32,
+    "en": 4.29
+  },
+  "thema-mars-lang/muster-jetzt": {
+    "de": 3.84,
+    "en": 4.41
+  },
+  "thema-mars-lang/groesse-frage": {
+    "de": 2.94,
+    "en": 2.93
+  },
+  "thema-mars-lang/groesse-nein": {
+    "de": 5.21,
+    "en": 5.98
+  },
+  "thema-mars-lang/groesse-vergleich": {
+    "de": 5.84,
+    "en": 6.26
+  },
+  "thema-mars-lang/groesse-fernrohr": {
+    "de": 6.69,
+    "en": 6.64
+  },
+  "thema-mars-lang/groesse-hell": {
+    "de": 5.16,
+    "en": 4.04
+  },
+  "thema-mars-lang/phobos-frage": {
+    "de": 5.39,
+    "en": 5.16
+  },
+  "thema-mars-lang/phobos-warum": {
+    "de": 9.54,
+    "en": 7.64
+  },
+  "thema-mars-lang/phobos-nah": {
+    "de": 8.31,
+    "en": 7.82
+  },
+  "thema-mars-lang/phobos-mmx": {
+    "de": 6.96,
+    "en": 5.37
+  },
+  "thema-mars-lang/fenster-frage": {
+    "de": 2.95,
+    "en": 3.46
+  },
+  "thema-mars-lang/fenster-bahn": {
+    "de": 6.63,
+    "en": 6.61
+  },
+  "thema-mars-lang/fenster-ziel": {
+    "de": 4.23,
+    "en": 4.71
+  },
+  "thema-mars-lang/fenster-takt": {
+    "de": 10.23,
+    "en": 8.5
+  },
+  "thema-mars-lang/erdblick-frage": {
+    "de": 1.75,
+    "en": 2.18
+  },
+  "thema-mars-lang/erdblick-abend": {
+    "de": 2.48,
+    "en": 2.6
+  },
+  "thema-mars-lang/erdblick-mond": {
+    "de": 3.64,
+    "en": 2.97
+  },
+  "thema-mars-lang/erdblick-sichel": {
+    "de": 5.08,
+    "en": 5.24
+  },
+  "thema-mars-lang/erdblick-alle": {
+    "de": 4.07,
+    "en": 4.36
+  },
+  "thema-mars-lang/mars-schluss": {
+    "de": 11.69,
+    "en": 10.64
+  },
+  "thema-mars-teaser/mars-heute": {
+    "de": 7.58,
+    "en": 6.2
+  },
+  "thema-mars-teaser/mars-kurz": {
+    "de": 4.22,
+    "en": 4.61
+  },
+  "thema-mars-teaser/mars-mehr": {
+    "de": 3.13,
+    "en": 2.67
+  },
+  "thema-muster/muster-frage": {
+    "de": 2.96,
+    "en": 2.54
+  },
+  "thema-muster/muster-fest": {
+    "de": 7.34,
+    "en": 5.67
+  },
+  "thema-muster/muster-jahre": {
+    "de": 7.48,
+    "en": 6.55
+  },
+  "thema-muster/muster-wahr": {
+    "de": 5.32,
+    "en": 4.29
+  },
+  "thema-muster/muster-jetzt": {
+    "de": 3.84,
+    "en": 4.41
+  },
+  "thema-muster/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-marsgroesse/groesse-frage": {
+    "de": 2.94,
+    "en": 2.93
+  },
+  "thema-marsgroesse/groesse-nein": {
+    "de": 5.21,
+    "en": 5.98
+  },
+  "thema-marsgroesse/groesse-vergleich": {
+    "de": 5.84,
+    "en": 6.26
+  },
+  "thema-marsgroesse/groesse-fernrohr": {
+    "de": 6.69,
+    "en": 6.64
+  },
+  "thema-marsgroesse/groesse-hell": {
+    "de": 5.16,
+    "en": 4.04
+  },
+  "thema-marsgroesse/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-phobos/phobos-frage": {
+    "de": 5.39,
+    "en": 5.16
+  },
+  "thema-phobos/phobos-warum": {
+    "de": 9.54,
+    "en": 7.64
+  },
+  "thema-phobos/phobos-nah": {
+    "de": 8.31,
+    "en": 7.82
+  },
+  "thema-phobos/phobos-mmx": {
+    "de": 6.96,
+    "en": 5.37
+  },
+  "thema-phobos/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-startfenster/fenster-frage": {
+    "de": 2.95,
+    "en": 3.46
+  },
+  "thema-startfenster/fenster-bahn": {
+    "de": 6.63,
+    "en": 6.61
+  },
+  "thema-startfenster/fenster-ziel": {
+    "de": 4.23,
+    "en": 4.71
+  },
+  "thema-startfenster/fenster-takt": {
+    "de": 10.23,
+    "en": 8.5
+  },
+  "thema-startfenster/selbst": {
+    "de": 0.8,
+    "en": 0.86
+  },
+  "thema-erdblick/erdblick-frage": {
+    "de": 1.75,
+    "en": 2.18
+  },
+  "thema-erdblick/erdblick-abend": {
+    "de": 2.48,
+    "en": 2.6
+  },
+  "thema-erdblick/erdblick-mond": {
+    "de": 3.64,
+    "en": 2.97
+  },
+  "thema-erdblick/erdblick-sichel": {
+    "de": 5.08,
+    "en": 5.24
+  },
+  "thema-erdblick/erdblick-alle": {
+    "de": 4.07,
+    "en": 4.36
+  },
+  "thema-erdblick/selbst": {
+    "de": 0.8,
+    "en": 0.86
   }
 }
