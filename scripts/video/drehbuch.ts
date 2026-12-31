@@ -65,7 +65,9 @@ export type Einblendung =
   // Themen-Shorts (`einblendungen-themen.ts`): Venus in der Draufsicht, am Morgenhimmel und im Fernrohr.
   | 'venuspendel' | 'venusnacht' | 'venusmorgen' | 'venusscheibe'
   // Ceres: Spur am Himmel 1801, Draufsicht 1801 und heute.
-  | 'ceresspur' | 'ceresbahn' | 'ceresheute';
+  | 'ceresspur' | 'ceresbahn' | 'ceresheute'
+  // Jupitermonde (`einblendungen-jupiter.ts`): Schatten auf der Scheibe und aus der Nähe, Draufsicht.
+  | 'jupiterschatten' | 'finsternisort' | 'mondtakt';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {

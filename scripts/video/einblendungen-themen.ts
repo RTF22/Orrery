@@ -11,6 +11,9 @@ import { zeichneCeresBahn, zeichneCeresHeute, zeichneCeresSpur } from './einblen
 import {
   GOLD, GRAD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrift, winkelbogen, type Punkt,
 } from './einblendungen-helfer';
+import {
+  zeichneFinsternisOrt, zeichneJupiterSchatten, zeichneMondTakt,
+} from './einblendungen-jupiter';
 
 /* ---------- Venus: Draufsicht ---------- */
 
@@ -312,6 +315,9 @@ export const THEMEN_EINBLENDUNGEN = {
   ceresspur: zeichneCeresSpur,
   ceresbahn: zeichneCeresBahn,
   ceresheute: zeichneCeresHeute,
+  jupiterschatten: zeichneJupiterSchatten,
+  finsternisort: zeichneFinsternisOrt,
+  mondtakt: zeichneMondTakt,
 } satisfies Record<string, (ctx: CanvasRenderingContext2D) => void>;
 
 export type ThemenEinblendung = keyof typeof THEMEN_EINBLENDUNGEN;

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { bodyIndex } from '../../src/data/index';
 import { positionAt } from '../../src/sim/orbit';
-import { dateToJd } from '../../src/sim/time';
+import { dateToJd, lichtlaufzeitTage } from '../../src/sim/time';
 import {
-  CERES_BLICK, JD_ABBRUCH, JD_BEI_DER_SONNE, JD_ENTDECKT, JD_GEFUNDEN, JD_MORGEN_BIS, JD_MORGEN_VON, JD_OPPOSITION, JD_VENUS,
+  CERES_BLICK, EUROPA_UMLAUF_TAGE, JD_DOPPEL, THEMEN_SHORTS, JD_ABBRUCH, JD_BEI_DER_SONNE, JD_ENTDECKT, JD_GEFUNDEN, JD_MORGEN_BIS, JD_MORGEN_VON, JD_OPPOSITION, JD_VENUS,
 } from './drehbuch-themen';
 import { ceres1801 } from './einblendungen-ceres';
+import { runden, schattenAufJupiter } from './einblendungen-jupiter';
 import { VENUS_HOECHSTENS_GRAD, venusAmMorgen, venusDraufsicht, venusPhase } from './einblendungen-themen';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
@@ -76,5 +77,42 @@ describe('Short Ceres: Daten und Lagen', () => {
     const e = positionAt('earth', bodyIndex, JD_OPPOSITION);
     expect(Math.abs(grad(c.y, c.x) - grad(e.y, e.x))).toBeLessThan(1);
     expect(Math.round(JD_OPPOSITION - jd('2027-01-07T12:00'))).toBe(0);
+  });
+});
+
+const abstandKm = (a: string, b: string, t: number): number => {
+  const p = positionAt(a, bodyIndex, t);
+  const q = positionAt(b, bodyIndex, t);
+  return Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+};
+
+describe('Short Doppelschatten: 9. Januar 2027', () => {
+  /** An der Erde kommt das Bild um die Lichtlaufzeit nach der Uhr der Simulation an. */
+  const anDerErde = (t: number): number => t + lichtlaufzeitTage(abstandKm('jupiter', 'earth', t));
+  const beide = (t: number): boolean => schattenAufJupiter('io', t) !== null && schattenAufJupiter('europa', t) !== null;
+
+  it('beide Schatten liegen an der Erde von etwa 05:57 bis 07:14 UTC auf der Scheibe (IMCCE), höchstens 20 Minuten daneben', () => {
+    let von = 0;
+    let bis = 0;
+    for (let t = JD_DOPPEL - 0.1; t < JD_DOPPEL + 0.1; t += 1 / 1440) {
+      if (!beide(t)) continue;
+      von ||= t;
+      bis = t;
+    }
+    expect(Math.abs(anDerErde(von) - jd('2027-01-09T05:57')) * 1440).toBeLessThan(20);
+    expect(Math.abs(anDerErde(bis) - jd('2027-01-09T07:14')) * 1440).toBeLessThan(3);
+  });
+  it('alle Bilder auf Jupiter zeigen beide Schatten', () => {
+    for (const e of THEMEN_SHORTS['thema-doppelschatten']!.einstellungen) {
+      if (e.id === 'selbst' || e.einblendung === 'mondtakt') continue;
+      for (const p of e.zeit!) expect(beide(p.jd), `${e.id} bei ${p.t}`).toBe(true);
+    }
+  });
+  it('Europa braucht fast genau doppelt so lange wie Io, die Wiederkehr rund dreieinhalb Tage', () => {
+    expect(EUROPA_UMLAUF_TAGE / 1.769138).toBeCloseTo(2, 1);
+    expect(EUROPA_UMLAUF_TAGE).toBeCloseTo(3.5, 0);
+    expect([runden('io', JD_DOPPEL - EUROPA_UMLAUF_TAGE), runden('europa', JD_DOPPEL - EUROPA_UMLAUF_TAGE)]).toEqual([0, 0]);
+    expect([runden('io', JD_DOPPEL), runden('europa', JD_DOPPEL)]).toEqual([2, 1]);
+    expect(beide(JD_DOPPEL - EUROPA_UMLAUF_TAGE)).toBe(true);
   });
 });

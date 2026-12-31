@@ -36,6 +36,12 @@ export const CERES_BLICK = { laengeDeg: 57.9, breiteDeg: -0.5 } as const;
 /** Ceres ist dunkel; heller belichtet, damit sie auf dem Handy zu sehen ist. */
 const CERES_HELL = { brightness: 2.4, milchstrasse: false } as const;
 
+/** 09.01.2027, 06:00 UTC der App: Io und Europa werfen beide ihren Schatten (an der Erde 06:37 UTC). */
+export const JD_DOPPEL = 2461414.75;
+/** Siderische Umlaufzeit der Europa in Tagen. */
+export const EUROPA_UMLAUF_TAGE = 3.551181;
+const MIN = 1 / 1440;
+
 /** Nur Sternenhimmel als Grund einer Zeichnung. */
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
 
@@ -248,9 +254,87 @@ function ceres(): Einstellung[] {
   ];
 }
 
+/**
+ * Doppelschatten: Alle Bilder zeigen den 9. Januar 2027. Die Uhr der App läuft dabei um die Lichtlaufzeit
+ * (rund 38 Minuten) vor den Zeiten an der Erde, die der Text nennt.
+ */
+function doppelschatten(): Einstellung[] {
+  const auftakt = dauerFuer('doppelschatten-auftakt', 4.4);
+  const finsternis = dauerFuer('doppelschatten-finsternis', 6.6);
+  const takt = dauerFuer('doppelschatten-takt', 8.6);
+  const termin = dauerFuer('doppelschatten-termin', 7.4);
+  const nurJupiter = ['sun', 'earth', 'jupiter', 'io', 'europa'];
+  return [
+    {
+      id: 'doppelschatten-auftakt', art: 'himmel', dauer: auftakt, jdStart: JD_DOPPEL - 12 * MIN, tageJeSekunde: 0,
+      preset: 'realistisch', zeit: [{ t: 0, jd: JD_DOPPEL - 12 * MIN }, { t: auftakt, jd: JD_DOPPEL + 24 * MIN }],
+      anzeige: { ...GRUND, nightFill: 0.02 }, sichtbar: nurJupiter, einblendung: 'jupiterschatten',
+      himmel: { ziel: 'jupiter', fovGrad: 0.027, nachfuehren: true }, versatzY: [0.04, 0.04],
+      sprechtext: {
+        de: 'Zwei schwarze Punkte auf dem Jupiter: Das sind die Schatten zweier Monde.',
+        en: 'Two black dots on Jupiter: these are the shadows of two moons.',
+      },
+      bildtexte: [titel(auftakt, 'Zwei Schatten\nauf dem Jupiter', 'Two shadows\non Jupiter', 1.75, 0.16)],
+      quellen: [],
+    },
+    {
+      id: 'doppelschatten-finsternis', art: 'kamera', dauer: finsternis, jdStart: JD_DOPPEL - 4 * MIN, tageJeSekunde: 0,
+      preset: 'realistisch', zeit: [{ t: 0, jd: JD_DOPPEL - 4 * MIN }, { t: finsternis, jd: JD_DOPPEL + 14 * MIN }],
+      anzeige: { ...GRUND, nightFill: 0.02 }, sichtbar: nurJupiter, einblendung: 'finsternisort', versatzY: [0.13, 0.13],
+      punkte: [
+        { t: 0, ziel: 'io', distanzKm: 34000, azGrad: 3, elGrad: 11, bezug: 'sonne' },
+        { t: finsternis, ziel: 'io', distanzKm: 30000, azGrad: 3, elGrad: 12, bezug: 'sonne' },
+      ],
+      sprechtext: {
+        de: 'Die Monde Io und Europa ziehen zugleich vor der Sonne vorbei. Wo ihr Schatten hinfällt, herrscht Sonnenfinsternis.',
+        en: 'The moons Io and Europa pass in front of the Sun at the same time. Where their shadows fall, there is a solar eclipse.',
+      },
+      bildtexte: [
+        titel(finsternis, 'Dort: Sonnenfinsternis', 'A solar eclipse,\nright there', 1.45, 0.13),
+      ],
+      quellen: [],
+    },
+    {
+      id: 'doppelschatten-takt', ...draufsicht(takt), dauer: takt, jdStart: JD_DOPPEL - EUROPA_UMLAUF_TAGE, tageJeSekunde: 0,
+      zeit: [
+        { t: 0, jd: JD_DOPPEL - EUROPA_UMLAUF_TAGE }, { t: 0.5, jd: JD_DOPPEL - EUROPA_UMLAUF_TAGE },
+        { t: takt - 1.4, jd: JD_DOPPEL }, { t: takt, jd: JD_DOPPEL },
+      ],
+      einblendung: 'mondtakt',
+      sprechtext: {
+        de: 'Europa braucht für eine Runde fast genau doppelt so lange wie Io. Darum wiederholt sich das Schauspiel gerade alle dreieinhalb Tage.',
+        en: 'Europa takes almost exactly twice as long as Io for one lap. So right now, the show repeats every three and a half days.',
+      },
+      bildtexte: [titel(takt, 'Alle 3½ Tage', 'Every 3½ days', 1.75, 0.12)],
+      quellen: [],
+    },
+    {
+      id: 'doppelschatten-termin', art: 'himmel', dauer: termin, jdStart: JD_DOPPEL - 8 * MIN, tageJeSekunde: 0,
+      preset: 'realistisch', zeit: [{ t: 0, jd: JD_DOPPEL - 8 * MIN }, { t: termin, jd: JD_DOPPEL + 22 * MIN }],
+      anzeige: { ...GRUND, nightFill: 0.02 }, sichtbar: nurJupiter, einblendung: 'jupiterschatten',
+      himmel: { ziel: 'jupiter', fovGrad: 0.12, fovBis: 0.03, zoomSek: [1.8, termin - 1.6], nachfuehren: true },
+      sprechtext: {
+        de: 'Das nächste Mal am Samstag, dem 9. Januar, morgens ab sieben, im Westen. Dafür braucht es ein Fernrohr.',
+        en: 'Next time: Saturday, 9 January, from one in the morning in New York. You will need a telescope.',
+      },
+      aussprache: {
+        de: 'Das nächste Mal am Samstag, dem neunten Januar, morgens ab sieben, im Westen. Dafür braucht es ein Fernrohr.',
+        en: 'Next time: Saturday, the ninth of January, from one in the morning in New York. You will need a telescope.',
+      },
+      bildtexte: [
+        titel(termin, '9. Januar', '9 January', 1.75, 0.11),
+        titel(termin, '6:57 bis 8:14 Uhr', '12:57 to 2:14 am EST', 1.2, 0.18),
+      ],
+      quellen: [],
+    },
+    selbst('jupiter', JD_DOPPEL, {}, 24),
+  ];
+}
+
 const short = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
 
 export const THEMEN_SHORTS: Record<string, Drehbuch> = {
   'thema-venus': short('thema-venus', venus()),
   'thema-ceres': short('thema-ceres', ceres()),
+  'thema-doppelschatten': short('thema-doppelschatten', doppelschatten()),
 };

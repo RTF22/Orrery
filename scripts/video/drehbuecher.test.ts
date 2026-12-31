@@ -25,7 +25,7 @@ const BILDTEXT_AUSNAHMEN = ['2017-05-24', '19.02.2027', '19 Feb 2027', 'orrery3d
 /** Videos zu den Wissensseiten: Texte und Dauern prüft drehbuch-fragen.test.ts an den Wissensseiten und Aufnahmen. */
 const FRAGEN = ['frage-mond', 'frage-io', 'frage-jahreszeiten', 'frage-ringe', 'frage-pluto'];
 /** Themen-Shorts: Zahlen prüft drehbuch-themen.test.ts; die Stimme der Wissensseiten spricht schneller als hier geschätzt. */
-const THEMEN = ['thema-venus', 'thema-ceres'];
+const THEMEN = ['thema-venus', 'thema-ceres', 'thema-doppelschatten'];
 /** Aufnahmen liegen vor und sprechen schneller als geschätzt: Hier zählt allein „Dauern nach der Tonspur“. */
 const NACH_TONSPUR = ['jupiter-mars'];
 /** Hochformat-Shorts, deren Zahlen die Tests drehbuch-sofi, -januar und -jupiter-mars mit der Simulation nachrechnen. */
