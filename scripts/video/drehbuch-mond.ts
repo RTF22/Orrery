@@ -39,14 +39,14 @@ const RUHIG = { labels: false, markers: false, orbits: false, spuren: false, ekl
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
 
 /** Titel im oberen Streifen; im Querformat höher, kleiner und in einer Zeile. */
-const titel = (lage: Lage, bis: number, text: Text, groesse = 1.6, y = 0.14): Bildtext => (lage === 'hoch'
+export const titel = (lage: Lage, bis: number, text: Text, groesse = 1.6, y = 0.14): Bildtext => (lage === 'hoch'
   ? { von: 0, bis, ort: 'oben', y, groesse, text }
   : {
     von: 0, bis, ort: 'oben', y: y > 0.15 ? 0.17 : 0.085, groesse: groesse * 0.82,
     text: { de: text.de.replace(/\n/g, ' '), en: text.en.replace(/\n/g, ' ') },
   });
 
-const adresse = (lage: Lage, bis: number): Bildtext =>
+export const adresse = (lage: Lage, bis: number): Bildtext =>
   ({ von: 0, bis, ort: 'unten', y: lage === 'hoch' ? 0.76 : 0.815, groesse: 1.3, text: { de: 'orrery3d.de', en: 'orrery3d.de' } });
 
 type Grundbild = Pick<Einstellung, 'art' | 'preset' | 'anzeige' | 'sichtbar' | 'punkte' | 'jdStart' | 'tageJeSekunde' | 'zeit' | 'quellen'>;
@@ -61,7 +61,7 @@ function gezeichnet(dauer: number): Grundbild {
 }
 
 /** Eine gezeichnete Einstellung samt Text und Titel. */
-function bild(
+export function bild(
   id: string, dauer: number, einblendung: Einblendung, sprechtext: Text, bildtexte: Bildtext[], aussprache?: Text,
 ): Einstellung {
   return { id, dauer, ...gezeichnet(dauer), einblendung, sprechtext, ...(aussprache ? { aussprache } : {}), bildtexte };
@@ -73,7 +73,7 @@ interface Kamera {
 }
 
 /** Ruhige Fahrt an einem Körper; im Hochformat rutscht er etwas unter den Titel. */
-function nah(lage: Lage, dauer: number, k: Kamera): Grundbild & Pick<Einstellung, 'versatzY'> {
+export function nah(lage: Lage, dauer: number, k: Kamera): Grundbild & Pick<Einstellung, 'versatzY'> {
   const punkt = (t: number, az: number): Kamerapunkt =>
     ({ t, ziel: k.ziel, radien: k.radien[lage], azGrad: az, elGrad: k.el ?? 6, bezug: 'sonne' });
   return {
@@ -84,7 +84,7 @@ function nah(lage: Lage, dauer: number, k: Kamera): Grundbild & Pick<Einstellung
 }
 
 /** Gezeichnetes Bild eines Kapitels: Die Einblendung heißt wie die Kennung ohne Bindestrich. */
-function kapitelbild(
+export function kapitelbild(
   lage: Lage, sprache: Sprache, id: string, ohne: number, kopf: Text, sprechtext: Text, aussprache?: Text,
 ): Einstellung {
   const dauer = dauerThema(id, ohne, sprache);
