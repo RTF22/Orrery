@@ -3,8 +3,9 @@ import { bodyIndex } from '../../src/data/index';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { dateToJd } from '../../src/sim/time';
 import {
-  JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
+  JD_KAPITEL, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
 } from './drehbuch-mars';
+import { KETTE, mondJeMars, VERGROESSERUNG } from './einblendungen-groesse';
 import { marsAbstandMio, marsLaenge, schleifenZeiten } from './einblendungen-mars';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
@@ -42,6 +43,16 @@ describe('Mars-Woche: behauptete Zahlen', () => {
     expect(naechster).toBeGreaterThanOrEqual(jd('2027-02-01T00:00'));
     expect(naechster).toBeLessThan(jd('2027-03-01T00:00'));
     expect(Math.round(marsAbstandMio(naechster))).toBe(101);
+  });
+});
+
+describe('Mars-Woche: Kapitel „Größe“', () => {
+  it('140 Marsscheiben sind knapp so breit wie der Vollmond, 140-fach vergrößert ist der Mars mondgroß', () => {
+    for (const t of [JD_KAPITEL, jd('2027-02-20T23:00')]) {
+      expect(mondJeMars(t)).toBeGreaterThan(KETTE);
+      expect(mondJeMars(t)).toBeLessThan(KETTE * 1.04);
+    }
+    expect(VERGROESSERUNG / mondJeMars()).toBeCloseTo(1, 1);
   });
 });
 

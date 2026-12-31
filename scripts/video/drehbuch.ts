@@ -69,7 +69,9 @@ export type Einblendung =
   // Jupitermonde (`einblendungen-jupiter.ts`): Schatten auf der Scheibe und aus der Nähe, Draufsichten, Bahnen, Io.
   | 'jupiterschatten' | 'finsternisort' | 'mondtakt' | 'mondbahnen' | 'mondschatten' | 'iokurve' | 'iofernrohr'
   // Mars-Woche (`einblendungen-mars.ts`): Spur vor den Sternen, Überholen in der Draufsicht, Muster um die Erde.
-  | 'marsspur' | 'marsueberholt' | 'musterfrage' | 'musterfest' | 'musterjahre' | 'musterwahr' | 'musterjetzt';
+  | 'marsspur' | 'marsueberholt' | 'musterfrage' | 'musterfest' | 'musterjahre' | 'musterwahr' | 'musterjetzt'
+  // Kapitel „Größe“ (`einblendungen-groesse.ts`): Märchen, wahre Größe, Kette, Fernrohr, heller Mars.
+  | 'groessefrage' | 'groessenein' | 'groessevergleich' | 'groessefernrohr' | 'groessehell';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {

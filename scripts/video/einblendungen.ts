@@ -331,6 +331,8 @@ function ebene(): HTMLCanvasElement {
   return c;
 }
 
+export { ladeScheiben as ladeBilder } from './einblendungen-groesse';
+
 /** Leert die Ebene und zeichnet, was `art` verlangt (null: nichts). */
 export function aktualisiereEinblendung(art: Einblendung | null): void {
   const c = ebene();

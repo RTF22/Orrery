@@ -34,9 +34,20 @@ export const JD_SCHLEIFE_BIS = 2461679.5;
 /** Ab hier leuchtet der neue Bogen auf: 01.09.2026. */
 export const JD_NEUER_BOGEN = 2461284.5;
 
+/** Uhr der gezeichneten Kapitel „Größe“ und „Phobos“: 20.02.2027, 08:00 UTC; je Sekunde läuft sie um `KAPITEL_RATE` Tage. */
+export const JD_KAPITEL = 2461456.833;
+export const KAPITEL_RATE = 0.001;
+
 /** Mitte des Himmelsbilds (ekliptikal, Grad) und senkrechter Bildwinkel je Lage. */
 export const HIMMEL_MITTE = { laengeDeg: 148.5, breiteDeg: 3 } as const;
 export const HIMMEL_FOV: Record<Lage, number> = { hoch: 48, quer: 24 };
+
+/** Himmelsbild mit Mars und Sirius: Uhr, Blickmitte und senkrechter Bildwinkel. */
+export const JD_HELL = 2461445.5;
+export const HELL_MITTE: Record<Lage, { laengeDeg: number; breiteDeg: number }> = {
+  hoch: { laengeDeg: 132, breiteDeg: -19 }, quer: { laengeDeg: 133, breiteDeg: -18 },
+};
+export const HELL_FOV: Record<Lage, number> = { hoch: 95, quer: 76 };
 
 const RUHIG = { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false } as const;
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
@@ -278,56 +289,74 @@ function platzhalter(lage: Lage, ziel: string, saetze: Satz[]): Einstellung[] {
   });
 }
 
+/** Gezeichnetes Bild: Die Einblendung deckt alles, die Uhr gibt ihr die Zeit seit Beginn. */
+function gezeichnet(dauer: number): Pick<Einstellung, 'art' | 'preset' | 'anzeige' | 'sichtbar' | 'punkte' | 'jdStart' | 'tageJeSekunde' | 'quellen'> {
+  return { ...draufsicht(dauer), jdStart: JD_KAPITEL, tageJeSekunde: KAPITEL_RATE };
+}
+
 export function groesse(lage: Lage): Einstellung[] {
-  return platzhalter(lage, 'mars', [
+  const frage = dauerFuer('groesse-frage', 4.5);
+  const nein = dauerFuer('groesse-nein', 6);
+  const vergleich = dauerFuer('groesse-vergleich', 7);
+  const fernrohr = dauerFuer('groesse-fernrohr', 7.5);
+  const hell = dauerFuer('groesse-hell', 5.5);
+  return [
     {
-      id: 'groesse-frage', schaetzung: 4.5, titel: { de: 'So groß wie\nder Vollmond?', en: 'As big as\nthe full Moon?' },
-      text: {
+      id: 'groesse-frage', dauer: frage, ...gezeichnet(frage), einblendung: 'groessefrage',
+      sprechtext: {
         de: 'Wird der Mars im Februar so groß wie der Vollmond?',
         en: 'Will Mars look as big as the full Moon this February?',
       },
+      bildtexte: [titel(lage, frage, { de: 'So groß wie\nder Vollmond?', en: 'As big as\nthe full Moon?' }, 1.6, 0.135)],
     },
     {
-      id: 'groesse-nein', schaetzung: 6, titel: { de: 'Nein', en: 'No' },
-      text: {
+      id: 'groesse-nein', dauer: nein, ...gezeichnet(nein), einblendung: 'groessenein',
+      sprechtext: {
         de: 'Nein. Diese Geschichte macht seit 2003 immer wieder die Runde, und sie stimmt nie.',
         en: 'No. This story has been going around since 2003, and it is never true.',
       },
-      stimme: {
+      aussprache: {
         de: 'Nein. Diese Geschichte macht seit zweitausenddrei immer wieder die Runde, und sie stimmt nie.',
         en: 'No. This story has been going around since two thousand and three, and it is never true.',
       },
+      bildtexte: [titel(lage, nein, { de: 'Nein!', en: 'No!' }, 2.4, 0.11),
+        titel(lage, nein, { de: 'Ein Gerücht seit 2003', en: 'A rumour since 2003' }, 1.15, 0.2)],
     },
     {
-      id: 'groesse-vergleich', schaetzung: 7, titel: { de: '140 Marsscheiben', en: '140 Mars discs' },
-      text: {
+      id: 'groesse-vergleich', dauer: vergleich, ...gezeichnet(vergleich), einblendung: 'groessevergleich',
+      sprechtext: {
         de: 'So sieht es wirklich aus. Erst 140 Marsscheiben nebeneinander sind so breit wie der Vollmond.',
         en: 'This is what it really looks like. It takes 140 Mars discs side by side to span the full Moon.',
       },
-      stimme: {
+      aussprache: {
         de: 'So sieht es wirklich aus. Erst hundertvierzig Marsscheiben nebeneinander sind so breit wie der Vollmond.',
         en: 'This is what it really looks like. It takes one hundred and forty Mars discs side by side to span the full Moon.',
       },
+      bildtexte: [titel(lage, vergleich, { de: 'So ist es wirklich', en: 'The real sizes' }, 1.6, 0.11)],
     },
     {
-      id: 'groesse-fernrohr', schaetzung: 7.5, titel: { de: '140-fach vergrößert', en: 'Magnified 140 times' },
-      text: {
+      id: 'groesse-fernrohr', dauer: fernrohr, ...gezeichnet(fernrohr), einblendung: 'groessefernrohr',
+      sprechtext: {
         de: 'Im Fernrohr, bei 140-facher Vergrößerung, wirkt der Mars dann so groß wie der Mond mit bloßem Auge.',
         en: 'Through a telescope, at 140 times magnification, Mars looks as big as the Moon does to the naked eye.',
       },
-      stimme: {
+      aussprache: {
         de: 'Im Fernrohr, bei hundertvierzigfacher Vergrößerung, wirkt der Mars dann so groß wie der Mond mit bloßem Auge.',
         en: 'Through a telescope, at one hundred and forty times magnification, Mars looks as big as the Moon does to the naked eye.',
       },
+      bildtexte: [titel(lage, fernrohr, { de: '140-fach vergrößert', en: 'Magnified 140 times' }, 1.45, 0.11)],
     },
     {
-      id: 'groesse-hell', schaetzung: 5.5, titel: { de: 'Hell wird er', en: 'Bright, though' },
-      text: {
+      id: 'groesse-hell', art: 'himmel', dauer: hell, preset: 'realistisch', anzeige: GRUND, sichtbar: [], quellen: [],
+      jdStart: JD_HELL, tageJeSekunde: 0.2, einblendung: 'groessehell',
+      himmel: { ziel: 'mars', fovGrad: HELL_FOV[lage], richtung: HELL_MITTE[lage] },
+      sprechtext: {
         de: 'Hell wird er trotzdem: Im Februar überstrahlt er alle Sterne außer Sirius.',
         en: 'It will be bright, though: in February, it outshines every star except Sirius.',
       },
+      bildtexte: [titel(lage, hell, { de: 'Heller als alle\nSterne außer Sirius', en: 'Brighter than every\nstar but Sirius' }, 1.45, 0.135)],
     },
-  ]);
+  ];
 }
 
 export function phobos(lage: Lage): Einstellung[] {

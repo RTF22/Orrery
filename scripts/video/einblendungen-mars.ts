@@ -15,6 +15,7 @@ import {
   JD_SPUR, JD_STILLSTAND, JD_WIEDER_VOR,
 } from './drehbuch-mars';
 import { richtungImBild, zeichneSterne } from './einblendungen-ceres';
+import { GROESSE_EINBLENDUNGEN } from './einblendungen-groesse';
 import { GOLD, GRAD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrift, type Punkt } from './einblendungen-helfer';
 
 const MARS_FARBE = '#ff7a45';
@@ -452,6 +453,7 @@ function zeichneMusterJetzt(ctx: CanvasRenderingContext2D): void {
 /* ---------- Zuordnung ---------- */
 
 export const MARS_EINBLENDUNGEN = {
+  ...GROESSE_EINBLENDUNGEN,
   marsspur: zeichneMarsSpur,
   marsueberholt: zeichneMarsUeberholt,
   musterfrage: zeichneMusterFrage,

@@ -79,6 +79,7 @@ async function ladeModule(sitzung: Sitzung): Promise<void> {
     const w = window as unknown as Record<string, unknown>;
     w['__regie'] = await import(/* @vite-ignore */ `${basis}scripts/video/regie.ts`);
     w['__einblend'] = await import(/* @vite-ignore */ `${basis}scripts/video/einblendungen.ts`);
+    await (w['__einblend'] as { ladeBilder(): Promise<void> }).ladeBilder();
     w['__buecher'] = (await import(/* @vite-ignore */ `${basis}scripts/video/drehbuecher.ts`)).DREHBUECHER;
     w['__szenen'] = (await import(/* @vite-ignore */ `${basis}src/data/scenes.ts`)).SCENES;
   }, sitzung.basis);
