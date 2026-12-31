@@ -3,8 +3,8 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    // .superpowers/ ist lokales Arbeitsmaterial außerhalb des Repositorys.
-    ignores: ['dist/**', 'coverage/**', '.cache/**', '.superpowers/**'],
+    // .superpowers/ und .marketing/ sind lokales Arbeitsmaterial außerhalb des Repositorys.
+    ignores: ['dist/**', 'coverage/**', '.cache/**', '.superpowers/**', '.marketing/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
