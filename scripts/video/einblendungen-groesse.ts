@@ -93,7 +93,7 @@ function zeichneGroesseFrage(ctx: CanvasRenderingContext2D): void {
   scheibe(ctx, 'mars', p.mars, p.d * (0.12 + 0.88 * weich(t, 0.2, 1.8)));
   namen(ctx);
   schrift(ctx, jeSprache('Montage: das Gerücht', 'Mock-up: the rumour'), window.innerWidth / 2,
-    hochformat() ? p.fuss : window.innerHeight * 0.19, { groesse: 24, farbe: '#b8c0d0', lage: 'center' });
+    hochformat() ? p.fuss : window.innerHeight * 0.19, { groesse: hochformat() ? 40 : 34, farbe: `rgb(${GOLD})`, lage: 'center' });
 }
 
 /** Rotes Kreuz über dem Märchenbild, dann schrumpft der Mars auf seine wahre Größe. */

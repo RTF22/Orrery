@@ -364,6 +364,9 @@ export function groesse(lage: Lage): Einstellung[] {
   ];
 }
 
+/** Mehr Licht für Phobos, sonst wirkt der dunkle Mond auf dem Handy flau. */
+const PHOBOS_LICHT = { brightness: 2, nightFill: 0.35 };
+
 /** Ruhige Fahrt an Phobos in der 3D-Szene. */
 function beiPhobos(
   lage: Lage, dauer: number, k: { radien: Record<Lage, number>; az: number; dreh: number; el: number; bezug: 'sonne' | 'absolut' },
@@ -424,6 +427,7 @@ export function phobos(lage: Lage): Einstellung[] {
     {
       id: 'phobos-mmx', dauer: mmx,
       ...beiPhobos(lage, mmx, { radien: { hoch: 6, quer: 4.6 }, az: 30, dreh: 26, el: 10, bezug: 'sonne' }),
+      anzeige: { ...GRUND, ...PHOBOS_LICHT },
       sprechtext: {
         de: 'Vorher bekommt er Besuch: Die japanische Sonde MMX ist unterwegs und soll Proben von ihm zur Erde bringen.',
         en: 'Before that, it gets a visitor: Japan’s MMX probe is on its way to bring samples back to Earth.',
@@ -521,8 +525,9 @@ export function erdblick(lage: Lage): Einstellung[] {
 const hochfassung = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
 
 /** Short: das Kapitel und der gemeinsame Schluss „Sehen Sie selbst“. */
-const short = (id: string, kapitel: Einstellung[], ziel = 'mars', jd = JD_OPPOSITION_MARS): Drehbuch =>
-  hochfassung(id, [...kapitel, selbst(ziel, jd, {}, 30)]);
+const short = (
+  id: string, kapitel: Einstellung[], ziel = 'mars', jd = JD_OPPOSITION_MARS, anzeige: Einstellung['anzeige'] = {},
+): Drehbuch => hochfassung(id, [...kapitel, selbst(ziel, jd, anzeige, 30)]);
 
 const kapitel = (einstellungen: Einstellung[], de: string, en: string): Einstellung[] =>
   einstellungen.map((e, i) => (i === 0 ? { ...e, kapitel: { de, en } } : e));
@@ -543,7 +548,7 @@ export const MARS_BUECHER: Record<string, Drehbuch> = {
   'thema-mars-teaser': hochfassung('thema-mars-teaser', [heute('hoch'), kurz('hoch'), mehr('hoch')]),
   'thema-muster': short('thema-muster', muster('hoch')),
   'thema-marsgroesse': short('thema-marsgroesse', groesse('hoch')),
-  'thema-phobos': short('thema-phobos', phobos('hoch'), 'phobos', JD_PHOBOS),
+  'thema-phobos': short('thema-phobos', phobos('hoch'), 'phobos', JD_PHOBOS, PHOBOS_LICHT),
   'thema-startfenster': short('thema-startfenster', startfenster('hoch')),
   'thema-erdblick': short('thema-erdblick', erdblick('hoch')),
 };
