@@ -30,7 +30,7 @@ export function encke(lage: Lage, sprache: Sprache): Einstellung[] {
       en: 'A comet returns, and it does so every three years: Encke.',
     }, {
       de: 'Ein Komet kommt zurück, und zwar alle drei Jahre: Encke.',
-      en: 'A comet returns, and it does so every three years: Enkee.',
+      en: 'A comet returns, and it does so every three years: Ennkey.',
     }),
     v('encke-bahn', 9, { de: 'Eine lange Ellipse', en: 'A long ellipse' }, {
       de: 'Seine Bahn ist eine lange Ellipse: von jenseits des Mars bis innerhalb der Merkurbahn. Kein anderer heller Komet ist so schnell wieder da.',
@@ -45,7 +45,7 @@ export function encke(lage: Lage, sprache: Sprache): Einstellung[] {
       en: 'On 10 February, it is closest to the Sun. Until late January, it is low in the west after dark, visible only with binoculars or a telescope.',
     }, {
       de: 'Am zehnten Februar ist er der Sonne am nächsten. Bis Ende Januar steht er abends tief im Westen, zu sehen nur mit Fernglas oder Fernrohr.',
-      en: 'On the tenth of February, it is closest to the Sun. Until late January, it is low in the west after dark, visible only with binoculars or a telescope.',
+      en: 'On the tenth of February it is closest to the Sun. Until late January, it is low in the west after dark, visible only with binoculars or a telescope.',
     }),
   ];
 }
@@ -59,7 +59,7 @@ export function uranusnacht(lage: Lage, sprache: Sprache): Einstellung[] {
   return [
     {
       id: 'nacht-frage', dauer: frage,
-      ...nah(lage, frage, { ziel: 'uranus', jd: JD_RIESEN, radien: { hoch: 8.2, quer: 5.6 }, az: 72, dreh: 10, el: 4, sichtbar: ['sun', 'uranus'] }),
+      ...nah(lage, frage, { ziel: 'uranus', jd: JD_RIESEN, radien: { hoch: 9, quer: 5.6 }, az: 72, dreh: 10, el: 4, sichtbar: ['sun', 'uranus'] }),
       einblendung: 'nachtfrage',
       sprechtext: { de: 'Auf dem Uranus dauert eine Nacht bis zu 42 Jahre.', en: 'On Uranus, a night can last up to 42 years.' },
       aussprache: {
@@ -277,7 +277,7 @@ function februar(lage: Lage, sprache: Sprache): Einstellung[] {
       en: 'Around 11 February, Jupiter is at opposition: up all night and brighter than any star.',
     }, {
       de: 'Am elften Februar steht der Jupiter in Opposition: die ganze Nacht am Himmel, heller als jeder Stern.',
-      en: 'Around the eleventh of February, Jupiter is at opposition: up all night and brighter than any star.',
+      en: 'Around the eleventh of February; Jupiter is at opposition, up all night and brighter than any star.',
     }), 'Jupiter und Mars', 'Jupiter and Mars'),
     v('feb-mars', 7.5, { de: '19. Februar: Mars', en: '19 February: Mars' }, {
       de: 'Acht Tage später folgt der Mars. Beide stehen dann im Löwen, eine Faustbreite auseinander.',
