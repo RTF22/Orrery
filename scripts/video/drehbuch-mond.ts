@@ -23,6 +23,8 @@ export const JD_VOLLMOND_JANUAR = 2461428.012;
 export const JD_FINSTERNIS = 2461443.167;
 /** 20.02.2027, 23:13 UTC: Halbschattenfinsternis. */
 export const JD_HALBSCHATTEN = 2461457.467;
+/** 18.07.2027, 15:45 UTC: kleinster Vollmond 2027. */
+export const JD_VOLLMOND_JULI = 2461605.156;
 /** 23.01.2027, 23:20 UTC: Mond neben Jupiter. */
 export const JD_JUPITER = 2461429.472;
 /**
@@ -256,7 +258,7 @@ export function vollmond(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/* ---------- VORLÄUFIG: Supermond, Erdnähe, Wintermond, Mond und Jupiter ---------- */
+/* ---------- VORLÄUFIG: Erdnähe, Wintermond, Mond und Jupiter ---------- */
 
 /**
  * VORLÄUFIG: schlichtes Platzhalterbild (Fahrt am Körper mit Titel), damit Ton und Bücher schon laufen. Die
@@ -272,10 +274,15 @@ function vorlaeufig(
   };
 }
 
-/** VORLÄUFIG (Bilder). */
+/* ---------- Kapitel „Supermond“ ---------- */
+
 export function supermond(lage: Lage, sprache: Sprache): Einstellung[] {
-  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
-    vorlaeufig(lage, sprache, id, ohne, 'moon', JD_VOLLMOND_JANUAR, kopf, text, aussprache);
+  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung => {
+    const dauer = dauerThema(id, ohne, sprache);
+    const zwei = kopf.de.includes('\n');
+    return bild(id, dauer, id.replace('-', '') as Einblendung, text,
+      [titel(lage, dauer, kopf, zwei ? 1.5 : 1.6, zwei ? 0.135 : 0.13)], aussprache);
+  };
   return [
     v('super-frage', 4.5, { de: 'Supermond', en: 'Supermoon' }, {
       de: 'Am 22. Januar steht der größte Vollmond des Jahres am Himmel.',
@@ -291,14 +298,14 @@ export function supermond(lage: Lage, sprache: Sprache): Einstellung[] {
       de: 'Links der Vollmond vom Juli, rechts der vom Januar: Er ist vierzehn Prozent breiter.',
       en: 'On the left, July’s full Moon, on the right, January’s: it is fourteen percent wider.',
     }),
-    v('super-hell', 5, { de: 'Heller', en: 'Brighter' }, {
+    v('super-hell', 5, { de: '30 Prozent heller', en: '30 percent brighter' }, {
       de: 'Dadurch leuchtet er rund 30 Prozent heller als der kleinste.',
       en: 'That makes it about 30 percent brighter than the smallest one.',
     }, {
       de: 'Dadurch leuchtet er rund dreißig Prozent heller als der kleinste.',
       en: 'That makes it about thirty percent brighter than the smallest one.',
     }),
-    v('super-aufgang', 6, { de: 'Beim Aufgang', en: 'At moonrise' }, {
+    v('super-aufgang', 6, { de: 'Am schönsten\nbeim Aufgang', en: 'Best at\nmoonrise' }, {
       de: 'Am schönsten ist er beim Aufgang am Freitagabend, um Sonnenuntergang im Nordosten.',
       en: 'It is most beautiful at moonrise on Friday evening, around sunset, in the northeast.',
     }),

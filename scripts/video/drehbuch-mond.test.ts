@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { bodyIndex } from '../../src/data/index';
 import { dateToJd } from '../../src/sim/time';
 import {
-  JD_APOGAEUM, JD_FINSTERNIS, JD_HALBSCHATTEN, JD_PERIGAEUM, JD_VOLLMOND_JANUAR, mondBuecher,
+  JD_APOGAEUM, JD_FINSTERNIS, JD_HALBSCHATTEN, JD_PERIGAEUM, JD_VOLLMOND_JANUAR, JD_VOLLMOND_JULI, mondBuecher,
 } from './drehbuch-mond';
 import { AUFGANG, durchmesserMinuten, draufsicht, feuerring, mondaufgang, ringspur, vergleichsKm } from './einblendungen-mond';
 import { mondAbstandKm, mondVonErde } from './einblendungen-mond-helfer';
 import { freiKm, mitteKm, REIHE, reiheKm } from './einblendungen-mond-reihe';
+import { breitenVerhaeltnis, helligkeitsVerhaeltnis, sonnenuntergang } from './einblendungen-mond-super';
 import { neigungBei, schattenblick } from './einblendungen-mond-vollmond';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 
@@ -83,6 +84,17 @@ describe('Mond-Woche: behauptete Zahlen', () => {
     expect(neigungBei(0)).toBe(0);
     expect(neigungBei(0.45)).toBeGreaterThan(10);
     expect(neigungBei(1)).toBeLessThan(-10);
+  });
+  it('Supermond: 14 Prozent breiter und rund 30 Prozent heller als der kleinste Vollmond (18.7.)', () => {
+    expect(Math.abs(JD_VOLLMOND_JULI - jd('2027-07-18T15:45'))).toBeLessThan(0.01);
+    expect(Math.abs(mondAbstandKm(JD_VOLLMOND_JULI) - 405979)).toBeLessThan(600);
+    expect(Math.round((breitenVerhaeltnis() - 1) * 100)).toBeGreaterThanOrEqual(13);
+    expect(Math.round((breitenVerhaeltnis() - 1) * 100)).toBeLessThanOrEqual(14);
+    expect(helligkeitsVerhaeltnis()).toBeCloseTo(1.29, 1);
+  });
+  it('Sonnenuntergang am 22.1.: Kassel 16:54 MEZ, New York 17:01 EST', () => {
+    expect(Math.abs(sonnenuntergang('de') - jd('2027-01-22T15:54')) * 1440).toBeLessThan(5);
+    expect(Math.abs(sonnenuntergang('en') - jd('2027-01-22T22:01')) * 1440).toBeLessThan(5);
   });
 });
 

@@ -80,6 +80,10 @@ export type Einblendung =
   | 'erdblickfrage' | 'erdblickabend' | 'erdblickmond' | 'erdblicksichel' | 'erdblickalle'
   // Mond-Woche: Anfang und Schluss (`einblendungen-mond.ts`).
   | 'mondzwei' | 'mondbahn' | 'mondvoll' | 'mondneu' | 'mondkurz' | 'mondort' | 'mondaufgang'
+  | 'superfrage' | 'supervergleich' | 'superhell' | 'superaufgang' | 'supertaeuschung'
+  | 'naeheheute' | 'naehezahl' | 'naehegezeiten' | 'naeheweg'
+  | 'winterfrage' | 'wintersonne' | 'wintergegenueber' | 'winterhoehe'
+  | 'nebenfrage' | 'nebenjupiter' | 'nebenweit' | 'nebenmonde' | 'nebentaeglich'
   // Kapitel „Planetenreihe“ (`einblendungen-mond-reihe.ts`).
   | 'reihefrage' | 'reihelegen' | 'reihefern' | 'reihenah'
   // Kapitel „Vollmond ohne Finsternis“ (`einblendungen-mond-vollmond.ts`).

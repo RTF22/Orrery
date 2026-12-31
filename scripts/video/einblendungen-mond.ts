@@ -20,6 +20,7 @@ import {
   GOLD, GRAD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrift, type Punkt,
 } from './einblendungen-helfer';
 import { REIHE_EINBLENDUNGEN } from './einblendungen-mond-reihe';
+import { SUPER_EINBLENDUNGEN } from './einblendungen-mond-super';
 import { VOLLMOND_EINBLENDUNGEN } from './einblendungen-mond-vollmond';
 import { anteil, hinweis, hochformat, kmText, mische, mondAbstandKm, mondVonErde, radiusKm, weich } from './einblendungen-mond-helfer';
 
@@ -361,7 +362,7 @@ function uhrzeit(jd: number, stunden: number, en: boolean): string {
   return en ? `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'am' : 'pm'}` : `${h}:${m} Uhr`;
 }
 
-function zeichneAufgang(ctx: CanvasRenderingContext2D): void {
+export function zeichneAufgang(ctx: CanvasRenderingContext2D): void {
   const p = anteil();
   if (p === undefined) return;
   const hoch = hochformat();
@@ -439,7 +440,7 @@ export const MOND_EINBLENDUNGEN: Record<string, (ctx: CanvasRenderingContext2D) 
 export function zeichneMond(art: string | null, ctx: CanvasRenderingContext2D): void {
   if (art === null) return;
   const alle: Record<string, ((ctx: CanvasRenderingContext2D) => void) | undefined> = {
-    ...MOND_EINBLENDUNGEN, ...REIHE_EINBLENDUNGEN, ...VOLLMOND_EINBLENDUNGEN,
+    ...MOND_EINBLENDUNGEN, ...REIHE_EINBLENDUNGEN, ...VOLLMOND_EINBLENDUNGEN, ...SUPER_EINBLENDUNGEN,
   };
   if (Object.hasOwn(alle, art)) alle[art]!(ctx);
 }
