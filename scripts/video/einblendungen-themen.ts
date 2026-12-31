@@ -12,7 +12,8 @@ import {
   GOLD, GRAD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrift, winkelbogen, type Punkt,
 } from './einblendungen-helfer';
 import {
-  zeichneFinsternisOrt, zeichneJupiterSchatten, zeichneMondTakt,
+  zeichneFinsternisOrt, zeichneIoFernrohr, zeichneIoKurve, zeichneJupiterSchatten, zeichneMondBahnen, zeichneMondSchatten,
+  zeichneMondTakt,
 } from './einblendungen-jupiter';
 
 /* ---------- Venus: Draufsicht ---------- */
@@ -318,6 +319,10 @@ export const THEMEN_EINBLENDUNGEN = {
   jupiterschatten: zeichneJupiterSchatten,
   finsternisort: zeichneFinsternisOrt,
   mondtakt: zeichneMondTakt,
+  mondbahnen: zeichneMondBahnen,
+  mondschatten: zeichneMondSchatten,
+  iokurve: zeichneIoKurve,
+  iofernrohr: zeichneIoFernrohr,
 } satisfies Record<string, (ctx: CanvasRenderingContext2D) => void>;
 
 export type ThemenEinblendung = keyof typeof THEMEN_EINBLENDUNGEN;

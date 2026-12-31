@@ -40,7 +40,11 @@ const CERES_HELL = { brightness: 2.4, milchstrasse: false } as const;
 export const JD_DOPPEL = 2461414.75;
 /** Siderische Umlaufzeit der Europa in Tagen. */
 export const EUROPA_UMLAUF_TAGE = 3.551181;
+/** 15.01.2027, 03:30 UTC der App: Ganymeds Schatten liegt mitten auf Io (an der Erde 04:07 UTC). */
+export const JD_IO_MITTE = 2461420.5 + 210 / 1440;
 const MIN = 1 / 1440;
+/** Höhe der Kamera (ekliptikal, Grad), bei der die Mondbahnen von der Sonne aus als Strich erscheinen. */
+export const KANTE_HOEHE_GRAD = -0.6;
 
 /** Nur Sternenhimmel als Grund einer Zeichnung. */
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
@@ -331,10 +335,113 @@ function doppelschatten(): Einstellung[] {
   ];
 }
 
+/** Gegenseitige Verfinsterung am 15. Januar 2027: Ganymeds Schatten trifft Io. */
+function mondschatten(): Einstellung[] {
+  const auftakt = dauerFuer('mondschatten-auftakt', 3.2);
+  const kante = dauerFuer('mondschatten-kante', 5.6);
+  const schatten = dauerFuer('mondschatten-schatten', 3.9);
+  const termin = dauerFuer('mondschatten-termin', 10.4);
+  const fernrohr = dauerFuer('mondschatten-fernrohr', 3.2);
+  const ioBild = { ...GRUND, nightFill: 0.02 };
+  return [
+    {
+      id: 'mondschatten-auftakt', art: 'kamera', dauer: auftakt, jdStart: JD_IO_MITTE - 4 * MIN, tageJeSekunde: 0,
+      preset: 'realistisch',
+      zeit: [{ t: 0, jd: JD_IO_MITTE - 3.5 * MIN }, { t: auftakt, jd: JD_IO_MITTE + 3.5 * MIN }],
+      anzeige: { ...ioBild, brightness: 1.3 }, sichtbar: ['sun', 'io', 'ganymede'], versatzY: [0.06, 0.06],
+      punkte: [
+        { t: 0, ziel: 'io', radien: 5.3, azGrad: 24, elGrad: 6, bezug: 'sonne' },
+        { t: auftakt, ziel: 'io', radien: 4.8, azGrad: 30, elGrad: 6, bezug: 'sonne' },
+      ],
+      sprechtext: {
+        de: 'Jupiters Monde verfinstern sich gerade gegenseitig.',
+        en: 'Right now, Jupiter’s moons are eclipsing each other.',
+      },
+      bildtexte: [titel(auftakt, 'Ein Mond verfinstert\nden anderen', 'One moon\neclipses another', 1.65, 0.16)],
+      quellen: [],
+    },
+    {
+      id: 'mondschatten-kante', art: 'kamera', dauer: kante, jdStart: JD_IO_MITTE - 0.4, tageJeSekunde: 0.02,
+      preset: 'realistisch', anzeige: GRUND, sichtbar: ['sun', 'jupiter'], einblendung: 'mondbahnen',
+      punkte: [
+        { t: 0, ziel: 'jupiter', distanzKm: 4.6e6, azGrad: 0, elGrad: 26, bezug: 'sonne' },
+        { t: 0.6, ziel: 'jupiter', distanzKm: 4.6e6, azGrad: 0, elGrad: 26, bezug: 'sonne' },
+        { t: kante - 1.4, ziel: 'jupiter', distanzKm: 4.6e6, azGrad: 0, elGrad: KANTE_HOEHE_GRAD, bezug: 'sonne' },
+        { t: kante, ziel: 'jupiter', distanzKm: 4.6e6, azGrad: 0, elGrad: KANTE_HOEHE_GRAD, bezug: 'sonne' },
+      ],
+      sprechtext: {
+        de: 'Nur alle sechs Jahre sehen Sonne und Erde ihre Bahnen genau von der Kante.',
+        en: 'Only every six years do the Sun and Earth see their orbits edge-on.',
+      },
+      aussprache: {
+        de: 'Nur alle sechs Jahre sehen Sonne und Erde ihre Bahnen genau von der Kante.',
+        en: 'Only every six years do the Sun and Earth see their orbits edge on.',
+      },
+      bildtexte: [
+        titel(kante, 'Genau von der Kante', 'Exactly edge-on', 1.6, 0.11),
+        titel(kante, 'nur alle sechs Jahre', 'only every six years', 1.2, 0.17),
+      ],
+      quellen: [],
+    },
+    {
+      id: 'mondschatten-schatten', ...draufsicht(schatten), dauer: schatten, jdStart: JD_IO_MITTE - 0.3, tageJeSekunde: 0,
+      zeit: [{ t: 0, jd: JD_IO_MITTE - 0.3 }, { t: schatten - 1.1, jd: JD_IO_MITTE }, { t: schatten, jd: JD_IO_MITTE }],
+      einblendung: 'mondschatten',
+      sprechtext: {
+        de: 'Dann kann der Schatten des einen Mondes auf den anderen fallen.',
+        en: 'Then the shadow of one moon can fall on another.',
+      },
+      bildtexte: [titel(schatten, 'Schatten trifft Mond', 'Shadow hits moon', 1.6, 0.12)],
+      quellen: [],
+    },
+    {
+      id: 'mondschatten-termin', art: 'kamera', dauer: termin, jdStart: JD_IO_MITTE - 6 * MIN, tageJeSekunde: 0,
+      preset: 'realistisch',
+      zeit: [{ t: 0, jd: JD_IO_MITTE - 6 * MIN }, { t: termin, jd: JD_IO_MITTE + 6 * MIN }],
+      anzeige: { ...ioBild, brightness: 1.3 }, sichtbar: ['sun', 'io', 'ganymede'], einblendung: 'iokurve',
+      versatzY: [-0.09, -0.09],
+      punkte: [
+        { t: 0, ziel: 'io', radien: 7, azGrad: 6, elGrad: 0, bezug: 'sonne' },
+        { t: termin, ziel: 'io', radien: 7, azGrad: 6, elGrad: 0, bezug: 'sonne' },
+      ],
+      sprechtext: {
+        de: 'Am 15. Januar, um fünf Uhr früh, trifft Ganymeds Schatten den Mond Io. Für ein paar Minuten verliert er rund 70 Prozent seines Lichts.',
+        en: 'On 14 January, at eleven at night in New York, Ganymede’s shadow hits Io. For a few minutes, it loses about 70 percent of its light.',
+      },
+      aussprache: {
+        de: 'Am fünfzehnten Januar, um fünf Uhr früh, trifft Ganymeds Schatten den Mond Io. Für ein paar Minuten verliert er rund siebzig Prozent seines Lichts.',
+        en: 'On the fourteenth of January, at eleven at night in New York, Ganymede’s shadow hits Io. For a few minutes, it loses about seventy percent of its light.',
+      },
+      bildtexte: [
+        titel(termin, '15. Januar', '14 January', 1.75, 0.11),
+        titel(termin, '4:59 bis 5:08 Uhr', '10:59 to 11:08 pm EST', 1.2, 0.18),
+      ],
+      quellen: [],
+    },
+    {
+      id: 'mondschatten-fernrohr', art: 'himmel', dauer: fernrohr, jdStart: JD_IO_MITTE - 7 * MIN, tageJeSekunde: 0,
+      preset: 'realistisch',
+      zeit: [
+        { t: 0, jd: JD_IO_MITTE - 6 * MIN }, { t: fernrohr * 0.55, jd: JD_IO_MITTE }, { t: fernrohr, jd: JD_IO_MITTE + 6 * MIN },
+      ],
+      anzeige: { ...GRUND, nightFill: 0.02 }, sichtbar: ['sun', 'earth', 'jupiter'], einblendung: 'iofernrohr',
+      himmel: { ziel: 'jupiter', fovGrad: 0.25, nachfuehren: true }, versatzY: [-0.04, -0.04],
+      sprechtext: {
+        de: 'Im Fernrohr sieht man ihn schwächer werden.',
+        en: 'Through a telescope, you can watch it fade.',
+      },
+      bildtexte: [titel(fernrohr, 'Im Fernrohr', 'Through a telescope', 1.6, 0.12)],
+      quellen: [],
+    },
+    selbst('io', JD_IO_MITTE + 0.05),
+  ];
+}
+
 const short = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
 
 export const THEMEN_SHORTS: Record<string, Drehbuch> = {
   'thema-venus': short('thema-venus', venus()),
   'thema-ceres': short('thema-ceres', ceres()),
   'thema-doppelschatten': short('thema-doppelschatten', doppelschatten()),
+  'thema-mondschatten': short('thema-mondschatten', mondschatten()),
 };

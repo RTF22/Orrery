@@ -3,10 +3,10 @@ import { bodyIndex } from '../../src/data/index';
 import { positionAt } from '../../src/sim/orbit';
 import { dateToJd, lichtlaufzeitTage } from '../../src/sim/time';
 import {
-  CERES_BLICK, EUROPA_UMLAUF_TAGE, JD_DOPPEL, THEMEN_SHORTS, JD_ABBRUCH, JD_BEI_DER_SONNE, JD_ENTDECKT, JD_GEFUNDEN, JD_MORGEN_BIS, JD_MORGEN_VON, JD_OPPOSITION, JD_VENUS,
+  CERES_BLICK, EUROPA_UMLAUF_TAGE, JD_DOPPEL, JD_IO_MITTE, KANTE_HOEHE_GRAD, THEMEN_SHORTS, JD_ABBRUCH, JD_BEI_DER_SONNE, JD_ENTDECKT, JD_GEFUNDEN, JD_MORGEN_BIS, JD_MORGEN_VON, JD_OPPOSITION, JD_VENUS,
 } from './drehbuch-themen';
 import { ceres1801 } from './einblendungen-ceres';
-import { runden, schattenAufJupiter } from './einblendungen-jupiter';
+import { ABFALL_TEXT, ioHelligkeit, ioLicht, runden, schattenAufJupiter } from './einblendungen-jupiter';
 import { VENUS_HOECHSTENS_GRAD, venusAmMorgen, venusDraufsicht, venusPhase } from './einblendungen-themen';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
@@ -114,5 +114,41 @@ describe('Short Doppelschatten: 9. Januar 2027', () => {
     expect([runden('io', JD_DOPPEL - EUROPA_UMLAUF_TAGE), runden('europa', JD_DOPPEL - EUROPA_UMLAUF_TAGE)]).toEqual([0, 0]);
     expect([runden('io', JD_DOPPEL), runden('europa', JD_DOPPEL)]).toEqual([2, 1]);
     expect(beide(JD_DOPPEL - EUROPA_UMLAUF_TAGE)).toBe(true);
+  });
+});
+
+describe('Short Mondschatten: Ganymeds Schatten auf Io am 15. Januar 2027', () => {
+  it('am tiefsten an der Erde nahe 04:03 UTC; die App kommt auf rund 54 Prozent, gezeigt werden die 70 des Textes', () => {
+    let tiefste = 1;
+    let wann = 0;
+    for (let t = JD_IO_MITTE - 0.02; t < JD_IO_MITTE + 0.02; t += 0.25 / 1440) {
+      const f = ioLicht(t);
+      if (f < tiefste) [tiefste, wann] = [f, t];
+    }
+    expect(1 - tiefste).toBeCloseTo(0.54, 1);
+    expect(1 - ioHelligkeit(wann)).toBeCloseTo(ABFALL_TEXT, 2);
+    const anDerErde = wann + lichtlaufzeitTage(abstandKm('io', 'earth', wann));
+    expect(Math.abs(anDerErde - jd('2027-01-15T04:03')) * 1440).toBeLessThan(6);
+  });
+  it('vor und nach dem Durchgang volles Licht', () => {
+    expect(ioHelligkeit(JD_IO_MITTE - 6 / 1440)).toBeGreaterThan(0.98);
+    expect(ioHelligkeit(JD_IO_MITTE + 6 / 1440)).toBeGreaterThan(0.98);
+  });
+  it('am Ende der Kamerafahrt steht der Blick nahe der Bahnebene (unter einem halben Grad)', () => {
+    const t = JD_IO_MITTE;
+    const j = positionAt('jupiter', bodyIndex, t);
+    const rel = (dt: number) => {
+      const m = positionAt('io', bodyIndex, t + dt);
+      const k = positionAt('jupiter', bodyIndex, t + dt);
+      return { x: m.x - k.x, y: m.y - k.y, z: m.z - k.z };
+    };
+    const [a, b] = [rel(0), rel(0.4)];
+    const n = { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+    // Kamera in Sonnenrichtung, um KANTE_HOEHE_GRAD über der Ekliptik.
+    const az = Math.atan2(-j.y, -j.x);
+    const el = (KANTE_HOEHE_GRAD * Math.PI) / 180;
+    const k = { x: Math.cos(el) * Math.cos(az), y: Math.cos(el) * Math.sin(az), z: Math.sin(el) };
+    const gegen = Math.asin(Math.abs(n.x * k.x + n.y * k.y + n.z * k.z) / Math.hypot(n.x, n.y, n.z)) * 180 / Math.PI;
+    expect(gegen).toBeLessThan(0.5);
   });
 });
