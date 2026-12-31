@@ -4,11 +4,11 @@
  * also genügt eine Aufnahme. Reine Daten, keine Importe aus src/. Die Zeichnungen stehen in
  * `einblendungen-mars.ts`, die Zahlen prüft drehbuch-mars.test.ts.
  *
- * Kapitel (je eine Funktion `(lage) => Einstellung[]`, ohne `selbst`): `muster`, `groesse`, `phobos`,
+ * Kapitel (je eine Funktion `(lage, sprache) => Einstellung[]`, ohne `selbst`): `muster`, `groesse`, `phobos`,
  * `startfenster`, `erdblick`. Short und Langfassung setzen sich allein daraus zusammen.
  */
 import type { Bildtext, Drehbuch, Einblendung, Einstellung, Kamerapunkt, Sprache } from './drehbuch.ts';
-import { dauerFuer } from './drehbuch-fragen.ts';
+import { TON_THEMEN, dauerThema } from './drehbuch-fragen.ts';
 import { selbst } from './drehbuch-themen.ts';
 
 export type Lage = 'hoch' | 'quer';
@@ -119,8 +119,8 @@ function himmel(
 
 /* ---------- Anfang und Schluss ---------- */
 
-function heute(lage: Lage): Einstellung {
-  const dauer = dauerFuer('mars-heute', 7.5);
+function heute(lage: Lage, sprache: Sprache): Einstellung {
+  const dauer = dauerThema('mars-heute', 7.5, sprache);
   return {
     id: 'mars-heute',
     ...himmel(lage, dauer, [
@@ -141,8 +141,8 @@ function heute(lage: Lage): Einstellung {
   };
 }
 
-function schleife(lage: Lage): Einstellung {
-  const dauer = dauerFuer('mars-schleife', 11);
+function schleife(lage: Lage, sprache: Sprache): Einstellung {
+  const dauer = dauerThema('mars-schleife', 11, sprache);
   return {
     id: 'mars-schleife',
     ...himmel(lage, dauer, [
@@ -167,22 +167,22 @@ function ueberholen(lage: Lage, id: string, dauer: number, sprechtext: Text): Ei
   };
 }
 
-function warum(lage: Lage): Einstellung {
-  return ueberholen(lage, 'mars-warum', dauerFuer('mars-warum', 13), {
+function warum(lage: Lage, sprache: Sprache): Einstellung {
+  return ueberholen(lage, 'mars-warum', dauerThema('mars-warum', 13, sprache), {
     de: 'In Wirklichkeit dreht der Mars nie um. Die Erde läuft auf der Innenbahn, sie ist schneller und überholt ihn. Wie ein Auto, an dem man vorbeifährt: Es scheint zurückzurutschen.',
     en: 'In reality, Mars never turns around. Earth is on the inside lane, it is faster, and it passes Mars. Like a car you overtake: it seems to slip backwards.',
   });
 }
 
-function kurz(lage: Lage): Einstellung {
-  return ueberholen(lage, 'mars-kurz', dauerFuer('mars-kurz', 5), {
+function kurz(lage: Lage, sprache: Sprache): Einstellung {
+  return ueberholen(lage, 'mars-kurz', dauerThema('mars-kurz', 5, sprache), {
     de: 'Er dreht aber nicht wirklich um: Die Erde überholt ihn auf der Innenbahn.',
     en: 'But it does not really turn around: Earth is overtaking it on the inside lane.',
   });
 }
 
-function mehr(lage: Lage): Einstellung {
-  const dauer = dauerFuer('mars-mehr', 3.5);
+function mehr(lage: Lage, sprache: Sprache): Einstellung {
+  const dauer = dauerThema('mars-mehr', 3.5, sprache);
   return {
     id: 'mars-mehr', dauer,
     ...nah(lage, dauer, { ziel: 'mars', jd: JD_OPPOSITION_MARS, radien: { hoch: 6.2, quer: 4.6 }, az: 26, dreh: -14 }),
@@ -194,8 +194,8 @@ function mehr(lage: Lage): Einstellung {
   };
 }
 
-function schluss(lage: Lage): Einstellung {
-  const dauer = dauerFuer('mars-schluss', 11);
+function schluss(lage: Lage, sprache: Sprache): Einstellung {
+  const dauer = dauerThema('mars-schluss', 11, sprache);
   return {
     id: 'mars-schluss', dauer,
     ...nah(lage, dauer, { ziel: 'mars', jd: JD_OPPOSITION_MARS, rate: 0.02, radien: { hoch: 6.4, quer: 4.8 }, az: 30, dreh: -24 }),
@@ -217,12 +217,12 @@ function schluss(lage: Lage): Einstellung {
 
 /* ---------- Kapitel „Muster“ ---------- */
 
-export function muster(lage: Lage): Einstellung[] {
-  const frage = dauerFuer('muster-frage', 4);
-  const fest = dauerFuer('muster-fest', 8);
-  const jahre = dauerFuer('muster-jahre', 8);
-  const wahr = dauerFuer('muster-wahr', 6.5);
-  const jetzt = dauerFuer('muster-jetzt', 6);
+export function muster(lage: Lage, sprache: Sprache): Einstellung[] {
+  const frage = dauerThema('muster-frage', 4, sprache);
+  const fest = dauerThema('muster-fest', 8, sprache);
+  const jahre = dauerThema('muster-jahre', 8, sprache);
+  const wahr = dauerThema('muster-wahr', 6.5, sprache);
+  const jetzt = dauerThema('muster-jetzt', 6, sprache);
   return [
     {
       id: 'muster-frage', dauer: frage, ...draufsicht(frage), jdStart: JD_MUSTER_BIS - 900,
@@ -286,12 +286,12 @@ function gezeichnet(dauer: number): Pick<Einstellung, 'art' | 'preset' | 'anzeig
   return { ...draufsicht(dauer), jdStart: JD_KAPITEL, tageJeSekunde: KAPITEL_RATE };
 }
 
-export function groesse(lage: Lage): Einstellung[] {
-  const frage = dauerFuer('groesse-frage', 4.5);
-  const nein = dauerFuer('groesse-nein', 6);
-  const vergleich = dauerFuer('groesse-vergleich', 7);
-  const fernrohr = dauerFuer('groesse-fernrohr', 7.5);
-  const hell = dauerFuer('groesse-hell', 5.5);
+export function groesse(lage: Lage, sprache: Sprache): Einstellung[] {
+  const frage = dauerThema('groesse-frage', 4.5, sprache);
+  const nein = dauerThema('groesse-nein', 6, sprache);
+  const vergleich = dauerThema('groesse-vergleich', 7, sprache);
+  const fernrohr = dauerThema('groesse-fernrohr', 7.5, sprache);
+  const hell = dauerThema('groesse-hell', 5.5, sprache);
   return [
     {
       id: 'groesse-frage', dauer: frage, ...gezeichnet(frage), einblendung: 'groessefrage',
@@ -366,11 +366,11 @@ function beiPhobos(
   };
 }
 
-export function phobos(lage: Lage): Einstellung[] {
-  const frage = dauerFuer('phobos-frage', 6.5);
-  const warum = dauerFuer('phobos-warum', 10.5);
-  const nahe = dauerFuer('phobos-nah', 9);
-  const mmx = dauerFuer('phobos-mmx', 7.5);
+export function phobos(lage: Lage, sprache: Sprache): Einstellung[] {
+  const frage = dauerThema('phobos-frage', 6.5, sprache);
+  const warum = dauerThema('phobos-warum', 10.5, sprache);
+  const nahe = dauerThema('phobos-nah', 9, sprache);
+  const mmx = dauerThema('phobos-mmx', 7.5, sprache);
   return [
     {
       id: 'phobos-frage', dauer: frage,
@@ -435,11 +435,11 @@ export function phobos(lage: Lage): Einstellung[] {
   ];
 }
 
-export function startfenster(lage: Lage): Einstellung[] {
-  const frage = dauerFuer('fenster-frage', 4);
-  const bahn = dauerFuer('fenster-bahn', 8.5);
-  const ziel = dauerFuer('fenster-ziel', 5.5);
-  const takt = dauerFuer('fenster-takt', 8.5);
+export function startfenster(lage: Lage, sprache: Sprache): Einstellung[] {
+  const frage = dauerThema('fenster-frage', 4, sprache);
+  const bahn = dauerThema('fenster-bahn', 8.5, sprache);
+  const ziel = dauerThema('fenster-ziel', 5.5, sprache);
+  const takt = dauerThema('fenster-takt', 8.5, sprache);
   /** Bis hierhin fliegt die Sonde in „fenster-bahn“, dort macht „fenster-ziel“ weiter. */
   const unterwegs = JD_START + 110;
   return [
@@ -495,12 +495,12 @@ export function startfenster(lage: Lage): Einstellung[] {
   ];
 }
 
-export function erdblick(lage: Lage): Einstellung[] {
-  const frage = dauerFuer('erdblick-frage', 3);
-  const stern = dauerFuer('erdblick-abend', 3.5);
-  const mond = dauerFuer('erdblick-mond', 4);
-  const sichel = dauerFuer('erdblick-sichel', 6.5);
-  const alle = dauerFuer('erdblick-alle', 4.5);
+export function erdblick(lage: Lage, sprache: Sprache): Einstellung[] {
+  const frage = dauerThema('erdblick-frage', 3, sprache);
+  const stern = dauerThema('erdblick-abend', 3.5, sprache);
+  const mond = dauerThema('erdblick-mond', 4, sprache);
+  const sichel = dauerThema('erdblick-sichel', 6.5, sprache);
+  const alle = dauerThema('erdblick-alle', 4.5, sprache);
   const abend = (dauer: number): ReturnType<typeof gezeichnet> => ({ ...gezeichnet(dauer), jdStart: JD_ERDBLICK });
   return [
     {
@@ -539,33 +539,35 @@ export function erdblick(lage: Lage): Einstellung[] {
 
 /* ---------- Bücher ---------- */
 
-const hochfassung = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
+const hochfassung = (id: string, einstellungen: Einstellung[]): Drehbuch =>
+  ({ id, breite: 540, hoehe: 960, fps: 30, ton: TON_THEMEN, einstellungen });
 
 /** Short: das Kapitel und der gemeinsame Schluss „Sehen Sie selbst“. */
 const short = (
-  id: string, kapitel: Einstellung[], ziel = 'mars', jd = JD_OPPOSITION_MARS, anzeige: Einstellung['anzeige'] = {},
-): Drehbuch => hochfassung(id, [...kapitel, selbst(ziel, jd, anzeige, 30)]);
+  sprache: Sprache, id: string, kapitel: Einstellung[], ziel = 'mars', jd = JD_OPPOSITION_MARS, anzeige: Einstellung['anzeige'] = {},
+): Drehbuch => hochfassung(id, [...kapitel, selbst(sprache, ziel, jd, anzeige, 30)]);
 
 const kapitel = (einstellungen: Einstellung[], de: string, en: string): Einstellung[] =>
   einstellungen.map((e, i) => (i === 0 ? { ...e, kapitel: { de, en } } : e));
 
-export const MARS_BUECHER: Record<string, Drehbuch> = {
+/** Die Bücher der Mars-Woche in einer Sprache (Dauern wie bei `themenShorts`). */
+export const marsBuecher = (sprache: Sprache): Record<string, Drehbuch> => ({
   'thema-mars-lang': {
-    id: 'thema-mars-lang', breite: 960, hoehe: 540, fps: 30,
+    id: 'thema-mars-lang', breite: 960, hoehe: 540, fps: 30, ton: TON_THEMEN,
     einstellungen: [
-      ...kapitel([heute('quer'), schleife('quer'), warum('quer')], 'Der Mars bleibt stehen', 'Mars stands still'),
-      ...kapitel(muster('quer'), 'Das Muster um die Erde', 'The pattern around Earth'),
-      ...kapitel(groesse('quer'), 'So groß wie der Vollmond?', 'As big as the full Moon?'),
-      ...kapitel(phobos('quer'), 'Der Mond Phobos', 'The moon Phobos'),
-      ...kapitel(startfenster('quer'), 'Das Startfenster', 'The launch window'),
-      ...kapitel(erdblick('quer'), 'Die Erde vom Mars', 'Earth from Mars'),
-      ...kapitel([schluss('quer')], 'Opposition am 19. Februar', 'Opposition on 19 February'),
+      ...kapitel([heute('quer', sprache), schleife('quer', sprache), warum('quer', sprache)], 'Der Mars bleibt stehen', 'Mars stands still'),
+      ...kapitel(muster('quer', sprache), 'Das Muster um die Erde', 'The pattern around Earth'),
+      ...kapitel(groesse('quer', sprache), 'So groß wie der Vollmond?', 'As big as the full Moon?'),
+      ...kapitel(phobos('quer', sprache), 'Der Mond Phobos', 'The moon Phobos'),
+      ...kapitel(startfenster('quer', sprache), 'Das Startfenster', 'The launch window'),
+      ...kapitel(erdblick('quer', sprache), 'Die Erde vom Mars', 'Earth from Mars'),
+      ...kapitel([schluss('quer', sprache)], 'Opposition am 19. Februar', 'Opposition on 19 February'),
     ],
   },
-  'thema-mars-teaser': hochfassung('thema-mars-teaser', [heute('hoch'), kurz('hoch'), mehr('hoch')]),
-  'thema-muster': short('thema-muster', muster('hoch')),
-  'thema-marsgroesse': short('thema-marsgroesse', groesse('hoch')),
-  'thema-phobos': short('thema-phobos', phobos('hoch'), 'phobos', JD_PHOBOS, PHOBOS_LICHT),
-  'thema-startfenster': short('thema-startfenster', startfenster('hoch')),
-  'thema-erdblick': short('thema-erdblick', erdblick('hoch'), 'earth', JD_ERDBLICK),
-};
+  'thema-mars-teaser': hochfassung('thema-mars-teaser', [heute('hoch', sprache), kurz('hoch', sprache), mehr('hoch', sprache)]),
+  'thema-muster': short(sprache, 'thema-muster', muster('hoch', sprache)),
+  'thema-marsgroesse': short(sprache, 'thema-marsgroesse', groesse('hoch', sprache)),
+  'thema-phobos': short(sprache, 'thema-phobos', phobos('hoch', sprache), 'phobos', JD_PHOBOS, PHOBOS_LICHT),
+  'thema-startfenster': short(sprache, 'thema-startfenster', startfenster('hoch', sprache)),
+  'thema-erdblick': short(sprache, 'thema-erdblick', erdblick('hoch', sprache), 'earth', JD_ERDBLICK),
+});

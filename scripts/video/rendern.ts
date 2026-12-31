@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import type { Page } from 'playwright-core';
 import type { Drehbuch, Einblendung, Einstellung, Sprache } from './drehbuch.ts';
 import { bilderZahl, oberflaecheImLetztenBild, startzeiten } from './drehbuch.ts';
-import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
+import { drehbuchFuer, drehbuecherFuer, shortBGesamt } from './drehbuecher.ts';
 import { formatFuer } from './format.ts';
 import type { Fassung, Format } from './format.ts';
 import { ausgabeName, mitSprache, pruefePlatz, pruefeProjektstamm, uebersetzeStartFehler, wurzelFuer as wurzelNach } from './hilfen.ts';
@@ -74,15 +74,15 @@ function schneideZu(d: Drehbuch, von: number | undefined, bis: number | undefine
 const pad = (n: number): string => String(n).padStart(5, '0');
 
 /** Lädt Regie, Einblendungen, Drehbücher und Szenen einmal in die Seite. */
-async function ladeModule(sitzung: Sitzung): Promise<void> {
-  await sitzung.seite.evaluate(async (basis) => {
+async function ladeModule(sitzung: Sitzung, sprache: Sprache): Promise<void> {
+  await sitzung.seite.evaluate(async ([basis, s]) => {
     const w = window as unknown as Record<string, unknown>;
     w['__regie'] = await import(/* @vite-ignore */ `${basis}scripts/video/regie.ts`);
     w['__einblend'] = await import(/* @vite-ignore */ `${basis}scripts/video/einblendungen.ts`);
     await (w['__einblend'] as { ladeBilder(): Promise<void> }).ladeBilder();
-    w['__buecher'] = (await import(/* @vite-ignore */ `${basis}scripts/video/drehbuecher.ts`)).DREHBUECHER;
+    w['__buecher'] = (await import(/* @vite-ignore */ `${basis}scripts/video/drehbuecher.ts`)).drehbuecherFuer(s);
     w['__szenen'] = (await import(/* @vite-ignore */ `${basis}src/data/scenes.ts`)).SCENES;
-  }, sitzung.basis);
+  }, [sitzung.basis, sprache] as const);
 }
 
 /** Wendet den Zustand der Einstellung `index` des Drehbuchs `schluessel` zur lokalen Zeit an. */
@@ -150,8 +150,8 @@ async function rendereSchluss(p: SchlussParameter): Promise<number> {
   try {
     handy = await oeffneSitzung({ breite: buch.breite, hoehe: buch.hoehe, geraet: 'a55', sprache: p.sprache, aufnahme: fmt.aufnahme });
     const handySitzung = handy;
-    await ladeModule(desktop);
-    await ladeModule(handySitzung);
+    await ladeModule(desktop, p.sprache);
+    await ladeModule(handySitzung, p.sprache);
     const verzDesktop = join(bilderDir, 'desktop');
     const verzHandy = join(bilderDir, 'handy');
     mkdirSync(verzDesktop, { recursive: true });
@@ -215,13 +215,13 @@ interface Ergebnis { clips: ClipInfo[]; bilder: number; renderMs: number; warnun
 
 /**
  * Rendert die Einstellungen von `buch` (Ausschnitt des Drehbuchs `schluessel` aus
- * DREHBUECHER) in einer eigenen Browsersitzung zu Clips unter `wurzel/<ordnerName>[-<sprache>]/`.
+ * `drehbuchFuer`) in einer eigenen Browsersitzung zu Clips unter `wurzel/<ordnerName>[-<sprache>]/`.
  */
 async function rendereEinstellungen(
   schluessel: string, ordnerName: string, buch: Drehbuch, versatz: number, bis: number | undefined, wurzel: string,
   fmt: Format, sprache: Sprache = 'de',
 ): Promise<Ergebnis> {
-  const original = DREHBUECHER[schluessel]!;
+  const original = drehbuchFuer(schluessel, sprache);
   const starts = startzeiten(buch);
   const ordner = mitSprache(ordnerName, sprache);
   const bilderOrdner = join(wurzel, ordner);
@@ -239,7 +239,7 @@ async function rendereEinstellungen(
     breite: fmt.fenster.breite, hoehe: fmt.fenster.hoehe, geraetefaktor: fmt.geraetefaktor, sprache, aufnahme: fmt.aufnahme,
   });
   try {
-    await ladeModule(sitzung);
+    await ladeModule(sitzung, sprache);
     const setze = (index: number, lokal: number): Promise<void> => setzeZustand(sitzung.seite, schluessel, index, lokal);
 
     // Einblendung nach `schritt`, vor `bild`; ohne Einblendung wird die Ebene geleert.
@@ -390,9 +390,9 @@ function melde(wurzel: string, datei: string, start: number, bilder: number, ren
 /** Zweigeteilter Short: Himmel oben, Draufsicht unten, gestapelt, dazu der Schluss aus `short-a`. */
 async function rendereGestapelt(o: Optionen): Promise<void> {
   if (o.von !== undefined || o.bis !== undefined) throw new Error('--von/--bis gelten für short-b nicht.');
-  const oben = DREHBUECHER['short-b-oben'];
-  const unten = DREHBUECHER['short-b-unten'];
-  const a = DREHBUECHER['short-a'];
+  const oben = drehbuecherFuer(o.sprache)['short-b-oben'];
+  const unten = drehbuecherFuer(o.sprache)['short-b-unten'];
+  const a = drehbuecherFuer(o.sprache)['short-a'];
   const schluss = a?.einstellungen.find((e) => e.id === 'schluss');
   if (!oben || !unten || !a || !schluss) throw new Error('short-b braucht short-b-oben, short-b-unten und short-a mit Schluss.');
 
@@ -445,8 +445,7 @@ async function main(): Promise<void> {
     pruefePlatz(Number(fs.bavail) * Number(fs.bsize), PLATZ_ENDE_BYTES);
   }
   if (o.name === 'short-b') { await rendereGestapelt(o); return; }
-  const original = DREHBUECHER[o.name];
-  if (!original) throw new Error(`Unbekanntes Drehbuch „${o.name}“. Vorhanden: ${Object.keys(DREHBUECHER).join(', ')}`);
+  const original = drehbuchFuer(o.name, o.sprache);
   const { buch, versatz } = schneideZu(original, o.von, o.bis);
   const starts = startzeiten(buch);
   const gesamt = starts.reduce((m, s, i) => Math.max(m, s + buch.einstellungen[i]!.dauer), 0);

@@ -11,7 +11,7 @@
  */
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
+import { drehbuecherFuer, shortBGesamt } from './drehbuecher.ts';
 import { pruefeProjektstamm } from './hilfen.ts';
 import type { WortZeit } from './ton.ts';
 import { ANFRAGE_ZEIT_MS, STIMMEN, aufnahmeBasis, ausrichtungAusWoertern, mitZwischenspeicher } from './ton.ts';
@@ -26,6 +26,7 @@ async function main(): Promise<void> {
   if (dateien.length === 0) throw new Error('Aufruf: node scripts/video/einlesen.ts <ergebnis.json> …');
   const medien = dateien.flatMap((p) => (JSON.parse(readFileSync(p, 'utf8')) as { media?: Medium[] }).media ?? []);
   let fehlend = 0;
+  const DREHBUECHER = drehbuecherFuer('de');
   for (const buch of [DREHBUECHER['lang']!, shortBGesamt(), DREHBUECHER['sofi-ring']!, DREHBUECHER['sofi-total']!, DREHBUECHER['sonnennaehe']!, DREHBUECHER['galilei']!, DREHBUECHER['jupiter-mars']!]) {
     for (const sprache of ['de', 'en'] as const) {
       const s = STIMMEN[sprache];

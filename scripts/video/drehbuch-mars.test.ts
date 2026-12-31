@@ -3,7 +3,7 @@ import { bodyIndex } from '../../src/data/index';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { dateToJd } from '../../src/sim/time';
 import {
-  JD_ANKUNFT, JD_ERDBLICK, JD_FENSTER_2028, JD_KAPITEL, JD_START, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
+  JD_ANKUNFT, JD_ERDBLICK, JD_FENSTER_2028, JD_KAPITEL, JD_START, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, marsBuecher,
 } from './drehbuch-mars';
 import { erdblickWerte, mondRichtung, SONNE_HOEHE_DEG, vomOrt } from './einblendungen-erdblick';
 import { monateSeitStart, naechstesFenster, polar, sonde, transfer, verfehlt } from './einblendungen-fenster';
@@ -134,7 +134,8 @@ describe('Mars-Woche: Kapitel „Erdblick“', () => {
   });
 });
 
-describe('Mars-Woche: Bücher', () => {
+describe.each(['de', 'en'] as const)('Mars-Woche: Bücher (%s)', (sprache) => {
+  const MARS_BUECHER = marsBuecher(sprache);
   it('jedes Kapitel der Langfassung ist mit derselben Aufnahme auch ein Short', () => {
     const lang = MARS_BUECHER['thema-mars-lang']!.einstellungen;
     for (const [id, buch] of Object.entries(MARS_BUECHER)) {

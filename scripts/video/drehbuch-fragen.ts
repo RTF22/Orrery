@@ -4,7 +4,7 @@
  * dort (`seitenton.ts`). Reine Daten, keine Importe aus src/.
  */
 import type { Bildtext, Drehbuch, Einblendung, Einstellung, Kamerapunkt, Sprache } from './drehbuch.ts';
-import { SPRECHDAUER } from './fragen-dauern.ts';
+import { SPRECHDAUER, SPRECHDAUER_JE } from './fragen-dauern.ts';
 
 type Text = Record<Sprache, string>;
 type Lage = 'hoch' | 'quer';
@@ -16,6 +16,17 @@ const MINDESTENS_SEK = 3.4;
 
 export const dauerFuer = (id: string, ohneAufnahme: number): number =>
   Math.max(MINDESTENS_SEK, Math.ceil(((SPRECHDAUER[id] ?? ohneAufnahme) + RAND_SEK) * 10) / 10);
+
+/** Themen-Videos: Die Pause zwischen zwei Stimmen ist rund `RAND_THEMEN_SEK` plus die Stille an den Dateirändern. */
+const RAND_THEMEN_SEK = 0.65;
+export const TON_THEMEN = { vorlauf: 0.3, nachlauf: 0.3 } as const;
+
+/**
+ * Dauer einer Einstellung der Themen-Videos: die Aufnahme der jeweiligen Sprache plus Rand. Ohne eigene
+ * Messung gilt die längere der beiden Sprachen, ohne Aufnahme `ohneAufnahme`.
+ */
+export const dauerThema = (id: string, ohneAufnahme: number, sprache: Sprache): number => Math.max(MINDESTENS_SEK, Math.ceil(
+  ((SPRECHDAUER_JE[id]?.[sprache] ?? SPRECHDAUER[id] ?? ohneAufnahme) + RAND_THEMEN_SEK) * 10 - 1e-6) / 10);
 
 /** Vollmond am 22.01.2027, 12:14 UTC. */
 const JD_VOLLMOND = 2461428.01;

@@ -4,7 +4,7 @@
  * übrigen spricht dieselbe Stimme neu (`scripts/vorlesen/sprechen.py`).
  * Aufruf: node scripts/video/seitenton.ts --sprache de|en [--nur frage-mond] [--ohne-neue]
  * Liest:   public/wissen/ton/<sprache>/, .video/vorlesen/bloecke/<sprache>/
- * Schreibt: .video/ton/<sprache>/<drehbuch>/, tonlaengen.json und fragen-dauern.ts
+ * Schreibt: .video/ton/<sprache>/<drehbuch>/, tonlaengen.json und fragen-dauern.ts (je Sprache und Höchstwert)
  * `--ohne-neue` lässt die neu zu sprechenden Sätze aus.
  */
 import { spawnSync } from 'node:child_process';
@@ -17,8 +17,8 @@ import { lautschrift, satzTeile, sprechfassung as vorlesefassung } from '../vorl
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { sprechfassung } from './drehbuch.ts';
 import { FRAGE_SHORTS } from './drehbuch-fragen.ts';
-import { MARS_BUECHER } from './drehbuch-mars.ts';
-import { THEMEN_SHORTS } from './drehbuch-themen.ts';
+import { marsBuecher } from './drehbuch-mars.ts';
+import { themenShorts } from './drehbuch-themen.ts';
 import { WISSEN } from './drehbuch-wissen.ts';
 import { aufnahmeBasis, ausrichtungAusWoertern, schreibeTonlaengen } from './ton.ts';
 import type { Aufnahme, WortZeit } from './ton.ts';
@@ -154,27 +154,37 @@ function messeWortzeiten(aufnahmen: Map<string, string>, sprache: Sprache): Map<
   return new Map([...ziele].map(([wav, z]) => [wav, JSON.parse(readFileSync(z.aus, 'utf8')) as Zeiten]));
 }
 
-/** Schreibt die Sprechdauern der Einstellungen (längere der beiden Sprachen) für das Drehbuch. */
-function schreibeDauern(buecher: Drehbuch[]): void {
+/**
+ * Schreibt die Sprechdauern der Einstellungen für die Drehbücher: je Sprache (Themen-Videos) und die
+ * längere der beiden (alle übrigen).
+ */
+export function schreibeDauern(buecher: Drehbuch[]): void {
   const alle = JSON.parse(readFileSync(LAENGEN, 'utf8')) as Record<string, Partial<Record<Sprache, number>>>;
-  const dauern = new Map<string, number>();
+  const dauern = new Map<string, Partial<Record<Sprache, number>>>();
   for (const d of buecher) for (const e of d.einstellungen) {
     const l = alle[`${d.id}/${e.id}`];
-    if (l) dauern.set(e.id, Math.max(l.de ?? 0, l.en ?? 0));
+    if (l) dauern.set(e.id, l);
   }
-  const zeilen = [...dauern].map(([id, s]) => `  '${id}': ${s},`);
+  const zeilen = [...dauern].map(([id, l]) => `  '${id}': ${Math.max(l.de ?? 0, l.en ?? 0)},`);
+  const je = [...dauern].map(([id, l]) => `  '${id}': { ${(['de', 'en'] as const).filter((s) => l[s] !== undefined).map((s) => `${s}: ${l[s]}`).join(', ')} },`);
   writeFileSync(DAUERN, [
     '/** Sprechdauer je Einstellung in Sekunden, die längere der beiden Sprachen. Geschrieben von seitenton.ts. */',
     'export const SPRECHDAUER: Readonly<Record<string, number>> = {', ...zeilen, '};', '',
+    '/** Dieselben Aufnahmen je Sprache. */',
+    'export const SPRECHDAUER_JE: Readonly<Record<string, Readonly<Partial<Record<\'de\' | \'en\', number>>>>> = {', ...je, '};', '',
   ].join('\n'), 'utf8');
 }
+
+/** Alle Bücher, deren Stimme von hier kommt. */
+export const stimmBuecher = (): Drehbuch[] =>
+  [...Object.values(FRAGE_SHORTS), ...Object.values(themenShorts('de')), ...Object.values(marsBuecher('de')), WISSEN];
 
 function main(): void {
   const args = process.argv.slice(2);
   const wert = (flag: string): string | undefined => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
   const sprache = wert('--sprache');
   if (sprache !== 'de' && sprache !== 'en') throw new Error('Aufruf: node scripts/video/seitenton.ts --sprache de|en [--nur <drehbuch>] [--ohne-neue]');
-  const alle = [...Object.values(FRAGE_SHORTS), ...Object.values(THEMEN_SHORTS), ...Object.values(MARS_BUECHER), WISSEN];
+  const alle = stimmBuecher();
   const nur = wert('--nur');
   const buecher = alle.filter((d) => nur === undefined || d.id === nur);
   if (buecher.length === 0) throw new Error(`Unbekanntes Drehbuch „${nur}“.`);

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
 import { startzeiten } from './drehbuch.ts';
-import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
+import { drehbuchFuer } from './drehbuecher.ts';
 import { pruefeProjektstamm } from './hilfen.ts';
 
 const ADRESSE = 'https://orrery3d.de/';
@@ -85,9 +85,7 @@ function main(): void {
   }
   if (name === '') throw new Error('Aufruf: node scripts/video/metadaten.ts <name> --sprache de|en');
   if (sprache !== 'de' && sprache !== 'en') throw new Error('--sprache de|en ist nötig.');
-  const buch = name === 'short-b' ? shortBGesamt() : DREHBUECHER[name];
-  if (!buch) throw new Error(`Unbekanntes Drehbuch „${name}“. Vorhanden: short-b, ${Object.keys(DREHBUECHER).join(', ')}`);
-  console.log(ausgabeFuer(buch, sprache));
+  console.log(ausgabeFuer(drehbuchFuer(name, sprache), sprache));
 }
 
 // Nur beim direkten Aufruf starten, nicht beim Import.

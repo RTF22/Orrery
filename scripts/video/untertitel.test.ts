@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Drehbuch } from './drehbuch.ts';
 import { SRT_MAX_ZEICHEN, assAus, haeppchen, srtAus, teileInSaetze, teileLangenSatz, zeitstempelAss, zeitstempelSrt } from './untertitel.ts';
-import { DREHBUECHER } from './drehbuecher.ts';
+import { drehbuecherFuer } from './drehbuecher.ts';
 import { sprechzeit, startzeiten } from './drehbuch.ts';
 import type { Einstellung } from './drehbuch.ts';
 
@@ -157,8 +157,8 @@ describe('Ordinalzahl und Zeichengrenze', () => {
   });
   it('kein Eintrag der Drehbücher ist länger als zwei Untertitelzeilen (SRT_MAX_ZEICHEN = 84)', () => {
     expect(SRT_MAX_ZEICHEN).toBe(84);
-    for (const [name, d] of Object.entries(DREHBUECHER)) {
-      for (const sprache of ['de', 'en'] as const) {
+    for (const sprache of ['de', 'en'] as const) {
+      for (const [name, d] of Object.entries(drehbuecherFuer(sprache))) {
         for (const x of liesSrt(srtAus(d, sprache))) {
           expect(x.text.length, `${name}/${sprache}: ${x.text}`).toBeLessThanOrEqual(SRT_MAX_ZEICHEN);
         }
@@ -197,7 +197,7 @@ describe('srtAus: Sprechzeit vor Blenden', () => {
     });
   });
   it.each(['de', 'en'] as const)('Langfassung ohne Überlappung (%s)', (sprache) => {
-    const lang = DREHBUECHER['lang']!;
+    const lang = drehbuecherFuer(sprache)['lang']!;
     expect(ueberlappungen(liesSrt(srtAus(lang, sprache)))).toBe(0);
   });
 });

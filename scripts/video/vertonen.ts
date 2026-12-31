@@ -9,8 +9,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Drehbuch, Sprache } from './drehbuch.ts';
-import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
+import type { Sprache } from './drehbuch.ts';
+import { drehbuchFuer } from './drehbuecher.ts';
 import { pruefeProjektstamm } from './hilfen.ts';
 import { mitZwischenspeicher, schreibeTonlaengen, vertone } from './ton.ts';
 
@@ -47,13 +47,6 @@ function liesArgumente(args: string[]): Optionen {
   return o;
 }
 
-function buchFuer(name: string): Drehbuch {
-  if (name === 'short-b') return shortBGesamt();
-  const b = DREHBUECHER[name];
-  if (!b) throw new Error(`Unbekanntes Drehbuch „${name}“. Vorhanden: short-b, ${Object.keys(DREHBUECHER).join(', ')}`);
-  return b;
-}
-
 /** Liest den Schlüssel; die Fehlermeldung nennt den Pfad, nie den Inhalt. */
 function leseSchluessel(pfad: string): string {
   try {
@@ -66,7 +59,7 @@ function leseSchluessel(pfad: string): string {
 async function main(): Promise<void> {
   pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
   const o = liesArgumente(process.argv.slice(2));
-  const buch = buchFuer(o.name);
+  const buch = drehbuchFuer(o.name, o.sprache);
   if (o.trocken) {
     const liste = mitZwischenspeicher(buch, o.sprache, TON_ORDNER, o.nur);
     for (const x of liste) console.log(`${x.id}: ${x.text.length} Zeichen${x.offen ? '' : ' (im Zwischenspeicher)'}`);

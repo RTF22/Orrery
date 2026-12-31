@@ -8,14 +8,14 @@
  *   <name>-ton-<sprache>.wav, <name>-untertitel-<sprache>.srt (ersetzt die geplante SRT),
  *   <name>-<sprache>-mit-ton.mp4
  * `--musik` legt eine Datei leise unter die Stimme (sie muss so lang sein wie das Video).
- * `short-b` nutzt das zusammengesetzte Drehbuch (`shortBGesamt`).
+ * Das Buch kommt je Sprache aus `drehbuchFuer` (`short-b` ist zusammengesetzt).
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Drehbuch, Sprache } from './drehbuch.ts';
+import type { Sprache } from './drehbuch.ts';
 import { gesamtdauer, sprechfassung, startzeiten } from './drehbuch.ts';
-import { DREHBUECHER, shortBGesamt } from './drehbuecher.ts';
+import { drehbuchFuer } from './drehbuecher.ts';
 import { ausgabeName, pruefeProjektstamm, pruefeVideoLaenge, wurzelFuer } from './hilfen.ts';
 import { fuehreFfmpegAus } from './schnitt.ts';
 import { TON_VORLAUF, alsMessung, aufnahmeBasis, argsMusik, argsMux, argsTonspur, argsTonspurMessung, ladeAufnahme, loudnormJson, srtAusTon, tonplan } from './ton.ts';
@@ -47,13 +47,6 @@ function liesArgumente(argv: string[]): Optionen {
   return { name, sprache, fassung: 'entwurf', runde, ...mitMusik };
 }
 
-function buchFuer(name: string): Drehbuch {
-  if (name === 'short-b') return shortBGesamt();
-  const d = DREHBUECHER[name];
-  if (!d) throw new Error(`Unbekanntes Drehbuch „${name}“. Vorhanden: short-b, ${Object.keys(DREHBUECHER).join(', ')}`);
-  return d;
-}
-
 /** ffmpeg mit `cwd`; liefert die Fehlerausgabe (dort steht die loudnorm-Messung). */
 function ffmpegAusgabe(args: string[], cwd: string): Promise<string> {
   return new Promise((ok, fehler) => {
@@ -68,7 +61,7 @@ function ffmpegAusgabe(args: string[], cwd: string): Promise<string> {
 async function main(): Promise<void> {
   pruefeProjektstamm(() => readFileSync('package.json', 'utf8'));
   const o = liesArgumente(process.argv.slice(2));
-  const d = buchFuer(o.name);
+  const d = drehbuchFuer(o.name, o.sprache);
   const wurzel = wurzelFuer(o.fassung, o.runde);
   const videoDatei = ausgabeName(o.name, o.sprache);
   if (!existsSync(join(wurzel, videoDatei))) throw new Error(`Video fehlt: ${join(wurzel, videoDatei)} (zuerst rendern.ts).`);
@@ -108,7 +101,7 @@ async function main(): Promise<void> {
 
   const starts = startzeiten(d);
   const srt = srtAusTon(
-    d, o.sprache, (i) => starts[i]! + TON_VORLAUF,
+    d, o.sprache, (i) => starts[i]! + (d.ton?.vorlauf ?? TON_VORLAUF),
     (i) => ladeAufnahme(basisFuer(d.einstellungen[i]!.id))?.ausrichtung,
   );
   const srtDatei = `${o.name}-untertitel-${o.sprache}.srt`;

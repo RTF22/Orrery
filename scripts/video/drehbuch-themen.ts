@@ -4,8 +4,8 @@
  * `einblendungen-themen.ts`; was sie und die Texte als Zahl behaupten, rechnet drehbuch-themen.test.ts nach.
  * Kennung je Einstellung `<kurz>-<id>`, nur der Schluss heißt überall `selbst` (eine Aufnahme).
  */
-import type { Bildtext, Drehbuch, Einstellung } from './drehbuch.ts';
-import { dauerFuer } from './drehbuch-fragen.ts';
+import type { Bildtext, Drehbuch, Einstellung, Sprache } from './drehbuch.ts';
+import { TON_THEMEN, dauerThema } from './drehbuch-fragen.ts';
 
 /** 05.01.2027, 06:00 UTC: Venus nahe der größten westlichen Elongation, halb beleuchtet. */
 export const JD_VENUS = 2461410.75;
@@ -63,8 +63,8 @@ function draufsicht(dauer: number): Pick<Einstellung, 'art' | 'preset' | 'anzeig
 
 /** Schluss aller Themen-Shorts: ruhige Fahrt am Hauptkörper. */
 /** `az` ist die Lage der Kamera ab der Sonnenrichtung zu Beginn; kleiner zeigt mehr Tagseite. */
-export function selbst(ziel: string, jd: number, anzeige: Einstellung['anzeige'] = {}, az = 48): Einstellung {
-  const dauer = dauerFuer('selbst', 2.5);
+export function selbst(sprache: Sprache, ziel: string, jd: number, anzeige: Einstellung['anzeige'] = {}, az = 48): Einstellung {
+  const dauer = dauerThema('selbst', 2.5, sprache);
   return {
     id: 'selbst', art: 'kamera', dauer, jdStart: jd, tageJeSekunde: 0.01, preset: 'realistisch',
     anzeige: { ...RUHIG, ...anzeige },
@@ -78,12 +78,12 @@ export function selbst(ziel: string, jd: number, anzeige: Einstellung['anzeige']
   };
 }
 
-function venus(): Einstellung[] {
-  const frage = dauerFuer('venus-frage', 3.9);
-  const pendel = dauerFuer('venus-pendel', 7.7);
-  const nacht = dauerFuer('venus-mitternacht', 5.9);
-  const morgen = dauerFuer('venus-morgen', 7.5);
-  const halb = dauerFuer('venus-halb', 4.4);
+function venus(sprache: Sprache): Einstellung[] {
+  const frage = dauerThema('venus-frage', 3.9, sprache);
+  const pendel = dauerThema('venus-pendel', 7.7, sprache);
+  const nacht = dauerThema('venus-mitternacht', 5.9, sprache);
+  const morgen = dauerThema('venus-morgen', 7.5, sprache);
+  const halb = dauerThema('venus-halb', 4.4, sprache);
   return [
     {
       id: 'venus-frage', art: 'kamera', dauer: frage, jdStart: JD_VENUS, tageJeSekunde: 0.01, preset: 'realistisch',
@@ -156,17 +156,17 @@ function venus(): Einstellung[] {
       ],
       quellen: [],
     },
-    selbst('venus', JD_VENUS),
+    selbst(sprache, 'venus', JD_VENUS),
   ];
 }
 
-function ceres(): Einstellung[] {
-  const auftakt = dauerFuer('ceres-auftakt', 2.8);
-  const piazzi = dauerFuer('ceres-piazzi', 7.2);
-  const verloren = dauerFuer('ceres-verloren', 8.5);
-  const gauss = dauerFuer('ceres-gauss', 6.8);
-  const gefunden = dauerFuer('ceres-gefunden', 5.9);
-  const heute = dauerFuer('ceres-heute', 6.7);
+function ceres(sprache: Sprache): Einstellung[] {
+  const auftakt = dauerThema('ceres-auftakt', 2.8, sprache);
+  const piazzi = dauerThema('ceres-piazzi', 7.2, sprache);
+  const verloren = dauerThema('ceres-verloren', 8.5, sprache);
+  const gauss = dauerThema('ceres-gauss', 6.8, sprache);
+  const gefunden = dauerThema('ceres-gefunden', 5.9, sprache);
+  const heute = dauerThema('ceres-heute', 6.7, sprache);
   return [
     {
       id: 'ceres-auftakt', art: 'kamera', dauer: auftakt, jdStart: JD_OPPOSITION, tageJeSekunde: 0.02, preset: 'realistisch',
@@ -254,7 +254,7 @@ function ceres(): Einstellung[] {
       ],
       quellen: [],
     },
-    selbst('ceres', JD_OPPOSITION, CERES_HELL, 30),
+    selbst(sprache, 'ceres', JD_OPPOSITION, CERES_HELL, 30),
   ];
 }
 
@@ -262,11 +262,11 @@ function ceres(): Einstellung[] {
  * Doppelschatten: Alle Bilder zeigen den 9. Januar 2027. Die Uhr der App läuft dabei um die Lichtlaufzeit
  * (rund 38 Minuten) vor den Zeiten an der Erde, die der Text nennt.
  */
-function doppelschatten(): Einstellung[] {
-  const auftakt = dauerFuer('doppelschatten-auftakt', 4.4);
-  const finsternis = dauerFuer('doppelschatten-finsternis', 6.6);
-  const takt = dauerFuer('doppelschatten-takt', 8.6);
-  const termin = dauerFuer('doppelschatten-termin', 7.4);
+function doppelschatten(sprache: Sprache): Einstellung[] {
+  const auftakt = dauerThema('doppelschatten-auftakt', 4.4, sprache);
+  const finsternis = dauerThema('doppelschatten-finsternis', 6.6, sprache);
+  const takt = dauerThema('doppelschatten-takt', 8.6, sprache);
+  const termin = dauerThema('doppelschatten-termin', 7.4, sprache);
   const nurJupiter = ['sun', 'earth', 'jupiter', 'io', 'europa'];
   return [
     {
@@ -331,17 +331,17 @@ function doppelschatten(): Einstellung[] {
       ],
       quellen: [],
     },
-    selbst('jupiter', JD_DOPPEL, {}, 24),
+    selbst(sprache, 'jupiter', JD_DOPPEL, {}, 24),
   ];
 }
 
 /** Gegenseitige Verfinsterung am 15. Januar 2027: Ganymeds Schatten trifft Io. */
-function mondschatten(): Einstellung[] {
-  const auftakt = dauerFuer('mondschatten-auftakt', 3.2);
-  const kante = dauerFuer('mondschatten-kante', 5.6);
-  const schatten = dauerFuer('mondschatten-schatten', 3.9);
-  const termin = dauerFuer('mondschatten-termin', 10.4);
-  const fernrohr = dauerFuer('mondschatten-fernrohr', 3.2);
+function mondschatten(sprache: Sprache): Einstellung[] {
+  const auftakt = dauerThema('mondschatten-auftakt', 3.2, sprache);
+  const kante = dauerThema('mondschatten-kante', 5.6, sprache);
+  const schatten = dauerThema('mondschatten-schatten', 3.9, sprache);
+  const termin = dauerThema('mondschatten-termin', 10.4, sprache);
+  const fernrohr = dauerThema('mondschatten-fernrohr', 3.2, sprache);
   const ioBild = { ...GRUND, nightFill: 0.02 };
   return [
     {
@@ -433,15 +433,17 @@ function mondschatten(): Einstellung[] {
       bildtexte: [titel(fernrohr, 'Im Fernrohr', 'Through a telescope', 1.6, 0.12)],
       quellen: [],
     },
-    selbst('io', JD_IO_MITTE + 0.05),
+    selbst(sprache, 'io', JD_IO_MITTE + 0.05),
   ];
 }
 
-const short = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
+const short = (id: string, einstellungen: Einstellung[]): Drehbuch =>
+  ({ id, breite: 540, hoehe: 960, fps: 30, ton: TON_THEMEN, einstellungen });
 
-export const THEMEN_SHORTS: Record<string, Drehbuch> = {
-  'thema-venus': short('thema-venus', venus()),
-  'thema-ceres': short('thema-ceres', ceres()),
-  'thema-doppelschatten': short('thema-doppelschatten', doppelschatten()),
-  'thema-mondschatten': short('thema-mondschatten', mondschatten()),
-};
+/** Die Themen-Shorts in einer Sprache: Jede Einstellung dauert so lang, wie diese Sprache braucht. */
+export const themenShorts = (sprache: Sprache): Record<string, Drehbuch> => ({
+  'thema-venus': short('thema-venus', venus(sprache)),
+  'thema-ceres': short('thema-ceres', ceres(sprache)),
+  'thema-doppelschatten': short('thema-doppelschatten', doppelschatten(sprache)),
+  'thema-mondschatten': short('thema-mondschatten', mondschatten(sprache)),
+});

@@ -3,7 +3,7 @@ import { bodyIndex } from '../../src/data/index';
 import { positionAt } from '../../src/sim/orbit';
 import { dateToJd, lichtlaufzeitTage } from '../../src/sim/time';
 import {
-  CERES_BLICK, EUROPA_UMLAUF_TAGE, JD_DOPPEL, JD_IO_MITTE, KANTE_HOEHE_GRAD, THEMEN_SHORTS, JD_ABBRUCH, JD_BEI_DER_SONNE, JD_ENTDECKT, JD_GEFUNDEN, JD_MORGEN_BIS, JD_MORGEN_VON, JD_OPPOSITION, JD_VENUS,
+  CERES_BLICK, EUROPA_UMLAUF_TAGE, JD_DOPPEL, JD_IO_MITTE, KANTE_HOEHE_GRAD, themenShorts, JD_ABBRUCH, JD_BEI_DER_SONNE, JD_ENTDECKT, JD_GEFUNDEN, JD_MORGEN_BIS, JD_MORGEN_VON, JD_OPPOSITION, JD_VENUS,
 } from './drehbuch-themen';
 import { ceres1801 } from './einblendungen-ceres';
 import { ABFALL_TEXT, ioHelligkeit, ioLicht, runden, schattenAufJupiter } from './einblendungen-jupiter';
@@ -102,8 +102,8 @@ describe('Short Doppelschatten: 9. Januar 2027', () => {
     expect(Math.abs(anDerErde(von) - jd('2027-01-09T05:57')) * 1440).toBeLessThan(20);
     expect(Math.abs(anDerErde(bis) - jd('2027-01-09T07:14')) * 1440).toBeLessThan(3);
   });
-  it('alle Bilder auf Jupiter zeigen beide Schatten', () => {
-    for (const e of THEMEN_SHORTS['thema-doppelschatten']!.einstellungen) {
+  it.each(['de', 'en'] as const)('alle Bilder auf Jupiter zeigen beide Schatten (%s)', (sprache) => {
+    for (const e of themenShorts(sprache)['thema-doppelschatten']!.einstellungen) {
       if (e.id === 'selbst' || e.einblendung === 'mondtakt') continue;
       for (const p of e.zeit!) expect(beide(p.jd), `${e.id} bei ${p.t}`).toBe(true);
     }

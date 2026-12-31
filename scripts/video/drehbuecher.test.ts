@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { DREHBUECHER, shortBGesamt } from './drehbuecher';
+import { drehbuchFuer, drehbuecherFuer, shortBGesamt } from './drehbuecher';
 import { gesamtdauer, sprechdauer, sprechzeit, sprechfassung, startzeiten } from './drehbuch';
 import { tonplan } from './ton';
 import type { Drehbuch, Einstellung, Sprache } from './drehbuch';
@@ -12,6 +12,7 @@ import { sonnenaufgangVersatzGrad } from './regie';
 import { jdToDate } from '../../src/sim/time';
 import { teileInSaetze } from './untertitel';
 
+const DREHBUECHER = drehbuecherFuer('de');
 const TEXTE = 'src/data/texte';
 const SPRACHEN: Sprache[] = ['de', 'en'];
 /** 09.01.2027, 10:05 UTC (Datum der Stationen): Zeitpunkt der Standbilder des Auftakts. */
@@ -443,6 +444,8 @@ describe('Dauern nach der Tonspur', () => {
   for (const [name, d] of buecher) {
     for (const s of ['de', 'en'] as const) {
       it(`${name}: jede Stimme (${s}) passt in ihre Einstellung`, () => {
+        // Die Themen-Videos haben je Sprache eigene Dauern.
+        const d = name === 'short-b' ? shortBGesamt() : drehbuchFuer(name, s);
         expect(() => tonplan(d, (id) => laengen[`${d.id}/${id}`]?.[s], (id) => `${id}.mp3`)).not.toThrow();
       });
     }
@@ -471,5 +474,54 @@ describe('Dauern nach der Tonspur', () => {
         expect(e.punkte.at(-1)!.t, `${id}/${e.id}`).toBe(e.dauer);
       }
     }
+  });
+});
+
+describe('Dauern je Sprache', () => {
+  const laengen = JSON.parse(readFileSync(new URL('./tonlaengen.json', import.meta.url), 'utf8')) as Record<string, Partial<Record<Sprache, number>>>;
+
+  /** Die übrigen Videos sind veröffentlicht: Ihre Dauern bleiben, wie sie sind, in beiden Sprachen. */
+  const VEROEFFENTLICHT: Record<string, number> = {
+    'frage-mond': 36.8, 'frage-io': 38.7, 'frage-jahreszeiten': 36.8, 'frage-ringe': 41.3, 'frage-pluto': 38.6,
+    galilei: 54, 'jupiter-mars': 44.8, lang: 184.5, 'schluss-b': 10.5, 'short-a': 36, 'short-b-oben': 33.5,
+    'short-b-unten': 33.5, 'sofi-ring': 47, 'sofi-total': 53.5, sonnennaehe: 44, wissen: 59.8,
+  };
+
+  it.each(SPRACHEN)('veröffentlichte Bücher behalten ihre Gesamtdauer (%s)', (s) => {
+    for (const [name, dauer] of Object.entries(VEROEFFENTLICHT)) expect(gesamtdauer(drehbuchFuer(name, s)), name).toBeCloseTo(dauer, 6);
+  });
+
+  describe.each(SPRACHEN)('Themen-Videos (%s)', (s) => {
+    const buecher = [...THEMEN, ...MARS].map((n) => drehbuchFuer(n, s));
+
+    it('jede Stimme passt, zwischen zwei Stimmen liegen 0,6 bis 0,8 s (außer bei der Mindestdauer)', () => {
+      for (const d of buecher) {
+        const plan = tonplan(d, (id) => laengen[`${d.id}/${id}`]?.[s], (id) => `${id}.mp3`);
+        expect(plan.length, d.id).toBe(d.einstellungen.length);
+        for (let i = 1; i < plan.length; i++) {
+          if (d.einstellungen[i - 1]!.dauer <= 3.4) continue;
+          const pause = plan[i]!.start - plan[i - 1]!.start - plan[i - 1]!.laenge;
+          expect(pause, `${d.id}/${plan[i]!.einstellung}`).toBeGreaterThanOrEqual(0.6);
+          expect(pause, `${d.id}/${plan[i]!.einstellung}`).toBeLessThanOrEqual(0.8);
+        }
+      }
+    });
+
+    it('Uhr, Kamera, Bildtexte und Zoom bleiben innerhalb der Einstellung', () => {
+      for (const d of buecher) for (const e of d.einstellungen) {
+        const ort = `${d.id}/${e.id}`;
+        for (const liste of [e.zeit, e.punkte]) {
+          if (!liste) continue;
+          const t = liste.map((p) => p.t);
+          expect(t, ort).toEqual([...t].sort((a, b) => a - b));
+          expect(new Set(t).size, ort).toBe(t.length);
+          expect(t[0], ort).toBe(0);
+          expect(t.at(-1), ort).toBeCloseTo(e.dauer, 9);
+        }
+        for (const b of e.bildtexte ?? []) expect(b.bis, ort).toBeLessThanOrEqual(e.dauer);
+        const zoom = e.himmel?.zoomSek;
+        if (zoom) expect(zoom[0] < zoom[1] && zoom[1] <= e.dauer, ort).toBe(true);
+      }
+    });
   });
 });

@@ -171,6 +171,8 @@ export interface Drehbuch {
   hoehe: number;
   fps: number;
   einstellungen: Einstellung[];
+  /** Vor- und Nachlauf der Stimme je Einstellung in Sekunden; ohne Angabe gilt die Vorgabe aus `ton.ts`. */
+  ton?: { vorlauf: number; nachlauf: number };
 }
 
 /** Startzeit jeder Einstellung im fertigen Film; eine Blende überlappt um BLENDE_SEK. */

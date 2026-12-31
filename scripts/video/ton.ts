@@ -273,7 +273,7 @@ export const TON_NACHLAUF = 0.5;
 export interface TonEintrag { einstellung: string; datei: string; start: number; laenge: number }
 
 /**
- * Wann welche Aufnahme im fertigen Film beginnt: `startzeiten[i] + TON_VORLAUF`.
+ * Wann welche Aufnahme im fertigen Film beginnt: `startzeiten[i] + vorlauf` (`Drehbuch.ton`, sonst `TON_VORLAUF`).
  * Einstellungen ohne Länge fehlen im Plan. Die Länge aus `tonlaengen.json` ist die
  * Dateilänge der Aufnahme: Die Ausrichtung reicht von 0 bis zum Dateiende, die mp3
  * beginnt also bei `start`. Passt eine Stimme nicht in die
@@ -282,13 +282,14 @@ export interface TonEintrag { einstellung: string; datei: string; start: number;
  */
 export function tonplan(d: Drehbuch, laengen: (id: string) => number | undefined, datei: (id: string) => string): TonEintrag[] {
   const starts = startzeiten(d);
+  const { vorlauf, nachlauf } = d.ton ?? { vorlauf: TON_VORLAUF, nachlauf: TON_NACHLAUF };
   const plan: TonEintrag[] = [];
   d.einstellungen.forEach((e, i) => {
     const laenge = laengen(e.id);
     if (laenge === undefined) return;
     const beginn = starts[i]!;
-    const start = beginn + TON_VORLAUF;
-    const grenze = beginn + sprechzeit(d, i) - TON_NACHLAUF;
+    const start = beginn + vorlauf;
+    const grenze = beginn + sprechzeit(d, i) - nachlauf;
     if (start + laenge > grenze + 1e-9) {
       throw new Error(`Stimme passt nicht in „${e.id}“: endet bei ${(start + laenge).toFixed(2)} s, erlaubt bis ${grenze.toFixed(2)} s.`);
     }
