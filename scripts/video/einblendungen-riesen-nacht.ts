@@ -41,7 +41,7 @@ function zeichneFrage(ctx: CanvasRenderingContext2D): void {
   const spitze = bei(1.6);
   if (spitze) {
     // Über dem Ende der Achse, mit Abstand zum Bildrand.
-    schrift(ctx, jeSprache('Nordpol', 'north pole'), Math.min(window.innerWidth - 90, Math.max(90, spitze.x)), spitze.y - 30,
+    schrift(ctx, jeSprache('Nordpol', 'north pole'), Math.min(window.innerWidth - 90, Math.max(86, spitze.x - 20)), spitze.y - 30,
       { groesse: 28, farbe: gold, lage: 'center' });
   }
 }
