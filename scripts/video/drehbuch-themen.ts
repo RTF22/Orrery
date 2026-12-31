@@ -273,7 +273,7 @@ function doppelschatten(): Einstellung[] {
       id: 'doppelschatten-auftakt', art: 'himmel', dauer: auftakt, jdStart: JD_DOPPEL - 12 * MIN, tageJeSekunde: 0,
       preset: 'realistisch', zeit: [{ t: 0, jd: JD_DOPPEL - 12 * MIN }, { t: auftakt, jd: JD_DOPPEL + 24 * MIN }],
       anzeige: { ...GRUND, nightFill: 0.02 }, sichtbar: nurJupiter, einblendung: 'jupiterschatten',
-      himmel: { ziel: 'jupiter', fovGrad: 0.027, nachfuehren: true }, versatzY: [0.04, 0.04],
+      himmel: { ziel: 'jupiter', fovGrad: 0.022, nachfuehren: true }, versatzY: [0.05, 0.05],
       sprechtext: {
         de: 'Zwei schwarze Punkte auf dem Jupiter: Das sind die Schatten zweier Monde.',
         en: 'Two black dots on Jupiter: these are the shadows of two moons.',

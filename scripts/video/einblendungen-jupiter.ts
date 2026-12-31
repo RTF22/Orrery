@@ -122,6 +122,16 @@ function verdeckt(ort: Vec3, id: string, jd: number): boolean {
 
 /* ---------- Schatten auf dem Jupiter ---------- */
 
+/** Name eines Schattens in Gold; mindestens 24 px vom linken Rand und vor der rechten Bedienleiste. */
+function schattenName(ctx: CanvasRenderingContext2D, id: string, x: number, y: number): void {
+  const text = jeSprache(`${koerperName(id)}s Schatten`, `${koerperName(id)}’s shadow`);
+  ctx.save();
+  ctx.font = '600 28px "Segoe UI", sans-serif';
+  const halb = ctx.measureText(text).width / 2;
+  ctx.restore();
+  schrift(ctx, text, Math.min(470 - halb, Math.max(24 + halb, x)), y, { lage: 'center', groesse: 28, farbe: `rgb(${GOLD})` });
+}
+
 const MONDE_DOPPEL = ['io', 'europa'] as const;
 
 /**
@@ -163,8 +173,7 @@ export function zeichneJupiterSchatten(ctx: CanvasRenderingContext2D): void {
   for (const { id, p } of flecken) {
     ring(ctx, p, r, `rgb(${GOLD})`, 3);
     const hoch = id === hoeher?.id ? -1 : 1;
-    schrift(ctx, jeSprache(`${koerperName(id)}s Schatten`, `${koerperName(id)}’s shadow`),
-      Math.min(400, Math.max(125, p.x)), p.y + hoch * (r + 24), { lage: 'center', groesse: 28, farbe: `rgb(${GOLD})` });
+    schattenName(ctx, id, p.x, p.y + hoch * (r + 24));
   }
   ctx.restore();
 }
@@ -191,8 +200,15 @@ export function zeichneFinsternisOrt(ctx: CanvasRenderingContext2D): void {
   }
   ring(ctx, fleck, r, `rgb(${GOLD})`, 4);
   schrift(ctx, koerperName('io'), io.x, io.y + moondRand + 30, { lage: 'center', groesse: 36 });
-  schrift(ctx, jeSprache('sein Schatten', 'its shadow'), Math.min(380, Math.max(120, fleck.x)), fleck.y - r - 26,
-    { lage: 'center', groesse: 32, farbe: `rgb(${GOLD})` });
+  schattenName(ctx, 'io', fleck.x, fleck.y - r - 24);
+
+  // Europa ist nicht im Bild, ihr Schatten schon; der Name steht darunter, damit er Ios Namen nicht trifft.
+  const europaOrt = schattenAufJupiter('europa', jd);
+  const europa = europaOrt && !verdeckt(europaOrt, 'jupiter', jd) ? imBild(europaOrt) : null;
+  if (!europa) return;
+  const re = Math.max(22, radiusImBild(europaOrt!, radiusKm('europa')) + 10);
+  ring(ctx, europa, re, `rgb(${GOLD})`, 4);
+  schattenName(ctx, 'europa', europa.x, europa.y + re + 24);
 }
 
 /* ---------- Draufsichten ---------- */
@@ -361,7 +377,8 @@ export function zeichneMondBahnen(ctx: CanvasRenderingContext2D): void {
   const mitte = imBild(j);
   if (!mitte) return;
   const hoehe = Math.max(...viertel.map((p) => (p ? Math.abs(p.y - mitte.y) : 0)));
-  const namen = Math.min(1, Math.max(0, (hoehe - 62) / 20));
+  // Die Namen der Monde gehen, bevor die kippenden Bahnen sie zusammenschieben.
+  const namen = Math.min(1, Math.max(0, (hoehe - 98) / 14));
   for (const id of ALLE_MONDE) {
     const ort = plus(j, relativ(id, jd));
     const p = verdeckt(ort, 'jupiter', jd) ? null : imBild(ort);
@@ -374,9 +391,9 @@ export function zeichneMondBahnen(ctx: CanvasRenderingContext2D): void {
       ctx.restore();
     }
   }
-  // Zwischen den Bahnnamen stieße er an: Er erscheint, wenn sie verschwunden sind.
+  // Zwischen den Bahnnamen stieße er an: Er erscheint erst, wenn sie ganz verschwunden sind.
   ctx.save();
-  ctx.globalAlpha = 1 - namen;
+  ctx.globalAlpha = Math.min(1, Math.max(0, (96 - hoehe) / 14));
   schrift(ctx, koerperName('jupiter'), mitte.x, mitte.y + radiusImBild(j, radiusKm('jupiter')) + 24, { lage: 'center', groesse: 30 });
   ctx.restore();
 }
@@ -393,7 +410,7 @@ export function zeichneIoKurve(ctx: CanvasRenderingContext2D): void {
   const bis = JD_IO_MITTE + 6 / 1440;
   const x = (t: number): number => 70 + (t - von) / (bis - von) * 390;
   const y = (f: number): number => 748 - f * 120;
-  schrift(ctx, jeSprache('Licht der Io', 'Io’s light'), 70, y(1) - 34, { groesse: 30 });
+  schrift(ctx, jeSprache('Licht von Io', 'Io’s light'), 70, y(1) - 34, { groesse: 30 });
   linie(ctx, { x: 70, y: y(0) }, { x: 460, y: y(0) }, 'rgba(255, 255, 255, 0.55)', 2);
   linie(ctx, { x: 70, y: y(1) }, { x: 460, y: y(1) }, 'rgba(255, 255, 255, 0.25)', 1.5);
   ctx.save();
@@ -444,6 +461,6 @@ export function zeichneIoFernrohr(ctx: CanvasRenderingContext2D): void {
   const j = positionAt('jupiter', bodyIndex, jd);
   const mitte = imBild(j);
   if (mitte) schrift(ctx, koerperName('jupiter'), mitte.x, mitte.y + radiusImBild(j, radiusKm('jupiter')) + 58, { lage: 'center', groesse: 28 });
-  schrift(ctx, jeSprache('Licht der Io', 'Io’s light'), 270, 650, { lage: 'center', groesse: 32 });
+  schrift(ctx, jeSprache('Licht von Io', 'Io’s light'), 270, 650, { lage: 'center', groesse: 32 });
   schrift(ctx, prozent(f), 270, 712, { lage: 'center', groesse: 68, farbe: `rgb(${GOLD})` });
 }
