@@ -37,6 +37,8 @@ export const JD_NEUER_BOGEN = 2461284.5;
 /** Uhr der gezeichneten Kapitel „Größe“ und „Phobos“: 20.02.2027, 08:00 UTC; je Sekunde läuft sie um `KAPITEL_RATE` Tage. */
 export const JD_KAPITEL = 2461456.833;
 export const KAPITEL_RATE = 0.001;
+/** 19.02.2027, 15:30 UTC: Phobos steht zwischen Sonne und Mars, hinter ihm liegt die helle Marsscheibe. */
+export const JD_PHOBOS = 2461456.1458;
 
 /** Mitte des Himmelsbilds (ekliptikal, Grad) und senkrechter Bildwinkel je Lage. */
 export const HIMMEL_MITTE = { laengeDeg: 148.5, breiteDeg: 3 } as const;
@@ -48,6 +50,9 @@ export const HELL_MITTE: Record<Lage, { laengeDeg: number; breiteDeg: number }> 
   hoch: { laengeDeg: 132, breiteDeg: -19 }, quer: { laengeDeg: 133, breiteDeg: -16.5 },
 };
 export const HELL_FOV: Record<Lage, number> = { hoch: 95, quer: 84 };
+
+/** Eine Drehung des Mars in Tagen (24 h 37 min). */
+const MARSTAG = 24.6229 / 24;
 
 const RUHIG = { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false } as const;
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
@@ -359,49 +364,84 @@ export function groesse(lage: Lage): Einstellung[] {
   ];
 }
 
+/** Ruhige Fahrt an Phobos in der 3D-Szene. */
+function beiPhobos(
+  lage: Lage, dauer: number, k: { radien: Record<Lage, number>; az: number; dreh: number; el: number; bezug: 'sonne' | 'absolut' },
+): Pick<Einstellung, 'art' | 'preset' | 'anzeige' | 'punkte' | 'jdStart' | 'tageJeSekunde' | 'versatzY' | 'quellen'> {
+  const punkt = (t: number, az: number): Kamerapunkt =>
+    ({ t, ziel: 'phobos', radien: k.radien[lage], azGrad: az, elGrad: k.el, bezug: k.bezug });
+  return {
+    art: 'kamera', preset: 'realistisch', anzeige: GRUND, quellen: [], jdStart: JD_PHOBOS, tageJeSekunde: 0.0003,
+    versatzY: lage === 'hoch' ? [0.03, 0.03] : [0.05, 0.05], punkte: [punkt(0, k.az), punkt(dauer, k.az + k.dreh)],
+  };
+}
+
 export function phobos(lage: Lage): Einstellung[] {
-  return platzhalter(lage, 'phobos', [
+  const frage = dauerFuer('phobos-frage', 6.5);
+  const warum = dauerFuer('phobos-warum', 10.5);
+  const nahe = dauerFuer('phobos-nah', 9);
+  const mmx = dauerFuer('phobos-mmx', 7.5);
+  return [
     {
-      id: 'phobos-frage', schaetzung: 6.5, titel: { de: 'Aufgang im Westen', en: 'Rising in the west' },
-      text: {
+      id: 'phobos-frage', dauer: frage,
+      ...beiPhobos(lage, frage, { radien: { hoch: 9, quer: 8 }, az: -44, dreh: 18, el: -22, bezug: 'absolut' }),
+      sprechtext: {
         de: 'Dieser Mond geht im Westen auf und im Osten unter: Phobos, ein Mond des Mars.',
         en: 'This moon rises in the west and sets in the east: Phobos, a moon of Mars.',
       },
+      bildtexte: [
+        titel(lage, frage, { de: 'Aufgang im Westen', en: 'Rising in the west' }, 1.6, 0.12),
+        titel(lage, frage, { de: 'Phobos, ein Marsmond', en: 'Phobos, a moon of Mars' }, 1.15, 0.2),
+      ],
     },
     {
-      id: 'phobos-warum', schaetzung: 10.5, titel: { de: 'Schneller\nals der Boden', en: 'Faster than\nthe ground' },
-      text: {
+      id: 'phobos-warum', dauer: warum, ...draufsicht(warum), jdStart: JD_PHOBOS,
+      // Ein voller Marstag.
+      zeit: [{ t: 0, jd: JD_PHOBOS }, { t: warum - 0.8, jd: JD_PHOBOS + MARSTAG }, { t: warum, jd: JD_PHOBOS + MARSTAG }],
+      einblendung: 'phobosuhr',
+      sprechtext: {
         de: 'Er umrundet den Mars in weniger als acht Stunden. Der Mars selbst braucht für eine Drehung mehr als vierundzwanzig. Der Mond ist schneller als der Boden unter ihm.',
         en: 'It circles Mars in less than eight hours. Mars itself takes more than 24 to turn once. The moon is faster than the ground below it.',
       },
-      stimme: {
+      aussprache: {
         de: 'Er umrundet den Mars in weniger als acht Stunden. Der Mars selbst braucht für eine Drehung mehr als vierundzwanzig. Der Mond ist schneller als der Boden unter ihm.',
         en: 'It circles Mars in less than eight hours. Mars itself takes more than twenty-four to turn once. The moon is faster than the ground below it.',
       },
+      bildtexte: [titel(lage, warum, { de: 'Schneller als der Boden', en: 'Faster than the ground' }, 1.4, 0.11)],
     },
     {
-      id: 'phobos-nah', schaetzung: 9, titel: { de: 'Nur 6000 km hoch', en: 'Just 6,000 km up' },
-      text: {
+      id: 'phobos-nah', dauer: nahe, ...gezeichnet(nahe), einblendung: 'phobosnah',
+      sprechtext: {
         de: 'Phobos fliegt nur 6000 Kilometer über dem Boden und kommt langsam näher. In rund 50 Millionen Jahren stürzt er ab oder zerbricht.',
         en: 'Phobos flies just 6,000 kilometres above the ground and is slowly getting closer. In about 50 million years, it will crash or break apart.',
       },
-      stimme: {
+      aussprache: {
         de: 'Phobos fliegt nur sechstausend Kilometer über dem Boden und kommt langsam näher. In rund fünfzig Millionen Jahren stürzt er ab oder zerbricht.',
         en: 'Phobos flies just six thousand kilometres above the ground and is slowly getting closer. In about fifty million years, it will crash or break apart.',
       },
+      bildtexte: [titel(lage, nahe, { de: 'Ganz dicht am Mars', en: 'Very close to Mars' }, 1.5, 0.11)],
     },
     {
-      id: 'phobos-mmx', schaetzung: 7.5, titel: { de: 'Besuch: MMX', en: 'A visitor: MMX' },
-      text: {
+      id: 'phobos-mmx', dauer: mmx,
+      ...beiPhobos(lage, mmx, { radien: { hoch: 6, quer: 4.6 }, az: 30, dreh: 26, el: 10, bezug: 'sonne' }),
+      sprechtext: {
         de: 'Vorher bekommt er Besuch: Die japanische Sonde MMX ist unterwegs und soll Proben von ihm zur Erde bringen.',
         en: 'Before that, it gets a visitor: Japan’s MMX probe is on its way to bring samples back to Earth.',
       },
-      stimme: {
+      aussprache: {
         de: 'Vorher bekommt er Besuch: Die japanische Sonde Em Em Ix ist unterwegs und soll Proben von ihm zur Erde bringen.',
         en: 'Before that, it gets a visitor: Japan’s Em Em Ex probe is on its way to bring samples back to Earth.',
       },
+      bildtexte: [
+        titel(lage, mmx, { de: 'Besuch: MMX', en: 'A visitor: MMX' }, 1.75, 0.12),
+        titel(lage, mmx, { de: 'Japans Sonde, unterwegs\nseit Oktober 2026', en: 'Japan’s probe, en route\nsince October 2026' }, 1.1, 0.205),
+        {
+          von: 0, bis: mmx, ort: 'unten', y: lage === 'hoch' ? 0.74 : 0.82, groesse: 1.15,
+          text: { de: 'Ziel: Proben zur Erde', en: 'Goal: samples to Earth' },
+        },
+      ],
     },
-  ]);
+  ];
 }
 
 export function startfenster(lage: Lage): Einstellung[] {
@@ -481,8 +521,8 @@ export function erdblick(lage: Lage): Einstellung[] {
 const hochfassung = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
 
 /** Short: das Kapitel und der gemeinsame Schluss „Sehen Sie selbst“. */
-const short = (id: string, kapitel: Einstellung[], ziel = 'mars'): Drehbuch =>
-  hochfassung(id, [...kapitel, selbst(ziel, JD_OPPOSITION_MARS, {}, 30)]);
+const short = (id: string, kapitel: Einstellung[], ziel = 'mars', jd = JD_OPPOSITION_MARS): Drehbuch =>
+  hochfassung(id, [...kapitel, selbst(ziel, jd, {}, 30)]);
 
 const kapitel = (einstellungen: Einstellung[], de: string, en: string): Einstellung[] =>
   einstellungen.map((e, i) => (i === 0 ? { ...e, kapitel: { de, en } } : e));
@@ -503,7 +543,7 @@ export const MARS_BUECHER: Record<string, Drehbuch> = {
   'thema-mars-teaser': hochfassung('thema-mars-teaser', [heute('hoch'), kurz('hoch'), mehr('hoch')]),
   'thema-muster': short('thema-muster', muster('hoch')),
   'thema-marsgroesse': short('thema-marsgroesse', groesse('hoch')),
-  'thema-phobos': short('thema-phobos', phobos('hoch')),
+  'thema-phobos': short('thema-phobos', phobos('hoch'), 'phobos', JD_PHOBOS),
   'thema-startfenster': short('thema-startfenster', startfenster('hoch')),
   'thema-erdblick': short('thema-erdblick', erdblick('hoch')),
 };

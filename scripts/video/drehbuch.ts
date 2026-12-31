@@ -71,7 +71,9 @@ export type Einblendung =
   // Mars-Woche (`einblendungen-mars.ts`): Spur vor den Sternen, Überholen in der Draufsicht, Muster um die Erde.
   | 'marsspur' | 'marsueberholt' | 'musterfrage' | 'musterfest' | 'musterjahre' | 'musterwahr' | 'musterjetzt'
   // Kapitel „Größe“ (`einblendungen-groesse.ts`): Märchen, wahre Größe, Kette, Fernrohr, heller Mars.
-  | 'groessefrage' | 'groessenein' | 'groessevergleich' | 'groessefernrohr' | 'groessehell';
+  | 'groessefrage' | 'groessenein' | 'groessevergleich' | 'groessefernrohr' | 'groessehell'
+  // Kapitel „Phobos“ (`einblendungen-phobos.ts`): Überholen in der Draufsicht und Flughöhe.
+  | 'phobosuhr' | 'phobosnah';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {

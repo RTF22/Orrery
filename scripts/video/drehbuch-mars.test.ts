@@ -3,9 +3,10 @@ import { bodyIndex } from '../../src/data/index';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { dateToJd } from '../../src/sim/time';
 import {
-  JD_KAPITEL, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
+  JD_KAPITEL, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
 } from './drehbuch-mars';
 import { KETTE, mondJeMars, VERGROESSERUNG } from './einblendungen-groesse';
+import { flughoeheKm, marsDrehungH, phobosuhr, phobosUmlaufH } from './einblendungen-phobos';
 import { marsAbstandMio, marsLaenge, schleifenZeiten } from './einblendungen-mars';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
@@ -53,6 +54,30 @@ describe('Mars-Woche: Kapitel „Größe“', () => {
       expect(mondJeMars(t)).toBeLessThan(KETTE * 1.04);
     }
     expect(VERGROESSERUNG / mondJeMars()).toBeCloseTo(1, 1);
+  });
+});
+
+describe('Mars-Woche: Kapitel „Phobos“', () => {
+  it('Umlauf unter 8 Stunden, Marsdrehung über 24, Flughöhe rund 6000 km', () => {
+    expect(phobosUmlaufH()).toBeLessThan(8);
+    expect(marsDrehungH()).toBeGreaterThan(24);
+    expect(Math.abs(flughoeheKm() - 6000)).toBeLessThan(100);
+  });
+  it('die gezeigte Uhr: drei Umläufe in einem Marstag, Aufgang immer im Westen, Untergang im Osten', () => {
+    const tag = marsDrehungH() / 24;
+    expect(Math.floor(phobosuhr(JD_PHOBOS + tag).phobos / 360)).toBe(3);
+    let vorher = phobosuhr(JD_PHOBOS);
+    expect(vorher.sichtbar).toBe(false);
+    let aufgaenge = 0;
+    for (let t = JD_PHOBOS; t <= JD_PHOBOS + tag; t += 1 / 1440) {
+      const u = phobosuhr(t);
+      // Vom Boden aus läuft Phobos stets nach Osten: Er holt das Fähnchen ein.
+      expect(u.phobos - u.faehnchen).toBeGreaterThanOrEqual(vorher.phobos - vorher.faehnchen);
+      if (u.sichtbar && !vorher.sichtbar) { expect(u.abstand).toBeLessThan(0); aufgaenge++; }
+      if (!u.sichtbar && vorher.sichtbar) expect(u.abstand).toBeGreaterThan(0);
+      vorher = u;
+    }
+    expect(aufgaenge).toBe(3);
   });
 });
 
