@@ -1,21 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { bodyIndex } from '../../src/data/index';
-import { positionAt } from '../../src/sim/orbit';
 import { dateToJd } from '../../src/sim/time';
 import { JD_MORGEN_BIS, JD_MORGEN_VON, JD_VENUS } from './drehbuch-themen';
-import { VENUS_HOECHSTENS_GRAD, venusAmMorgen, venusDraufsicht } from './einblendungen-themen';
+import { VENUS_HOECHSTENS_GRAD, venusAmMorgen, venusDraufsicht, venusPhase } from './einblendungen-themen';
 
 const jd = (utc: string): number => dateToJd(new Date(`${utc}Z`));
-
-/** Beleuchteter Anteil der Venusscheibe, von der Erde aus. */
-function beleuchtet(t: number): number {
-  const v = positionAt('venus', bodyIndex, t);
-  const e = positionAt('earth', bodyIndex, t);
-  const zurErde = { x: e.x - v.x, y: e.y - v.y, z: e.z - v.z };
-  const cos = -(v.x * zurErde.x + v.y * zurErde.y + v.z * zurErde.z)
-    / (Math.hypot(v.x, v.y, v.z) * Math.hypot(zurErde.x, zurErde.y, zurErde.z));
-  return (1 + cos) / 2;
-}
 
 describe('Short Venus: Zahlen aus der Simulation', () => {
   it('Elongation am 03.01.2027 rund 47°, die Venus steht westlich (im Bild rechts) der Sonne', () => {
@@ -31,7 +19,7 @@ describe('Short Venus: Zahlen aus der Simulation', () => {
   });
   it('am 05.01.2027 halb beleuchtet', () => {
     expect(JD_VENUS).toBeCloseTo(jd('2027-01-05T06:00'), 6);
-    expect(beleuchtet(JD_VENUS)).toBeCloseTo(0.5, 1);
+    expect(venusPhase(JD_VENUS)).toBeCloseTo(0.51, 2);
   });
   it('im Morgenbild im Südosten über dem Horizont, die Sonne noch darunter', () => {
     for (const t of [JD_MORGEN_VON, JD_MORGEN_BIS]) {

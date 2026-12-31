@@ -17,6 +17,9 @@ import type { EreignisZustand } from '../../src/store/types';
 import { jdBei, oberflaecheSichtbar } from './drehbuch';
 import type { BodenAngaben, Blickpunkt, Einstellung, Kamerapunkt } from './drehbuch';
 
+/** `rendern.ts` meldet damit den Beginn jeder Einstellung als Schnitt. */
+export { kameraSchnittMelden };
+
 export interface BildZustand {
   camera: Record<string, unknown>;
   time: { jd: number; paused: true; rateDaysPerSec: 0 };

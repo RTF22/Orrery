@@ -335,9 +335,10 @@ async function rendereEinstellungen(
           console.warn(`WARNUNG ${text}`);
         }
       }
-      // Vorlauf gegen das Nachgleiten der Kamera am Schnitt (2 s virtuell). Vor der ersten Einstellung kommt die
-      // Kamera von der Startansicht der App und braucht länger.
-      for (let i = 0; i < (n === 0 ? 5 : 2) * fps; i++) { await setze(index, 0); await sitzung.schritt(1000 / fps); }
+      // Als Schnitt melden, sonst gleitet die Kamera aus der vorigen Lage heran und steht beim ersten Bild noch nicht.
+      await sitzung.seite.evaluate(() => (window as unknown as { __regie: { kameraSchnittMelden(): void } }).__regie.kameraSchnittMelden());
+      // Vorlauf gegen das Nachgleiten der Kamera am Schnitt (2 s virtuell).
+      for (let i = 0; i < 2 * fps; i++) { await setze(index, 0); await sitzung.schritt(1000 / fps); }
       await sitzung.pruefeOberflaeche(e.oberflaeche !== undefined, (e.himmel?.lupe ?? 1) > 1);
 
       const t0 = Date.now();

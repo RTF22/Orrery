@@ -36,14 +36,15 @@ function draufsicht(dauer: number): Pick<Einstellung, 'art' | 'preset' | 'anzeig
 }
 
 /** Schluss aller Themen-Shorts: ruhige Fahrt am Hauptkörper. */
-function selbst(ziel: string, jd: number): Einstellung {
+/** `az` ist die Lage der Kamera ab der Sonnenrichtung zu Beginn; kleiner zeigt mehr Tagseite. */
+function selbst(ziel: string, jd: number, anzeige: Einstellung['anzeige'] = {}, az = 48): Einstellung {
   const dauer = dauerFuer('selbst', 2.5);
   return {
     id: 'selbst', art: 'kamera', dauer, jdStart: jd, tageJeSekunde: 0.01, preset: 'realistisch',
-    anzeige: RUHIG,
+    anzeige: { ...RUHIG, ...anzeige },
     punkte: [
-      { t: 0, ziel, radien: 6.4, azGrad: 48, elGrad: 8, bezug: 'sonne' },
-      { t: dauer, ziel, radien: 5.8, azGrad: 38, elGrad: 8, bezug: 'sonne' },
+      { t: 0, ziel, radien: 6.4, azGrad: az, elGrad: 8, bezug: 'sonne' },
+      { t: dauer, ziel, radien: 5.8, azGrad: az - 10, elGrad: 8, bezug: 'sonne' },
     ],
     sprechtext: { de: 'Sehen Sie selbst.', en: 'See for yourself.' },
     bildtexte: [{ von: 0, bis: dauer, ort: 'unten', groesse: 1.3, text: { de: 'orrery3d.de', en: 'orrery3d.de' } }],
@@ -69,7 +70,7 @@ function venus(): Einstellung[] {
         de: 'Warum sehen wir die Venus nie mitten in der Nacht?',
         en: 'Why do we never see Venus in the middle of the night?',
       },
-      bildtexte: [titel(frage, 'Warum sehen wir\ndie Venus nie\nmitten in der Nacht?', 'Why do we never\nsee Venus in the\nmiddle of the night?', 1.35, 0.17)],
+      bildtexte: [titel(frage, 'Warum sehen wir\ndie Venus nie\nmitten in der Nacht?', 'Why do we never\nsee Venus in the\nmiddle of the night?', 1.75, 0.17)],
       quellen: [],
     },
     {
@@ -118,10 +119,7 @@ function venus(): Einstellung[] {
       quellen: [],
     },
     {
-      id: 'venus-halb', art: 'himmel', dauer: halb, jdStart: JD_VENUS, tageJeSekunde: 0, preset: 'realistisch',
-      // Ohne Nachtlicht: Die unbeleuchtete Hälfte bleibt schwarz wie im Fernrohr.
-      anzeige: { ...GRUND, markers: true, nightFill: 0 }, sichtbar: ['sun', 'earth', 'venus'], einblendung: 'venusscheibe',
-      himmel: { ziel: 'venus', fovGrad: 0.0185, fovBis: 0.017, nachfuehren: true },
+      id: 'venus-halb', ...draufsicht(halb), dauer: halb, jdStart: JD_VENUS, tageJeSekunde: 0, einblendung: 'venusscheibe',
       sprechtext: {
         de: 'Im Fernrohr sieht sie gerade aus wie ein kleiner Halbmond.',
         en: 'Through a telescope, it now looks like a tiny half Moon.',

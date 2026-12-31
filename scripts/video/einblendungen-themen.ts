@@ -6,92 +6,10 @@
 import { bodyIndex } from '../../src/data/index';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 import { positionAt } from '../../src/sim/orbit';
-import { letztePose } from '../../src/render/camera/controller';
-import { t } from '../../src/ui/i18n';
-import { useStore } from '../../src/store/index';
 import { JD_VENUS, MORGEN_ORT, NACHT_RATE } from './drehbuch-themen';
-
-export interface Punkt { x: number; y: number }
-
-const GRAD = Math.PI / 180;
-const GOLD = '255, 204, 77';
-const SCHRIFT = '"Segoe UI", sans-serif';
-
-/* ---------- Helfer für alle Themen ---------- */
-
-/** Text mit dunklem Rand, damit er auch über Linien lesbar bleibt. */
-export function schrift(
-  ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
-  { groesse = 30, farbe = '#ffffff', lage = 'left' as CanvasTextAlign } = {},
-): void {
-  ctx.save();
-  ctx.font = `600 ${groesse}px ${SCHRIFT}`;
-  ctx.textAlign = lage;
-  ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
-  ctx.strokeText(text, x, y);
-  ctx.fillStyle = farbe;
-  ctx.fillText(text, x, y);
-  ctx.restore();
-}
-
-export const koerperName = (id: string): string => t(bodyIndex[id]!.info.nameKey);
-
-/** Gefüllter Punkt, auf Wunsch mit Name daneben (`dx`/`dy` ab der Punktmitte). */
-export function punktMitName(
-  ctx: CanvasRenderingContext2D, p: Punkt, farbe: string, radius: number,
-  name?: { text: string; dx: number; dy: number; lage?: CanvasTextAlign; groesse?: number },
-): void {
-  ctx.save();
-  ctx.fillStyle = farbe;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, radius, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.restore();
-  if (name) schrift(ctx, name.text, p.x + name.dx, p.y + name.dy, { groesse: name.groesse, lage: name.lage });
-}
-
-export function linie(ctx: CanvasRenderingContext2D, a: Punkt, b: Punkt, farbe: string, breite = 2): void {
-  ctx.save();
-  ctx.strokeStyle = farbe;
-  ctx.lineWidth = breite;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(a.x, a.y);
-  ctx.lineTo(b.x, b.y);
-  ctx.stroke();
-  ctx.restore();
-}
-
-export function ring(ctx: CanvasRenderingContext2D, mitte: Punkt, radius: number, farbe = `rgb(${GOLD})`, breite = 3): void {
-  ctx.save();
-  ctx.strokeStyle = farbe;
-  ctx.lineWidth = breite;
-  ctx.beginPath();
-  ctx.arc(mitte.x, mitte.y, radius, 0, 2 * Math.PI);
-  ctx.stroke();
-  ctx.restore();
-}
-
-/** Bogen an `scheitel` auf kurzem Weg von der Richtung zu `a` zur Richtung zu `b`. */
-export function winkelbogen(
-  ctx: CanvasRenderingContext2D, scheitel: Punkt, a: Punkt, b: Punkt, radius: number, farbe = `rgb(${GOLD})`, breite = 4,
-): void {
-  const von = Math.atan2(a.y - scheitel.y, a.x - scheitel.x);
-  const bis = Math.atan2(b.y - scheitel.y, b.x - scheitel.x);
-  const weg = Math.atan2(Math.sin(bis - von), Math.cos(bis - von));
-  ctx.save();
-  ctx.strokeStyle = farbe;
-  ctx.lineWidth = breite;
-  ctx.beginPath();
-  ctx.arc(scheitel.x, scheitel.y, radius, von, von + weg, weg < 0);
-  ctx.stroke();
-  ctx.restore();
-}
-
-const bildJd = (): number | undefined => letztePose()?.jd;
+import {
+  GOLD, GRAD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrift, winkelbogen, type Punkt,
+} from './einblendungen-helfer';
 
 /* ---------- Venus: Draufsicht ---------- */
 
@@ -228,7 +146,7 @@ function zeichneVenusNacht(ctx: CanvasRenderingContext2D): void {
   ctx.lineTo(x + 19, spitze - 12);
   ctx.closePath();
   ctx.fill();
-  if (u >= 1) schrift(ctx, useStore.getState().ui.language === 'de' ? 'Mitternacht' : 'Midnight', x, spitze + 38, { groesse: 34, lage: 'center' });
+  if (u >= 1) schrift(ctx, jeSprache('Mitternacht', 'Midnight'), x, spitze + 38, { groesse: 34, lage: 'center' });
 }
 
 /* ---------- Venus: Morgenhimmel ---------- */
@@ -325,8 +243,7 @@ function zeichneVenusMorgen(ctx: CanvasRenderingContext2D): void {
   ctx.lineTo(286, kamm(276) - 26);
   ctx.fill();
 
-  const de = useStore.getState().ui.language === 'de';
-  for (const [az, text] of [[135, de ? 'SO' : 'SE'], [180, 'S']] as const) {
+  for (const [az, text] of [[135, jeSprache('SO', 'SE')], [180, 'S']] as const) {
     const x = amHimmel(az, 0).x;
     linie(ctx, { x, y: HORIZONT_Y + 4 }, { x, y: HORIZONT_Y + 18 }, 'rgba(255, 255, 255, 0.75)', 3);
     schrift(ctx, text, x, HORIZONT_Y + 40, { groesse: 34, lage: 'center' });
@@ -335,21 +252,52 @@ function zeichneVenusMorgen(ctx: CanvasRenderingContext2D): void {
 
 /* ---------- Venus: Fernrohr ---------- */
 
-/** Durchs Fernrohr zeigt die Venus nur helle Wolken, keine Oberfläche. */
-const WOLKEN_FILTER = 'grayscale(1) sepia(0.18) brightness(1.9) blur(5px)';
-/** Merkt, dass der Filter von hier stammt; die Bodenansicht setzt eigene. */
-let gefiltert = false;
-
-function filterLeinwand(an: boolean): void {
-  if (!an && !gefiltert) return;
-  const leinwand = document.querySelector('canvas');
-  if (leinwand) leinwand.style.filter = an ? WOLKEN_FILTER : 'none';
-  gefiltert = an;
+/** Beleuchteter Anteil der Venusscheibe, von der Erde aus. */
+export function venusPhase(jd: number): number {
+  const v = positionAt('venus', bodyIndex, jd);
+  const e = positionAt('earth', bodyIndex, jd);
+  const zurErde = { x: e.x - v.x, y: e.y - v.y, z: e.z - v.z };
+  const cos = -(v.x * zurErde.x + v.y * zurErde.y + v.z * zurErde.z)
+    / (Math.hypot(v.x, v.y, v.z) * Math.hypot(zurErde.x, zurErde.y, zurErde.z));
+  return (1 + cos) / 2;
 }
 
-/** Rand des Okulars um die Scheibe. */
+/** Halbachse der Schattengrenze als Anteil des Radius; positiv wölbt sie sich in die dunkle Hälfte. */
+export const grenzBogen = (anteil: number): number => 2 * anteil - 1;
+
+/**
+ * Die Venus, wie sie im Fernrohr wirkt: eine glatte Wolkenscheibe ohne Oberfläche, links beleuchtet (die
+ * Sonne steht am Morgen links unter ihr). Das Bild der App wird dabei verdeckt.
+ */
 function zeichneVenusScheibe(ctx: CanvasRenderingContext2D): void {
+  const jd = bildJd();
+  if (jd === undefined) return;
   const mitte = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const r = 205;
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+  const b = grenzBogen(venusPhase(jd)) * r;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(mitte.x, mitte.y, r, 0, 2 * Math.PI);
+  ctx.clip();
+  // Weiche Schattengrenze: die helle Form unscharf, der Rand der Scheibe bleibt scharf.
+  ctx.filter = `blur(${9 * window.devicePixelRatio}px)`;
+  ctx.beginPath();
+  // Linker Halbkreis, außen um 30 px weiter, damit die Unschärfe den Rand nicht abdunkelt.
+  ctx.arc(mitte.x, mitte.y, r + 30, Math.PI / 2, -Math.PI / 2);
+  ctx.lineTo(mitte.x, mitte.y - r);
+  ctx.ellipse(mitte.x, mitte.y, Math.abs(b), r, 0, -Math.PI / 2, Math.PI / 2, b < 0);
+  ctx.closePath();
+  const licht = ctx.createRadialGradient(mitte.x - 0.35 * r, mitte.y, 0, mitte.x, mitte.y, r);
+  licht.addColorStop(0, '#fffaea');
+  licht.addColorStop(0.65, '#f4ead0');
+  licht.addColorStop(1, '#c9bb98');
+  ctx.fillStyle = licht;
+  ctx.fill();
+  ctx.restore();
+
   ring(ctx, mitte, 252, 'rgba(255, 255, 255, 0.35)', 2);
 }
 
@@ -364,8 +312,7 @@ export const THEMEN_EINBLENDUNGEN = {
 
 export type ThemenEinblendung = keyof typeof THEMEN_EINBLENDUNGEN;
 
-/** Zeichnet die Themen-Einblendung `art`, falls es eine ist, und setzt Bildfilter passend. */
+/** Zeichnet die Themen-Einblendung `art`, falls es eine ist. */
 export function zeichneThema(art: string | null, ctx: CanvasRenderingContext2D): void {
-  filterLeinwand(art === 'venusscheibe');
   if (art !== null && Object.hasOwn(THEMEN_EINBLENDUNGEN, art)) THEMEN_EINBLENDUNGEN[art as ThemenEinblendung](ctx);
 }
