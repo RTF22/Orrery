@@ -81,7 +81,7 @@ function paarAmHimmel(ctx: CanvasRenderingContext2D, ppg: number): { mond: Punkt
 }
 
 /** Pixel je Grad: Im Hochformat füllt der weitere Abstand in New York noch das Bild. */
-const gradmass = (): number => (hochformat() ? 130 : 140);
+const gradmass = (): number => (hochformat() ? 130 : 100);
 
 const zeitZeile = (): string => jeSprache(`${AUFGANG.de.name}, 23. Januar, 23:10 Uhr`, `${AUFGANG.en.name}, 23 January, 8 pm`);
 
@@ -93,7 +93,9 @@ function zeichneFrage(ctx: CanvasRenderingContext2D): void {
   ring(ctx, jupiter, 34 + 4 * Math.sin(14 * p), gold, 4);
   schrift(ctx, '?', jupiter.x + 62, jupiter.y, { groesse: 80, farbe: gold, lage: 'center' });
   schrift(ctx, koerperName('moon'), mond.x, mond.y + 66, { groesse: 30, lage: 'center' });
-  schrift(ctx, zeitZeile(), window.innerWidth / 2, hochformat() ? 730 : 455, { groesse: 28, lage: 'center' });
+  // Quer oben links: Unten steht in New York der Mond.
+  if (hochformat()) schrift(ctx, zeitZeile(), window.innerWidth / 2, 730, { groesse: 28, lage: 'center' });
+  else schrift(ctx, zeitZeile(), 24, 120, { groesse: 26 });
 }
 
 /** Aus dem Punkt wird die Kugel; daneben die Erde im selben Maßstab. */

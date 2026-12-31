@@ -56,7 +56,7 @@ interface Bild { horizont: number; k: number; ort: (azimutDeg: number, hoeheDeg:
 function bild(): Bild {
   const hoch = hochformat();
   const horizont = hoch ? 652 : 390;
-  const k = hoch ? 5.2 : 3.9;
+  const k = hoch ? 5.2 : 3.5;
   const b = window.innerWidth;
   return { horizont, k, ort: (az, alt) => ({ x: (az - 45) / 270 * b, y: horizont - alt * k }) };
 }

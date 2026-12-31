@@ -46,7 +46,7 @@ const WARTEN_HOCH: readonly Punkt[] = [
 ];
 const WARTEN_QUER: readonly Punkt[] = [
   { x: 72, y: 250 }, { x: 112, y: 250 }, { x: 150, y: 250 }, { x: 300, y: 240 },
-  { x: 560, y: 240 }, { x: 725, y: 240 }, { x: 830, y: 240 },
+  { x: 560, y: 240 }, { x: 716, y: 240 }, { x: 812, y: 240 },
 ];
 const warteplatz = (i: number): Punkt => (hochformat() ? WARTEN_HOCH : WARTEN_QUER)[i]!;
 
@@ -98,7 +98,7 @@ function summe(ctx: CanvasRenderingContext2D, a: Achse, km: number): void {
   const gold = `rgb(${GOLD})`;
   const text = kmText(Math.round(km / 1000) * 1000);
   if (hochformat()) {
-    const z = { x: 370, y: 622 };
+    const z = { x: 370, y: 590 };
     schrift(ctx, jeSprache('nebeneinander', 'side by side'), z.x, z.y - 46, { groesse: 30, farbe: gold, lage: 'center' });
     schrift(ctx, text, z.x, z.y, { groesse: 44, farbe: gold, lage: 'center' });
   } else {
@@ -189,7 +189,7 @@ function zeichneFern(ctx: CanvasRenderingContext2D): void {
   summe(ctx, a, reiheKm());
   werte(ctx, jeSprache('7. Januar', '7 January'), JD_APOGAEUM);
   if (p > 0.35) {
-    const z = hochformat() ? { x: 380, y: 472 } : { x: 700, y: 110 };
+    const z = hochformat() ? { x: 380, y: 431 } : { x: 700, y: 110 };
     schrift(ctx, jeSprache('Alle passen ✓', 'All fit ✓'), z.x, z.y, { groesse: 36, farbe: '#7ee08a', lage: 'center' });
   }
 }
