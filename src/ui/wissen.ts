@@ -10,9 +10,9 @@ const eigene = (kennung: string): WissenKennung | null =>
 const seiteOderErsatz = (kennung: string): WissenKennung | null => eigene(kennung) ?? WISSEN_ERSATZ[kennung] ?? null;
 
 /**
- * Die Wissensseite, die zum gerade Gezeigten passt oder ihm am nächsten ist: erst im freien Flug
- * der Körper, bei dem man ist, dann das gewählte Thema, dann die Finsternis der Ereignisansicht, dann die Kinoszene oder das Kameraziel.
- * `null` heißt Übersicht.
+ * Die Wissensseite, die zum gerade Gezeigten passt oder ihm am nächsten ist: im freien Flug der
+ * Körper, bei dem man ist, sonst das gewählte Thema, sonst in der Ereignisansicht die
+ * Finsternisse, sonst Kinoszene oder Kameraziel. `null` heißt Übersicht.
  */
 export function wissenKennung(s: Auswahlzustand): WissenKennung | null {
   // Im Flug bleibt das Ziel stehen, nur `refId` wandert mit, und ein Thema (etwa das vom Start)

@@ -198,9 +198,10 @@ Entwicklungsserver liefert sie nicht aus (ansehen mit `npm run build` und
 
 In der App führt das Buch-Symbol oben rechts zu der Seite, die zum gerade
 Gezeigten passt (`src/ui/Ecke.tsx`, Auswahl in `src/ui/wissen.ts`): im freien
-Flug der Körper, bei dem man ist, sonst gewähltes Thema, sonst in der
-Ereignisansicht die Finsternisse, sonst Kinoszene oder Zielkörper. Der Hinweis ohne 3D-Grafik und die Links, die in `index.html` fest
-im HTML stehen, führen zur Übersicht.
+Flug der Körper, bei dem man ist, sonst das gewählte Thema, sonst in der
+Ereignisansicht die Finsternisse, sonst Kinoszene oder Zielkörper. Der Hinweis
+ohne 3D-Grafik und die Links, die in `index.html` fest im HTML stehen, führen
+zur Übersicht.
 
 **Neue Szene oder neues Thema:** Eine Szene führt von selbst zur Seite ihres
 `targetId`, ein Thema zu seiner eigenen. Liegt eine andere Seite näher oder hat
