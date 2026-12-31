@@ -20,6 +20,22 @@ export const JD_MORGEN_BIS = 2461410.5 + 385 / 1440;
 export const MORGEN_ORT = { breiteDeg: 51.3, laengeDeg: 9.5 } as const;
 
 const RUHIG = { labels: false, markers: false, orbits: false, spuren: false, ekliptik: false, belts: false } as const;
+/** Ceres 1801, 0 Uhr: Piazzis erste (1.1.) und letzte Beobachtung (11.2.). */
+export const JD_ENTDECKT = 2378861.5;
+export const JD_ABBRUCH = JD_ENTDECKT + 41;
+/** 18.07.1801: Ceres steht am Himmel bei der Sonne. */
+export const JD_BEI_DER_SONNE = JD_ENTDECKT + 198;
+/** 01.10.1801: Die ganze Bahn ist gezeichnet. */
+export const JD_BAHN_FERTIG = JD_ENTDECKT + 273;
+/** 31.12.1801: wiedergefunden. */
+export const JD_GEFUNDEN = JD_ENTDECKT + 364;
+/** 07.01.2027: Ceres in Opposition. */
+export const JD_OPPOSITION = 2461413.0;
+/** Mitte des Himmelsbilds von 1801 (ekliptikal, Grad): dort zieht Ceres im Januar und Februar ihre Schleife. */
+export const CERES_BLICK = { laengeDeg: 57.9, breiteDeg: -0.5 } as const;
+/** Ceres ist dunkel; heller belichtet, damit sie auf dem Handy zu sehen ist. */
+const CERES_HELL = { brightness: 2.4, milchstrasse: false } as const;
+
 /** Nur Sternenhimmel als Grund einer Zeichnung. */
 const GRUND = { ...RUHIG, milchstrasse: false } as const;
 
@@ -134,8 +150,107 @@ function venus(): Einstellung[] {
   ];
 }
 
+function ceres(): Einstellung[] {
+  const auftakt = dauerFuer('ceres-auftakt', 2.8);
+  const piazzi = dauerFuer('ceres-piazzi', 7.2);
+  const verloren = dauerFuer('ceres-verloren', 8.5);
+  const gauss = dauerFuer('ceres-gauss', 6.8);
+  const gefunden = dauerFuer('ceres-gefunden', 5.9);
+  const heute = dauerFuer('ceres-heute', 6.7);
+  return [
+    {
+      id: 'ceres-auftakt', art: 'kamera', dauer: auftakt, jdStart: JD_OPPOSITION, tageJeSekunde: 0.02, preset: 'realistisch',
+      anzeige: { ...GRUND, ...CERES_HELL }, versatzY: [0.07, 0.07],
+      punkte: [
+        { t: 0, ziel: 'ceres', radien: 5.2, azGrad: 22, elGrad: 8, bezug: 'sonne' },
+        { t: auftakt, ziel: 'ceres', radien: 4.6, azGrad: 34, elGrad: 8, bezug: 'sonne' },
+      ],
+      sprechtext: { de: 'Im Jahr 1801 ging ein Planet verloren.', en: 'In 1801, a planet got lost.' },
+      aussprache: {
+        de: 'Im Jahr achtzehnhunderteins ging ein Planet verloren.',
+        en: 'In eighteen oh one, a planet got lost.',
+      },
+      bildtexte: [titel(auftakt, 'Der Planet,\nder verloren ging', 'The planet\nthat got lost', 1.75, 0.17)],
+      quellen: [],
+    },
+    {
+      id: 'ceres-piazzi', art: 'himmel', dauer: piazzi, jdStart: JD_ENTDECKT, tageJeSekunde: 0, preset: 'realistisch',
+      zeit: [
+        { t: 0, jd: JD_ENTDECKT }, { t: 0.4, jd: JD_ENTDECKT }, { t: piazzi - 1, jd: JD_ABBRUCH }, { t: piazzi, jd: JD_ABBRUCH },
+      ],
+      anzeige: GRUND, sichtbar: [], einblendung: 'ceresspur',
+      himmel: { ziel: 'ceres', fovGrad: 16, richtung: CERES_BLICK },
+      sprechtext: {
+        de: 'In Palermo hatte Giuseppe Piazzi einen Lichtpunkt entdeckt, der zwischen den Sternen wanderte: Ceres.',
+        en: 'In Palermo, Giuseppe Piazzi had found a point of light wandering among the stars: Ceres.',
+      },
+      bildtexte: [titel(piazzi, '1. Januar 1801', '1 January 1801', 1.6, 0.11), titel(piazzi, 'Palermo', 'Palermo', 1.2, 0.17)],
+      quellen: [],
+    },
+    {
+      id: 'ceres-verloren', ...draufsicht(verloren), dauer: verloren, jdStart: JD_ENTDECKT, tageJeSekunde: 0,
+      zeit: [
+        { t: 0, jd: JD_ENTDECKT }, { t: 2.6, jd: JD_ABBRUCH }, { t: verloren - 2.2, jd: JD_BEI_DER_SONNE },
+        { t: verloren, jd: JD_BEI_DER_SONNE },
+      ],
+      einblendung: 'ceresbahn',
+      sprechtext: {
+        de: 'Doch nach sechs Wochen riss die Spur ab, und dann verdeckte das Licht der Sonne den neuen Planeten. Wo sollte man suchen?',
+        en: 'But after six weeks the trail broke off, and then the glare of the Sun hid the new planet. Where should anyone look?',
+      },
+      bildtexte: [titel(verloren, 'Verschollen', 'Lost', 1.75, 0.11)],
+      quellen: [],
+    },
+    {
+      id: 'ceres-gauss', ...draufsicht(gauss), dauer: gauss, jdStart: JD_BEI_DER_SONNE, tageJeSekunde: 0,
+      zeit: [{ t: 0, jd: JD_BEI_DER_SONNE + 2 }, { t: gauss - 1.2, jd: JD_BAHN_FERTIG }, { t: gauss, jd: JD_BAHN_FERTIG }],
+      einblendung: 'ceresbahn',
+      sprechtext: {
+        de: 'Der junge Mathematiker Carl Friedrich Gauß berechnete aus diesem kurzen Bogen die ganze Bahn.',
+        en: 'A young mathematician, Carl Friedrich Gauss, computed the whole orbit from this short arc.',
+      },
+      bildtexte: [titel(gauss, 'Gauß rechnet', 'Gauss computes', 1.75, 0.11)],
+      quellen: [],
+    },
+    {
+      id: 'ceres-gefunden', ...draufsicht(gefunden), dauer: gefunden, jdStart: JD_BAHN_FERTIG, tageJeSekunde: 0,
+      zeit: [{ t: 0, jd: JD_BAHN_FERTIG + 1 }, { t: gefunden - 2.4, jd: JD_GEFUNDEN }, { t: gefunden, jd: JD_GEFUNDEN }],
+      einblendung: 'ceresbahn',
+      sprechtext: {
+        de: 'Ende 1801 fand man Ceres wieder, fast genau dort, wo er sie erwartet hatte.',
+        en: 'At the end of 1801, Ceres was found again, almost exactly where he had expected it.',
+      },
+      aussprache: {
+        de: 'Ende achtzehnhunderteins fand man Ceres wieder, fast genau dort, wo er sie erwartet hatte.',
+        en: 'At the end of eighteen oh one, Ceres was found again, almost exactly where he had expected it.',
+      },
+      bildtexte: [
+        titel(gefunden, 'Wiedergefunden', 'Found again', 1.75, 0.11),
+        titel(gefunden, 'Ende 1801', 'End of 1801', 1.2, 0.18),
+      ],
+      quellen: [],
+    },
+    {
+      id: 'ceres-heute', ...draufsicht(heute), dauer: heute, jdStart: JD_OPPOSITION - 70, tageJeSekunde: 0,
+      zeit: [{ t: 0, jd: JD_OPPOSITION - 70 }, { t: heute - 2, jd: JD_OPPOSITION }, { t: heute, jd: JD_OPPOSITION }],
+      einblendung: 'ceresheute',
+      sprechtext: {
+        de: 'Heute zählt sie zu den Zwergplaneten. In diesen Nächten genügt ein Fernglas, um sie zu sehen.',
+        en: 'Today it counts as a dwarf planet. Right now, binoculars are enough to see it.',
+      },
+      bildtexte: [
+        titel(heute, '7. Januar 2027', '7 January 2027', 1.6, 0.11),
+        titel(heute, 'Ceres in Opposition', 'Ceres at opposition', 1.2, 0.17),
+      ],
+      quellen: [],
+    },
+    selbst('ceres', JD_OPPOSITION, CERES_HELL, 30),
+  ];
+}
+
 const short = (id: string, einstellungen: Einstellung[]): Drehbuch => ({ id, breite: 540, hoehe: 960, fps: 30, einstellungen });
 
 export const THEMEN_SHORTS: Record<string, Drehbuch> = {
   'thema-venus': short('thema-venus', venus()),
+  'thema-ceres': short('thema-ceres', ceres()),
 };

@@ -7,6 +7,7 @@ import { bodyIndex } from '../../src/data/index';
 import { richtungAmOrt } from '../../src/sim/beobachter';
 import { positionAt } from '../../src/sim/orbit';
 import { JD_VENUS, MORGEN_ORT, NACHT_RATE } from './drehbuch-themen';
+import { zeichneCeresBahn, zeichneCeresHeute, zeichneCeresSpur } from './einblendungen-ceres';
 import {
   GOLD, GRAD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrift, winkelbogen, type Punkt,
 } from './einblendungen-helfer';
@@ -308,6 +309,9 @@ export const THEMEN_EINBLENDUNGEN = {
   venusnacht: zeichneVenusNacht,
   venusmorgen: zeichneVenusMorgen,
   venusscheibe: zeichneVenusScheibe,
+  ceresspur: zeichneCeresSpur,
+  ceresbahn: zeichneCeresBahn,
+  ceresheute: zeichneCeresHeute,
 } satisfies Record<string, (ctx: CanvasRenderingContext2D) => void>;
 
 export type ThemenEinblendung = keyof typeof THEMEN_EINBLENDUNGEN;

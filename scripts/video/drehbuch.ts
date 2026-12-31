@@ -63,7 +63,9 @@ export interface BodenAngaben {
 export type Einblendung =
   | 'sichtlinie' | 'erdachse' | 'monde' | 'kallisto' | 'mondseite' | 'zeiger' | 'planetennamen'
   // Themen-Shorts (`einblendungen-themen.ts`): Venus in der Draufsicht, am Morgenhimmel und im Fernrohr.
-  | 'venuspendel' | 'venusnacht' | 'venusmorgen' | 'venusscheibe';
+  | 'venuspendel' | 'venusnacht' | 'venusmorgen' | 'venusscheibe'
+  // Ceres: Spur am Himmel 1801, Draufsicht 1801 und heute.
+  | 'ceresspur' | 'ceresbahn' | 'ceresheute';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {
@@ -114,6 +116,8 @@ export interface Einstellung {
   himmel?: {
     ziel: string; fovGrad: number; lupe?: number;
     nachfuehren?: boolean; ziel2?: string; fovBis?: number; zoomSek?: readonly [number, number];
+    /** Fester Blick in diese Richtung (ekliptikal, Grad) statt auf das Ziel. */
+    richtung?: { laengeDeg: number; breiteDeg: number };
   };
   /** Art `himmel`: zweigeteiltes Bild. Oben gilt die Einstellung, unten dieses Ziel zu dieser Uhrzeit, gleicher Bildwinkel. */
   unten?: { ziel: string; jdStart: number; fovGrad?: number; fovBis?: number };

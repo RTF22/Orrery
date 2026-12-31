@@ -237,6 +237,11 @@ export function unterHaelfte(e: Einstellung): Einstellung {
 
 /** Blickrichtung am Himmel: zum Ziel, mit `ziel2` zur Mitte zwischen beiden. */
 function himmelsRichtung(h: NonNullable<Einstellung['himmel']>, jd: number): { x: number; y: number; z: number } {
+  if (h.richtung) {
+    const l = h.richtung.laengeDeg * GRAD;
+    const b = h.richtung.breiteDeg * GRAD;
+    return { x: Math.cos(b) * Math.cos(l), y: Math.cos(b) * Math.sin(l), z: Math.sin(b) };
+  }
   const a = geozentrischeRichtung(h.ziel, bodyIndex, jd);
   if (h.ziel2 === undefined) return a;
   const b = geozentrischeRichtung(h.ziel2, bodyIndex, jd);
