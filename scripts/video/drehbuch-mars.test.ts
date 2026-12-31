@@ -3,8 +3,9 @@ import { bodyIndex } from '../../src/data/index';
 import { naechsteOpposition } from '../../src/sim/geozentrisch';
 import { dateToJd } from '../../src/sim/time';
 import {
-  JD_ANKUNFT, JD_FENSTER_2028, JD_KAPITEL, JD_START, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
+  JD_ANKUNFT, JD_ERDBLICK, JD_FENSTER_2028, JD_KAPITEL, JD_START, JD_MUSTER_BIS, JD_MUSTER_VON, JD_OPPOSITION_MARS, JD_PHOBOS, JD_STILLSTAND, JD_WIEDER_VOR, MARS_BUECHER,
 } from './drehbuch-mars';
+import { erdblickWerte, mondRichtung, SONNE_HOEHE_DEG, vomOrt } from './einblendungen-erdblick';
 import { monateSeitStart, naechstesFenster, polar, sonde, transfer, verfehlt } from './einblendungen-fenster';
 import { KETTE, mondJeMars, VERGROESSERUNG } from './einblendungen-groesse';
 import { flughoeheKm, marsDrehungH, phobosuhr, phobosUmlaufH } from './einblendungen-phobos';
@@ -108,6 +109,28 @@ describe('Mars-Woche: Kapitel „Startfenster“', () => {
     expect(naechstesFenster()).toBeLessThan(jd('2029-01-01T00:00'));
     expect(Math.round(monateSeitStart(JD_FENSTER_2028))).toBe(25);
     expect(Math.round(779.94 / (365.25 / 12))).toBe(26);
+  });
+});
+
+describe('Mars-Woche: Kapitel „Erdblick“', () => {
+  it('121 Mio. km, 25 Grad neben der Sonne, Sichel zu 15 %, Mond 0,1 Grad daneben', () => {
+    const w = erdblickWerte(JD_ERDBLICK);
+    expect(Math.round(w.abstandKm / 1e6)).toBe(121);
+    expect(w.sonnenabstandDeg).toBeCloseTo(25.2, 0);
+    expect(Math.round(w.anteil * 100)).toBe(15);
+    expect(w.erdDurchmesserSek).toBeCloseTo(21.7, 0);
+    expect(Math.abs(w.mondMinuten - 6.2)).toBeLessThan(0.3);
+    expect((w.mondMinuten / 60).toFixed(1)).toBe('0.1');
+  });
+  it('am gezeigten Ort steht die Erde abends über der untergegangenen Sonne, im Westen', () => {
+    const erde = vomOrt('earth');
+    const sonne = vomOrt('sun');
+    expect(sonne.hoeheDeg).toBeCloseTo(SONNE_HOEHE_DEG, 3);
+    expect(erde.hoeheDeg).toBeGreaterThan(10);
+    expect(sonne.azimutDeg).toBeGreaterThan(250);
+    expect(sonne.azimutDeg).toBeLessThan(320);
+    const r = mondRichtung();
+    expect(Math.hypot(r.x, r.y)).toBeCloseTo(1, 6);
   });
 });
 

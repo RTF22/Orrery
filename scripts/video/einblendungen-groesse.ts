@@ -13,12 +13,12 @@ import { GOLD, bildJd, jeSprache, koerperName, linie, punktMitName, ring, schrif
 
 /* ---------- Aufnahmen und Maße ---------- */
 
-type Scheibe = 'mond' | 'mars';
+type Scheibe = 'mond' | 'mars' | 'erde';
 const scheiben: Partial<Record<Scheibe, HTMLImageElement>> = {};
 
 /** Lädt die Scheiben, soweit sie vorliegen; `rendern.ts` wartet darauf vor dem ersten Bild. */
 export async function ladeScheiben(): Promise<void> {
-  for (const name of ['mond', 'mars'] as const) {
+  for (const name of ['mond', 'mars', 'erde'] as const) {
     const bild = new Image();
     bild.src = `${import.meta.env.BASE_URL}.video/standbilder/scheibe-${name}.png`;
     try {

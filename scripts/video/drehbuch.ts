@@ -75,7 +75,9 @@ export type Einblendung =
   // Kapitel „Phobos“ (`einblendungen-phobos.ts`): Überholen in der Draufsicht und Flughöhe.
   | 'phobosuhr' | 'phobosnah'
   // Kapitel „Startfenster“ (`einblendungen-fenster.ts`): Draufsicht mit Beispielbahn.
-  | 'fensterfrage' | 'fensterbahn' | 'fensterziel' | 'fenstertakt';
+  | 'fensterfrage' | 'fensterbahn' | 'fensterziel' | 'fenstertakt'
+  // Kapitel „Erdblick“ (`einblendungen-erdblick.ts`): Marsabend und Fernrohr.
+  | 'erdblickfrage' | 'erdblickabend' | 'erdblickmond' | 'erdblicksichel' | 'erdblickalle';
 
 /** Ein Weg über eine Wissensseite; Zeiten in Sekunden seit Beginn der Einstellung. */
 export interface WebseitenAngaben {

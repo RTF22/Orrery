@@ -58,6 +58,8 @@ export const JD_ANKUNFT = 2461615.0;
 export const JD_FENSTER_2028 = 2462111.0;
 /** Vorlauf der Uhr in „fenster-bahn“: Bis zum Start zählt sie einen Tag je Sekunde, so kennt die Zeichnung die Zeit. */
 export const BAHN_VORLAUF = 3.4;
+/** Kapitel „Erdblick“: 15.01.2027, 00:00 UTC. */
+export const JD_ERDBLICK = 2461420.5;
 
 /** Eine Drehung des Mars in Tagen (24 h 37 min). */
 const MARSTAG = 24.6229 / 24;
@@ -279,29 +281,6 @@ export function muster(lage: Lage): Einstellung[] {
   ];
 }
 
-/* ---------- Vorläufiges Bild des letzten Kapitels ---------- */
-
-interface Satz {
-  id: string; schaetzung: number; text: Text; stimme?: Text; titel: Text;
-}
-
-/**
- * VORLÄUFIG: Ton und Text sind endgültig, das Bild ist nur ein Körper mit ruhiger Kamera und Titel. Wer das
- * Kapitel baut, ersetzt die Kapitelfunktion; Kennungen, `sprechtext` und `aussprache` bleiben gleich,
- * sonst wird neu vertont.
- */
-function platzhalter(lage: Lage, ziel: string, saetze: Satz[]): Einstellung[] {
-  return saetze.map((s, i): Einstellung => {
-    const dauer = dauerFuer(s.id, s.schaetzung);
-    return {
-      id: s.id, dauer,
-      ...nah(lage, dauer, { ziel, jd: JD_OPPOSITION_MARS, radien: { hoch: 6.2, quer: 4.6 }, az: 20 + 8 * i, dreh: 10 }),
-      sprechtext: s.text, ...(s.stimme ? { aussprache: s.stimme } : {}),
-      bildtexte: [titel(lage, dauer, s.titel, 1.4, 0.13)],
-    };
-  });
-}
-
 /** Gezeichnetes Bild: Die Einblendung deckt alles, die Uhr gibt ihr die Zeit seit Beginn. */
 function gezeichnet(dauer: number): Pick<Einstellung, 'art' | 'preset' | 'anzeige' | 'sichtbar' | 'punkte' | 'jdStart' | 'tageJeSekunde' | 'quellen'> {
   return { ...draufsicht(dauer), jdStart: JD_KAPITEL, tageJeSekunde: KAPITEL_RATE };
@@ -517,34 +496,45 @@ export function startfenster(lage: Lage): Einstellung[] {
 }
 
 export function erdblick(lage: Lage): Einstellung[] {
-  return platzhalter(lage, 'earth', [
+  const frage = dauerFuer('erdblick-frage', 3);
+  const stern = dauerFuer('erdblick-abend', 3.5);
+  const mond = dauerFuer('erdblick-mond', 4);
+  const sichel = dauerFuer('erdblick-sichel', 6.5);
+  const alle = dauerFuer('erdblick-alle', 4.5);
+  const abend = (dauer: number): ReturnType<typeof gezeichnet> => ({ ...gezeichnet(dauer), jdStart: JD_ERDBLICK });
+  return [
     {
-      id: 'erdblick-frage', schaetzung: 3, titel: { de: 'Die Erde\nvom Mars aus', en: 'Earth\nfrom Mars' },
-      text: { de: 'So sieht die Erde vom Mars aus.', en: 'This is what Earth looks like from Mars.' },
+      id: 'erdblick-frage', dauer: frage, ...abend(frage), einblendung: 'erdblickfrage',
+      sprechtext: { de: 'So sieht die Erde vom Mars aus.', en: 'This is what Earth looks like from Mars.' },
+      bildtexte: [titel(lage, frage, { de: 'Die Erde\nvom Mars aus', en: 'Earth\nfrom Mars' }, 1.6, 0.135)],
     },
     {
-      id: 'erdblick-abend', schaetzung: 3.5, titel: { de: 'Ein Abendstern', en: 'An evening star' },
-      text: { de: 'Ein Abendstern, so wie bei uns die Venus.', en: 'An evening star, just like Venus is for us.' },
+      id: 'erdblick-abend', dauer: stern, ...abend(stern), einblendung: 'erdblickabend',
+      sprechtext: { de: 'Ein Abendstern, so wie bei uns die Venus.', en: 'An evening star, just like Venus is for us.' },
+      bildtexte: [titel(lage, stern, { de: 'Ein Abendstern', en: 'An evening star' }, 1.6, 0.11)],
     },
     {
-      id: 'erdblick-mond', schaetzung: 4, titel: { de: 'Und unser Mond', en: 'And our Moon' },
-      text: { de: 'Dicht daneben steht ein zweiter, schwacher Punkt: unser Mond.', en: 'Right beside it is a second, faint dot: our Moon.' },
+      id: 'erdblick-mond', dauer: mond, ...abend(mond), einblendung: 'erdblickmond',
+      sprechtext: { de: 'Dicht daneben steht ein zweiter, schwacher Punkt: unser Mond.', en: 'Right beside it is a second, faint dot: our Moon.' },
+      bildtexte: [titel(lage, mond, { de: 'Und unser Mond', en: 'And our Moon' }, 1.6, 0.11)],
     },
     {
-      id: 'erdblick-sichel', schaetzung: 6.5, titel: { de: 'Eine Sichel', en: 'A crescent' },
-      text: {
+      id: 'erdblick-sichel', dauer: sichel, ...abend(sichel), einblendung: 'erdblicksichel',
+      sprechtext: {
         de: 'Im Fernrohr wäre die Erde gerade eine Sichel, denn bald stehen wir zwischen Sonne und Mars.',
         en: 'Through a telescope, Earth would now be a crescent, because we will soon be between the Sun and Mars.',
       },
+      bildtexte: [titel(lage, sichel, { de: 'Eine Sichel', en: 'A crescent' }, 1.75, 0.11)],
     },
     {
-      id: 'erdblick-alle', schaetzung: 4.5, titel: { de: 'Ein Lichtpunkt', en: 'One point of light' },
-      text: {
+      id: 'erdblick-alle', dauer: alle, ...abend(alle), einblendung: 'erdblickalle',
+      sprechtext: {
         de: 'Alle Menschen, alle Meere, alle Berge: ein Lichtpunkt.',
         en: 'All the people, all the seas, all the mountains: one point of light.',
       },
+      bildtexte: [titel(lage, alle, { de: 'Ein Lichtpunkt', en: 'One point of light' }, 1.6, 0.11)],
     },
-  ]);
+  ];
 }
 
 /* ---------- Bücher ---------- */
@@ -577,5 +567,5 @@ export const MARS_BUECHER: Record<string, Drehbuch> = {
   'thema-marsgroesse': short('thema-marsgroesse', groesse('hoch')),
   'thema-phobos': short('thema-phobos', phobos('hoch'), 'phobos', JD_PHOBOS, PHOBOS_LICHT),
   'thema-startfenster': short('thema-startfenster', startfenster('hoch')),
-  'thema-erdblick': short('thema-erdblick', erdblick('hoch')),
+  'thema-erdblick': short('thema-erdblick', erdblick('hoch'), 'earth', JD_ERDBLICK),
 };

@@ -15,6 +15,7 @@ import {
   JD_SPUR, JD_STILLSTAND, JD_WIEDER_VOR,
 } from './drehbuch-mars';
 import { richtungImBild, zeichneSterne } from './einblendungen-ceres';
+import { ERDBLICK_EINBLENDUNGEN } from './einblendungen-erdblick';
 import { FENSTER_EINBLENDUNGEN } from './einblendungen-fenster';
 import { GROESSE_EINBLENDUNGEN } from './einblendungen-groesse';
 import { PHOBOS_EINBLENDUNGEN } from './einblendungen-phobos';
@@ -458,6 +459,7 @@ export const MARS_EINBLENDUNGEN = {
   ...GROESSE_EINBLENDUNGEN,
   ...PHOBOS_EINBLENDUNGEN,
   ...FENSTER_EINBLENDUNGEN,
+  ...ERDBLICK_EINBLENDUNGEN,
   marsspur: zeichneMarsSpur,
   marsueberholt: zeichneMarsUeberholt,
   musterfrage: zeichneMusterFrage,
