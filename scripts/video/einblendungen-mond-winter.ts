@@ -247,7 +247,8 @@ function zeichneGegenueber(ctx: CanvasRenderingContext2D): void {
   const oben = b.ort(s.gipfel.azimutDeg, s.gipfel.hoeheDeg).y;
   sonne(ctx, sp, 22);
   scheibe(ctx, 'mond', mp, 58);
-  schrift(ctx, jeSprache('Sommersonne, mittags', 'summer Sun at noon'), window.innerWidth / 2, oben - 62,
+  // Im Querformat nicht höher als 90: Die Sommersonne steht in New York so hoch, dass der Text sonst am Titel klebt.
+  schrift(ctx, jeSprache('Sommersonne, mittags', 'summer Sun at noon'), window.innerWidth / 2, Math.max(oben - 62, hochformat() ? 0 : 90),
     { groesse: 30, farbe: sonnenfarbe, lage: 'center' });
   // Im Hochformat zwei Zeilen: In einer läge der Text auf der Mondbahn.
   const zeilen = hochformat()
