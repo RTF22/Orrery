@@ -411,7 +411,7 @@ function zeichneMehr(ctx: CanvasRenderingContext2D): void {
     const x = x0 + 12 + (i % 2) * 220;
     const y = unten + Math.floor(i / 2) * 34;
     punktMitName(ctx, { x, y }, farbe, 8);
-    schrift(ctx, `${t.join('/')}${jeSprache('.', '')} ${jeSprache(de, en)}`, x + 18, y, { groesse: 23 });
+    schrift(ctx, `${t.map((n) => `${n}${jeSprache('.', '')}`).join('/')} ${jeSprache(de, en)}`, x + 18, y, { groesse: 23 });
   });
 }
 

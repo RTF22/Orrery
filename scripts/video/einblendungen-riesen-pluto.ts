@@ -132,14 +132,17 @@ export function daneben(s: Punkt, p: Punkt, weg: 1 | -1): Punkt {
   return { x: p.x + weg * d * u.x, y: p.y + weg * d * u.y };
 }
 
-/** Namen an festen Zeitpunkten der Bahn: Neptun innen, Pluto außen. */
-function bahnnamen(ctx: CanvasRenderingContext2D, a: Ansicht): void {
+/** Namen an festen Zeitpunkten der Bahn: Neptun innen, Pluto außen; `pluto` ist die Deckkraft seines Namens. */
+function bahnnamen(ctx: CanvasRenderingContext2D, a: Ansicht, pluto = 1): void {
   const s = bei(a, { x: 0, y: 0, z: 0 });
   for (const [id, t, farbe, weg] of [
     ['neptune', jd('1905-01-01T00:00'), BLAU, -1], ['pluto', jd('2090-01-01T00:00'), PLUTO, 1],
   ] as const) {
     const o = daneben(s, bei(a, ortAe(id, t)), weg);
+    ctx.save();
+    if (id === 'pluto') ctx.globalAlpha *= pluto;
     schrift(ctx, koerperName(id), o.x, o.y, { groesse: 26, farbe, lage: 'center' });
+    ctx.restore();
   }
 }
 
@@ -180,7 +183,8 @@ function zeichneBahnen(ctx: CanvasRenderingContext2D): void {
   grundriss(ctx, a);
   if (p < 0.3) {
     sonnenname(ctx, a);
-    bahnnamen(ctx, a);
+    // Plutos Name verschwindet, bevor ihn die Fahrt durch den Titel zieht.
+    bahnnamen(ctx, a, 1 - weich(p, 0.11, 0.17));
   } else {
     sonnenname(ctx, a);
   }
@@ -199,7 +203,8 @@ function zeichneBahnen(ctx: CanvasRenderingContext2D): void {
     schrift(ctx, koerperName('neptune'), no.x, no.y, { groesse: 26, farbe: BLAU, lage: 'center' });
     if (p > 0.55) {
       const mitte = bei(a, ortAe('pluto', (JAHR_VON + JAHR_BIS) / 2));
-      const y = mitte.y - (hoch ? 100 : 104);
+      // Hochkant tiefer: Neptuns Name steht dort innen neben der Bahn.
+      const y = mitte.y - (hoch ? 74 : 104);
       linie(ctx, { x: mitte.x, y: y + 18 }, { x: mitte.x, y: mitte.y - 10 }, 'rgba(255, 255, 255, 0.7)', 2);
       schrift(ctx, jeSprache('hier näher als Neptun', 'closer than Neptune here'), mitte.x, y, { groesse: 24, lage: 'center' });
     }
