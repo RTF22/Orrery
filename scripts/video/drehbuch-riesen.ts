@@ -4,14 +4,16 @@
  * `einblendungen-riesen*.ts`, die Zahlen prüft drehbuch-riesen.test.ts.
  *
  * Kapitel (je eine Funktion `(lage, sprache) => Einstellung[]`, ohne `selbst`): `encke`, `uranusnacht`,
- * `neptun1613`, `triton`, `plutoneptun`. Die Bilder zu `feb-*` sind vorerst Platzhalter.
+ * `neptun1613`, `triton`, `plutoneptun`.
  */
-import type { Drehbuch, Einstellung, Kamerapunkt, Sprache } from './drehbuch.ts';
+import type { Bildtext, Drehbuch, Einstellung, Kamerapunkt, Sprache } from './drehbuch.ts';
 import { TON_THEMEN, dauerThema } from './drehbuch-fragen.ts';
-import { type Lage, adresse, bild, kapitelbild, nah, titel } from './drehbuch-mond.ts';
+import { type Lage, adresse, kapitelbild, nah, titel } from './drehbuch-mond.ts';
+import { ACCRA, SOFI_RING } from './drehbuch-sofi.ts';
 import { selbst } from './drehbuch-themen.ts';
 
 type Text = Record<Sprache, string>;
+const SEK = 1 / 86400;
 
 /** 25.01.2027, 00:00 UTC: Tag der Uranus- und Neptunbilder. */
 export const JD_RIESEN = 2461430.5;
@@ -124,19 +126,6 @@ export function neptun1613(lage: Lage, sprache: Sprache): Einstellung[] {
   ];
 }
 
-/* ---------- Platzhalter (Februar) ---------- */
-
-/** Vorläufiges Bild mit klarer Kennzeichnung; die Zeichnung nennt, dass hier noch das Bild fehlt. */
-function platzhalter(
-  lage: Lage, sprache: Sprache, id: string, ohne: number, kopf: Text, sprechtext: Text, aussprache?: Text,
-  ende = false,
-): Einstellung {
-  const dauer = dauerThema(id, ohne, sprache);
-  const zwei = kopf.de.includes('\n');
-  return bild(id, dauer, 'riesenplatzhalter', sprechtext,
-    [titel(lage, dauer, kopf, zwei ? 1.5 : 1.6, zwei ? 0.135 : 0.13), ...(ende ? [adresse(lage, dauer)] : [])], aussprache);
-}
-
 export function triton(lage: Lage, sprache: Sprache): Einstellung[] {
   const v = (id: string, ohne: number, kopf: Text, text: Text): Einstellung =>
     kapitelbild(lage, sprache, id, ohne, kopf, text);
@@ -237,7 +226,7 @@ function riesenSchluss(lage: Lage, sprache: Sprache): Einstellung {
   };
 }
 
-/* ---------- Februar-Vorschau ---------- */
+/* ---------- Teaser der Riesen-Woche ---------- */
 
 function kurz(lage: Lage, sprache: Sprache): Einstellung {
   return kapitelbild(lage, sprache, 'riesen-kurz', 6.5, { de: 'Was sie sah', en: 'What it saw' }, {
@@ -256,7 +245,7 @@ function mehr(lage: Lage, sprache: Sprache): Einstellung {
 /* ---------- Februar-Vorschau ---------- */
 
 function februarStart(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'feb-start', 7, { de: 'Der Himmel\nim Februar 2027', en: 'The sky in\nFebruary 2027' }, {
+  return kapitelbild(lage, sprache, 'feb-start', 7, { de: 'Der Himmel\nim Februar 2027', en: 'The sky in\nFebruary 2027' }, {
     de: 'Feuerring, Jupiter, Mars und ein scheuer Planet: Das bringt der Himmel im Februar 2027.',
     en: 'A ring of fire, Jupiter, Mars and a shy planet: this is the sky in February 2027.',
   }, {
@@ -265,9 +254,53 @@ function februarStart(lage: Lage, sprache: Sprache): Einstellung {
   });
 }
 
+/** Der Ring aus der Bodenansicht (Accra); die längste Dauer gehört zum Südatlantik, nicht zu Accra. */
+function februarRing(lage: Lage, sprache: Sprache): Einstellung {
+  const vorlage = SOFI_RING.einstellungen.find((e) => e.id === 'accra')!;
+  const dauer = dauerThema('feb-ring', 7.5, sprache);
+  const zeile = (y: number, de: string, en: string): Bildtext => ({ von: 0, bis: dauer, ort: 'unten', y, groesse: 1.05, text: { de, en } });
+  return {
+    ...vorlage, id: 'feb-ring', dauer, jdStart: ACCRA.c2 - 100 * SEK,
+    boden: {
+      ...vorlage.boden!,
+      zeit: [{ t: 0, jd: ACCRA.c2 - 100 * SEK }, { t: dauer, jd: ACCRA.max }],
+      blick: [{ t: 0, fovGrad: 2.8, sonneY: 0.1, filter: 1 }, { t: dauer, fovGrad: 2.4, sonneY: 0.1, filter: 1 }],
+    },
+    sprechtext: {
+      de: 'Am 6. Februar wird die Sonne zum Feuerring, fast acht Minuten lang, über Südamerika und Westafrika.',
+      en: 'On 6 February, the Sun becomes a ring of fire, for almost eight minutes, over South America and West Africa.',
+    },
+    aussprache: {
+      de: 'Am sechsten Februar wird die Sonne zum Feuerring, fast acht Minuten lang, über Südamerika und Westafrika.',
+      en: 'On the sixth of February, the Sun becomes a ring of fire, for almost eight minutes, over South America and West Africa.',
+    },
+    bildtexte: [
+      titel(lage, dauer, { de: '6. Februar: Feuerring', en: '6 February: ring of fire' }, 1.6, 0.13),
+      zeile(0.72, 'Ring in Südamerika und Westafrika', 'A ring in South America and West Africa'),
+      zeile(0.785, 'längste Dauer 7:51 min (Südatlantik)', 'longest 7:51 min (South Atlantic)'),
+      zeile(0.85, 'Nur mit Sonnenfinsternisbrille', 'Eclipse glasses only'),
+    ],
+  };
+}
+
+/** Ruhiges Bild der App zum Schluss: die Erde mit der Kamera in langsamer Fahrt. */
+function februarSchluss(lage: Lage, sprache: Sprache): Einstellung {
+  const dauer = dauerThema('feb-schluss', 4.5, sprache);
+  return {
+    ...nah(lage, dauer, { ziel: 'earth', jd: ACCRA.max, radien: { hoch: 9, quer: 5.5 }, az: 40, dreh: -14, sichtbar: ['sun', 'earth', 'moon'] }),
+    id: 'feb-schluss', dauer,
+    sprechtext: { de: 'Alles vorab ansehen können Sie auf orrery3d.de.', en: 'You can preview it all at orrery3d.de.' },
+    aussprache: {
+      de: 'Alles vorab ansehen können Sie auf Orrerie drei Deh, Punkt, Deh, Eh.',
+      en: 'You can preview it all at Orrery three D dot D E.',
+    },
+    bildtexte: [titel(lage, dauer, { de: 'Vorab ansehen', en: 'Preview it' }, 1.6, 0.13), adresse(lage, dauer)],
+  };
+}
+
 function februar(lage: Lage, sprache: Sprache): Einstellung[] {
-  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text, ende = false): Einstellung =>
-    platzhalter(lage, sprache, id, ohne, kopf, text, aussprache, ende);
+  const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
+    kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   const zeigt = (e: Einstellung, de: string, en: string): Einstellung => ({ ...e, kapitel: { de, en } });
   return [
     zeigt(februarStart(lage, sprache), 'Der Himmel im Februar', 'The sky in February'),
@@ -278,13 +311,7 @@ function februar(lage: Lage, sprache: Sprache): Einstellung[] {
       de: 'Anfang Februar zeigt sich der Merkur. Um den dritten Februar steht er kurz nach Sonnenuntergang tief im Südwesten. Eine Stunde später ist er weg.',
       en: 'Mercury shows itself in early February. Around the third, look low in the southwest shortly after sunset. An hour later, it is gone.',
     }), 'Merkur am Abend', 'Mercury in the evening'),
-    zeigt(v('feb-ring', 7.5, { de: '6. Februar: Feuerring', en: '6 February: ring of fire' }, {
-      de: 'Am 6. Februar wird die Sonne zum Feuerring, fast acht Minuten lang, über Südamerika und Westafrika.',
-      en: 'On 6 February, the Sun becomes a ring of fire, for almost eight minutes, over South America and West Africa.',
-    }, {
-      de: 'Am sechsten Februar wird die Sonne zum Feuerring, fast acht Minuten lang, über Südamerika und Westafrika.',
-      en: 'On the sixth of February, the Sun becomes a ring of fire, for almost eight minutes, over South America and West Africa.',
-    }), 'Feuerring', 'Ring of fire'),
+    zeigt(februarRing(lage, sprache), 'Feuerring', 'Ring of fire'),
     zeigt(v('feb-jupiter', 7.5, { de: '11. Februar: Jupiter', en: '11 February: Jupiter' }, {
       de: 'Am 11. Februar steht der Jupiter in Opposition: die ganze Nacht am Himmel, heller als jeder Stern.',
       en: 'Around 11 February, Jupiter is at opposition: up all night and brighter than any star.',
@@ -303,18 +330,12 @@ function februar(lage: Lage, sprache: Sprache): Einstellung[] {
       de: 'Und in der Nacht zum einundzwanzigsten Februar taucht der Vollmond in den Halbschatten der Erde. Gegen Mitternacht ist sein oberer Rand leicht verdunkelt.',
       en: 'And on the evening of the twentieth of February, the full Moon dips into the Earth’s outer shadow. Low in the east after sunset, one edge is slightly darker.',
     }), 'Halbschatten am Mond', 'Shadow on the Moon'),
-    v('feb-schluss', 4.5, { de: 'Vorab ansehen', en: 'Preview it' }, {
-      de: 'Alles vorab ansehen können Sie auf orrery3d.de.',
-      en: 'You can preview it all at orrery3d.de.',
-    }, {
-      de: 'Alles vorab ansehen können Sie auf Orrerie drei Deh, Punkt, Deh, Eh.',
-      en: 'You can preview it all at Orrery three D dot D E.',
-    }, true),
+    februarSchluss(lage, sprache),
   ];
 }
 
 function februarMehr(lage: Lage, sprache: Sprache): Einstellung {
-  return platzhalter(lage, sprache, 'feb-mehr', 4, { de: 'Das ganze Video', en: 'The full video' }, {
+  return kapitelbild(lage, sprache, 'feb-mehr', 4, { de: 'Das ganze Video', en: 'The full video' }, {
     de: 'Wann und wo Sie hinschauen müssen, zeigt das ganze Video.',
     en: 'The full video shows when and where to look.',
   });
@@ -333,7 +354,7 @@ const short = (sprache: Sprache, id: string, kapitel: Einstellung[], ziel: strin
 /** Schlussbild von unten: Den Norden Tritons hat Voyager nicht aufgenommen, er bliebe schwarz. */
 const vonUnten = (b: Drehbuch): Drehbuch => ({
   ...b,
-  einstellungen: b.einstellungen.map((e) => (e.id === 'selbst' ? { ...e, punkte: e.punkte!.map((p) => ({ ...p, elGrad: -35 })) } : e)),
+  einstellungen: b.einstellungen.map((e) => (e.id === 'selbst' ? { ...e, punkte: e.punkte!.map((p) => ({ ...p, elGrad: -55 })) } : e)),
 });
 
 const kapitel = (einstellungen: Einstellung[], de: string, en: string): Einstellung[] =>

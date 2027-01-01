@@ -49,7 +49,7 @@ export function feuerring(): { sonne: number; mond: number } {
 }
 
 /** Sonne mit Randverdunklung, davor der Mond, um `weg` (in Sonnendurchmessern) nach rechts oben versetzt. */
-function ringsonne(ctx: CanvasRenderingContext2D, mitte: Punkt, ppm: number, weg: number): void {
+export function ringsonne(ctx: CanvasRenderingContext2D, mitte: Punkt, ppm: number, weg: number): void {
   const f = feuerring();
   const r = f.sonne * ppm / 2;
   const hof = ctx.createRadialGradient(mitte.x, mitte.y, r, mitte.x, mitte.y, 1.25 * r);

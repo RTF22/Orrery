@@ -79,7 +79,7 @@ export type Einblendung =
   | 'tritonfrage' | 'tritonrichtung' | 'tritonherkunft' | 'tritonende' | 'stossfrage' | 'stossbahnen' | 'stossseite' | 'stosstakt'
   | 'riesenvoyager' | 'riesenneptun' | 'riesenweit' | 'riesenkurz' | 'riesenmehr'
   | 'galfrage' | 'galnacht' | 'galbewegt' | 'galentdeckt'
-  | 'riesenplatzhalter'
+  | 'febstart' | 'febmerkur' | 'febjupiter' | 'febmars' | 'febmond' | 'febmehr'
   // Kapitel „Phobos“ (`einblendungen-phobos.ts`): Überholen in der Draufsicht und Flughöhe.
   | 'phobosuhr' | 'phobosnah'
   // Kapitel „Startfenster“ (`einblendungen-fenster.ts`): Draufsicht mit Beispielbahn.

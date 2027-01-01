@@ -10,6 +10,10 @@ import {
 } from './einblendungen-riesen-encke';
 import { ABENDE, JD_BEGEGNUNG, laengeGrad, paar } from './einblendungen-riesen-gal';
 import { AUFGANG } from './einblendungen-mond';
+import {
+  februarTage, JD_JUPITER_BILD, JD_MARS_BILD, karte, LOEWE, merkurAbend, merkurAmHimmel, MOND_ZEIT, mondLage, monde,
+  planetAmHimmel, winkelAbstand,
+} from './einblendungen-riesen-februar';
 import { NEIGUNG, nordpol, sonnenbreite, STELLUNGEN } from './einblendungen-riesen-nacht';
 import { ENCKE, ENCKE_UMLAUF_TAGE, enckeBahnpunkt, enckeOrt } from './komet-encke';
 import { gedreht, hoeheUeber, JD_KREUZUNG, ortAe, TAKT_TAGE, umlaufTage } from './einblendungen-riesen-pluto';
@@ -161,12 +165,12 @@ describe.each(['de', 'en'] as const)('Riesen-Woche: Bücher (%s)', (sprache) => 
     }
     expect(lang.some((id) => id.startsWith('encke'))).toBe(false);
   });
-  it('nur Schnitte; Platzhalter nur, wo die Bilder noch fehlen', () => {
+  it('nur Schnitte, jedes Bild hat seinen Inhalt', () => {
     for (const b of Object.values(buecher)) {
       for (const e of b.einstellungen) {
         expect(e.uebergang, e.id).not.toBe('blende');
-        if (e.id === 'selbst') continue;
-        expect(e.einblendung === 'riesenplatzhalter', e.id).toBe(e.id.startsWith('feb-'));
+        if (e.art === 'boden' || e.id === 'selbst' || e.id.endsWith('schluss') || e.id === 'nacht-frage') continue;
+        expect(e.einblendung, e.id).toBeDefined();
       }
     }
   });
@@ -260,5 +264,52 @@ describe('Riesen-Woche: Voyager 2 und die Riesen', () => {
   it('im Teaser liegt Uranus auf der Seite', () => {
     const p = projiziere(liegeSicht(), { x: 0, y: 0 }, 1, drehachse('uranus'));
     expect(Math.abs(p.x)).toBeGreaterThan(5 * Math.abs(p.y));
+  });
+});
+
+describe('Februar-Vorschau', () => {
+  it('Merkur am 3.2.: rund 9° bzw. 11° hoch im Westsüdwesten, Untergang wie bei JPL Horizons', () => {
+    for (const [ort, start, hoehe, az, ende] of [
+      [AUFGANG.de.ort, '2027-02-03T16:51', 9, 241, '2027-02-03T17:56'],
+      [AUFGANG.en.ort, '2027-02-03T22:45', 11, 247, '2027-02-03T23:46'],
+    ] as const) {
+      const a = merkurAbend(ort);
+      expect(Math.abs(a.von - jd(start)) * 1440).toBeLessThan(4);
+      expect(Math.abs(a.bis - jd(ende)) * 1440).toBeLessThan(8);
+      const k = merkurAmHimmel(ort, jd(start));
+      expect(Math.abs(k.hoeheDeg - hoehe)).toBeLessThan(1);
+      expect(Math.abs(k.azimutDeg - az)).toBeLessThan(1.5);
+    }
+  });
+  it('Jupiter und Mars stehen auf der Karte im Löwen, am 19.2. 10,4° auseinander', () => {
+    const am19 = winkelAbstand(planetAmHimmel('jupiter', JD_MARS_BILD), planetAmHimmel('mars', JD_MARS_BILD));
+    expect(Math.abs(am19 - 10.4)).toBeLessThan(0.3);
+    for (const t of [JD_JUPITER_BILD, JD_MARS_BILD]) {
+      for (const id of ['jupiter', 'mars'] as const) {
+        const q = karte(planetAmHimmel(id, t));
+        expect(q.x).toBeGreaterThan(60);
+        expect(q.x).toBeLessThan(900);
+        expect(q.y).toBeGreaterThan(110);
+        expect(q.y).toBeLessThan(470);
+      }
+    }
+    // Regulus steht rund 1° nördlich der Ekliptik, Denebola am Ostende.
+    expect(LOEWE[0][0]).toBe('Regulus');
+    expect(monde(JD_JUPITER_BILD)).toHaveLength(4);
+    for (const m of monde(JD_JUPITER_BILD)) expect(Math.abs(m.x)).toBeLessThan(27);
+  });
+  it('dunkler Rand: in Kassel um Mitternacht oben, in New York beim Aufgang links oben', () => {
+    const de = mondLage(AUFGANG.de.ort, jd(MOND_ZEIT.de[1])).schatten;
+    const en = mondLage(AUFGANG.en.ort, jd(MOND_ZEIT.en[1])).schatten;
+    // Oben, leicht nach Osten (links) gedreht.
+    expect(de).toBeGreaterThan(90);
+    expect(de).toBeLessThan(125);
+    expect(en).toBeGreaterThan(105);
+    expect(en).toBeLessThan(165);
+  });
+  it('Kalenderblatt: 3, 6, 11, 19 und 20/21 (englisch 20)', () => {
+    expect(februarTage('de').flatMap(([t]) => t)).toEqual([3, 6, 11, 19, 20, 21]);
+    expect(februarTage('en').flatMap(([t]) => t)).toEqual([3, 6, 11, 19, 20]);
+    expect(new Date('2027-02-01T12:00Z').getUTCDay()).toBe(1);
   });
 });

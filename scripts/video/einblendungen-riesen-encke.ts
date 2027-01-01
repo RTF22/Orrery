@@ -263,7 +263,7 @@ export const ERSTER_ABEND = 20;
 export const LETZTER_ABEND = 31;
 
 /** Uhrzeit in Ortszeit (MEZ bzw. EST). */
-function uhrzeit(t: number, stunden: number, en: boolean): string {
+export function uhrzeit(t: number, stunden: number, en: boolean): string {
   const minuten = Math.round(((t + 0.5 + stunden / 24) % 1) * 1440);
   const [h, m] = [Math.floor(minuten / 60), String(minuten % 60).padStart(2, '0')];
   return en ? `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'am' : 'pm'}` : `${h}:${m} Uhr`;
