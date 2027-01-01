@@ -50,8 +50,8 @@ function zeichneStart(ctx: CanvasRenderingContext2D): void {
     [(m: Punkt) => scheibe(ctx, 'merkur', m, d * 0.45), koerperName('mercury'), jeSprache('um den 3. Februar', 'around 3 February')],
   ] as const;
   felder.forEach(([male, name, datum], i) => {
-    // Nacheinander, in der Reihenfolge des Sprechtexts.
-    const u = weich(p, 0.04 + 0.16 * i, 0.12 + 0.16 * i);
+    // Nacheinander, in der Reihenfolge des Sprechtexts; der Feuerring steht schon im ersten Bild.
+    const u = i === 0 ? 1 : weich(p, 0.04 + 0.16 * i, 0.12 + 0.16 * i);
     if (u <= 0) return;
     const m = orte[i]!;
     ctx.save();

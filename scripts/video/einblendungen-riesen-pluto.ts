@@ -146,7 +146,7 @@ function bahnnamen(ctx: CanvasRenderingContext2D, a: Ansicht): void {
 const massstabHinweis = (ctx: CanvasRenderingContext2D, seite = false): void => {
   const hoch = hochformat();
   hinweis(ctx, seite ? 'Höhen maßstäblich · Körper vergrößert' : 'Körper vergrößert', seite ? 'heights to scale · bodies enlarged' : 'bodies enlarged',
-    hoch ? 262 : 936, hoch ? 776 : seite ? 512 : 466, hoch ? 'center' : 'right');
+    hoch ? 262 : seite ? 24 : 936, hoch ? 776 : seite ? 512 : 466, hoch ? 'center' : seite ? 'left' : 'right');
 };
 
 function zeichneFrage(ctx: CanvasRenderingContext2D): void {
@@ -274,7 +274,8 @@ function zeichneSeite(ctx: CanvasRenderingContext2D): void {
   const sonne = bei(a, { x: 0, y: 0, z: 0 });
   const innen = daneben(sonne, bei(a, ortAe('neptune', jd('2010-01-01T00:00'))), -1);
   const unten = Math.max(...bahn('neptune').map((v) => bei(a, v)).filter((q) => Math.abs(q.x - sonne.x) < 70).map((q) => q.y));
-  const no = u <= 0.2 ? innen : { x: sonne.x, y: unten + 28 };
+  // Quer läge der Name sonst neben dem Titel.
+  const no = u <= 0.2 ? { x: innen.x, y: Math.max(innen.y, 150) } : { x: sonne.x, y: unten + 28 };
   schrift(ctx, koerperName('neptune'), no.x, no.y, { groesse: 30, farbe: BLAU, lage: 'center' });
   if (u > 0.9) {
     schrift(ctx, jeSprache('Plutos Bahn ist gekippt', 'Pluto’s orbit is tilted'), hoch ? 262 : 480, hoch ? 300 : 125,
