@@ -109,10 +109,9 @@ function flug(
   return { sonde, nah: bei(jd) };
 }
 
-/** Name der Sonde neben dem Lichtpunkt, im Bild gehalten. */
+/** Name der Sonde unter dem Lichtpunkt, im Bild gehalten. */
 function sondenName(ctx: CanvasRenderingContext2D, p: Punkt): void {
-  const rechts = hochformat() || p.x < window.innerWidth - 200;
-  schrift(ctx, 'Voyager 2', p.x + (rechts ? 20 : -20), p.y + (hochformat() ? 0 : 30), { groesse: 28, lage: rechts ? 'left' : 'right' });
+  schrift(ctx, 'Voyager 2', p.x, p.y + 48, { groesse: 28, lage: 'center' });
 }
 
 export const HALB_URANUS = 0.13;
@@ -123,13 +122,14 @@ function zeichneVoyager(ctx: CanvasRenderingContext2D): void {
   if (p === undefined) return;
   const hoch = hochformat();
   nachthimmel(ctx);
-  const m = hoch ? { x: 318, y: 480 } : { x: 480, y: 228 };
-  const rPx = hoch ? 50 : 42;
-  const b = flugSicht(VOYAGER_URANUS, hoch);
+  // Im Hochformat dieselbe Blickrichtung wie quer (Ringe steil, Flug von links nach rechts), nur kleiner.
+  const m = hoch ? { x: 228, y: 440 } : { x: 480, y: 228 };
+  const rPx = hoch ? 30 : 42;
+  const b = flugSicht(VOYAGER_URANUS, false);
   uranusMitRingen(ctx, b, m, rPx, false);
   const t = flugZeit(VOYAGER_URANUS, p, HALB_URANUS);
   const { sonde } = flug(ctx, VOYAGER_URANUS, b, m, rPx, 'uranus', t, HALB_URANUS);
-  if (sonde.y > (hoch ? 215 : 90) && sonde.y < window.innerHeight - (hoch ? 200 : 40)) sondenName(ctx, sonde);
+  sondenName(ctx, hoch ? { x: Math.max(80, Math.min(405, sonde.x)), y: sonde.y + (sonde.x > 405 ? 14 : 0) } : sonde);
   schrift(ctx, koerperName('uranus'), m.x, m.y + 2.1 * rPx + (hoch ? 34 : 24), { groesse: 30, farbe: BLAU, lage: 'center' });
   const nah = naechsteNaehe(VOYAGER_URANUS);
   if (t >= nah.jd) {

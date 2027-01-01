@@ -75,9 +75,19 @@ function bahn(id: 'neptune' | 'pluto'): Vec3[] {
   return p;
 }
 
+/** Oben endet die Zeichnung unter dem Titel. */
+const oberkante = (): number => (hochformat() ? 200 : 82);
+
+/** Reicht die Linie in den Titelstreifen, wird sie darunter weich ausgeblendet. */
 function zug(ctx: CanvasRenderingContext2D, punkte: readonly Punkt[], farbe: string, breite: number): void {
   ctx.save();
   ctx.strokeStyle = farbe;
+  if (punkte.some((p) => p.y < oberkante())) {
+    const g = ctx.createLinearGradient(0, oberkante(), 0, oberkante() + 70);
+    g.addColorStop(0, `${farbe}00`);
+    g.addColorStop(1, farbe);
+    ctx.strokeStyle = g;
+  }
   ctx.lineWidth = breite;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -91,7 +101,7 @@ function grundriss(ctx: CanvasRenderingContext2D, a: Ansicht): void {
   nachthimmel(ctx);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, hochformat() ? 200 : 82, window.innerWidth, window.innerHeight);
+  ctx.rect(0, oberkante(), window.innerWidth, window.innerHeight);
   ctx.clip();
   zug(ctx, bahn('neptune').map((v) => bei(a, v)), BLAU, 3);
   zug(ctx, bahn('pluto').map((v) => bei(a, v)), PLUTO, 3);
@@ -111,22 +121,32 @@ function koerper(ctx: CanvasRenderingContext2D, a: Ansicht, id: 'neptune' | 'plu
   return p;
 }
 
-/** Namen an festen Zeitpunkten der Bahn, nach außen versetzt. */
+/**
+ * Ort eines Namens neben dem Punkt `p`, von der Sonne aus nach außen (`weg` = 1) oder innen (−1): so weit,
+ * dass der Rand der Schrift die Bahnlinie um mindestens 12 px verfehlt.
+ */
+export function daneben(s: Punkt, p: Punkt, weg: 1 | -1): Punkt {
+  const l = Math.hypot(p.x - s.x, p.y - s.y) || 1;
+  const u = { x: (p.x - s.x) / l, y: (p.y - s.y) / l };
+  const d = 16 + 48 * Math.abs(u.x) + 16 * Math.abs(u.y);
+  return { x: p.x + weg * d * u.x, y: p.y + weg * d * u.y };
+}
+
+/** Namen an festen Zeitpunkten der Bahn: Neptun innen, Pluto außen. */
 function bahnnamen(ctx: CanvasRenderingContext2D, a: Ansicht): void {
   const s = bei(a, { x: 0, y: 0, z: 0 });
   for (const [id, t, farbe, weg] of [
-    ['neptune', jd('1905-01-01T00:00'), BLAU, -30], ['pluto', jd('2090-01-01T00:00'), PLUTO, 30],
+    ['neptune', jd('1905-01-01T00:00'), BLAU, -1], ['pluto', jd('2090-01-01T00:00'), PLUTO, 1],
   ] as const) {
-    const p = bei(a, ortAe(id, t));
-    const l = Math.hypot(p.x - s.x, p.y - s.y) || 1;
-    schrift(ctx, koerperName(id), p.x + weg * (p.x - s.x) / l, p.y + weg * (p.y - s.y) / l, { groesse: 26, farbe, lage: 'center' });
+    const o = daneben(s, bei(a, ortAe(id, t)), weg);
+    schrift(ctx, koerperName(id), o.x, o.y, { groesse: 26, farbe, lage: 'center' });
   }
 }
 
 const massstabHinweis = (ctx: CanvasRenderingContext2D, seite = false): void => {
   const hoch = hochformat();
   hinweis(ctx, seite ? 'Höhen maßstäblich · Körper vergrößert' : 'Körper vergrößert', seite ? 'heights to scale · bodies enlarged' : 'bodies enlarged',
-    hoch ? 262 : 936, hoch ? 776 : seite ? 100 : 466, hoch ? 'center' : 'right');
+    hoch ? 262 : 936, hoch ? 776 : seite ? 512 : 466, hoch ? 'center' : 'right');
 };
 
 function zeichneFrage(ctx: CanvasRenderingContext2D): void {
@@ -173,10 +193,19 @@ function zeichneBahnen(ctx: CanvasRenderingContext2D): void {
   const pl = koerper(ctx, a, 'pluto', jetzt);
   if (p > 0.36) {
     schrift(ctx, koerperName('pluto'), pl.x, pl.y - 30, { groesse: 26, farbe: PLUTO, lage: 'center' });
-    schrift(ctx, koerperName('neptune'), Math.min(window.innerWidth - 70, n.x), n.y + 32, { groesse: 26, farbe: BLAU, lage: 'center' });
+    // Außen neben der Bahn; am rechten Bildrand innen.
+    const aussen = daneben(bei(a, { x: 0, y: 0, z: 0 }), n, 1);
+    const no = aussen.x > window.innerWidth - 60 ? daneben(bei(a, { x: 0, y: 0, z: 0 }), n, -1) : aussen;
+    schrift(ctx, koerperName('neptune'), no.x, no.y, { groesse: 26, farbe: BLAU, lage: 'center' });
+    if (p > 0.55) {
+      const mitte = bei(a, ortAe('pluto', (JAHR_VON + JAHR_BIS) / 2));
+      const y = mitte.y - (hoch ? 100 : 104);
+      linie(ctx, { x: mitte.x, y: y + 18 }, { x: mitte.x, y: mitte.y - 10 }, 'rgba(255, 255, 255, 0.7)', 2);
+      schrift(ctx, jeSprache('hier näher als Neptun', 'closer than Neptune here'), mitte.x, y, { groesse: 24, lage: 'center' });
+    }
     const x = hoch ? 262 : 480;
     const oben = hoch ? 232 : 112;
-    schrift(ctx, String(new Date((jetzt - 2440587.5) * 86400000).getUTCFullYear()), hoch ? x : 130, hoch ? oben : 200, { groesse: 48, lage: 'center' });
+    schrift(ctx, String(new Date((jetzt - 2440587.5) * 86400000).getUTCFullYear()), hoch ? x : 80, hoch ? oben : 160, { groesse: 48, lage: 'center' });
     const [rp, rn] = [laenge(ortAe('pluto', jetzt)), laenge(ortAe('neptune', jetzt))];
     const zeilen = [
       [jeSprache('Abstand zur Sonne (× Erde–Sonne)', 'Distance from the Sun (× Earth–Sun)'), '#ffffff'],
@@ -188,8 +217,9 @@ function zeichneBahnen(ctx: CanvasRenderingContext2D): void {
       schrift(ctx, zeilen[1][0], x - 105, 718, { groesse: 32, farbe: PLUTO, lage: 'center' });
       schrift(ctx, zeilen[2][0], x + 105, 718, { groesse: 32, farbe: BLAU, lage: 'center' });
     } else {
-      schrift(ctx, jeSprache('Abstand zur Sonne', 'Distance from the Sun'), 24, 280, { groesse: 23 });
-      schrift(ctx, jeSprache('(× Erde–Sonne)', '(× Earth–Sun)'), 24, 310, { groesse: 20 });
+      schrift(ctx, jeSprache('Abstand zur', 'Distance from'), 24, 225, { groesse: 23 });
+      schrift(ctx, jeSprache('Sonne', 'the Sun'), 24, 255, { groesse: 23 });
+      schrift(ctx, jeSprache('(× Erde–Sonne)', '(× Earth–Sun)'), 24, 290, { groesse: 20 });
       schrift(ctx, zeilen[1][0], 24, 355, { groesse: 30, farbe: PLUTO });
       schrift(ctx, zeilen[2][0], 24, 395, { groesse: 30, farbe: BLAU });
     }
@@ -240,9 +270,12 @@ function zeichneSeite(ctx: CanvasRenderingContext2D): void {
   }
   const hochPunkt = bei(a, ortAe('pluto', jd('1989-09-01T00:00')));
   schrift(ctx, koerperName('pluto'), hochPunkt.x, hochPunkt.y - 34, { groesse: 30, farbe: PLUTO, lage: 'center' });
-  const tief = bei(a, ortAe('neptune', jd('2010-01-01T00:00')));
-  schrift(ctx, koerperName('neptune'), mische(Math.min(window.innerWidth - 80, tief.x), hoch ? 262 : 480, u), mische(tief.y + 34, bei(a, kreuz[0].neptun).y + 30, u),
-    { groesse: 30, farbe: BLAU, lage: 'center' });
+  // Am Anfang innen neben der Bahn, von der Seite unter dem ganzen Neptunkreis.
+  const sonne = bei(a, { x: 0, y: 0, z: 0 });
+  const innen = daneben(sonne, bei(a, ortAe('neptune', jd('2010-01-01T00:00'))), -1);
+  const unten = Math.max(...bahn('neptune').map((v) => bei(a, v)).filter((q) => Math.abs(q.x - sonne.x) < 70).map((q) => q.y));
+  const no = u <= 0.2 ? innen : { x: sonne.x, y: unten + 28 };
+  schrift(ctx, koerperName('neptune'), no.x, no.y, { groesse: 30, farbe: BLAU, lage: 'center' });
   if (u > 0.9) {
     schrift(ctx, jeSprache('Plutos Bahn ist gekippt', 'Pluto’s orbit is tilted'), hoch ? 262 : 480, hoch ? 300 : 125,
       { groesse: 30, farbe: PLUTO, lage: 'center' });

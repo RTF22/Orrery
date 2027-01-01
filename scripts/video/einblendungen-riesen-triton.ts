@@ -60,6 +60,22 @@ function mondLaeuft(
   return p;
 }
 
+/**
+ * Name neben der Bahn: senkrecht zur Laufrichtung (von `vor` nach `nach`), auf der von `m` abgewandten
+ * Seite, und im Bild gehalten.
+ */
+export function nebenBahn(m: Punkt, t: Punkt, vor: Punkt, nach: Punkt): Punkt {
+  const l = Math.hypot(nach.x - vor.x, nach.y - vor.y) || 1;
+  let n = { x: -(nach.y - vor.y) / l, y: (nach.x - vor.x) / l };
+  if (n.x * (t.x - m.x) + n.y * (t.y - m.y) < 0) n = { x: -n.x, y: -n.y };
+  const d = 26 + 42 * Math.abs(n.x) + 12 * Math.abs(n.y);
+  const x = t.x + d * n.x;
+  const imBild = Math.min(window.innerWidth - 80, Math.max(60, x));
+  // Am Bildrand ist seitlich kein Platz: dann über bzw. unter den Punkt.
+  if (Math.abs(imBild - x) > 10) return { x: imBild, y: t.y + (t.y < m.y ? -40 : 44) };
+  return { x: imBild, y: t.y + d * n.y };
+}
+
 function zeichneFrage(ctx: CanvasRenderingContext2D): void {
   const p = anteil();
   if (p === undefined) return;
@@ -80,9 +96,9 @@ function zeichneFrage(ctx: CanvasRenderingContext2D): void {
   zug(ctx, bahn, 'rgba(255, 158, 107, 0.75)', 3, 'vorn');
   drehpfeil(ctx, b, m, 1.28 * R, drehachse('neptune'), p);
   if (!hinten) mond();
-  const t = bahnpunkt(jd);
-  schrift(ctx, 'Triton', Math.min(window.innerWidth - 100, Math.max(70, t.x)), t.y - 34, { groesse: 30, farbe: TRITON, lage: 'center' });
-  const fuss = hoch ? [{ x: 255, y: 705 }, { x: 255, y: 746 }] : [{ x: 160, y: 250 }, { x: 800, y: 250 }];
+  const o = nebenBahn(m, bahnpunkt(jd), bahnpunkt(jd - 0.05), bahnpunkt(jd + 0.05));
+  schrift(ctx, 'Triton', o.x, o.y, { groesse: 30, farbe: TRITON, lage: 'center' });
+  const fuss = hoch ? [{ x: 255, y: 705 }, { x: 255, y: 746 }] : [{ x: 160, y: 150 }, { x: 800, y: 150 }];
   schrift(ctx, jeSprache('Neptun dreht sich so', 'Neptune spins this way'), fuss[0]!.x, fuss[0]!.y,
     { groesse: hoch ? 28 : 25, farbe: gold, lage: 'center' });
   if (p > 0.3) {
@@ -146,11 +162,11 @@ function zeichneRichtung(ctx: CanvasRenderingContext2D): void {
   schrift(ctx, koerperName('neptune'), tn.x, tn.y, { groesse: 32, lage });
   const zeilen = (text: readonly string[], at: Punkt, farbe: string): void => {
     if (hoch) text.forEach((z, i) => schrift(ctx, z, at.x, at.y + 44 + 30 * i, { groesse: 24, farbe }));
-    else schrift(ctx, text.join(' '), at.x, 448, { groesse: 24, farbe, lage: 'center' });
+    else schrift(ctx, text.join(' '), at.x, 434, { groesse: 24, farbe, lage: 'center' });
   };
   zeilen([jeSprache('Monde laufen', 'moons circle'), jeSprache('mit der Drehung', 'with the spin')], tj, gold);
   if (p > 0.45) zeilen([jeSprache('Triton läuft', 'Triton goes'), jeSprache('dagegen', 'against it')], tn, TRITON);
-  hinweis(ctx, 'von Norden gesehen · nicht maßstäblich', 'seen from the north · not to scale', hoch ? 270 : 480, hoch ? 786 : 475);
+  hinweis(ctx, 'von Norden gesehen · nicht maßstäblich', 'seen from the north · not to scale', hoch ? 270 : 480, hoch ? 786 : 476);
 }
 
 /* ---------- Einfang ---------- */
@@ -283,7 +299,8 @@ function zeichneEnde(ctx: CanvasRenderingContext2D): void {
     const t = bei(winkel(u), radius(u));
     if (t.tiefe >= 0 || Math.hypot(t.x - m.x, t.y - m.y) > R) {
       punktMitName(ctx, t, TRITON, 13);
-      schrift(ctx, 'Triton', Math.min(window.innerWidth - 100, Math.max(70, t.x)), t.y - 32, { groesse: 30, farbe: TRITON, lage: 'center' });
+      const o = nebenBahn(m, t, bei(winkel(u) - 0.05, radius(u)), bei(winkel(u) + 0.05, radius(u)));
+      schrift(ctx, 'Triton', o.x, o.y, { groesse: 30, farbe: TRITON, lage: 'center' });
     }
   }
   schrift(ctx, koerperName('neptune'), hoch ? 30 : 40, hoch ? 262 : 130, { groesse: 32 });
