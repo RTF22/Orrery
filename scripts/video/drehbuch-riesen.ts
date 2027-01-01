@@ -260,7 +260,7 @@ function februarRing(lage: Lage, sprache: Sprache): Einstellung {
   const dauer = dauerThema('feb-ring', 7.5, sprache);
   const zeile = (y: number, de: string, en: string): Bildtext => ({ von: 0, bis: dauer, ort: 'unten', y, groesse: 1.05, text: { de, en } });
   // Ohne die Uhr der Vorlage: Unten stehen die Hinweise.
-  const { uhr: _, ...boden } = vorlage.boden!;
+  const boden = { ...vorlage.boden!, uhr: undefined };
   return {
     ...vorlage, id: 'feb-ring', dauer, jdStart: ACCRA.c2 - 100 * SEK,
     boden: {
