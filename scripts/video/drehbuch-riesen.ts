@@ -305,23 +305,24 @@ function februar(lage: Lage, sprache: Sprache): Einstellung[] {
   const v = (id: string, ohne: number, kopf: Text, text: Text, aussprache?: Text): Einstellung =>
     kapitelbild(lage, sprache, id, ohne, kopf, text, aussprache);
   const zeigt = (e: Einstellung, de: string, en: string): Einstellung => ({ ...e, kapitel: { de, en } });
+  // YouTube verlangt je Kapitel mindestens 10 s, darum sind die kurzen Abschnitte zusammengefasst.
   return [
-    zeigt(februarStart(lage, sprache), 'Der Himmel im Februar', 'The sky in February'),
-    zeigt(v('feb-merkur', 10, { de: '3. Februar: Merkur', en: '3 February: Mercury' }, {
+    zeigt(februarStart(lage, sprache), 'Überblick und Merkur', 'Overview and Mercury'),
+    v('feb-merkur', 10, { de: '3. Februar: Merkur', en: '3 February: Mercury' }, {
       de: 'Anfang Februar zeigt sich der Merkur. Um den 3. Februar steht er kurz nach Sonnenuntergang tief im Südwesten. Eine Stunde später ist er weg.',
       en: 'Mercury shows itself in early February. Around the 3rd, look low in the southwest shortly after sunset. An hour later, it is gone.',
     }, {
       de: 'Anfang Februar zeigt sich der Merkur. Um den dritten Februar steht er kurz nach Sonnenuntergang tief im Südwesten. Eine Stunde später ist er weg.',
       en: 'Mercury shows itself in early February. Around the third, look low in the southwest shortly after sunset. An hour later, it is gone.',
-    }), 'Merkur am Abend', 'Mercury in the evening'),
-    zeigt(februarRing(lage, sprache), 'Feuerring', 'Ring of fire'),
-    zeigt(v('feb-jupiter', 7.5, { de: '11. Februar: Jupiter', en: '11 February: Jupiter' }, {
+    }),
+    zeigt(februarRing(lage, sprache), 'Feuerring, Jupiter und Mars', 'Ring of fire, Jupiter and Mars'),
+    v('feb-jupiter', 7.5, { de: '11. Februar: Jupiter', en: '11 February: Jupiter' }, {
       de: 'Am 11. Februar steht der Jupiter in Opposition: die ganze Nacht am Himmel, heller als jeder Stern.',
       en: 'Around 11 February, Jupiter is at opposition: up all night and brighter than any star.',
     }, {
       de: 'Am elften Februar steht der Jupiter in Opposition: die ganze Nacht am Himmel, heller als jeder Stern.',
       en: 'Around the eleventh of February; Jupiter is at opposition, up all night and brighter than any star.',
-    }), 'Jupiter und Mars', 'Jupiter and Mars'),
+    }),
     v('feb-mars', 7.5, { de: '19. Februar: Mars', en: '19 February: Mars' }, {
       de: 'Acht Tage später folgt der Mars. Beide stehen dann im Löwen, eine Faustbreite auseinander.',
       en: 'Eight days later, it is Mars’s turn. The two are a fist’s width apart, in the constellation Leo.',
