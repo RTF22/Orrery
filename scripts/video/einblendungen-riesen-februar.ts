@@ -25,6 +25,8 @@ const sprache = (): 'de' | 'en' => jeSprache('de', 'en') as 'de' | 'en';
 
 export const JD_JUPITER_BILD = 2461447.543;
 export const JD_MARS_BILD = 2461456.154;
+/** 11.02.2027, 04:48 UTC: alle vier großen Monde deutlich neben der Scheibe, im Fernrohr einzeln zu sehen. */
+export const JD_FERNROHR = 2461447.7;
 
 /* ---------- Überblick ---------- */
 
@@ -218,15 +220,17 @@ function fernrohr(ctx: CanvasRenderingContext2D, t: number): void {
   ring(ctx, m, R, '#8b93a8', 6);
   const alle = monde(t);
   const jeRadius = (R - 24) / Math.max(10, ...alle.map((q) => Math.abs(q.x)));
-  const rj = Math.max(14, jeRadius);
+  const rj = Math.max(18, jeRadius);
   scheibe(ctx, 'jupiter', m, 2 * rj);
   for (const q of alle) {
     if (!q.vorn && Math.hypot(q.x, q.y) < 1) continue;
     punktMitName(ctx, { x: m.x + q.x * jeRadius, y: m.y - q.y * jeRadius }, '#f4f0e6', 4.5);
   }
   schrift(ctx, koerperName('jupiter'), m.x, m.y - rj - 30, { groesse: 30, farbe: gold, lage: 'center' });
-  schrift(ctx, jeSprache('mit seinen vier großen Monden', 'with its four big moons'), m.x, m.y + 92, { groesse: 25, lage: 'center' });
-  schrift(ctx, jeSprache('im Fernrohr', 'in a telescope'), 150, 275, { groesse: 30, lage: 'center' });
+  // Links neben dem Okular, im Kreis wäre die Zeile zu breit.
+  schrift(ctx, jeSprache('im Fernrohr', 'in a telescope'), 150, 240, { groesse: 30, lage: 'center' });
+  schrift(ctx, jeSprache('mit seinen vier', 'with its four'), 150, 290, { groesse: 25, lage: 'center' });
+  schrift(ctx, jeSprache('großen Monden', 'big moons'), 150, 322, { groesse: 25, lage: 'center' });
   if (rj > jeRadius) hinweis(ctx, 'Jupiter vergrößert', 'Jupiter enlarged', 930, 456, 'right');
 }
 
@@ -234,7 +238,7 @@ function zeichneJupiter(ctx: CanvasRenderingContext2D): void {
   const p = anteil();
   if (p === undefined) return;
   if (p >= FERNROHR_AB) {
-    fernrohr(ctx, JD_JUPITER_BILD);
+    fernrohr(ctx, JD_FERNROHR);
     return;
   }
   sterne(ctx);
@@ -296,8 +300,8 @@ function schattenMond(ctx: CanvasRenderingContext2D, m: Punkt, d: number, lage: 
   const r = d / 2;
   const u = { x: Math.cos(lage.schatten * GRAD), y: -Math.sin(lage.schatten * GRAD) };
   const g = ctx.createLinearGradient(m.x + u.x * r, m.y + u.y * r, m.x - u.x * r, m.y - u.y * r);
-  g.addColorStop(0, `rgba(14, 8, 16, ${0.8 * tief})`);
-  g.addColorStop(0.3, `rgba(14, 8, 16, ${0.45 * tief})`);
+  g.addColorStop(0, `rgba(14, 8, 16, ${0.9 * tief})`);
+  g.addColorStop(0.3, `rgba(14, 8, 16, ${0.55 * tief})`);
   g.addColorStop(0.65, 'rgba(14, 8, 16, 0)');
   punktMitName(ctx, m, g as unknown as string, r);
 }
@@ -347,7 +351,7 @@ function zeichneMond(ctx: CanvasRenderingContext2D): void {
   const u = { x: Math.cos(lage.schatten * GRAD), y: -Math.sin(lage.schatten * GRAD) };
   if (p > 0.45) {
     const rand = { x: m.x + u.x * d * 0.4, y: m.y + u.y * d * 0.4 };
-    const ende = { x: s === 'de' ? 690 : 250, y: s === 'de' ? 190 : m.y + u.y * d * 0.5 - 30 };
+    const ende = { x: s === 'de' ? 690 : 250, y: s === 'de' ? 190 : Math.max(220, m.y + u.y * d * 0.5 - 30) };
     linie(ctx, rand, ende, gold, 3);
     punktMitName(ctx, rand, gold, 5);
     schrift(ctx, jeSprache('leicht dunkler', 'slightly darker'), ende.x + (s === 'de' ? 10 : -10), ende.y,

@@ -70,10 +70,12 @@ export function nebenBahn(m: Punkt, t: Punkt, vor: Punkt, nach: Punkt): Punkt {
   if (n.x * (t.x - m.x) + n.y * (t.y - m.y) < 0) n = { x: -n.x, y: -n.y };
   const d = 26 + 42 * Math.abs(n.x) + 12 * Math.abs(n.y);
   const x = t.x + d * n.x;
-  const imBild = Math.min(window.innerWidth - 80, Math.max(60, x));
-  // Am Bildrand ist seitlich kein Platz: dann über bzw. unter den Punkt.
-  if (Math.abs(imBild - x) > 10) return { x: imBild, y: t.y + (t.y < m.y ? -40 : 44) };
-  return { x: imBild, y: t.y + d * n.y };
+  // Am Bildrand ist seitlich kein Platz: rechts unter, links über den Punkt. Die Bahn steigt nach rechts,
+  // dort liegt beides außerhalb.
+  if (x > window.innerWidth - 90 || x < 60) {
+    return { x: Math.min(window.innerWidth - 62, Math.max(60, t.x + 12 * Math.sign(t.x - m.x))), y: t.y + (t.x > m.x ? 48 : -48) };
+  }
+  return { x, y: t.y + d * n.y };
 }
 
 function zeichneFrage(ctx: CanvasRenderingContext2D): void {

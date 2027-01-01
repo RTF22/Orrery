@@ -11,7 +11,7 @@ import {
 import { ABENDE, JD_BEGEGNUNG, laengeGrad, paar } from './einblendungen-riesen-gal';
 import { AUFGANG } from './einblendungen-mond';
 import {
-  februarTage, JD_JUPITER_BILD, JD_MARS_BILD, karte, LOEWE, merkurAbend, merkurAmHimmel, MOND_ZEIT, mondLage, monde,
+  februarTage, JD_FERNROHR, JD_JUPITER_BILD, JD_MARS_BILD, karte, LOEWE, merkurAbend, merkurAmHimmel, MOND_ZEIT, mondLage, monde,
   planetAmHimmel, winkelAbstand,
 } from './einblendungen-riesen-februar';
 import { NEIGUNG, nordpol, sonnenbreite, STELLUNGEN } from './einblendungen-riesen-nacht';
@@ -295,8 +295,14 @@ describe('Februar-Vorschau', () => {
     }
     // Regulus steht rund 1° nördlich der Ekliptik, Denebola am Ostende.
     expect(LOEWE[0][0]).toBe('Regulus');
-    expect(monde(JD_JUPITER_BILD)).toHaveLength(4);
-    for (const m of monde(JD_JUPITER_BILD)) expect(Math.abs(m.x)).toBeLessThan(27);
+    // Im Fernrohr sind alle vier zu sehen: neben der (etwas vergrößerten) Scheibe und nicht aufeinander.
+    const vier = monde(JD_FERNROHR);
+    expect(vier).toHaveLength(4);
+    for (const [i, m] of vier.entries()) {
+      expect(Math.hypot(m.x, m.y)).toBeGreaterThan(3.8);
+      expect(Math.abs(m.x)).toBeLessThan(27);
+      for (const n of vier.slice(i + 1)) expect(Math.hypot(m.x - n.x, m.y - n.y)).toBeGreaterThan(2);
+    }
   });
   it('dunkler Rand: in Kassel um Mitternacht oben, in New York beim Aufgang links oben', () => {
     const de = mondLage(AUFGANG.de.ort, jd(MOND_ZEIT.de[1])).schatten;

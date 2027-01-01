@@ -259,10 +259,12 @@ function februarRing(lage: Lage, sprache: Sprache): Einstellung {
   const vorlage = SOFI_RING.einstellungen.find((e) => e.id === 'accra')!;
   const dauer = dauerThema('feb-ring', 7.5, sprache);
   const zeile = (y: number, de: string, en: string): Bildtext => ({ von: 0, bis: dauer, ort: 'unten', y, groesse: 1.05, text: { de, en } });
+  // Ohne die Uhr der Vorlage: Unten stehen die Hinweise.
+  const { uhr: _, ...boden } = vorlage.boden!;
   return {
     ...vorlage, id: 'feb-ring', dauer, jdStart: ACCRA.c2 - 100 * SEK,
     boden: {
-      ...vorlage.boden!,
+      ...boden,
       zeit: [{ t: 0, jd: ACCRA.c2 - 100 * SEK }, { t: dauer, jd: ACCRA.max }],
       blick: [{ t: 0, fovGrad: 2.8, sonneY: 0.1, filter: 1 }, { t: dauer, fovGrad: 2.4, sonneY: 0.1, filter: 1 }],
     },
@@ -276,6 +278,7 @@ function februarRing(lage: Lage, sprache: Sprache): Einstellung {
     },
     bildtexte: [
       titel(lage, dauer, { de: '6. Februar: Feuerring', en: '6 February: ring of fire' }, 1.6, 0.13),
+      zeile(0.655, 'Blick aus Accra, Ghana', 'Seen from Accra, Ghana'),
       zeile(0.72, 'Ring in Südamerika und Westafrika', 'A ring in South America and West Africa'),
       zeile(0.785, 'längste Dauer 7:51 min (Südatlantik)', 'longest 7:51 min (South Atlantic)'),
       zeile(0.85, 'Nur mit Sonnenfinsternisbrille', 'Eclipse glasses only'),
